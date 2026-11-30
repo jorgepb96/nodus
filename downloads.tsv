@@ -1,5 +1,5 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-11-29T23:09:48.325Z
+# taken	2026-11-30T11:07:14.646Z
 tag	published	asset	downloads
 v5.19.1	2026-11-23T23:11:32Z	Nodus-Support-Runtime-linux-x64.zip	2
 v5.19.1	2026-11-23T23:11:32Z	Nodus-Support-Runtime-win32-x64.zip	2
@@ -15,7 +15,7 @@ v5.19.1	2026-11-23T23:11:32Z	Nodus-Support-x86-64.AppImage	2
 v5.19.1	2026-11-23T23:11:32Z	Nodus-linux-amd64.deb	4
 v5.19.1	2026-11-23T23:11:32Z	Nodus-linux-x86_64.AppImage	10
 v5.19.1	2026-11-23T23:11:32Z	Nodus-linux-x86_64.rpm	3
-v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-arm64.dmg	11
+v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-arm64.dmg	12
 v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-arm64.dmg.blockmap	3
 v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-arm64.zip	17
 v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-arm64.zip.blockmap	9
@@ -28,14 +28,14 @@ v5.19.1	2026-11-23T23:11:32Z	Nodus-win-x64.exe.blockmap	14
 v5.19.1	2026-11-23T23:11:32Z	Nodus-x86_64.AppImage	5
 v5.19.1	2026-11-23T23:11:32Z	Nodus-x86_64.AppImage.zsync	36
 v5.19.1	2026-11-23T23:11:32Z	latest-linux.yml	16
-v5.19.1	2026-11-23T23:11:32Z	latest-mac.yml	70
-v5.19.1	2026-11-23T23:11:32Z	latest.yml	46
-v5.19.1	2026-11-23T23:11:32Z	nodus-support-app-darwin-arm64.json	2
+v5.19.1	2026-11-23T23:11:32Z	latest-mac.yml	72
+v5.19.1	2026-11-23T23:11:32Z	latest.yml	50
+v5.19.1	2026-11-23T23:11:32Z	nodus-support-app-darwin-arm64.json	3
 v5.19.1	2026-11-23T23:11:32Z	nodus-support-app-darwin-x64.json	2
 v5.19.1	2026-11-23T23:11:32Z	nodus-support-app-linux-x64.json	2
 v5.19.1	2026-11-23T23:11:32Z	nodus-support-app-win32-x64.json	2
-v5.19.1	2026-11-23T23:11:32Z	nodus-zotero.xpi	33
-v5.19.1	2026-11-23T23:11:32Z	updates.json	351
+v5.19.1	2026-11-23T23:11:32Z	nodus-zotero.xpi	34
+v5.19.1	2026-11-23T23:11:32Z	updates.json	375
 v5.19.0	2026-11-18T14:09:34Z	Nodus-Support-Runtime-linux-x64.zip	3
 v5.19.0	2026-11-18T14:09:34Z	Nodus-Support-Runtime-win32-x64.zip	3
 v5.19.0	2026-11-18T14:09:34Z	Nodus-Support-linux-amd64.deb	3

@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.20.0 — 2026-12-01
+
+### New features
+- Nodus for Zotero reads answers aloud with the narration models installed in Nodus. Each answer has a Listen button with a progress ring. The plugin settings choose the model, language, voice and default speed (1.25×), and the audio is cached for at most 24 hours with a button to delete it. The plugin talks to two new loopback routes, `GET /api/z/tts/status` (models that are downloaded and whose engine is installed, their voices, languages and saved defaults) and `POST /api/z/tts/stream` (each generated fragment as 16-bit PCM WAV over NDJSON; closing the stream cancels the job).
+- Listen mode in Zotero's reader: a lilac button next to the Nodus mark opens a balloon with previous/next paragraph and sentence, play/pause from the visible page, highlight the current sentence, stop, and model, voice and speed (0.50× to 4.00×) options. The paper is read sentence by sentence from its body text: footnotes, captions, running heads, page numbers and note markers are skipped, paragraphs continue across page breaks, and reading stops at the references. The sentence and its paragraph are highlighted in colours that follow the reader theme or a colour chosen in Settings, and a speaker next to each paragraph continues from there.
+
+### Enhancements
+- When voices cannot be used, the plugin shows numbered steps for the reason: install Nodus, switch from Standalone to Linked with Nodus, open Nodus, update Nodus or download a narration voice. Nodus opens its Narration settings when the plugin asks.
+- The plugin settings are grouped in seven sections, each with a short description: connection, chat and answers, document context, local semantic search, read aloud, auto-highlight and general.
+
 ## 5.19.1 — 2026-11-23
 
 ### Fixes

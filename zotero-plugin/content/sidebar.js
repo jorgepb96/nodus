@@ -12,6 +12,8 @@ const NA = window.NodusAgent;
 const NM = window.NodusMarkdown;
 const NU = window.NodusUtil;
 const NH = window.NodusHighlighter;
+const NVoice = window.NodusVoice;
+const NPR = window.NodusPaperReader;
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;
@@ -45,6 +47,49 @@ const I18N = {
     "settings.useFulltext": "Send document text", "settings.useCorpus": "Search my Nodus library for related passages",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
+    "voice.title": "Read aloud (Nodus voices)", "voice.model": "Voice model", "voice.language": "Language", "voice.voice": "Voice", "voice.speed": "Speed",
+    "voice.auto": "Automatic (from the text)", "voice.search": "Search…", "voice.noMatch": "Nothing matches.", "voice.test": "Try this voice",
+    "voice.sample": "Hello. This is the voice that will read your answers and papers in Zotero.",
+    "voice.listen": "Listen", "voice.stop": "Stop", "voice.preparing": "Preparing audio…",
+    "voice.needsNodus": "Listening needs the full Nodus app. Install Nodus and use Linked with Nodus.",
+    "voice.offline": "Connect to Nodus to listen.", "voice.updateNodus": "Update Nodus to listen: this version of the app has no voice service.",
+    "voice.noModel": "Install a narration voice in Nodus → Settings → Narration first.", "voice.platform": "Nodus voices are not available on this computer.",
+    "voice.loading": "Loading Nodus voices…", "voice.ready": "Uses the narration models installed in Nodus. Nothing is sent outside your computer.",
+    "voice.cache": "Temporary audio: {size} · deleted automatically after 24 hours", "voice.purge": "Delete temporary audio", "voice.purged": "Temporary audio deleted.",
+    "set.connection.t": "Connection", "set.connection.d": "How the plugin works: linked to the Nodus app, or on its own with your API keys.", "set.manual": "Manual port and token",
+    "set.chat.t": "Chat and answers", "set.chat.d": "How long answers can be, how citations behave and what is kept.",
+    "set.context.t": "Document context", "set.context.d": "What the model reads from your documents before it answers.", "set.nodusLibrary": "Your Nodus library",
+    "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
+    "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
+    "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
+    "set.general.t": "General", "set.general.d": "Language of the panel and how to update the plugin.",
+    "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
+    "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
+    "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
+    "rp.mark": "Highlight this sentence in the PDF", "rp.marked": "Sentence highlighted.", "rp.options": "Options", "rp.keys": "Space plays or pauses. ← → move by sentence, Shift+← → by paragraph.",
+    "rp.title": "Listen mode", "rp.close": "Close", "rp.play": "Read from this page", "rp.pause": "Pause", "rp.resume": "Resume", "rp.stop": "Stop",
+    "rp.ready": "Press play to read from page {page}.", "rp.preparing": "Preparing the text of the document…", "rp.generating": "Generating the audio…",
+    "rp.reading": "Reading · page {page} · sentence {n} of {total}", "rp.paused": "Paused · page {page}", "rp.speed": "Speed", "rp.default": "default {rate}",
+    "rp.hint": "While it reads, click the lilac speaker next to a paragraph to continue from there.",
+    "voice.speedDefault": "Default speed", "voice.speedHint": "Used when you start listening. The listen balloon in the reader can change it while it reads.",
+    "setup.title": "Listen with Nodus voices", "setup.close": "Close", "setup.retry": "Try again", "setup.useLink": "Use Linked with Nodus", "setup.howTo": "How to set it up",
+    "setup.intro.needsNodus": "Reading aloud uses the narration voices of the Nodus desktop app, so nothing leaves your computer. This panel is in Standalone mode, which works without Nodus.",
+    "setup.intro.offline": "Reading aloud uses the narration voices of the Nodus app, and the plugin cannot reach Nodus right now.",
+    "setup.intro.updateNodus": "This version of Nodus has no voice service for Zotero. It arrived in Nodus 5.20.",
+    "setup.intro.noModel": "Nodus is connected, but it has no narration voice installed yet.",
+    "setup.intro.platform": "Nodus voices are not available on this computer.",
+    "setup.install.t": "Install Nodus", "setup.install.d": "Free and open source, for macOS, Windows and Linux. Skip this step if you already have it.", "setup.install.a": "Download Nodus",
+    "setup.open.t": "Open Nodus", "setup.open.d": "If you do not have it yet, download it first.", "setup.open.a": "Open Nodus",
+    "setup.enable.t": "Turn on Nodus for Zotero", "setup.enable.d": "In Nodus: Settings → Integrations → Nodus for Zotero → turn on the server.",
+    "setup.voice.t": "Download a narration voice", "setup.voice.d": "In Nodus: Settings → Narration. Install an engine and download a model. Kokoro is quick and speaks several languages.",
+    "setup.voiceOpen.a": "Open Narration settings",
+    "setup.link.t": "Switch this panel to Linked with Nodus", "setup.link.d": "The plugin then connects to Nodus by itself.",
+    "setup.update.t": "Update Nodus", "setup.update.d": "In Nodus: Settings → Updates, or download the latest version.", "setup.update.a": "Download the latest Nodus",
+    "setup.back.t": "Come back and try again", "setup.back.d": "The voices appear here as soon as Nodus has one ready.",
+    "setup.done": "Nodus voices are ready.",
+    "voice.readPaper": "Read this document aloud with Nodus", "voice.stopPaper": "Stop reading", "voice.readFromHere": "Read from this paragraph",
+    "voice.preparingPaper": "Preparing the text of the document…", "voice.noPaperText": "No body text to read was found in this PDF.",
+    "voice.failed": "Could not read aloud: {error}", "voice.female": "female voice", "voice.male": "male voice",
     "cites.toggle": "Show or hide citations in answers", "cites.shown": "Citations shown", "cites.hidden": "Citations hidden (answers still keep them)",
     "source.currentShort": "Current document", "source.selectionShort": "Selected items", "source.collectionShort": "Collection", "source.libraryShort": "Indexed library",
     "source.currentDesc": "The document open in the reader or selected in the library.",
@@ -202,6 +247,49 @@ const I18N = {
     "settings.useFulltext": "Enviar texto del documento", "settings.useCorpus": "Buscar pasajes relacionados en mi biblioteca Nodus",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
+    "voice.title": "Lectura en voz alta (voces de Nodus)", "voice.model": "Modelo de voz", "voice.language": "Idioma", "voice.voice": "Voz", "voice.speed": "Velocidad",
+    "voice.auto": "Automático (según el texto)", "voice.search": "Buscar…", "voice.noMatch": "Nada coincide.", "voice.test": "Probar esta voz",
+    "voice.sample": "Hola. Esta es la voz que leerá tus respuestas y artículos en Zotero.",
+    "voice.listen": "Escuchar", "voice.stop": "Detener", "voice.preparing": "Preparando el audio…",
+    "voice.needsNodus": "Para escuchar hace falta la app completa de Nodus. Instala Nodus y usa el modo Vinculado con Nodus.",
+    "voice.offline": "Conecta con Nodus para escuchar.", "voice.updateNodus": "Actualiza Nodus para escuchar: esta versión de la app no tiene servicio de voz.",
+    "voice.noModel": "Instala antes una voz de narración en Nodus → Ajustes → Narración.", "voice.platform": "Las voces de Nodus no están disponibles en este ordenador.",
+    "voice.loading": "Cargando las voces de Nodus…", "voice.ready": "Usa los modelos de narración instalados en Nodus. No sale nada de tu ordenador.",
+    "voice.cache": "Audio temporal: {size} · se borra solo a las 24 horas", "voice.purge": "Borrar audio temporal", "voice.purged": "Audio temporal borrado.",
+    "set.connection.t": "Conexión", "set.connection.d": "Cómo funciona el plugin: vinculado con la app Nodus, o autónomo con tus claves de API.", "set.manual": "Puerto y token manuales",
+    "set.chat.t": "Chat y respuestas", "set.chat.d": "Cuánto pueden ocupar las respuestas, cómo se comportan las citas y qué se guarda.",
+    "set.context.t": "Contexto del documento", "set.context.d": "Qué lee el modelo de tus documentos antes de responder.", "set.nodusLibrary": "Tu biblioteca de Nodus",
+    "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
+    "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
+    "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
+    "set.general.t": "General", "set.general.d": "Idioma del panel y cómo actualizar el plugin.",
+    "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
+    "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
+    "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
+    "rp.mark": "Subrayar esta frase en el PDF", "rp.marked": "Frase subrayada.", "rp.options": "Opciones", "rp.keys": "Espacio reproduce o pausa. ← → cambian de frase y Mayús+← → de párrafo.",
+    "rp.title": "Modo escucha", "rp.close": "Cerrar", "rp.play": "Leer desde esta página", "rp.pause": "Pausa", "rp.resume": "Continuar", "rp.stop": "Detener",
+    "rp.ready": "Pulsa reproducir para leer desde la página {page}.", "rp.preparing": "Preparando el texto del documento…", "rp.generating": "Generando el audio…",
+    "rp.reading": "Leyendo · página {page} · frase {n} de {total}", "rp.paused": "En pausa · página {page}", "rp.speed": "Velocidad", "rp.default": "predeterminada {rate}",
+    "rp.hint": "Mientras lee, pulsa el altavoz lila junto a un párrafo para seguir desde ahí.",
+    "voice.speedDefault": "Velocidad predeterminada", "voice.speedHint": "Se usa al empezar a escuchar. El globo de escucha del lector puede cambiarla mientras lee.",
+    "setup.title": "Escuchar con las voces de Nodus", "setup.close": "Cerrar", "setup.retry": "Reintentar", "setup.useLink": "Usar Vinculado con Nodus", "setup.howTo": "Cómo configurarlo",
+    "setup.intro.needsNodus": "La lectura en voz alta usa las voces de narración de la app de escritorio Nodus, así que no sale nada de tu ordenador. Este panel está en modo Autónomo, que funciona sin Nodus.",
+    "setup.intro.offline": "La lectura en voz alta usa las voces de narración de la app Nodus, y ahora mismo el plugin no puede conectar con Nodus.",
+    "setup.intro.updateNodus": "Esta versión de Nodus no tiene servicio de voz para Zotero. Llegó con Nodus 5.20.",
+    "setup.intro.noModel": "Nodus está conectado, pero todavía no tiene ninguna voz de narración instalada.",
+    "setup.intro.platform": "Las voces de Nodus no están disponibles en este ordenador.",
+    "setup.install.t": "Instala Nodus", "setup.install.d": "Gratuito y de código abierto, para macOS, Windows y Linux. Si ya lo tienes, sáltate este paso.", "setup.install.a": "Descargar Nodus",
+    "setup.open.t": "Abre Nodus", "setup.open.d": "Si aún no lo tienes, descárgalo primero.", "setup.open.a": "Abrir Nodus",
+    "setup.enable.t": "Activa Nodus para Zotero", "setup.enable.d": "En Nodus: Ajustes → Integraciones → Nodus para Zotero → activa el servidor.",
+    "setup.voice.t": "Descarga una voz de narración", "setup.voice.d": "En Nodus: Ajustes → Narración. Instala un motor y descarga un modelo. Kokoro es rápido y habla varios idiomas.",
+    "setup.voiceOpen.a": "Abrir los ajustes de Narración",
+    "setup.link.t": "Pasa este panel a Vinculado con Nodus", "setup.link.d": "Después el plugin se conecta a Nodus solo.",
+    "setup.update.t": "Actualiza Nodus", "setup.update.d": "En Nodus: Ajustes → Actualizaciones, o descarga la última versión.", "setup.update.a": "Descargar la última versión de Nodus",
+    "setup.back.t": "Vuelve aquí y reinténtalo", "setup.back.d": "Las voces aparecen aquí en cuanto Nodus tenga una lista.",
+    "setup.done": "Las voces de Nodus están listas.",
+    "voice.readPaper": "Leer este documento en voz alta con Nodus", "voice.stopPaper": "Detener la lectura", "voice.readFromHere": "Leer desde este párrafo",
+    "voice.preparingPaper": "Preparando el texto del documento…", "voice.noPaperText": "No se encontró texto principal que leer en este PDF.",
+    "voice.failed": "No se pudo leer en voz alta: {error}", "voice.female": "voz femenina", "voice.male": "voz masculina",
     "cites.toggle": "Mostrar u ocultar las referencias en las respuestas", "cites.shown": "Referencias visibles", "cites.hidden": "Referencias ocultas (las respuestas las siguen llevando)",
     "source.currentShort": "Documento actual", "source.selectionShort": "Ítems seleccionados", "source.collectionShort": "Colección", "source.libraryShort": "Biblioteca indexada",
     "source.currentDesc": "El documento abierto en el lector o seleccionado en la biblioteca.",
@@ -518,6 +606,9 @@ function retryConnectionNow() {
   connect().catch(() => {}).then(scheduleConnectionCheck);
 }
 function renderConn() {
+  // A lost or changed link invalidates the voice list; listen buttons explain why.
+  if (!state.connected) state.voiceCatalog = null;
+  if (typeof updateListenButtons === "function") updateListenButtons();
   const chip = $("#nd-conn");
   // The "Link mode" pill already conveys the mode, so we don't repeat "Connected".
   // The badge only appears as a red warning when linked but the server is unreachable.
@@ -1798,6 +1889,7 @@ function attachMessageActions(wrap, role, index, rawText) {
   const copy = el("button", "nd-msg-act"); copy.innerHTML = ico("copy", 14); copy.title = t("msg.copy");
   copy.addEventListener("click", () => { if (copyToClipboard(rawText)) { copy.innerHTML = ico("check", 14); setTimeout(() => { copy.innerHTML = ico("copy", 14); }, 1200); } });
   row.appendChild(copy);
+  if (role !== "user") row.appendChild(makeListenButton((state.conv ? state.conv.id : "chat") + ":" + index, () => rawText, "markdown"));
   if (role === "user") {
     const edit = el("button", "nd-msg-act"); edit.innerHTML = ico("pencil", 14); edit.title = t("msg.edit");
     edit.addEventListener("click", () => editUserMessage(index));
@@ -2813,6 +2905,7 @@ function friendlyErr(m) {
 
 // ─────────────────────────────────────────── mode + i18n + wiring
 function renderMode() {
+  updateListenButtons();
   $("#nd-mode-pill").textContent = state.mode === "standalone" ? t("mode.standalone") : t("mode.linkTag");
   $$("#nd-mode-seg .nd-seg-btn").forEach((b) => b.classList.toggle("nd-seg-btn--active", b.getAttribute("data-mode") === state.mode));
   $("#nd-mode-hint").textContent = state.mode === "standalone" ? t("mode.hint.standalone") : t("mode.hint.connected");
@@ -2843,9 +2936,708 @@ function applyIcons() {
   set("#nd-highlight-btn", "highlighter"); set("#nd-agent-btn", "bot"); set("#nd-prompt-btn", "sparkles");
   set("#nd-send", "send", 15); set("#nd-stop", "square", 22); // a 14px glyph read as a dot set("#nd-close", "x");
   set("#nd-history-close", "x"); set(".nd-think-ico", "idea", 15); renderReasoningSelect();
+  set("#nd-model-btn .nd-dd-chev", "chevron", 14);
+  $$(".nd-set-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.
+// ─────────────────────────────────────────── read aloud (Nodus voices)
+// Answers (and, from the reader, papers) are spoken by the narration models already
+// installed in Nodus. Standalone mode has no voices: the button explains why.
+state.voiceCatalog = null;
+var voiceCatalogPromise = null;
+function voiceStream(request, { signal, onEvent }) {
+  return (async () => {
+    const res = await api("/api/z/tts/stream", { method: "POST", body: JSON.stringify(request), signal });
+    if (!res.ok || !res.body) {
+      let detail = "HTTP " + res.status;
+      try { const j = await res.json(); if (j && j.error) detail = j.error; } catch (e) {}
+      throw new Error(detail);
+    }
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      const split = NVoice.ndjsonSplit(buf + dec.decode(value, { stream: true }));
+      buf = split.rest;
+      for (const ev of split.events) onEvent(ev);
+    }
+  })();
+}
+// var, not const: renderConn/renderMode may repaint buttons before this line runs.
+var voicePlayer = NVoice ? NVoice.createPlayer({ stream: voiceStream }) : null;
+// Why the voices cannot be used right now ("" when they can).
+function voiceBlocker() {
+  if (state.mode !== "connected") return "voice.needsNodus";
+  if (!state.connected) return "voice.offline";
+  const caps = state.serverInfo && state.serverInfo.capabilities;
+  if (!caps || !caps.tts) return "voice.updateNodus";
+  const cat = state.voiceCatalog;
+  if (cat && !cat.available) return cat.reason === "platform" ? "voice.platform" : "voice.noModel";
+  return "";
+}
+async function loadVoiceCatalog(force) {
+  if (voiceBlocker() && voiceBlocker() !== "voice.noModel" && voiceBlocker() !== "voice.platform") return null;
+  if (state.voiceCatalog && !force) return state.voiceCatalog;
+  if (!voiceCatalogPromise) {
+    voiceCatalogPromise = apiJson("/api/z/tts/status")
+      .then((cat) => { state.voiceCatalog = cat; return cat; })
+      .catch(() => null)
+      .finally(() => { voiceCatalogPromise = null; });
+  }
+  return voiceCatalogPromise;
+}
+// The model/voice/language actually used: saved choices when still valid, else Nodus's.
+function effectiveVoice() {
+  const cat = state.voiceCatalog; const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : { rate: 1, language: "auto" };
+  if (!cat || !cat.available) return { modelId: "", voiceId: "", language: prefs.language || "auto", rate: prefs.rate || 1 };
+  const model = cat.models.find((m) => m.id === prefs.modelId) || cat.models.find((m) => m.id === cat.defaults.modelId) || cat.models[0];
+  const usable = cat.voices.filter((v) => v.engines.includes(model.engine));
+  const voice = usable.find((v) => v.id === prefs.voiceId) || usable.find((v) => v.id === cat.defaults.voices[model.engine]) || usable[0];
+  const language = prefs.language && (prefs.language === "auto" || cat.languages.some((l) => l.code === prefs.language)) ? prefs.language : "auto";
+  return { modelId: model.id, voiceId: voice ? voice.id : "", language, rate: prefs.rate || 1, engine: model.engine };
+}
+function voiceRequest(text, kind) {
+  const v = effectiveVoice();
+  return { text: String(text || ""), kind: kind || "markdown", modelId: v.modelId, voiceId: v.voiceId, language: v.language };
+}
+// Start (or stop) reading something. key identifies the source (an answer, the sample).
+async function toggleListen(key, text, kind) {
+  if (!voicePlayer) return;
+  if (voicePlayer.isActive(key)) { voicePlayer.stop(); return; }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
+  voicePlayer.playItems(key, [{ request: voiceRequest(text, kind) }], {
+    rate: effectiveVoice().rate, prefetch: 0,
+    onEnd: (reason, error) => { if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") })); },
+  });
+}
+function ringSvg(phase, fraction) {
+  if (phase === "starting") return '<svg class="nd-ring nd-ring--spin" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.2"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 43" stroke-linecap="round"/></svg>';
+  const c = 2 * Math.PI * 9; const f = Math.max(0.02, Math.min(1, Number(fraction) || 0));
+  return '<svg class="nd-ring" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2.4"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="3.1" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(2) + '" stroke-linecap="round" transform="rotate(-90 11 11)"/></svg>';
+}
+// Icon + ring for one listen button: spinning while it starts, generation progress while
+// the audio is prepared, playback progress while it plays (as Nodus's own Listen button).
+function paintListenButton(btn) {
+  const key = btn.dataset.listenKey;
+  const st = voicePlayer ? voicePlayer.state : { key: null };
+  const active = st.key === key && st.phase !== "idle";
+  const blocker = voiceBlocker();
+  btn.classList.toggle("nd-msg-act--off", !!blocker);
+  btn.classList.toggle("nd-listen--on", active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+  let ring = "";
+  if (active) {
+    if (st.phase === "starting") ring = ringSvg("starting");
+    else if (st.phase === "playing") ring = ringSvg("progress", st.played);
+    else ring = ringSvg("progress", st.total ? st.generated / st.total : 0.05);
+  }
+  const text = btn.dataset.labelKey ? '<span class="nd-listen-text">' + t(btn.dataset.labelKey) + "</span>" : "";
+  btn.innerHTML = '<span class="nd-listen-ico">' + ico(active && st.phase === "playing" ? "waveform" : "volume", 14) + ring + "</span>" + text;
+  const label = blocker ? t(blocker) : active ? (st.phase === "playing" ? t("voice.stop") : t("voice.preparing") + " · " + t("voice.stop")) : t("voice.listen");
+  btn.title = label; btn.setAttribute("aria-label", label);
+}
+function updateListenButtons() { $$("[data-listen-key]").forEach(paintListenButton); }
+function makeListenButton(key, getText, kind, extraClass) {
+  const btn = el("button", "nd-msg-act nd-listen" + (extraClass ? " " + extraClass : "")); btn.type = "button";
+  btn.dataset.listenKey = key;
+  btn.addEventListener("click", () => { toggleListen(key, getText(), kind).catch((e) => { try { Zotero.logError(e); } catch (x) {} }); });
+  paintListenButton(btn);
+  return btn;
+}
+if (voicePlayer) voicePlayer.onChange(() => updateListenButtons());
+
+
+// ── Reading the open PDF aloud (reader toolbar button + margin speakers) ──
+// The plan (body paragraphs and sentences) is built once per reader from the
+// structured chars; playback goes sentence by sentence through the same player,
+// with three sentences generated ahead.
+var paperSession = null;
+// Repaint the sentence being read (a colour change in Settings applies at once).
+function refreshPaperHighlight() {
+  const s = paperSession;
+  if (s && s.current >= 0) { try { NPR.highlight(s.doc, s.pages, s.plan, s.current, paperColors(s)); } catch (e) {} }
+}
+// Follows the reader theme (read each time, so a theme change applies at the next
+// sentence) unless Settings sets a custom colour.
+function paperColors(session) {
+  const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : {};
+  return NPR.readingColors(NPR.readerScheme(session && session.rp && session.rp.pv), prefs.highlight || "");
+}
+function stopPaperReading() {
+  const s = paperSession; paperSession = null;
+  if (!s) return;
+  clearInterval(s.timer);
+  if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
+  try { NPR.clearAll(s.doc); } catch (e) {}
+  try { NPR.setToolbarState(s.reader, false, t("voice.readPaper")); } catch (e) {}
+  refreshReaderPanel();
+}
+async function paperPlan(reader) {
+  if (paperSession && paperSession.reader === reader && paperSession.plan) return paperSession;
+  const rp = NH.getReaderPdf(reader);
+  if (!rp) return null;
+  NPR.setToolbarState(reader, true, t("voice.preparingPaper"));
+  const pages = await NH.collectPageData(rp);
+  const plan = NPR.buildReadingPlan(Object.keys(pages).map((k) => Object.assign({ pageIndex: Number(k) }, { chars: pages[k].chars, viewBox: pages[k].viewBox, pageIndex: pages[k].pageIndex != null ? pages[k].pageIndex : Number(k) })));
+  return { reader, rp, pages, plan, doc: NPR.readerDoc(reader), key: "paper:" + (reader.itemID || "") + ":" + Date.now(), current: -1, token: 0 };
+}
+// Start reading (from the visible page, or from paragraph `fromParagraph`), or stop.
+async function togglePaperReading(fromParagraph, fromSentence) {
+  const reader = activeReader();
+  if (paperSession && fromParagraph == null && fromSentence == null && (!reader || paperSession.reader === reader)) { stopPaperReading(); return; }
+  if (!reader || !NH || !NPR) { showToast(t("hl.noReader")); return; }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (blocker) { showVoiceSetup(blocker); return; }
+  if (paperSession && paperSession.reader !== reader) stopPaperReading();
+  let session;
+  paperPreparing = !(paperSession && paperSession.reader === reader && paperSession.plan); refreshReaderPanel();
+  try { session = await paperPlan(reader); } catch (e) { try { Zotero.logError(e); } catch (x) {} session = null; }
+  paperPreparing = false; refreshReaderPanel();
+  if (!session || !session.plan.sentences.length) { NPR.setToolbarState(reader, false, t("voice.readPaper")); NPR.readerNotice(reader, t("voice.noPaperText")); return; }
+  paperSession = session;
+  const plan = session.plan;
+  const startParagraph = fromParagraph != null ? fromParagraph : NPR.firstParagraphFrom(plan, NV && NV.currentPageIndex ? NV.currentPageIndex(reader) : 0);
+  const para = plan.paragraphs.find((p) => p.index === startParagraph) || plan.paragraphs[0];
+  const first = fromSentence != null ? Math.max(0, Math.min(plan.sentences.length - 1, fromSentence)) : para.firstSentence;
+  const token = ++session.token;
+  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
+  NPR.setToolbarState(reader, true, t("voice.stopPaper"));
+  const redraw = () => {
+    if (paperSession !== session) return;
+    try {
+      const cur = plan.sentences[session.current];
+      NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
+      if (cur && !session.doc.querySelector(".nodus-read-sent")) NPR.highlight(session.doc, session.pages, plan, session.current, paperColors(session));
+    } catch (e) {}
+  };
+  clearInterval(session.timer);
+  // pdf.js rebuilds page contents on zoom/scroll: re-add our layer when it disappears,
+  // and stop if the reader tab was closed.
+  session.timer = setInterval(() => {
+    let closed = false; try { closed = !reader._iframeWindow || reader._iframeWindow.closed; } catch (e) { closed = true; }
+    if (closed) { stopPaperReading(); return; }
+    redraw();
+  }, 700);
+  redraw();
+  voicePlayer.playItems(session.key, items, {
+    rate: readerRate(), prefetch: 3,
+    onItemStart: (i, item) => {
+      if (paperSession !== session || session.token !== token) return;
+      session.current = item.sentence;
+      NPR.highlight(session.doc, session.pages, plan, item.sentence, paperColors(session));
+      redraw();
+      // Keep the sentence on screen (only scrolls when it is out of view).
+      const span = plan.sentences[item.sentence].spans[0];
+      const page = span && session.pages[span.pageIndex];
+      if (page && session.rp.pv && typeof session.rp.pv.navigateToPosition === "function") {
+        try {
+          const Cu = Components.utils, g = Cu.getGlobalForObject(session.rp.pv);
+          const rects = NH.rangeRects(page.chars, span.start, span.end);
+          if (rects.length) session.rp.pv.navigateToPosition(Cu.cloneInto({ pageIndex: span.pageIndex, rects }, g), Cu.cloneInto({ ifNeeded: true, block: "center" }, g));
+        } catch (e) {}
+      }
+    },
+    onEnd: (reason, error) => {
+      if (paperSession !== session || session.token !== token) return; // replaced by a jump
+      if (reason === "error") NPR.readerNotice(reader, tf("voice.failed", { error: friendlyErr(error || "") }));
+      stopPaperReading();
+    },
+  });
+}
+
+
+// ── Voice setup guide: numbered steps from "no Nodus" to "voices ready" ──
+const NODUS_DOWNLOAD_URL = "https://github.com/jorgepb96/nodus/releases/latest";
+function openExternal(url) { try { Zotero.launchURL(url); } catch (e) {} }
+// The sidebar may be closed when a reader button needs to show the guide.
+function revealSidebar() {
+  try {
+    const doc = Zotero.getMainWindow().document;
+    const side = doc.getElementById("nodus-sidebar"), split = doc.getElementById("nodus-splitter");
+    if (side && side.hidden) {
+      side.hidden = false; side.removeAttribute("collapsed");
+      if (split) split.hidden = false;
+      if (!parseInt(side.style.width || "0", 10)) side.style.width = "400px";
+    }
+  } catch (e) {}
+}
+function voiceSetupSteps(blocker) {
+  const step = (key, actions) => ({ title: t("setup." + key + ".t"), text: t("setup." + key + ".d"), actions: actions || [] });
+  const download = { label: t("setup.install.a"), external: true, run: () => openExternal(NODUS_DOWNLOAD_URL) };
+  const openNodus = { label: t("setup.open.a"), external: true, run: () => openExternal("nodus://open") };
+  const narration = { label: t("setup.voiceOpen.a"), run: async () => { try { await api("/api/z/open", { method: "POST", body: JSON.stringify({ kind: "narration-settings", id: "" }) }); } catch (e) { openExternal("nodus://open"); } } };
+  if (blocker === "voice.needsNodus") return [step("install", [download]), step("enable", [openNodus]), step("voice"), step("link", [{ label: t("setup.useLink"), primary: true, run: async () => { closeVoiceSetup(); await setMode("connected"); } }])];
+  if (blocker === "voice.offline") return [step("open", [openNodus, download]), step("enable"), step("voice")];
+  if (blocker === "voice.updateNodus") return [step("update", [{ label: t("setup.update.a"), external: true, run: () => openExternal(NODUS_DOWNLOAD_URL) }]), step("voice")];
+  if (blocker === "voice.noModel") return [Object.assign(step("voice"), { actions: [narration] }), step("back")];
+  return [];
+}
+function closeVoiceSetup() { const m = $("#nd-voice-setup"); if (m) m.remove(); }
+function showVoiceSetup(blocker) {
+  closeVoiceSetup();
+  revealSidebar();
+  const key = String(blocker || "").replace(/^voice\./, "");
+  const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-voice-setup";
+  modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-setup-title");
+  const box = el("div", "nd-modal-box nd-setup-box");
+  const head = el("div", "nd-setup-head");
+  const badge = el("span", "nd-setup-badge"); badge.innerHTML = ico("volume", 18); head.appendChild(badge);
+  const heading = el("div", "nd-setup-heading");
+  const title = el("div", "nd-modal-title", t("setup.title")); title.id = "nd-setup-title"; heading.appendChild(title);
+  heading.appendChild(el("div", "nd-setup-intro", t("setup.intro." + key)));
+  head.appendChild(heading);
+  const x = el("button", "nd-iconbtn nd-setup-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("setup.close"); x.setAttribute("aria-label", t("setup.close")); x.onclick = closeVoiceSetup;
+  head.appendChild(x);
+  box.appendChild(head);
+  const steps = voiceSetupSteps(blocker);
+  if (steps.length) {
+    const ol = el("ol", "nd-steps");
+    steps.forEach((s, i) => {
+      const li = el("li", "nd-step");
+      li.appendChild(el("span", "nd-step-n", String(i + 1)));
+      const body = el("div", "nd-step-body");
+      body.appendChild(el("div", "nd-step-title", s.title));
+      body.appendChild(el("div", "nd-step-text", s.text));
+      if (s.actions.length) {
+        const acts = el("div", "nd-step-actions");
+        for (const a of s.actions) {
+          const b = el("button", a.primary ? "nd-btn-primary nd-step-btn" : "nd-btn-ghost nd-step-btn"); b.type = "button";
+          b.textContent = a.label + (a.external ? " ↗" : "");
+          b.onclick = () => { Promise.resolve(a.run()).catch(() => {}); };
+          acts.appendChild(b);
+        }
+        body.appendChild(acts);
+      }
+      li.appendChild(body); ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  const foot = el("div", "nd-modal-actions");
+  const close = el("button", "nd-btn-ghost", t("setup.close")); close.type = "button"; close.onclick = closeVoiceSetup; foot.appendChild(close);
+  if (blocker === "voice.offline" || blocker === "voice.updateNodus" || blocker === "voice.noModel") {
+    const retry = el("button", "nd-btn-primary", t("setup.retry")); retry.type = "button";
+    retry.onclick = async () => {
+      retry.disabled = true;
+      try {
+        if (blocker === "voice.noModel") await loadVoiceCatalog(true);
+        else { state.connAttempts = 0; await connect({ quiet: true, force: true }); await loadVoiceCatalog(true); }
+      } catch (e) {}
+      retry.disabled = false;
+      const now = voiceBlocker();
+      updateListenButtons();
+      if (!now) { closeVoiceSetup(); showToast(t("setup.done")); renderVoiceSettings(false).catch(() => {}); }
+      else if (now !== blocker) showVoiceSetup(now);
+    };
+    foot.appendChild(retry);
+  }
+  box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeVoiceSetup(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeVoiceSetup(); } });
+  $("#nodus-app").appendChild(modal);
+  try { (box.querySelector(".nd-step-btn") || close).focus(); } catch (e) {}
+}
+
+// ── Listen balloon in the reader toolbar ──
+// The lilac button next to the Nodus mark opens a balloon inside the reader:
+// play/pause (from the visible page), stop, model and voice pickers with search,
+// and a 0.50–4.00× speed slider. The balloon is plain DOM in the reader
+// document, styled by a <style> injected there once.
+var paperPreparing = false;
+var readerSpeed = null; // this session's speed; starts at the Settings default
+function readerRate() { if (readerSpeed == null) readerSpeed = (NS.getVoicePrefs ? NS.getVoicePrefs().rate : 1.25) || 1.25; return readerSpeed; }
+const READER_PANEL_CSS = `
+.nd-rp{--a:#7c3aed;--a-soft:rgba(124,58,237,.12);--a-line:rgba(124,58,237,.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
+  position:fixed;z-index:10000;width:304px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;border-radius:12px;background:var(--bg);color:var(--fg);
+  border:1px solid var(--border);box-shadow:0 10px 32px rgba(0,0,0,.22);font:13px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:10px}
+@media (prefers-color-scheme: dark){.nd-rp{--bg:#1c1c22;--fg:#e7e6ee;--muted:#9aa0ac;--card:#26262e;--border:rgba(255,255,255,.14)}}
+.nd-rp *{box-sizing:border-box}
+.nd-rp button{font:inherit;color:inherit}
+.nd-rp-head{display:flex;align-items:center;gap:8px}
+.nd-rp-logo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--a-soft);color:var(--a)}
+.nd-rp-title{flex:1;font-weight:700;font-size:13px}
+.nd-rp-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:var(--muted)}
+.nd-rp-x:hover{background:var(--a-soft);color:var(--a)}
+.nd-rp-transport{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 2px}
+.nd-rp-tb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:9px;background:transparent;cursor:pointer;color:var(--fg)}
+.nd-rp-tb:hover{background:var(--a-soft);color:var(--a)}
+.nd-rp-tb:disabled{opacity:.35;cursor:default;background:transparent;color:var(--fg)}
+.nd-rp-transport .nd-rp-play{width:46px;height:46px;margin:0 4px}
+.nd-rp-player{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
+.nd-rp-mark:hover{color:var(--a)!important;border-color:var(--a-line)!important}
+.nd-rp-opt{display:flex;align-items:center;gap:7px;width:100%;padding:6px 2px;border:0;border-top:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--fg);text-align:left}
+.nd-rp-opt-ico{display:inline-flex;color:var(--a)}
+.nd-rp-opt-label{flex:1}
+.nd-rp-opt-chev{display:inline-flex;color:var(--muted);transition:transform .15s}
+.nd-rp-opt[aria-expanded="true"] .nd-rp-opt-chev{transform:rotate(180deg)}
+.nd-rp-options{display:flex;flex-direction:column;gap:10px}
+.nd-rp-options[hidden]{display:none}
+.nd-rp-play{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--a);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(124,58,237,.35)}
+.nd-rp-play:hover{filter:brightness(1.08)}
+.nd-rp-play:disabled{opacity:.6;cursor:wait}
+.nd-rp-stop{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:var(--bg);cursor:pointer;color:var(--muted)}
+.nd-rp-stop:hover{color:#dc2626;border-color:rgba(239,68,68,.4)}
+.nd-rp-stop:disabled{opacity:.4;cursor:default}
+.nd-rp-status{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.nd-rp-status-main{font-size:12px;line-height:1.35}
+.nd-rp-bar{height:4px;border-radius:999px;background:var(--a-soft);overflow:hidden}
+.nd-rp-bar>span{display:block;height:100%;width:0;background:var(--a);border-radius:999px;transition:width .3s}
+.nd-rp-field{display:flex;flex-direction:column;gap:5px}
+.nd-rp-label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:600}
+.nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
+.nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
+.nd-rp-range{width:100%;accent-color:var(--a);margin:2px 0 0}
+.nd-rp-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.nd-rp-hint{font-size:11px;line-height:1.4;color:var(--muted);padding-top:2px;border-top:1px solid var(--border);padding-top:8px}
+.nd-rp .nd-pick{position:relative}
+.nd-rp .nd-pick-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:12px;cursor:pointer;text-align:left}
+.nd-rp .nd-pick-btn:hover,.nd-rp .nd-pick-btn[aria-expanded="true"]{border-color:var(--a-line)}
+.nd-rp .nd-pick-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nd-rp .nd-pick-chev{display:inline-flex;color:var(--muted);transition:transform .15s}
+.nd-rp .nd-pick-btn[aria-expanded="true"] .nd-pick-chev{transform:rotate(180deg)}
+.nd-rp .nd-pick-menu{position:absolute;z-index:5;top:calc(100% + 4px);left:0;right:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.2);overflow:hidden;display:flex;flex-direction:column}
+.nd-rp .nd-pick-menu[hidden]{display:none}
+.nd-rp .nd-menu-search{padding:6px;border-bottom:1px solid var(--border)}
+.nd-rp .nd-menu-search input{width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:12px}
+.nd-rp .nd-menu-search input:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 2px var(--a-soft)}
+.nd-rp .nd-pick-list{max-height:200px;overflow:auto;padding:4px;display:flex;flex-direction:column;gap:1px}
+.nd-rp .nd-pick-item{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:7px;background:transparent;text-align:left;cursor:pointer}
+.nd-rp .nd-pick-item:hover,.nd-rp .nd-pick-item--sel{background:var(--a-soft)}
+.nd-rp .nd-pick-item-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.nd-rp .nd-pick-item-title{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nd-rp .nd-pick-item-sub{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nd-rp .nd-src-item-check{display:inline-flex;width:14px;color:var(--a)}
+.nd-rp .nd-dd-empty{padding:10px;color:var(--muted);font-size:11px;text-align:center}
+`;
+function readerPanelDoc(reader) { try { return reader._iframeWindow.document; } catch (e) { return null; } }
+function closeReaderPanel(reader) {
+  const doc = reader ? readerPanelDoc(reader) : null;
+  const panel = doc && doc.getElementById("nodus-rp");
+  if (panel) panel.remove();
+}
+async function toggleReaderPanel() {
+  const reader = activeReader();
+  if (!reader) { showToast(t("hl.noReader")); return; }
+  const doc = readerPanelDoc(reader); if (!doc) return;
+  if (doc.getElementById("nodus-rp")) { closeReaderPanel(reader); return; }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (blocker) { showVoiceSetup(blocker); return; }
+  if (!doc.getElementById("nodus-rp-style")) {
+    const st = doc.createElement("style"); st.id = "nodus-rp-style"; st.textContent = READER_PANEL_CSS; (doc.head || doc.documentElement).appendChild(st);
+  }
+  const mk = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const panel = mk("div", "nd-rp"); panel.id = "nodus-rp"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", t("rp.title"));
+  const head = mk("div", "nd-rp-head");
+  const logo = mk("span", "nd-rp-logo"); logo.innerHTML = ico("volume", 15); head.appendChild(logo);
+  head.appendChild(mk("div", "nd-rp-title", t("rp.title")));
+  const x = mk("button", "nd-rp-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("rp.close"); x.setAttribute("aria-label", t("rp.close"));
+  x.onclick = () => closeReaderPanel(reader); head.appendChild(x);
+  panel.appendChild(head);
+  // Transport: « paragraph · ‹ sentence · play/pause · › sentence · » paragraph.
+  const transport = mk("div", "nd-rp-transport");
+  const tbtn = (icon, key, id, size) => { const b = mk("button", "nd-rp-tb"); b.type = "button"; if (id) b.id = id; b.innerHTML = ico(icon, size || 16); b.title = t(key); b.setAttribute("aria-label", t(key)); transport.appendChild(b); return b; };
+  const prevPara = tbtn("chevrons-left", "rp.prevPara");
+  const prevSent = tbtn("chevron-left", "rp.prevSent");
+  const play = mk("button", "nd-rp-play"); play.type = "button"; play.id = "nodus-rp-play"; transport.appendChild(play);
+  const nextSent = tbtn("chevron-right", "rp.nextSent");
+  const nextPara = tbtn("chevrons-right", "rp.nextPara");
+  panel.appendChild(transport);
+  // Status, progress and the two actions on the current sentence.
+  const statusRow = mk("div", "nd-rp-player");
+  const status = mk("div", "nd-rp-status");
+  status.appendChild(mk("div", "nd-rp-status-main")).id = "nodus-rp-status";
+  const bar = mk("div", "nd-rp-bar"); const fill = mk("span"); fill.id = "nodus-rp-fill"; bar.appendChild(fill); status.appendChild(bar);
+  statusRow.appendChild(status);
+  const mark = mk("button", "nd-rp-stop nd-rp-mark"); mark.type = "button"; mark.id = "nodus-rp-mark"; mark.innerHTML = ico("highlighter", 15); mark.title = t("rp.mark"); mark.setAttribute("aria-label", t("rp.mark"));
+  const stop = mk("button", "nd-rp-stop"); stop.type = "button"; stop.id = "nodus-rp-stop"; stop.innerHTML = ico("square", 14); stop.title = t("rp.stop"); stop.setAttribute("aria-label", t("rp.stop"));
+  statusRow.appendChild(mark); statusRow.appendChild(stop);
+  panel.appendChild(statusRow);
+  // Options (model, voice, speed), folded like Zotero's options button but in place.
+  const optToggle = mk("button", "nd-rp-opt"); optToggle.type = "button"; optToggle.setAttribute("aria-expanded", "true");
+  optToggle.innerHTML = '<span class="nd-rp-opt-ico">' + ico("sliders", 14) + '</span><span class="nd-rp-opt-label"></span><span class="nd-rp-opt-chev">' + ico("chevron", 13) + "</span>";
+  optToggle.querySelector(".nd-rp-opt-label").textContent = t("rp.options");
+  panel.appendChild(optToggle);
+  const options = mk("div", "nd-rp-options");
+  const field = (labelNode, control) => { const f = mk("div", "nd-rp-field"); f.appendChild(labelNode); f.appendChild(control); options.appendChild(f); return f; };
+  const modelHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.model")), modelHost);
+  const voiceHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.voice")), voiceHost);
+  const speedLabel = mk("div", "nd-rp-label");
+  speedLabel.appendChild(doc.createTextNode(t("rp.speed")));
+  const rateOut = mk("span", "nd-rp-rate"); speedLabel.appendChild(rateOut);
+  const range = mk("input", "nd-rp-range"); range.type = "range"; range.min = "0.5"; range.max = "4"; range.step = "0.05"; range.value = String(readerRate());
+  range.setAttribute("aria-label", t("rp.speed"));
+  const speedBox = mk("div"); speedBox.appendChild(range);
+  const scale = mk("div", "nd-rp-scale"); ["0.50×", "1×", "2×", "3×", "4×"].forEach((s) => scale.appendChild(mk("span", null, s))); speedBox.appendChild(scale);
+  field(speedLabel, speedBox);
+  panel.appendChild(options);
+  let optionsOpen = true;
+  try { optionsOpen = Zotero.Prefs.get("nodus.listenOptionsOpen") !== false; } catch (e) {}
+  const setOptions = (open) => { optionsOpen = open; options.hidden = !open; optToggle.setAttribute("aria-expanded", open ? "true" : "false"); try { Zotero.Prefs.set("nodus.listenOptionsOpen", open); } catch (e) {} };
+  setOptions(optionsOpen);
+  optToggle.onclick = () => setOptions(!optionsOpen);
+  panel.appendChild(mk("div", "nd-rp-hint", t("rp.hint") + " " + t("rp.keys")));
+  const jump = (kind) => { paperJump(kind).catch(() => {}); };
+  prevPara.onclick = () => jump("prevPara"); prevSent.onclick = () => jump("prevSent");
+  nextSent.onclick = () => jump("nextSent"); nextPara.onclick = () => jump("nextPara");
+  mark.onclick = () => markCurrentSentence();
+  const showRate = () => { rateOut.textContent = Number(readerRate()).toFixed(2) + "×"; };
+  range.addEventListener("input", () => { readerSpeed = Math.round(Number(range.value) * 20) / 20; showRate(); if (voicePlayer) voicePlayer.setRate(readerSpeed); });
+  showRate();
+  play.onclick = () => {
+    const active = paperSession && paperSession.reader === reader && voicePlayer.isActive(paperSession.key);
+    if (active && voicePlayer.state.paused) voicePlayer.resume();
+    else if (active) voicePlayer.pause();
+    else togglePaperReading().catch(() => {});
+    refreshReaderPanel();
+  };
+  stop.onclick = () => { stopPaperReading(); refreshReaderPanel(); };
+  // Model and voice: changing either while reading restarts at the current paragraph.
+  const restartHere = () => {
+    if (paperSession && paperSession.reader === reader && voicePlayer.isActive(paperSession.key)) {
+      const cur = paperSession.plan.sentences[paperSession.current];
+      if (cur) togglePaperReading(cur.paragraph).catch(() => {});
+    }
+  };
+  const renderPickers = () => {
+    const cat = state.voiceCatalog; const v = effectiveVoice();
+    if (!cat || !cat.available) return;
+    makePicker(modelHost, {
+      items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
+      value: v.modelId,
+      onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); renderPickers(); renderVoiceSettings(false).catch(() => {}); restartHere(); },
+    });
+    const voices = cat.voices.filter((x) => x.engines.includes(v.engine)).sort((a, b) => a.name.localeCompare(b.name));
+    makePicker(voiceHost, {
+      items: voices.map(voicePickItem),
+      value: v.voiceId,
+      onChange: (voiceId) => { NS.setVoicePrefs({ voiceId }); renderPickers(); renderVoiceSettings(false).catch(() => {}); restartHere(); },
+    });
+  };
+  renderPickers();
+  // Anchor under the toolbar button, right-aligned to it.
+  const anchor = doc.getElementById("nodus-read-btn");
+  const win = doc.defaultView;
+  const r = anchor ? anchor.getBoundingClientRect() : { bottom: 40, right: win.innerWidth - 12 };
+  panel.style.top = Math.round(r.bottom + 6) + "px";
+  panel.style.right = Math.max(8, Math.round(win.innerWidth - r.right - 4)) + "px";
+  doc.body.appendChild(panel);
+  // Outside click / Escape close it (the pickers stop their own clicks).
+  const onDown = (e) => {
+    if (!doc.getElementById("nodus-rp")) { doc.removeEventListener("mousedown", onDown, true); return; }
+    if (!panel.contains(e.target) && !(anchor && anchor.contains(e.target))) { closeReaderPanel(reader); doc.removeEventListener("mousedown", onDown, true); }
+    else if (panel.contains(e.target) && !e.target.closest(".nd-pick")) panel.querySelectorAll(".nd-pick-menu").forEach((m) => { m.hidden = true; });
+  };
+  doc.addEventListener("mousedown", onDown, true);
+  panel.addEventListener("keydown", (e) => {
+    if (e.target.closest(".nd-pick-menu") || e.target.tagName === "INPUT") { if (e.key === "Escape" && !e.target.closest(".nd-pick-menu")) { e.preventDefault(); closeReaderPanel(reader); } return; }
+    if (e.key === "Escape") { e.preventDefault(); closeReaderPanel(reader); }
+    else if (e.key === " ") { e.preventDefault(); play.click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); jump(e.shiftKey ? "prevPara" : "prevSent"); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); jump(e.shiftKey ? "nextPara" : "nextSent"); }
+  });
+  refreshReaderPanel();
+  try { play.focus(); } catch (e) {}
+}
+// Sentence / paragraph navigation. Like Zotero: "previous paragraph" first goes
+// back to the start of the current one, then to the one before.
+async function paperJump(kind) {
+  const s = paperSession;
+  if (!s || !s.plan || s.current < 0) { if (kind === "nextSent" || kind === "nextPara") return togglePaperReading(); return; }
+  const plan = s.plan, cur = plan.sentences[s.current];
+  const para = plan.paragraphs.find((p) => p.index === cur.paragraph);
+  const at = plan.paragraphs.indexOf(para);
+  let target = s.current;
+  if (kind === "prevSent") target = s.current - 1;
+  else if (kind === "nextSent") target = s.current + 1;
+  else if (kind === "nextPara") target = at + 1 < plan.paragraphs.length ? plan.paragraphs[at + 1].firstSentence : plan.sentences.length;
+  else if (kind === "prevPara") target = s.current > para.firstSentence ? para.firstSentence : at > 0 ? plan.paragraphs[at - 1].firstSentence : 0;
+  if (target >= plan.sentences.length) { stopPaperReading(); return; }
+  return togglePaperReading(null, Math.max(0, target));
+}
+// A real Zotero highlight on the sentence being read (Auto-highlight "important" colour).
+function markCurrentSentence() {
+  const s = paperSession;
+  const cur = s && s.plan && s.plan.sentences[s.current];
+  if (!cur || !NH || !NH.annotateSpans) return;
+  const keys = NH.annotateSpans(s.reader, s.pages, cur.spans, cur.text, (state.hlColors && state.hlColors.medium) || "#ffd400");
+  if (keys.length) { NPR.readerNotice(s.reader, t("rp.marked")); }
+}
+// Play/pause icon, status line and progress of the balloon (if open).
+function refreshReaderPanel() {
+  const reader = (paperSession && paperSession.reader) || activeReader();
+  const doc = reader && readerPanelDoc(reader);
+  const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
+  const st = voicePlayer ? voicePlayer.state : {};
+  const active = !!(paperSession && voicePlayer && voicePlayer.isActive(paperSession.key));
+  const paused = active && st.paused;
+  const plan = paperSession && paperSession.plan;
+  const cur = plan && plan.sentences[paperSession.current];
+  const page = cur && cur.spans[0] ? cur.spans[0].pageIndex + 1 : (NV && NV.currentPageIndex ? NV.currentPageIndex(reader) + 1 : 1);
+  play.disabled = paperPreparing;
+  play.innerHTML = active && !paused ? ico("pause", 18) : ico("play", 18);
+  const label = active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play");
+  play.title = label; play.setAttribute("aria-label", label);
+  const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !paperSession;
+  const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !(cur && active);
+  doc.querySelectorAll("#nodus-rp .nd-rp-tb").forEach((b) => { b.disabled = paperPreparing || !(paperSession && paperSession.current >= 0); });
+  const status = doc.getElementById("nodus-rp-status");
+  if (status) {
+    status.textContent = paperPreparing ? t("rp.preparing")
+      : active && st.phase === "starting" ? t("rp.generating")
+      : active && paused ? tf("rp.paused", { page })
+      : active && cur ? tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length })
+      : tf("rp.ready", { page });
+  }
+  const fill = doc.getElementById("nodus-rp-fill");
+  if (fill) fill.style.width = (plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0) + "%";
+}
+if (voicePlayer) voicePlayer.onChange(() => refreshReaderPanel());
+
+// ── Settings: model, language and voice pickers with a lax search box ──
+function makePicker(host, { items, value, onChange, placeholder }) {
+  // Builds in the host's own document: Settings, or the reader's listen balloon.
+  const d = host.ownerDocument || document;
+  const el = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  host.innerHTML = "";
+  host.classList.add("nd-pick");
+  const current = items.find((i) => i.value === value) || items[0];
+  const btn = el("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.appendChild(el("span", "nd-pick-label", current ? current.label : "—"));
+  const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
+  const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
+  const searchBox = el("div", "nd-menu-search"); const search = el("input"); search.type = "search"; search.placeholder = placeholder || t("voice.search"); search.setAttribute("aria-label", search.placeholder);
+  searchBox.appendChild(search); pop.appendChild(searchBox);
+  const list = el("div", "nd-pick-list"); pop.appendChild(list);
+  const renderList = () => {
+    list.innerHTML = "";
+    const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(items, search.value, (i) => i.label + " " + (i.sub || "") + " " + (i.keywords || "")) : items;
+    for (const it of shown) {
+      const row = el("button", "nd-pick-item" + (current && it.value === current.value ? " nd-pick-item--sel" : "")); row.type = "button"; row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", current && it.value === current.value ? "true" : "false");
+      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", it.label)); if (it.sub) txt.appendChild(el("span", "nd-pick-item-sub", it.sub));
+      row.appendChild(txt);
+      const check = el("span", "nd-src-item-check"); if (current && it.value === current.value) check.innerHTML = ico("check", 14); row.appendChild(check);
+      row.addEventListener("click", () => { close(); onChange(it.value); });
+      list.appendChild(row);
+    }
+    if (!shown.length) list.appendChild(el("div", "nd-dd-empty", t("voice.noMatch")));
+  };
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) { close(); return; }
+    Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    search.value = ""; renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.focus();
+  });
+  search.addEventListener("input", renderList);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); }
+    else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector(".nd-pick-item"); if (first) first.click(); }
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  host.appendChild(btn); host.appendChild(pop);
+}
+document.addEventListener("click", () => { $$(".nd-pick-menu").forEach((m) => { if (!m.hidden) { m.hidden = true; const b = m.parentNode && m.parentNode.querySelector(".nd-pick-btn"); if (b) b.setAttribute("aria-expanded", "false"); } }); });
+
+const GENDER_WORDS = { female: "female woman mujer femenina femenino voz femenina", male: "male man hombre masculina masculino voz masculina" };
+function voicePickItem(x) {
+  return {
+    value: x.id, label: x.name,
+    sub: [languageName(x.language), x.locale, x.gender === "female" || x.gender === "male" ? t("voice." + x.gender) : "", x.description].filter(Boolean).join(" · "),
+    keywords: [x.origin, x.language, GENDER_WORDS[x.gender] || ""].join(" "),
+  };
+}
+function languageName(code) {
+  const cat = state.voiceCatalog; const found = cat && cat.languages.find((l) => l.code === code);
+  return found ? found.label : code;
+}
+async function renderVoiceSettings(reload) {
+  const status = $("#nd-voice-status"), controls = $("#nd-voice-controls");
+  if (!status || !controls) return;
+  let blocker = voiceBlocker();
+  if (!blocker || blocker === "voice.noModel" || blocker === "voice.platform") {
+    if (!state.voiceCatalog || reload) { status.textContent = t("voice.loading"); await loadVoiceCatalog(true); }
+    blocker = voiceBlocker();
+  }
+  controls.hidden = !!blocker;
+  status.textContent = blocker ? t(blocker) : t("voice.ready");
+  status.className = blocker ? "nd-set-hint nd-set-hint--warn" : "nd-set-hint";
+  if (blocker && blocker !== "voice.platform") {
+    const how = el("button", "nd-btn-ghost nd-voice-how", t("setup.howTo")); how.type = "button";
+    how.onclick = () => showVoiceSetup(voiceBlocker() || blocker);
+    status.appendChild(document.createTextNode(" ")); status.appendChild(how);
+  }
+  refreshVoiceCacheLine();
+  if (blocker) { updateListenButtons(); return; }
+  const cat = state.voiceCatalog; const v = effectiveVoice(); const prefs = NS.getVoicePrefs();
+  makePicker($("#nd-voice-model"), {
+    items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
+    value: v.modelId,
+    onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); renderVoiceSettings(false); },
+  });
+  makePicker($("#nd-voice-lang"), {
+    items: [{ value: "auto", label: t("voice.auto") }].concat(cat.languages.map((l) => ({ value: l.code, label: l.label, keywords: l.code }))),
+    value: v.language,
+    onChange: (language) => { NS.setVoicePrefs({ language }); renderVoiceSettings(false); },
+  });
+  const engine = v.engine;
+  const voices = cat.voices.filter((x) => x.engines.includes(engine));
+  // Voices in the chosen language first; every usable voice stays reachable.
+  const lang = v.language !== "auto" ? v.language : null;
+  voices.sort((a, b) => (lang ? (a.language === lang ? 0 : 1) - (b.language === lang ? 0 : 1) : 0) || a.name.localeCompare(b.name));
+  makePicker($("#nd-voice-voice"), {
+    items: voices.map(voicePickItem),
+    value: v.voiceId,
+    onChange: (voiceId) => { NS.setVoicePrefs({ voiceId }); renderVoiceSettings(false); },
+  });
+  const rate = $("#nd-voice-rate"); if (rate) { rate.value = String(prefs.rate || 1.25); const out = $("#nd-voice-rate-out"); if (out) out.textContent = Number(prefs.rate || 1.25).toFixed(2) + "×"; }
+  const hlMode = $("#nd-voice-hl-mode"), hlColor = $("#nd-voice-hl-color");
+  if (hlMode && hlColor) { hlMode.value = prefs.highlight ? "custom" : "auto"; hlColor.hidden = !prefs.highlight; if (prefs.highlight) hlColor.value = prefs.highlight; }
+  updateListenButtons();
+}
+async function refreshVoiceCacheLine() {
+  const line = $("#nd-voice-cache"); if (!line || !NVoice) return;
+  try { const st = await NVoice.cacheStats(); line.textContent = tf("voice.cache", { size: formatBytes(st.bytes) }); } catch (e) { line.textContent = ""; }
+}
+function wireVoice() {
+  const rate = $("#nd-voice-rate");
+  if (rate) {
+    const out = $("#nd-voice-rate-out");
+    rate.addEventListener("input", () => { if (out) out.textContent = Number(rate.value).toFixed(2) + "×"; });
+    // The default for the next listening; the reader balloon keeps its own speed while it reads.
+    rate.addEventListener("change", () => { const r = Math.round((Number(rate.value) || 1.25) * 20) / 20; NS.setVoicePrefs({ rate: r }); readerSpeed = null; });
+  }
+  // Reading highlight: automatic (reader theme) or a custom colour.
+  const hlMode = $("#nd-voice-hl-mode"), hlColor = $("#nd-voice-hl-color");
+  if (hlMode && hlColor) {
+    hlMode.addEventListener("change", () => {
+      const custom = hlMode.value === "custom";
+      hlColor.hidden = !custom;
+      NS.setVoicePrefs({ highlight: custom ? hlColor.value : "" });
+      refreshPaperHighlight();
+    });
+    hlColor.addEventListener("input", () => { if (hlMode.value === "custom") { NS.setVoicePrefs({ highlight: hlColor.value }); refreshPaperHighlight(); } });
+  }
+  const test = $("#nd-voice-test");
+  if (test) {
+    test.dataset.listenKey = "voice-sample";
+    test.dataset.labelKey = "voice.test";
+    test.addEventListener("click", () => {
+      const v = effectiveVoice();
+      const sample = v.language && v.language !== "auto" && v.language !== state.lang ? (v.language === "es" ? I18N.es["voice.sample"] : I18N.en["voice.sample"]) : t("voice.sample");
+      toggleListen("voice-sample", sample, "plain").catch(() => {});
+    });
+  }
+  const purge = $("#nd-voice-purge");
+  if (purge) purge.addEventListener("click", async () => { if (voicePlayer) voicePlayer.stop(); await NVoice.cachePurge(); showToast(t("voice.purged")); refreshVoiceCacheLine(); });
+  // Expired temporary audio goes away on its own.
+  if (NVoice) NVoice.cachePrune().catch(() => {});
+}
+
 // ─────────────────────────────────────────── source scope popover
 // A styled popover over the hidden <select id="nd-source-scope">, which stays
 // the single source of truth (its "change" handler does the real work).
@@ -3010,6 +3802,7 @@ function applyI18n() {
   renderEmbeddingActiveModel();
   renderSourcePicker();
   applyCitationVisibility();
+  updateListenButtons();
 }
 // Build the reasoning-effort dropdown (in the Thinking modal) and mirror the
 // current level onto the chat-bar button.
@@ -3237,6 +4030,7 @@ function switchTab(name) {
     p.hidden = !selected;
   });
   if (name === "providers") renderProviders();
+  if (name === "settings") renderVoiceSettings(true).catch(() => {});
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
   if (name === "settings") retryConnectionNow();
@@ -3257,6 +4051,7 @@ function wire() {
   wireComposerResizer();
   wireSourcePicker();
   wireCitationToggle();
+  wireVoice();
   wireScrollAnchor();
   window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';
@@ -3382,6 +4177,7 @@ function wire() {
     scheduleConnectionCheck();
   });
   window.addEventListener("message", (e) => {
+    if (e.source === window.parent && e.data && e.data.type === "nodus-read-paper") { toggleReaderPanel().catch((x) => { try { Zotero.logError(x); } catch (y) {} }); return; }
     if (e.source !== window.parent || !e.data || e.data.type !== "nodus-selection") return;
     if (typeof e.data.text !== "string" || e.data.text.length > 20000 || (e.data.action && e.data.action !== "explain")) return;
     state.selection = String(e.data.text || ""); state.selectionDraft = e.data.draft || null;

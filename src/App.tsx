@@ -1323,6 +1323,11 @@ export function App() {
   useEffect(() => {
     if (!window.nodus?.onZoteroPluginOpen) return undefined;
     return window.nodus.onZoteroPluginOpen((target) => {
+      // Nodus for Zotero's voice setup links open Settings on the narration panel.
+      if (target.kind === 'narration-settings') {
+        window.dispatchEvent(new CustomEvent('nodus:open-narration-settings', { detail: target.id === 'models' ? 'models' : '' }));
+        return;
+      }
       if (target.kind !== 'library-reader' || !target.id) return;
       setLibraryTarget({ scope: 'global', readerItemId: target.id, nonce: Date.now() });
       setView('library');

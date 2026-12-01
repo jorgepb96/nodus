@@ -39,6 +39,7 @@ import {
   uploadBrowserAttachment,
 } from '../browser-connector/libraryCapture';
 import { sanitizeBrowserCaptureRequest } from '../browser-connector/sanitize';
+import { handleZoteroTtsStatus, handleZoteroTtsStream } from './ttsRoutes';
 
 const MAX_REQUEST_BYTES = 20 * 1024 * 1024; // full text plus several bounded page images
 /** Chrome Web Store id of the signed Nodus Connector extension. */
@@ -53,6 +54,8 @@ export const ZOTERO_PLUGIN_CAPABILITIES = Object.freeze({
   librarySyncV2: true,
   cleanReader: true,
   browserCapture: true,
+  // Read answers and papers aloud with the narration models installed in Nodus.
+  tts: true,
 });
 
 let httpServer: Server | null = null;
@@ -823,6 +826,16 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse, _port: n
 
     if (urlPath === '/api/z/highlight' && req.method === 'POST') {
       await handleHighlight(req, res);
+      return;
+    }
+
+    if (urlPath === '/api/z/tts/status' && req.method === 'GET') {
+      await handleZoteroTtsStatus(res, sendJson);
+      return;
+    }
+
+    if (urlPath === '/api/z/tts/stream' && req.method === 'POST') {
+      await handleZoteroTtsStream(req, res, await readJsonBody(req), sendJson);
       return;
     }
 

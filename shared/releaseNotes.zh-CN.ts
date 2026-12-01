@@ -1,3 +1,4 @@
+import { RELEASE_5_20_0_HIGHLIGHTS } from './releaseNotes5200';
 import { RELEASE_5_19_1_HIGHLIGHTS } from './releaseNotes5191';
 import { RELEASE_5_19_0_HIGHLIGHTS } from './releaseNotes5190';
 import { RELEASE_5_18_1_HIGHLIGHTS } from './releaseNotes5181';
@@ -739,3 +740,4 @@ export const RELEASE_NOTES_ZH: Record<string, string[]> = {
 RELEASE_NOTES_ZH["5.18.1"] = RELEASE_5_18_1_HIGHLIGHTS.map(row => row["zh-CN"]);
 RELEASE_NOTES_ZH["5.19.0"] = RELEASE_5_19_0_HIGHLIGHTS.map(row => row["zh-CN"]);
 RELEASE_NOTES_ZH["5.19.1"] = RELEASE_5_19_1_HIGHLIGHTS.map(row => row["zh-CN"]);
+RELEASE_NOTES_ZH["5.20.0"] = RELEASE_5_20_0_HIGHLIGHTS.map(row => row["zh-CN"]);

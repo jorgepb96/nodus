@@ -2050,9 +2050,11 @@ test('reader toolbar: the Nodus button uses Zotero\'s toolbar-button box and hov
   assert.match(block, /btn\.className = "toolbar-button";/);
   assert.doesNotMatch(block, /background:transparent/, 'an inline background would cancel the hover square');
   // Readers opened before an update get a fresh button (style + live handler).
-  assert.match(block, /const fresh = makeReaderButton\(doc\);\s*old\.replaceWith\(fresh\);\s*fresh\.after\(makeReadButton\(doc\)\);/);
+  assert.match(block, /group\.append\(makeReaderButton\(doc\), makeReadButton\(doc\)\);/, 'both buttons share one row');
+  assert.match(block, /group\.style\.cssText = "display:flex;flex-direction:row;align-items:center;gap:3px;";/);
+  assert.match(block, /old\.replaceWith\(fresh\);\s*removeWithSection\(oldRead\);/, 'an open reader from an older version is repaired');
   assert.match(block, /Zotero\.Reader\.registerEventListener\("renderToolbar"[\s\S]{0,120}refreshOpenReaderButtons\(\);/);
-  assert.match(boot, /if \(reason === ADDON_DISABLE \|\| reason === ADDON_UNINSTALL\) \{\s*try \{ eachReaderButton\(\(old, doc\) => \{ old\.remove\(\);/, 'disable/uninstall removes the buttons; an update replaces them');
+  assert.match(boot, /if \(reason === ADDON_DISABLE \|\| reason === ADDON_UNINSTALL\) \{\s*try \{ eachReaderButton\(\(old, doc\) => \{ const group = doc\.getElementById\(READER_GROUP_ID\);/, 'disable/uninstall removes the buttons; an update replaces them');
 });
 
 test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never Latest', () => {
@@ -2063,7 +2065,7 @@ test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never
   assert.ok(pluginVersionAllowed('5.19.1', '5.19.1'));
   assert.ok(!pluginVersionAllowed('5.19.1.99', '5.19.1'), 'a plugin-only version needs its committed notes');
   // A Nodus bump that rewrites "5.19.1" inside "5.19.1.1" produces 5.20.0.1: rejected (no notes).
-  assert.ok(!pluginVersionAllowed('5.20.0.1', '5.20.0'));
+  assert.ok(!pluginVersionAllowed('9.9.0.1', '9.9.0'), 'a bumped X.Y.Z.N with no notes (a sed of the old version) is rejected');
   assert.deepEqual(notesProblems('Short'), ['the notes are empty or too short']);
   assert.ok(notesProblems('Fixes the highlighter on every page of the PDF. Co-Authored-By: Claude').length);
   assert.ok(notesProblems('Ahora el resaltado encuentra los pasajes en todas las páginas del PDF.').length, 'English only');
@@ -2340,7 +2342,7 @@ test('paper reader: toolbar button, sidebar session and margin speakers are wire
   const boot = readSource('zotero-plugin/bootstrap.js');
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
-  assert.match(boot, /event\.append\(makeReaderButton\(doc\)\);\s*event\.append\(makeReadButton\(doc\)\);/, 'read button next to the Nodus button');
+  assert.match(boot, /event\.append\(makeReaderGroup\(doc\)\);/, 'read button next to the Nodus button, in one append');
   assert.match(boot, /sendToSidebar\(win, \{ type: "nodus-read-paper" \}\)/);
   assert.match(js, /e\.data\.type === "nodus-read-paper"\) \{ toggleReaderPanel\(\)/, 'the toolbar button opens the listen balloon');
   assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi\)/, 'a margin speaker continues from its paragraph');

@@ -54,6 +54,7 @@ async function startup({ id, version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
   Nodus.rootURI = rootURI;
+  Nodus.version = version || "";
 
   // Expose chrome://nodus/content/ so the sidebar iframe + its assets load with
   // chrome privileges (can import Zotero, read the bridge file, fetch localhost).
@@ -79,7 +80,9 @@ function onMainWindowUnload({ window }) {
   try { removeLibraryButton(window); removeSidebar(window); } catch (e) {}
 }
 
-async function shutdown() {
+// bootstrap reason codes (Firefox AddonManager): disable = 4, uninstall = 6.
+const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
+async function shutdown(data, reason) {
   // Main windows may already be gone. The module still owns their connections,
   // and Zotero awaits this promise before finishing application shutdown.
   if (Nodus.databases) await Nodus.databases.shutdown();
@@ -87,6 +90,11 @@ async function shutdown() {
   if (Nodus.readerToolbarListener) {
     try { Zotero.Reader.unregisterEventListener("renderToolbar", Nodus.readerToolbarListener); } catch (e) {}
     Nodus.readerToolbarListener = null;
+  }
+  // Disabled or removed: take the button out of open readers. On an update the
+  // new version's startup replaces it instead (it cannot re-add one).
+  if (reason === ADDON_DISABLE || reason === ADDON_UNINSTALL) {
+    try { eachReaderButton((old) => old.remove()); } catch (e) {}
   }
   if (Nodus.selectionListener) {
     try { Zotero.Reader.unregisterEventListener("renderTextSelectionPopup", Nodus.selectionListener); } catch (e) {}
@@ -137,7 +145,8 @@ function injectSidebar(window) {
   iframe.setAttribute("id", "nodus-sidebar-frame");
   iframe.setAttribute("flex", "1");
   iframe.setAttribute("disableglobalhistory", "true");
-  iframe.setAttribute("src", "chrome://nodus/content/sidebar.html");
+  // ?v= gives each plugin version its own stylesheet URL (style-loader.js).
+  iframe.setAttribute("src", "chrome://nodus/content/sidebar.html" + (Nodus.version ? "?v=" + encodeURIComponent(Nodus.version) : ""));
   sidebar.appendChild(iframe);
 
   browser.appendChild(splitter);
@@ -217,26 +226,47 @@ function removeLibraryButton(window) {
 
 // ----------------------------------------------------------- reader toolbar
 
+function makeReaderButton(doc) {
+  const btn = doc.createElement("button");
+  btn.id = READER_BTN_ID;
+  btn.title = "Nodus";
+  btn.setAttribute("aria-label", "Nodus");
+  // Zotero's own class: same 28×28 box, hover square and focus ring as the
+  // reader's native buttons (reader.css .toolbar-button).
+  btn.className = "toolbar-button";
+  // No inline background/padding: an inline background would beat :hover.
+  btn.tabIndex = -1;
+  btn.innerHTML = MARK_SVG;
+  btn.addEventListener("click", () => toggleSidebar(Zotero.getMainWindow(), true));
+  return btn;
+}
+
+// Reader tabs that were already open keep the button an earlier version made
+// (renderToolbar only fires when a reader is created). Swap it for a fresh one
+// so it gets the current style and a click handler from this scope.
+function eachReaderButton(fn) {
+  for (const reader of (Zotero.Reader && Zotero.Reader._readers) || []) {
+    try {
+      const doc = reader && reader._iframeWindow && reader._iframeWindow.document;
+      const old = doc && doc.getElementById(READER_BTN_ID);
+      if (old) fn(old, doc);
+    } catch (e) {}
+  }
+}
+function refreshOpenReaderButtons() {
+  eachReaderButton((old, doc) => old.replaceWith(makeReaderButton(doc)));
+}
+
 function registerReaderToolbarButton() {
   Nodus.readerToolbarListener = (event) => {
     try {
       const doc = event.doc;
       if (!doc || doc.getElementById(READER_BTN_ID)) return;
-      const btn = doc.createElement("button");
-      btn.id = READER_BTN_ID;
-      btn.title = "Nodus";
-      btn.setAttribute("aria-label", "Nodus");
-      // Zotero's own class: same 28×28 box, hover square and focus ring as the
-      // reader's native buttons (reader.css .toolbar-button).
-      btn.className = "toolbar-button";
-      // No inline background/padding: an inline background would beat :hover.
-      btn.tabIndex = -1;
-      btn.innerHTML = MARK_SVG;
-      btn.addEventListener("click", () => toggleSidebar(Zotero.getMainWindow(), true));
-      event.append(btn);
+      event.append(makeReaderButton(doc));
     } catch (e) { Zotero.logError(e); }
   };
   Zotero.Reader.registerEventListener("renderToolbar", Nodus.readerToolbarListener, PLUGIN_ID);
+  refreshOpenReaderButtons();
 }
 
 // -------------------------------------------------- reader selection → chat

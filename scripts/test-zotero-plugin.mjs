@@ -2047,9 +2047,13 @@ test('citations: own-document chips show only the page; clicking flashes the pas
 
 test('reader toolbar: the Nodus button uses Zotero\'s toolbar-button box and hover', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
-  const block = boot.slice(boot.indexOf('function registerReaderToolbarButton'), boot.indexOf('// -------------------------------------------------- reader selection'));
+  const block = boot.slice(boot.indexOf('// ----------------------------------------------------------- reader toolbar'), boot.indexOf('// -------------------------------------------------- reader selection'));
   assert.match(block, /btn\.className = "toolbar-button";/);
   assert.doesNotMatch(block, /background:transparent/, 'an inline background would cancel the hover square');
+  // Readers opened before an update get a fresh button (style + live handler).
+  assert.match(block, /old\.replaceWith\(makeReaderButton\(doc\)\)/);
+  assert.match(block, /Zotero\.Reader\.registerEventListener\("renderToolbar"[\s\S]{0,120}refreshOpenReaderButtons\(\);/);
+  assert.match(boot, /if \(reason === ADDON_DISABLE \|\| reason === ADDON_UNINSTALL\) \{\s*try \{ eachReaderButton\(\(old\) => old\.remove\(\)\); \}/, 'disable/uninstall removes the button; an update replaces it');
 });
 
 test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never Latest', () => {
@@ -2103,6 +2107,75 @@ test('plugin-only channel: the Latest Nodus update feed gains the plugin entry, 
   assert.ok(wf.indexOf('Add the plugin to the Latest Nodus update feed') > wf.indexOf('keep Nodus as Latest'), 'the feed is updated after Latest is confirmed');
 });
 
+test('sidebar stylesheet: each plugin version loads its own URL, so an update never keeps the old CSS', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const loader = readSource('zotero-plugin/content/style-loader.js');
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  assert.doesNotMatch(html, /<link[^>]+sidebar\.css/, 'no unversioned stylesheet link that a stale cache could serve');
+  assert.ok(html.indexOf('style-loader.js') < html.indexOf('<body>'), 'the stylesheet is attached before the body renders');
+  assert.match(loader, /"\?v=" \+ encodeURIComponent\(version\)/);
+  assert.match(loader, /addEventListener\("error"[\s\S]{0,80}link\.href = base/, 'falls back to the plain URL if the versioned one fails');
+  assert.match(boot, /Nodus\.version = version \|\| "";/);
+  assert.match(boot, /sidebar\.html" \+ \(Nodus\.version \? "\?v=" \+ encodeURIComponent\(Nodus\.version\) : ""\)/);
+  // Runs in a DOM-less sandbox: the link it creates carries the version.
+  const appended = [];
+  const link = { rel: '', href: '', addEventListener() {} };
+  vm.runInNewContext(loader, {
+    location: { search: '?v=5.19.1.2' }, URLSearchParams,
+    document: { createElement: () => link, head: { appendChild: (n) => appended.push(n) } },
+  });
+  assert.equal(appended.length, 1);
+  assert.equal(link.href, 'chrome://nodus/content/sidebar.css?v=5.19.1.2');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /\.nd-item-head \{ display: flex; align-items: flex-end;/, 'card icons sit at the bottom-right');
+  assert.match(css, /\.nd-item-icons \{[^}]*gap: 6px/, 'card icons are spaced apart');
+});
+
+test('source scope: a styled popover drives the hidden select that holds the value', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /<button id="nd-source-btn"[^>]*aria-haspopup="listbox"/);
+  assert.match(html, /<div id="nd-source-menu" class="nd-src-menu" role="listbox" hidden>/);
+  assert.match(html, /<select id="nd-source-scope" hidden/, 'the select stays as the value holder, out of sight');
+  for (const v of ['current', 'selection', 'collection', 'library']) assert.match(html, new RegExp(`<option value="${v}"`));
+  assert.match(js, /select\.value = value;[\s\S]{0,60}select\.dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/, 'picking reuses the existing change handler');
+  for (const key of ['currentDesc', 'selectionDesc', 'collectionDesc', 'libraryDesc', 'collectionShort']) {
+    assert.equal((js.match(new RegExp(`"source\\.${key}":`, 'g')) || []).length, 2, `${key} in English and Spanish`);
+  }
+  assert.match(js, /e\.key === "Escape"[\s\S]{0,80}closeSourceMenu\(true\)/, 'Escape closes and returns focus');
+  assert.match(css, /\.nd-src-menu \{[^}]*position: absolute/);
+  assert.doesNotMatch(css, /\.nd-evidencebar select \{/, 'no styling left for a visible native select');
+});
+
+test('icons: every icon the sidebar asks for exists in the icon set', () => {
+  const { NodusIcons } = loadModule('icons.js');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const names = new Set();
+  for (const m of js.matchAll(/\bico\("([a-z-]+)"/g)) names.add(m[1]);
+  for (const m of js.matchAll(/\bset\("[^"]+", "([a-z-]+)"/g)) names.add(m[1]);
+  for (const m of js.matchAll(/icon: "([a-z-]+)"/g)) names.add(m[1]);
+  for (const m of js.matchAll(/(?:itemStatusIcon|itemActionButton)\((?:[^,()]*\? )?"([a-z-]+)"(?: : "([a-z-]+)")?/g)) { names.add(m[1]); if (m[2]) names.add(m[2]); }
+  assert.ok(names.size > 20, `found ${names.size} icon names`);
+  const missing = [...names].filter((n) => !NodusIcons.P[n]);
+  assert.deepEqual(missing, [], `icons used but not defined: ${missing.join(', ')}`);
+  for (const n of ['file', 'files', 'folder', 'book']) assert.ok(NodusIcons.svg(n).startsWith('<svg'), `${n} renders`);
+});
+
+test('citations toggle: a purple switch hides the chips visually and remembers the choice', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(html, /<button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true"/);
+  assert.ok(html.indexOf('id="nd-cite-toggle"') < html.indexOf('id="nd-index-btn"'), 'in the source row, before Prepare');
+  assert.match(css, /\.nd-hide-cites \.nd-cite \{ display: none !important; \}/, 'display only');
+  assert.match(css, /\.nd-switch\[aria-checked="true"\] \.nd-switch-track \{ background: var\(--nd-accent\); \}/);
+  assert.match(js, /box\.classList\.toggle\("nd-hide-cites", !show\)/);
+  assert.match(store, /function getShowCitations\(\) \{ return P\("showCitations", true\) !== false; \}/);
+  for (const key of ['cites.toggle', 'cites.shown', 'cites.hidden']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();
@@ -2124,6 +2197,7 @@ test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
     'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
     'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
     'content/markdown.js',
+    'content/style-loader.js',
     'content/util.js',
     'content/highlighter.js',
     'content/icons.js',

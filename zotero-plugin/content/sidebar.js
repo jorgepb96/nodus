@@ -45,6 +45,12 @@ const I18N = {
     "settings.useFulltext": "Send document text", "settings.useCorpus": "Search my Nodus library for related passages",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
+    "cites.toggle": "Show or hide citations in answers", "cites.shown": "Citations shown", "cites.hidden": "Citations hidden (answers still keep them)",
+    "source.currentShort": "Current document", "source.selectionShort": "Selected items", "source.collectionShort": "Collection", "source.libraryShort": "Indexed library",
+    "source.currentDesc": "The document open in the reader or selected in the library.",
+    "source.selectionDesc": "Every item selected in the library, to compare or relate them.",
+    "source.collectionDesc": "The collection open in the library, with its subcollections.",
+    "source.libraryDesc": "Every document already prepared in this Zotero profile.",
     "source.changed": "Source scope changed; selection and conversation context were reset.",
     "source.historyMismatch": "This conversation belongs to another source scope. Sending a message will start a new conversation for the current sources.",
     "source.empty.current": "Open or select a supported Zotero attachment.", "source.empty.selection": "Select one or more items with PDF, EPUB, HTML or text attachments.",
@@ -196,6 +202,12 @@ const I18N = {
     "settings.useFulltext": "Enviar texto del documento", "settings.useCorpus": "Buscar pasajes relacionados en mi biblioteca Nodus",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
+    "cites.toggle": "Mostrar u ocultar las referencias en las respuestas", "cites.shown": "Referencias visibles", "cites.hidden": "Referencias ocultas (las respuestas las siguen llevando)",
+    "source.currentShort": "Documento actual", "source.selectionShort": "Ítems seleccionados", "source.collectionShort": "Colección", "source.libraryShort": "Biblioteca indexada",
+    "source.currentDesc": "El documento abierto en el lector o seleccionado en la biblioteca.",
+    "source.selectionDesc": "Todos los ítems seleccionados en la biblioteca, para compararlos o relacionarlos.",
+    "source.collectionDesc": "La colección abierta en la biblioteca, con sus subcolecciones.",
+    "source.libraryDesc": "Todos los documentos ya preparados en este perfil de Zotero.",
     "source.changed": "Cambió el alcance de fuentes; se reiniciaron la selección y el contexto de conversación.",
     "source.historyMismatch": "Esta conversación pertenece a otro alcance. Al enviar un mensaje se iniciará una conversación nueva para las fuentes actuales.",
     "source.empty.current": "Abre o selecciona un adjunto compatible de Zotero.", "source.empty.selection": "Selecciona uno o más ítems con adjuntos PDF, EPUB, HTML o texto.",
@@ -348,7 +360,7 @@ const state = {
   itemConversations: new Map(), conversationItemKey: null,
   lastReaderContext: null, libraryContext: null,
   agentEnabled: false, selectionDraft: null,
-  items: [], maxTokens: 8192, citeSeconds: 5, reasoning: "default", notifierID: null, pollTimer: null,
+  items: [], maxTokens: 8192, citeSeconds: 5, showCitations: true, reasoning: "default", notifierID: null, pollTimer: null,
   hlColors: { high: "#ff6666", medium: "#ffd400" }, lastHighlightKeys: [],
   indexes: [], evidence: new Map(), retrieval: null, visuals: [], contextStrategy: "auto",
   citationAllow: { pages: new Set(), ideas: new Set(), gaps: new Set(), zotero: new Set() },
@@ -2834,6 +2846,97 @@ function applyIcons() {
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.
+// ─────────────────────────────────────────── source scope popover
+// A styled popover over the hidden <select id="nd-source-scope">, which stays
+// the single source of truth (its "change" handler does the real work).
+const SOURCE_OPTIONS = [
+  { value: "current", icon: "file" },
+  { value: "selection", icon: "files" },
+  { value: "collection", icon: "folder" },
+  { value: "library", icon: "book" },
+];
+function sourceOption(value) { return SOURCE_OPTIONS.find((o) => o.value === value) || SOURCE_OPTIONS[0]; }
+function renderSourcePicker() {
+  const select = $("#nd-source-scope"), label = $("#nd-source-btn-label");
+  if (!select || !label) return;
+  const opt = sourceOption(select.value || state.sourceScope);
+  label.textContent = t("source." + opt.value + "Short");
+  const ic = $("#nd-source-btn .nd-src-btn-ico"); if (ic) ic.innerHTML = ico(opt.icon, 14);
+  const chev = $("#nd-source-btn .nd-src-btn-chev"); if (chev) chev.innerHTML = ico("chevron", 13);
+  const btn = $("#nd-source-btn"); if (btn) btn.setAttribute("aria-label", t("source.label") + ": " + t("source." + opt.value));
+  const menu = $("#nd-source-menu"); if (!menu) return;
+  menu.innerHTML = ""; menu.setAttribute("aria-label", t("source.label"));
+  for (const o of SOURCE_OPTIONS) {
+    const sel = o.value === opt.value;
+    const it = el("button", "nd-src-item" + (sel ? " nd-src-item--sel" : "")); it.type = "button";
+    it.setAttribute("role", "option"); it.setAttribute("aria-selected", sel ? "true" : "false"); it.dataset.value = o.value;
+    const i = el("span", "nd-src-item-ico"); i.innerHTML = ico(o.icon, 16); it.appendChild(i);
+    const txt = el("span", "nd-src-item-txt");
+    txt.appendChild(el("span", "nd-src-item-title", t("source." + o.value)));
+    txt.appendChild(el("span", "nd-src-item-desc", t("source." + o.value + "Desc")));
+    it.appendChild(txt);
+    const check = el("span", "nd-src-item-check"); if (sel) check.innerHTML = ico("check", 14); it.appendChild(check);
+    it.addEventListener("click", () => chooseSource(o.value));
+    menu.appendChild(it);
+  }
+}
+function chooseSource(value) {
+  const select = $("#nd-source-scope");
+  closeSourceMenu(true);
+  if (!select || select.value === value) return;
+  select.value = value;
+  renderSourcePicker();
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function openSourceMenu() {
+  const menu = $("#nd-source-menu"), btn = $("#nd-source-btn"); if (!menu || !btn) return;
+  renderSourcePicker();
+  menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+  const sel = menu.querySelector(".nd-src-item--sel") || menu.querySelector(".nd-src-item");
+  if (sel) sel.focus();
+}
+function closeSourceMenu(refocus) {
+  const menu = $("#nd-source-menu"), btn = $("#nd-source-btn"); if (!menu || menu.hidden) return;
+  menu.hidden = true; if (btn) { btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); }
+}
+function wireSourcePicker() {
+  const btn = $("#nd-source-btn"), menu = $("#nd-source-menu"); if (!btn || !menu) return;
+  btn.addEventListener("click", (e) => { e.stopPropagation(); if (menu.hidden) openSourceMenu(); else closeSourceMenu(false); });
+  menu.addEventListener("keydown", (e) => {
+    const items = Array.from(menu.querySelectorAll(".nd-src-item"));
+    const at = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); closeSourceMenu(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = items[(Math.max(0, at) + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length];
+      if (next) next.focus();
+    } else if (e.key === "Tab") closeSourceMenu(false);
+  });
+  document.addEventListener("click", (e) => { const dd = $("#nd-source-dd"); if (dd && !dd.contains(e.target)) closeSourceMenu(false); });
+  renderSourcePicker();
+}
+// Citation chips: hidden only visually (a class on the thread), so answers,
+// copies, notes and history keep every citation.
+function applyCitationVisibility() {
+  const show = state.showCitations !== false;
+  const box = messagesEl(); if (box) box.classList.toggle("nd-hide-cites", !show);
+  const btn = $("#nd-cite-toggle");
+  if (btn) {
+    btn.setAttribute("aria-checked", show ? "true" : "false");
+    const label = t(show ? "cites.shown" : "cites.hidden") + " · " + t("cites.toggle");
+    btn.title = label; btn.setAttribute("aria-label", t("cites.toggle"));
+  }
+}
+function wireCitationToggle() {
+  const btn = $("#nd-cite-toggle"); if (!btn) return;
+  state.showCitations = NS.getShowCitations ? NS.getShowCitations() : true;
+  btn.addEventListener("click", () => {
+    state.showCitations = !(state.showCitations !== false);
+    if (NS.setShowCitations) NS.setShowCitations(state.showCitations);
+    applyCitationVisibility();
+  });
+  applyCitationVisibility();
+}
 function renderEmbeddingActiveModel() {
   const active = $("#nd-embedding-active");
   if (active && NL) active.textContent = tf("evidence.activeModel", { model: NL.MODEL.label });
@@ -2905,6 +3008,8 @@ function applyI18n() {
   renderPromptMenu();
   renderReasoningSelect();
   renderEmbeddingActiveModel();
+  renderSourcePicker();
+  applyCitationVisibility();
 }
 // Build the reasoning-effort dropdown (in the Thinking modal) and mirror the
 // current level onto the chat-bar button.
@@ -3150,6 +3255,8 @@ function handleTabKey(event) {
 
 function wire() {
   wireComposerResizer();
+  wireSourcePicker();
+  wireCitationToggle();
   wireScrollAnchor();
   window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';
@@ -3399,6 +3506,7 @@ async function boot() {
   $("#nd-ctx-strategy").value = ctx.strategy;
   $("#nd-ctx-ocr").value = ctx.ocr;
   $("#nd-source-scope").value = state.sourceScope;
+  renderSourcePicker();
   $("#nd-history-enabled").checked = state.historyEnabled;
   $("#nd-history-retention").value = String(state.historyRetention);
   $("#nd-history-retention").disabled = !state.historyEnabled;

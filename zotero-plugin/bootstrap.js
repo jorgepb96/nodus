@@ -15,6 +15,7 @@ const PLUGIN_ID = "nodus-zotero@nodus.app";
 const BTN_ID = "nodus-tb-button";
 const READER_BTN_ID = "nodus-reader-btn";
 const READ_BTN_ID = "nodus-read-btn";
+const READER_GROUP_ID = "nodus-reader-group";
 const READ_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>' +
@@ -99,7 +100,7 @@ async function shutdown(data, reason) {
   // Disabled or removed: take the button out of open readers. On an update the
   // new version's startup replaces it instead (it cannot re-add one).
   if (reason === ADDON_DISABLE || reason === ADDON_UNINSTALL) {
-    try { eachReaderButton((old, doc) => { old.remove(); const read = doc.getElementById(READ_BTN_ID); if (read) read.remove(); }); } catch (e) {}
+    try { eachReaderButton((old, doc) => { const group = doc.getElementById(READER_GROUP_ID); if (group) removeWithSection(group); else { removeWithSection(doc.getElementById(READ_BTN_ID)); removeWithSection(old); } }); } catch (e) {}
   }
   if (Nodus.selectionListener) {
     try { Zotero.Reader.unregisterEventListener("renderTextSelectionPopup", Nodus.selectionListener); } catch (e) {}
@@ -293,13 +294,31 @@ function eachReaderButton(fn) {
     } catch (e) {}
   }
 }
+// Both buttons in one row. Zotero wraps every append() in its own block
+// section, so appending them separately (or inserting one next to the other)
+// can stack them vertically.
+function makeReaderGroup(doc) {
+  const group = doc.createElement("div");
+  group.id = READER_GROUP_ID;
+  group.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:3px;";
+  group.append(makeReaderButton(doc), makeReadButton(doc));
+  return group;
+}
+// Drop a button left by an earlier version, and its section if that empties it.
+function removeWithSection(node) {
+  if (!node) return;
+  const section = node.parentElement;
+  node.remove();
+  if (section && section.classList.contains("section") && !section.children.length) section.remove();
+}
 function refreshOpenReaderButtons() {
   eachReaderButton((old, doc) => {
+    const group = doc.getElementById(READER_GROUP_ID);
+    const fresh = makeReaderGroup(doc);
+    if (group) { group.replaceWith(fresh); return; }
     const oldRead = doc.getElementById(READ_BTN_ID);
-    if (oldRead) oldRead.remove();
-    const fresh = makeReaderButton(doc);
     old.replaceWith(fresh);
-    fresh.after(makeReadButton(doc));
+    removeWithSection(oldRead);
   });
 }
 
@@ -308,8 +327,7 @@ function registerReaderToolbarButton() {
     try {
       const doc = event.doc;
       if (!doc || doc.getElementById(READER_BTN_ID)) return;
-      event.append(makeReaderButton(doc));
-      event.append(makeReadButton(doc));
+      event.append(makeReaderGroup(doc));
     } catch (e) { Zotero.logError(e); }
   };
   Zotero.Reader.registerEventListener("renderToolbar", Nodus.readerToolbarListener, PLUGIN_ID);

@@ -331,12 +331,37 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 /* No side padding: the source dropdown lines up with the item card's left edge
    and Prepare/Vision with its right edge (both inside the panel's 12px gutter). */
 .nd-evidencebar { display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--nd-border); font-size:11px; }
-.nd-evidencebar select { min-width:118px; max-width:155px; padding:3px 5px; font-size:11px; border:1px solid var(--nd-border); border-radius:6px; background:var(--nd-bg); color:inherit; }
+/* Source scope: a button that opens a styled popover (the <select> is hidden). */
+.nd-src-dd { position: relative; flex: 0 1 auto; min-width: 0; }
+.nd-src-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 170px; padding: 3px 6px 3px 7px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11px; cursor: pointer; }
+.nd-src-btn:hover, .nd-src-btn[aria-expanded="true"] { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
+.nd-src-btn-ico { display: inline-flex; color: var(--nd-accent); flex: 0 0 auto; }
+.nd-src-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nd-src-btn-chev { display: inline-flex; color: var(--nd-muted); flex: 0 0 auto; transition: transform .15s; }
+.nd-src-btn[aria-expanded="true"] .nd-src-btn-chev { transform: rotate(180deg); }
+.nd-src-menu { position: absolute; z-index: 40; top: calc(100% + 5px); left: 0; width: max-content; min-width: 250px; max-width: min(320px, calc(100vw - 32px)); padding: 4px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 2px; }
+.nd-src-item { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nd-src-item:hover, .nd-src-item:focus-visible { background: var(--nd-accent-soft); outline: none; }
+.nd-src-item--sel { background: var(--nd-accent-soft); }
+.nd-src-item-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; background: var(--nd-card); color: var(--nd-muted); border: 1px solid var(--nd-border); }
+.nd-src-item--sel .nd-src-item-ico { background: var(--nd-accent); border-color: var(--nd-accent); color: #fff; }
+.nd-src-item-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nd-src-item-title { font-size: 12px; font-weight: 600; }
+.nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
+.nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent); align-self: center; }
 .nd-evidencebar #nd-index-status { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--nd-muted); }
 .nd-index-status--busy { color:var(--nd-accent) !important; }
 .nd-index-status--ok { color:#16803c !important; }
 .nd-index-status--warn { color:#b45309 !important; }
-.nd-evidencebar button { padding:3px 7px; font-size:11px; }
+.nd-evidencebar button:not(.nd-switch):not(.nd-src-btn) { padding:3px 7px; font-size:11px; }
+/* Show/hide citation chips: a small purple switch (display only). */
+.nd-switch { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px; margin: 0 2px; border: 0; background: transparent; cursor: pointer; border-radius: 999px; }
+.nd-switch-track { position: relative; width: 28px; height: 16px; border-radius: 999px; background: var(--nd-border); transition: background .15s; }
+.nd-switch-thumb { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.nd-switch[aria-checked="true"] .nd-switch-track { background: var(--nd-accent); }
+.nd-switch[aria-checked="true"] .nd-switch-thumb { transform: translateX(12px); }
+.nd-switch:hover .nd-switch-track { filter: brightness(1.06); }
+.nd-hide-cites .nd-cite { display: none !important; }
 .nd-embed-progress { height:3px; background:var(--nd-border); overflow:hidden; }
 .nd-embed-progress-bar { height:100%; width:0%; background:var(--nd-accent); transition:width .25s ease; }
 .nd-audit { margin:7px 10px 3px; border:1px solid var(--nd-border); border-radius:7px; background:rgba(124,58,237,.035); font-size:11px; }

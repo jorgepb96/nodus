@@ -56,14 +56,21 @@
         <button id="nd-onboarding-done" class="nd-btn-primary" data-i18n="onboarding.done">Got it</button>
       </aside>
       <div id="nd-evidencebar" class="nd-evidencebar">
-        <label class="nd-sr-only" for="nd-source-scope" data-i18n="source.label">Sources</label>
-        <select id="nd-source-scope" data-i18n-title="source.title" title="Choose the sources used by chat">
+        <!-- The hidden select keeps the value; the button + popover is the UI. -->
+        <div id="nd-source-dd" class="nd-src-dd">
+          <button id="nd-source-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="source.title" title="Choose the sources used by chat">
+            <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-source-btn-label" class="nd-src-btn-label">Current document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+          </button>
+          <div id="nd-source-menu" class="nd-src-menu" role="listbox" hidden></div>
+        </div>
+        <select id="nd-source-scope" hidden aria-hidden="true" tabindex="-1">
           <option value="current" data-i18n="source.current">Current document</option>
           <option value="selection" data-i18n="source.selection">Selected items</option>
           <option value="collection" data-i18n="source.collection">Current collection</option>
           <option value="library" data-i18n="source.library">Indexed library</option>
         </select>
         <span id="nd-index-status" role="status" aria-live="polite" data-i18n="evidence.idle">Evidence index idle</span>
+        <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
         <button id="nd-index-btn" class="nd-btn-ghost" data-i18n="evidence.prepare" data-i18n-title="evidence.prepareTitle" title="Prepare this source scope">Prepare</button>
         <button id="nd-visual-btn" class="nd-btn-ghost" data-i18n="evidence.vision" data-i18n-title="evidence.visionTitle" title="Analyze current page image">Vision</button>
       </div>

@@ -71,6 +71,28 @@ export function buildXpi() {
     for (const legalFile of ['LICENSE', 'SOURCE_CODE.md', 'THIRD_PARTY_NOTICES.md']) {
       cpSync(path.join(repoRoot, legalFile), path.join(staging, legalFile));
     }
+    // A plugin-only release (X.Y.Z.N) has its own source tag: say so first in
+    // the packaged source offer, ahead of the Nodus X.Y.Z offer it builds on.
+    const appVersion = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).version;
+    if (version !== appVersion) {
+      const repo = 'https://github.com/jorgepb96/nodus';
+      const tag = `zotero-v${version}`;
+      const offer = path.join(staging, 'SOURCE_CODE.md');
+      writeFileSync(offer, [
+        `# Nodus for Zotero ${version}`,
+        '',
+        `This build of Nodus for Zotero is a plugin-only release on top of Nodus ${appVersion}.`,
+        'Its complete corresponding source is available at:',
+        '',
+        `- Tag and release: ${repo}/releases/tag/${tag}`,
+        `- Source tree: ${repo}/tree/${tag}`,
+        `- Tar archive: ${repo}/archive/refs/tags/${tag}.tar.gz`,
+        '',
+        '---',
+        '',
+        readFileSync(offer, 'utf8'),
+      ].join('\n'));
+    }
     const runtimeDir = path.join(staging, 'content', 'runtime');
     mkdirSync(runtimeDir, { recursive: true });
     buildSync({

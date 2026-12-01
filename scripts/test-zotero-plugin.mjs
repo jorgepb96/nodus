@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import AdmZip from 'adm-zip';
 import { buildXpi } from './build-zotero-xpi.mjs';
+import { checkPluginTag, notesProblems, parsePluginOnlyVersion, pluginVersionAllowed } from './zotero-plugin-release.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -1886,6 +1887,201 @@ test('highlighter: sortIndexStr matches Zotero page|offset|top format', () => {
   assert.equal(H.sortIndexStr(3, [0, 0, 600, 800], 800, 5), '00003|000005|00000');
 });
 
+test('highlighter: matching ignores accents and punctuation, and falls back to a suffix', () => {
+  const { NodusHighlighter: H } = loadModule('highlighter.js');
+  // PDF glyphs: "é" as e + combining acute, an em dash; the model wrote "é" and "-".
+  assert.equal(H.normalizeText('café — «ideas», 2026'), H.normalizeText('café - "ideas" 2026'));
+  const norm = 'thisisanunrelatedopeningandthenthecorefindingofthestudyappearshere';
+  const pages = [{ norm, map: Array.from({ length: norm.length }, (_, i) => i) }];
+  // The model changed the first words: only the tail of the quote is on the page.
+  const hit = H.findQuote(pages, 'XXXXXXXXXXXXXthecorefindingofthestudyappearshere');
+  assert.ok(hit, 'suffix fallback found the passage');
+  assert.equal(hit.end, norm.length - 1);
+});
+
+test('highlighter: loads every page of the ACTIVE reader, not only the rendered buffer', async () => {
+  // The reader keeps chars only for rendered pages; page 3 is off-screen.
+  const mkChars = (text) => [...text].map((c, i) => ({ c, rect: [i, 0, i + 1, 10], inlineRect: [i, 0, i + 1, 10], rotation: 0, lineBreakAfter: i === text.length - 1 }));
+  const added = [];
+  const loaded = [];
+  const makeReader = (pagesText, loadedNow) => {
+    const dict = {};
+    for (const i of loadedNow) dict[i] = { pageIndex: i, chars: mkChars(pagesText[i]), viewBox: [0, 0, 600, 800] };
+    const pv = {
+      _pdfPages: dict,
+      _iframeWindow: { PDFViewerApplication: { pdfDocument: { numPages: pagesText.length } } },
+      async _ensureBasicPageData(i) { loaded.push(i); dict[i] = { pageIndex: i, chars: mkChars(pagesText[i]), viewBox: [0, 0, 600, 800] }; },
+    };
+    return { _internalReader: { _primaryView: pv, _annotationManager: { addAnnotation(a) { added.push(a); return { id: 'A' + added.length }; } } } };
+  };
+  const other = makeReader(['completely different document text here'], [0]);
+  const active = makeReader(['first page words', 'second page words', 'the decisive conclusion of the paper'], [0]);
+  const win = loadModule('highlighter.js', {
+    ChromeUtils: { importESModule: () => ({ Zotero: { Reader: { _readers: [other, active] }, logError() {} } }) },
+    Components: { utils: { getGlobalForObject: () => ({}), cloneInto: (v) => v } },
+    DOMException: class extends Error {},
+  });
+  const H = win.NodusHighlighter;
+  const rp = H.getReaderPdf(active);
+  assert.equal(rp.reader, active, 'the reader the user is looking at wins over the first one');
+  const res = await H.highlightPassages([{ text: 'The decisive conclusion of the paper', level: 'high' }], null, { reader: active });
+  assert.deepEqual([...res.missed], []);
+  assert.equal(res.applied.length, 1);
+  assert.equal(res.applied[0].pageIndex, 2, 'found on a page that was not rendered');
+  assert.deepEqual([...loaded], [1, 2], 'only the missing pages were requested from the reader');
+});
+
+test('util: lax model/prompt search ignores order, case, accents and separators', () => {
+  const { NodusUtil: U } = loadModule('util.js');
+  const ids = ['openai/gpt-6.2-mini', 'gpt-6.1', 'gpt-6.2', 'claude-sonnet-5-5', 'chat-gpt-4o', 'gemini-3-pro'];
+  const f = (q) => [...U.fuzzyFilter(ids, q)];
+  assert.deepEqual(f('6.2'), ['openai/gpt-6.2-mini', 'gpt-6.2']);
+  assert.deepEqual(f('6.2 gpt'), f('gpt 6.2'));
+  assert.deepEqual(f('GPT-6_2'), f('gpt 6.2'));
+  assert.deepEqual(f('sonnet5.5'), ['claude-sonnet-5-5']);
+  assert.deepEqual(f('chatgpt'), ['chat-gpt-4o']);
+  assert.deepEqual(f('Sónnet'), ['claude-sonnet-5-5']);
+  assert.deepEqual(f('pro gemini'), ['gemini-3-pro']);
+  assert.ok(f('gpt').includes('gpt-6.1') && !f('gpt').includes('gemini-3-pro'));
+  assert.deepEqual(f('   '), ids, 'an empty query keeps everything in order');
+  // provider name only lives in the haystack the caller builds
+  assert.deepEqual([...U.fuzzyFilter(['gpt-6.2'], 'openai gpt', (id) => id + ' openai')], ['gpt-6.2']);
+  assert.equal(U.fuzzyScore('claude', 'gpt-6.2'), null);
+});
+
+test('markdown: toHtml turns an answer into note-safe HTML that the agent sanitizer keeps', () => {
+  const { NodusMarkdown: M } = loadModule('markdown.js');
+  const { NodusAgent: A } = loadModule('agent.js');
+  const html = M.toHtml('## Key idea\n\nThe **thesis** is <bold> [[p:abc|p. 4]].\n\n- one\n- two');
+  assert.match(html, /<h2>Key idea<\/h2>/);
+  assert.match(html, /<strong>thesis<\/strong> is &lt;bold&gt; \[p\. 4\]/);
+  assert.match(html, /<ul><li>one<\/li><li>two<\/li><\/ul>/);
+  const safe = A.sanitizeNoteHtml(html);
+  assert.match(safe, /<strong>thesis<\/strong>/);
+  assert.match(safe, /<li>two<\/li>/);
+});
+
+test('chat UI: answer actions stay visible, add Save as note, and the composer has a resize line', () => {
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(css, /\.nd-msg-actions \{[^}]*opacity: 0\.75/, 'actions are visible without hovering');
+  assert.doesNotMatch(css, /\.nd-msg-actions \{[^}]*opacity: 0;/);
+  assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
+  assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
+  assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
+  assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
+  assert.match(readSource('zotero-plugin/bootstrap.js'), /width:6px/, 'sidebar splitter is still the 6px reference');
+  assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
+  assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
+  assert.match(js, /class="nd-menu-search"|"nd-menu-search"/, 'prompt templates have a search box');
+});
+
+test('markdown: ```chart and ```svg blocks become images, never live DOM', () => {
+  const { NodusMarkdown: M } = loadModule('markdown.js');
+  const svg = M.chartSvg({ type: 'bar', title: 'Obras <por> década', labels: ['1970s', '1980s'], series: [{ name: 'Monografías', data: [12, 30] }, { name: 'Artículos', data: [20, 55] }] });
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.equal((svg.match(/<rect [^>]*rx="2" fill="#/g) || []).length, 4 + 2, 'four bars + two legend swatches');
+  assert.match(svg, /Obras &lt;por&gt; década/, 'labels are escaped');
+  assert.match(M.chartSvg({ type: 'line', data: [{ label: 'a', value: 1 }, { label: 'b', value: 3 }] }), /<polyline /);
+  assert.match(M.chartSvg({ type: 'pie', labels: ['x', 'y'], series: [{ data: [1, 3] }] }), /75%/);
+  assert.equal(M.chartSvg({ type: 'bar', series: [{ data: ['n/a'] }] }), '', 'no numbers, no chart');
+  assert.equal(M.cleanSvg('<div>nope</div>'), '');
+  assert.match(M.cleanSvg('<?xml version="1.0"?><svg viewBox="0 0 1 1"></svg>'), /^<svg xmlns=/);
+  const blocks = M.parse('```chart\n{"type":"bar","labels":["a"],"series":[{"data":[1]}]}\n```\n\n```svg\n<svg viewBox="0 0 2 2"><script>x</script></svg>\n```\n\n```chart\n{"type":"ba');
+  assert.ok(M.figureSvg(blocks[0]), 'chart spec drawn');
+  assert.ok(M.figureSvg(blocks[1]), 'model svg accepted (it is shown through <img>, where scripts never run)');
+  assert.equal(blocks[2].closed, false);
+  assert.equal(M.figureSvg(blocks[2]), '', 'a fence still streaming is not drawn yet');
+  const src = readSource('zotero-plugin/content/markdown.js');
+  assert.match(src, /img\.src = "data:image\/svg\+xml;charset=utf-8," \+ encodeURIComponent\(svg\)/);
+  assert.doesNotMatch(src, /innerHTML\s*=\s*svg/, 'model SVG is never injected into the privileged document');
+});
+
+test('chat: figure instructions reach both modes; stop, history and autoscroll behave', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(js, /system \+= "\\n\\n" \+ VISUALS_SYSTEM;/, 'standalone prompt offers figures');
+  assert.match(js, /agentInstructions: \[VISUALS_SYSTEM, state\.agentEnabled && NA \? NA\.SYSTEM : ""\]/, 'Link mode carries them in the slot the server appends');
+  assert.match(js, /set\("#nd-stop", "square", 22\)/, 'stop square is drawn large');
+  assert.match(js, /function thinkBarsSvg\(level, size\)/, 'thinking level drawn as three bars');
+  assert.match(js, /btnIco\.innerHTML = thinkBarsSvg\(state\.reasoning, 15\)/);
+  assert.match(js, /itemActionButton\(status\.imported \? "refresh" : "download", saveLabel\)/, 'clean copy is an icon button');
+  assert.doesNotMatch(js, /el\("button", "nd-library-btn", status\.imported/, 'no full-width clean-copy row');
+  assert.match(js, /function placeHistoryOverlay\(\)[\s\S]{0,400}#nd-evidencebar[\s\S]{0,200}dialog\.style\.top/, 'history starts under the source-bar divider');
+  assert.match(js, /setScrollAnchor\(users\.length \? users\[users\.length - 1\] : null\)/, 'a reply anchors on its question');
+  assert.match(js, /addEventListener\("wheel", release/, 'manual scroll hands control back');
+  assert.match(js, /divider\.getBoundingClientRect\(\)\.bottom \+ 24/, 'composer growth stops under the divider');
+  assert.match(css, /\.nd-md-figure \{/);
+});
+
+test('citations: a passage spanning two pages is located on both, exact passages on one', () => {
+  const { NodusHighlighter: H } = loadModule('highlighter.js');
+  const mk = (pageIndex, text) => { const { norm, map } = H.buildPageNorm([...text].map((c) => ({ c }))); return { pageIndex, norm, map }; };
+  const p0 = mk(0, 'Unrelated header. The concept of Eigen-Sinn describes how people adapted the');
+  const p1 = mk(1, 'rules to their own lives, creating room of their own. Next paragraph.');
+  const spans = H.locateSpans([p0, p1], H.normalizeText('The concept of Eigen-Sinn describes how people adapted the rules to their own lives, creating room of their own.'));
+  assert.equal(spans.length, 2, 'head on the first page, tail on the next');
+  assert.equal(spans[0].pg.pageIndex, 0);
+  assert.equal(spans[1].pg.pageIndex, 1);
+  assert.equal(spans[1].start, 0);
+  const one = H.locateSpans([p0, p1], H.normalizeText('rules to their own lives'));
+  assert.equal(one.length, 1);
+  assert.equal(one[0].pg.pageIndex, 1);
+  assert.deepEqual([...H.locateSpans([p0], H.normalizeText('nothing like this appears anywhere'))], []);
+});
+
+test('citations: own-document chips show only the page; clicking flashes the passage for the chosen seconds', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const hl = readSource('zotero-plugin/content/highlighter.js');
+  const store = readSource('zotero-plugin/content/store.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(js, /const own = hit && location && isCurrentDocument\(hit\);\s*chip\.textContent = hit \? \(own \? location :/);
+  assert.match(js, /NH\.flashPassage\(reader, \{ pageIndex: Number\(hit\.pageIndex\) \|\| 0, text: hit\.text \|\| "" \}, state\.citeSeconds\)/);
+  assert.match(hl, /rgba\(139,92,246,0\.38\)/, 'purple, like Nodus');
+  assert.match(hl, /Math\.min\(10, seconds\) \* 1000/, 'never longer than 10 s');
+  assert.doesNotMatch(hl.slice(hl.indexOf('async function flashPassage'), hl.indexOf('// Remove highlights previously created')), /addAnnotation/, 'the flash never writes an annotation');
+  assert.match(store, /Math\.max\(0, Math\.min\(10, n\)\) : 5/, 'seconds clamp to 0…10, default 5');
+  assert.match(html, /id="nd-cite-seconds" type="number" min="0" max="10"/);
+});
+
+test('reader toolbar: the Nodus button uses Zotero\'s toolbar-button box and hover', () => {
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  const block = boot.slice(boot.indexOf('function registerReaderToolbarButton'), boot.indexOf('// -------------------------------------------------- reader selection'));
+  assert.match(block, /btn\.className = "toolbar-button";/);
+  assert.doesNotMatch(block, /background:transparent/, 'an inline background would cancel the hover square');
+});
+
+test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never Latest', () => {
+  assert.deepEqual(parsePluginOnlyVersion('5.19.1.1', '5.19.1'), { appVersion: '5.19.1', n: 1 });
+  assert.equal(parsePluginOnlyVersion('5.19.1.0', '5.19.1'), null, 'N starts at 1');
+  assert.equal(parsePluginOnlyVersion('5.20.0.1', '5.19.1'), null, 'must sit on the current Nodus version');
+  assert.equal(parsePluginOnlyVersion('5.19.1', '5.19.1'), null);
+  assert.ok(pluginVersionAllowed('5.19.1', '5.19.1'));
+  assert.ok(!pluginVersionAllowed('5.19.1.99', '5.19.1'), 'a plugin-only version needs its committed notes');
+  // A Nodus bump that rewrites "5.19.1" inside "5.19.1.1" produces 5.20.0.1: rejected (no notes).
+  assert.ok(!pluginVersionAllowed('5.20.0.1', '5.20.0'));
+  assert.deepEqual(notesProblems('Short'), ['the notes are empty or too short']);
+  assert.ok(notesProblems('Fixes the highlighter on every page of the PDF. Co-Authored-By: Claude').length);
+  assert.ok(notesProblems('Ahora el resaltado encuentra los pasajes en todas las páginas del PDF.').length, 'English only');
+  const manifest = JSON.parse(readSource('zotero-plugin/manifest.json'));
+  const appVersion = JSON.parse(readSource('package.json')).version;
+  if (manifest.version !== appVersion) {
+    const res = checkPluginTag('zotero-v' + manifest.version, { manifestVersion: manifest.version, appVersion });
+    assert.deepEqual([...res.errors], [], 'the current plugin-only release is publishable');
+    assert.ok(!checkPluginTag('v' + manifest.version, { manifestVersion: manifest.version, appVersion }).ok, 'only zotero-v tags');
+  }
+  const wf = readSource('.github/workflows/release-zotero.yml');
+  assert.match(wf, /tags:\s*\n\s*- 'zotero-v\*'/);
+  assert.match(wf, /--latest=false/, 'a plugin-only release is never Latest');
+  assert.match(wf, /gh release edit "\$NODUS_TAG" --repo "\$GITHUB_REPOSITORY" --latest/, 'Latest is restored if GitHub moved it');
+  assert.match(wf, /node --test scripts\/test-zotero-plugin\.mjs/);
+  assert.match(wf, /ZOTERO_XPI_BASE: https:\/\/github\.com\/\$\{\{ github\.repository \}\}\/releases\/download\/\$\{\{ inputs\.tag \|\| github\.ref_name \}\}\//);
+  // Nodus release workflows ignore zotero-v tags, and Nodus releases require the exact version.
+  assert.match(readSource('.github/workflows/release.yml'), /tags:\s*\n\s*- 'v\*'/);
+  assert.match(readSource('.github/workflows/release-build.yml'), /node scripts\/zotero-plugin-release\.mjs --nodus-tag "\$RELEASE_TAG"/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();
@@ -1922,10 +2118,15 @@ test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   }
   const pkg = JSON.parse(readSource('package.json'));
   const serverPkg = JSON.parse(readSource('server/package.json'));
-  assert.equal(manifest.version, serverPkg.version, 'the add-on shares the stable server release version');
-  if (!pkg.version.includes('-')) assert.equal(manifest.version, pkg.version, 'stable desktop and add-on versions agree');
+  // The add-on ships at the Nodus version, or as a documented plugin-only X.Y.Z.N.
+  assert.ok(pluginVersionAllowed(manifest.version, serverPkg.version), 'the add-on shares the stable server release version or is a documented plugin-only release');
+  if (!pkg.version.includes('-')) assert.ok(pluginVersionAllowed(manifest.version, pkg.version), 'stable desktop and add-on versions agree');
   assert.equal(manifest.license, 'AGPL-3.0-only');
   assert.ok(zip.readAsText('SOURCE_CODE.md').includes(`/releases/tag/v${pkg.version}\n`), 'the packaged source offer names the current immutable release');
+  if (manifest.version !== pkg.version) {
+    assert.ok(zip.readAsText('SOURCE_CODE.md').startsWith(`# Nodus for Zotero ${manifest.version}`), 'a plugin-only build names its own source tag first');
+    assert.match(zip.readAsText('SOURCE_CODE.md'), new RegExp(`/releases/tag/zotero-v${manifest.version.replace(/\./g, '\\.')}\n`));
+  }
   assert.equal(manifest.icons['64'], 'icons/nodus.svg');
   assert.match(zip.readAsText('icons/nodus.svg'), /M18 48V16L46 48V16/, 'Zotero keeps the normal Nodus N');
   assert.ok(!names.includes('icons/zotero-z.svg'), 'the rotated release-note mark is not shipped as Zotero UI');

@@ -226,9 +226,11 @@ function registerReaderToolbarButton() {
       btn.id = READER_BTN_ID;
       btn.title = "Nodus";
       btn.setAttribute("aria-label", "Nodus");
-      btn.style.cssText =
-        "display:inline-flex;align-items:center;justify-content:center;" +
-        "height:100%;min-width:28px;padding:0 6px;margin:0;background:transparent;border:none;border-radius:5px;cursor:pointer;";
+      // Zotero's own class: same 28×28 box, hover square and focus ring as the
+      // reader's native buttons (reader.css .toolbar-button).
+      btn.className = "toolbar-button";
+      // No inline background/padding: an inline background would beat :hover.
+      btn.tabIndex = -1;
       btn.innerHTML = MARK_SVG;
       btn.addEventListener("click", () => toggleSidebar(Zotero.getMainWindow(), true));
       event.append(btn);

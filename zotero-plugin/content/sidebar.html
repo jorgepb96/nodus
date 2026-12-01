@@ -70,6 +70,7 @@
       <div id="nd-selection" hidden></div>
       <div id="nd-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div id="nd-prompt-menu" class="nd-menu" hidden></div>
+      <div id="nd-composer-resizer" class="nd-resizer" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="composer.resize" title="Drag to resize the message box"></div>
       <div id="nd-composer">
         <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
         <textarea id="nd-input" rows="2" data-i18n-ph="composer.placeholder" placeholder="Ask about this document…"></textarea>
@@ -151,6 +152,11 @@
         <div class="nd-muted" data-i18n="hl.hint">Open the PDF in Zotero's reader, then use the 🖍️ button to highlight the most important passages.</div>
       </div>
       <div class="nd-field">
+        <label for="nd-cite-seconds" data-i18n="settings.citeFlash">Highlight cited passages</label>
+        <input id="nd-cite-seconds" type="number" min="0" max="10" step="1" value="5" />
+        <div class="nd-muted" data-i18n="settings.citeFlashHint">Seconds the passage stays highlighted after you click a citation (0 = off, up to 10).</div>
+      </div>
+      <div class="nd-field">
         <label data-i18n="settings.maxTokens">Max response length</label>
         <input id="nd-maxtokens" type="number" min="256" step="256" placeholder="8192" />
         <div class="nd-muted" data-i18n="settings.maxTokensHint">Maximum tokens the model may generate per reply. Higher = longer answers.</div>
@@ -162,7 +168,7 @@
       <div class="nd-field">
         <label data-i18n="update.title">Updates</label>
         <div data-i18n="update.manualDesc">Install updates with Zotero's official plugin manager.</div>
-        <div class="nd-muted" data-i18n="update.hint">Save the verified XPI from Nodus, then open Tools → Plugins → ⚙ → Install Add-on From File in Zotero. Zotero 9 and 10 require an update feed, but background updates are disabled for Nodus.</div>
+        <div class="nd-muted" data-i18n="update.hint">Save the verified XPI from Nodus, or download a newer plugin-only release (Nodus for Zotero) from the Nodus releases page on GitHub, then open Tools → Plugins → ⚙ → Install Add-on From File in Zotero. Zotero 9 and 10 require an update feed, but background updates are disabled for Nodus.</div>
       </div>
       <div class="nd-field" data-nodus-only>
         <label data-i18n="settings.connection">Nodus connection</label>

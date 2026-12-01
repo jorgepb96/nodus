@@ -106,6 +106,9 @@ export function pickLatestRelease(releases) {
   let latestTime = -Infinity;
   for (const release of Array.isArray(releases) ? releases : []) {
     if (!release || release.draft || release.prerelease) continue;
+    // Plugin-only Zotero releases (zotero-v…) are published without the Latest
+    // mark, so /releases/latest never resolves to them.
+    if (typeof release.tag_name === 'string' && release.tag_name.startsWith('zotero-v')) continue;
     const time = Date.parse(release.published_at ?? release.created_at ?? '');
     const comparable = Number.isFinite(time) ? time : -Infinity;
     if (latest === null || comparable > latestTime) {

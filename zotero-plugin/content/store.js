@@ -21,6 +21,10 @@
   function setModel(mode, ref) { SJSON("model." + mode, ref); }
   function getMaxTokens() { const n = Number(P("maxTokens", 0)); return Number.isFinite(n) && n > 0 ? n : 8192; }
   function setMaxTokens(v) { const n = Number(v); S("maxTokens", Number.isFinite(n) && n > 0 ? Math.floor(n) : 8192); }
+  // Seconds a cited passage stays highlighted after jumping to it: 0 (off) … 10, default 5.
+  function clampCiteSeconds(v) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(10, n)) : 5; }
+  function getCiteHighlightSeconds() { const raw = P("citeHighlightSeconds", ""); return raw === "" || raw == null ? 5 : clampCiteSeconds(raw); }
+  function setCiteHighlightSeconds(v) { S("citeHighlightSeconds", String(clampCiteSeconds(v))); }
   const REASONING = ["default", "off", "low", "medium", "high"];
   function getReasoning() { const v = P("reasoning", "default"); return REASONING.includes(v) ? v : "default"; }
   function setReasoning(v) { S("reasoning", REASONING.includes(v) ? v : "default"); }
@@ -705,7 +709,7 @@
   window.NodusStore = {
     getEmbeddingModel: () => P("embeddingModel", ""),
     setEmbeddingModel: (key) => S("embeddingModel", key),
-    getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
+    getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt,

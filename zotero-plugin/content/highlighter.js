@@ -7,6 +7,8 @@
  * The reader recipe (verified in Zotero 9 and 10):
  *  - reader._internalReader._primaryView._pdfPages is a DICT keyed by pageIndex
  *    (NOT an array); each page has `.chars` (structured chars) + `.viewBox`.
+ *    It only holds the pages in the render buffer: _ensureBasicPageData(i)
+ *    loads any other page (Zotero 10.0.9 reader.js).
  *  - each char: {c, u, rect:[x1,y1,x2,y2], inlineRect, rotation, lineBreakAfter}.
  *  - build rects from a char range like Zotero's getRangeRects; sortIndex like
  *    getSortIndex; then annotationManager.addAnnotation(cloneInto(annotation)).
@@ -44,13 +46,14 @@
     return [pad(pageIndex, 5), pad(offsetStart || 0, 6), pad(Math.floor(top), 5)].join("|");
   }
 
-  // Per-char normalization for matching: NFKC (decomposes ligatures ﬁ→fi, ﬂ→fl),
-  // unify curly quotes/apostrophes, drop whitespace + every dash/hyphen variant,
-  // lowercase. Returns '' to drop the char; a source glyph can expand to >1 char.
+  // Per-char normalization for matching: NFKD (splits ligatures ﬁ→fi and
+  // accents é→e+◌́), then keep ONLY letters and digits, lowercased. Quotes,
+  // dashes, punctuation and whitespace are where the model's copy and the PDF's
+  // glyphs disagree most (curly vs straight, "—" vs "-", a comma it dropped),
+  // and none of it carries the identity of a passage. Returns '' to drop the
+  // char; a source glyph can expand to >1 char.
   function normChar(ch) {
-    let s = String(ch).normalize("NFKC").replace(/[‘’´`]/g, "'").replace(/[“”]/g, '"');
-    s = s.replace(/[\s­‐-―−-]/g, "");
-    return s.toLowerCase();
+    return String(ch).normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
   }
   // The quote text, normalized the same way the page text is (so matches align).
   function normalizeText(s) {
@@ -70,21 +73,66 @@
     }
     return { norm, map };
   }
-  // Locate a normalized quote across pages: exact first, then a shrinking prefix
-  // (tolerates ligature/char drift later in a long quote). Returns {pg,start,end}.
+  // Locate a normalized quote across pages. Exact first; then shrinking
+  // prefixes, suffixes and a middle window, so a quote that drifts at one end
+  // (a word the model changed, an ellipsis, a page break, a ligature the text
+  // layer spelled differently) still lands on the part that does match.
+  // Returns {pg,start,end} in char indexes of that page.
   function findQuote(pages, qnorm) {
     if (!qnorm || qnorm.length < 8) return null;
-    const lens = [qnorm.length];
-    const ratios = [0.85, 0.7, 0.55, 0.4];
-    for (let r = 0; r < ratios.length; r++) { const l = Math.floor(qnorm.length * ratios[r]); if (l >= 12 && l < qnorm.length) lens.push(l); }
-    for (let li = 0; li < lens.length; li++) {
-      const q = qnorm.slice(0, lens[li]);
+    const L = qnorm.length;
+    const tryPiece = (q) => {
       for (let pi = 0; pi < pages.length; pi++) {
         const pg = pages[pi]; const at = pg.norm.indexOf(q);
         if (at >= 0) return { pg, start: pg.map[at], end: pg.map[at + q.length - 1] };
       }
+      return null;
+    };
+    const exact = tryPiece(qnorm);
+    if (exact) return exact;
+    const ratios = [0.85, 0.7, 0.55, 0.4];
+    for (let r = 0; r < ratios.length; r++) {
+      const l = Math.floor(L * ratios[r]);
+      if (l < 12 || l >= L) continue;
+      const hit = tryPiece(qnorm.slice(0, l)) || tryPiece(qnorm.slice(L - l)) || tryPiece(qnorm.slice(Math.floor((L - l) / 2), Math.floor((L - l) / 2) + l));
+      if (hit) return hit;
     }
     return null;
+  }
+
+  // Locate a cited passage (an evidence chunk, often a whole paragraph) on its
+  // page and, when it runs over, the next one. Exact first; otherwise the
+  // longest prefix found on the first page plus the longest suffix on the next.
+  // pages: [{pageIndex, norm, map}] for those (at most two) pages, in order.
+  // Returns [{pg, start, end}] (char indexes per page), possibly empty.
+  function locateSpans(pages, qnorm) {
+    if (!qnorm || qnorm.length < 8 || !pages || !pages.length) return [];
+    for (const pg of pages) {
+      const at = pg.norm.indexOf(qnorm);
+      if (at >= 0) return [{ pg, start: pg.map[at], end: pg.map[at + qnorm.length - 1] }];
+    }
+    const MIN = Math.min(20, qnorm.length);
+    // Longest prefix of q present in `norm` (binary search on the length).
+    const longest = (norm, piece) => {
+      let lo = MIN, hi = qnorm.length, best = null;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const at = norm.indexOf(piece(mid));
+        if (at >= 0) { best = { at, len: mid }; lo = mid + 1; } else hi = mid - 1;
+      }
+      return best;
+    };
+    const out = [];
+    const first = pages[0];
+    const head = longest(first.norm, (n) => qnorm.slice(0, n));
+    if (head) out.push({ pg: first, start: first.map[head.at], end: first.map[head.at + head.len - 1] });
+    const next = pages[1];
+    if (next) {
+      const tail = longest(next.norm, (n) => qnorm.slice(qnorm.length - n));
+      if (tail) out.push({ pg: next, start: next.map[tail.at], end: next.map[tail.at + tail.len - 1] });
+    }
+    if (!out.length) { const hit = findQuote(pages, qnorm); if (hit) out.push(hit); }
+    return out;
   }
 
   // Robustly parse the model's passage list: [{text, level}] (or bare strings).
@@ -115,19 +163,58 @@
   const DEFAULT_COLORS = { high: "#ff6666", medium: "#ffd400" };
 
   // ─────────────────────────────── reader access (needs Zotero) ──────────
-  // The open PDF reader whose pages have extracted chars, or null.
-  function getReaderPdf() {
-    const readers = (Zotero.Reader && Zotero.Reader._readers) || [];
-    for (let k = 0; k < readers.length; k++) {
-      try {
-        const r = readers[k]; const ir = r && r._internalReader; const pv = ir && ir._primaryView;
-        const dict = pv && pv._pdfPages;
-        if (!dict) continue;
-        const keys = Object.keys(dict);
-        for (let j = 0; j < keys.length; j++) { const p = dict[keys[j]]; if (p && p.chars && p.chars.length) return { reader: r, ir, dict }; }
-      } catch (e) {}
-    }
+  // The PDF reader to work on: the one the user is looking at when given,
+  // otherwise the first open PDF reader. The old "first reader with extracted
+  // chars" rule picked whichever tab happened to be first, so with two PDFs
+  // open every quote of the active one was searched in the other.
+  function readerPdfOf(r) {
+    try {
+      const ir = r && r._internalReader; const primary = ir && ir._primaryView;
+      const pv = primary && (primary._pdfPages ? primary : primary._pdfView);
+      const dict = pv && pv._pdfPages;
+      if (dict && ir._annotationManager) return { reader: r, ir, pv, dict };
+    } catch (e) {}
     return null;
+  }
+  function getReaderPdf(preferred) {
+    const own = preferred ? readerPdfOf(preferred) : null;
+    if (own || preferred) return own;
+    const readers = (Zotero.Reader && Zotero.Reader._readers) || [];
+    for (let k = 0; k < readers.length; k++) { const rp = readerPdfOf(readers[k]); if (rp) return rp; }
+    return null;
+  }
+
+  function pageCount(pv) {
+    try {
+      const w = pv._iframeWindow; const app = w && (w.wrappedJSObject || w).PDFViewerApplication;
+      const doc = app && app.pdfDocument; const n = Number(doc && doc.numPages);
+      if (Number.isFinite(n) && n > 0) return n;
+    } catch (e) {}
+    return 0;
+  }
+
+  // The reader only keeps structured chars for the pages it has rendered (a
+  // small buffer around the viewport) and DROPS them when a page leaves that
+  // buffer. Matching against `_pdfPages` alone therefore missed every quote
+  // outside the few pages on screen — "0 highlighted, 18 couldn't be located".
+  // Ask the reader for each page's data the same way its own find bar does
+  // (_ensureBasicPageData) and snapshot it, so later evictions don't matter.
+  async function collectPageData(rp, signal) {
+    const out = {};
+    const n = pageCount(rp.pv);
+    const canLoad = typeof rp.pv._ensureBasicPageData === "function";
+    for (let i = 0; i < n; i++) {
+      if (signal && signal.aborted) throw new DOMException("Aborted", "AbortError");
+      let page = rp.dict[i];
+      if ((!page || !page.chars) && canLoad) {
+        try { await rp.pv._ensureBasicPageData(i); } catch (e) {}
+        page = rp.dict[i];
+      }
+      if (page && page.chars && page.chars.length) out[i] = page;
+    }
+    // Unknown page count (older reader): fall back to whatever is loaded.
+    if (!n) { const keys = Object.keys(rp.dict); for (let j = 0; j < keys.length; j++) out[keys[j]] = rp.dict[keys[j]]; }
+    return out;
   }
 
   function buildPages(dict) {
@@ -140,17 +227,21 @@
       if (!norm) continue;
       pages.push({ pageIndex: page.pageIndex != null ? page.pageIndex : Number(keys[j]), page, chars: page.chars, norm, map });
     }
+    pages.sort((a, b) => a.pageIndex - b.pageIndex);
     return pages;
   }
 
   // Apply highlights for `passages` (each {text, level}). colors maps level→hex.
-  // Returns { applied:[{key,level,pageIndex,text}], missed:[text], error? }.
-  function highlightPassages(passages, colors) {
-    const rp = getReaderPdf();
+  // opts: { reader, signal, pageData } — pageData is collectPageData's result
+  // when the caller already loaded it (in parallel with the model). Resolves to
+  // { applied:[{key,level,pageIndex,text}], missed:[text], reader, error? }.
+  async function highlightPassages(passages, colors, opts) {
+    opts = opts || {};
+    const rp = getReaderPdf(opts.reader);
     if (!rp) return { error: "no-reader", applied: [], missed: [] };
     const colorMap = colors || DEFAULT_COLORS;
-    const pages = buildPages(rp.dict);
-    if (!pages.length) return { error: "no-text", applied: [], missed: [] };
+    const pages = buildPages(opts.pageData || await collectPageData(rp, opts.signal));
+    if (!pages.length) return { error: "no-text", applied: [], missed: [], reader: rp.reader };
     const Cu = Components.utils;
     const am = rp.ir._annotationManager;
     const g = Cu.getGlobalForObject(am);
@@ -170,13 +261,99 @@
         applied.push({ key: r ? (r.id || r.key) : null, level: p.level, pageIndex: hit.pg.pageIndex, text: p.text });
       } catch (e) { missed.push(p.text); }
     }
-    return { applied, missed };
+    return { applied, missed, reader: rp.reader };
+  }
+
+  // ── temporary "you are here" highlight for a cited passage ──────────────
+  // Drawn as plain divs inside pdf.js's page element (percent coordinates, so
+  // zoom keeps them aligned) — nothing is written to the library, nothing to
+  // undo. Fades out after `seconds`. Returns true when something was drawn.
+  const FLASH_CLASS = "nodus-cite-flash";
+  function pageElement(rp, pageIndex) {
+    try {
+      const w = rp.pv._iframeWindow; const doc = w && (w.wrappedJSObject || w).document;
+      return doc ? doc.querySelector('.page[data-page-number="' + (Number(pageIndex) + 1) + '"]') : null;
+    } catch (e) { return null; }
+  }
+  function clearFlash(rp) {
+    try {
+      const w = rp.pv._iframeWindow; const doc = w && (w.wrappedJSObject || w).document;
+      if (doc) for (const n of Array.from(doc.querySelectorAll("." + FLASH_CLASS))) n.remove();
+    } catch (e) {}
+  }
+  async function loadPage(rp, i) {
+    let page = rp.dict[i];
+    if ((!page || !page.chars) && typeof rp.pv._ensureBasicPageData === "function") {
+      try { await rp.pv._ensureBasicPageData(i); } catch (e) {}
+      page = rp.dict[i];
+    }
+    return page && page.chars && page.chars.length ? page : null;
+  }
+  // passage: { pageIndex, text }. Navigates to it (exact spot when found) and
+  // flashes it in the Nodus accent. seconds <= 0 only navigates.
+  async function flashPassage(reader, passage, seconds) {
+    const rp = getReaderPdf(reader);
+    if (!rp || !passage) return false;
+    const pageIndex = Math.max(0, Number(passage.pageIndex) || 0);
+    const pages = [];
+    for (const i of [pageIndex, pageIndex + 1]) {
+      const page = await loadPage(rp, i);
+      if (!page) continue;
+      const { norm, map } = buildPageNorm(page.chars);
+      if (norm) pages.push({ pageIndex: page.pageIndex != null ? page.pageIndex : i, page, chars: page.chars, norm, map });
+    }
+    const spans = locateSpans(pages, normalizeText(passage.text));
+    const parts = spans.map((sp) => ({ pageIndex: sp.pg.pageIndex, viewBox: sp.pg.page.viewBox, rects: rangeRects(sp.pg.chars, sp.start, sp.end) })).filter((p) => p.rects.length);
+    // Scroll to the passage itself (not just the top of its page).
+    try {
+      if (parts.length && typeof rp.pv.navigateToPosition === "function") {
+        // Both arguments cross into the reader's compartment: clone them there.
+        const Cu = Components.utils, g = Cu.getGlobalForObject(rp.pv);
+        rp.pv.navigateToPosition(Cu.cloneInto({ pageIndex: parts[0].pageIndex, rects: parts[0].rects }, g), Cu.cloneInto({ block: "center" }, g));
+      }
+      else reader.navigate({ pageIndex });
+    } catch (e) { try { reader.navigate({ pageIndex }); } catch (x) {} }
+    if (!(seconds > 0) || !parts.length) return false;
+    clearFlash(rp);
+    let drawn = 0;
+    // The page element may only exist once the scroll brings it into the buffer.
+    const draw = () => {
+      for (const part of parts) {
+        const el = pageElement(rp, part.pageIndex);
+        const vb = part.viewBox || [0, 0, 1, 1];
+        const W = (vb[2] - vb[0]) || 1, H = (vb[3] - vb[1]) || 1;
+        if (!el) continue;
+        const doc = el.ownerDocument;
+        for (const r of part.rects) {
+          const d = doc.createElement("div");
+          d.className = FLASH_CLASS;
+          d.style.cssText = "position:absolute;z-index:6;pointer-events:none;border-radius:2px;" +
+            "background:rgba(139,92,246,0.38);box-shadow:0 0 0 1px rgba(124,58,237,0.35);mix-blend-mode:multiply;transition:opacity .6s ease;" +
+            "left:" + ((r[0] - vb[0]) / W * 100) + "%;top:" + ((vb[3] - r[3]) / H * 100) + "%;" +
+            "width:" + ((r[2] - r[0]) / W * 100) + "%;height:" + ((r[3] - r[1]) / H * 100) + "%;";
+          el.appendChild(d); drawn++;
+        }
+      }
+    };
+    const win = (() => { try { const w = rp.pv._iframeWindow; return w && (w.wrappedJSObject || w); } catch (e) { return null; } })();
+    const later = (fn, ms) => (win && win.setTimeout ? win.setTimeout(fn, ms) : setTimeout(fn, ms));
+    draw();
+    if (!drawn) await new Promise((res) => later(() => { draw(); res(); }, 350));
+    if (!drawn) return false;
+    later(() => {
+      try {
+        const doc = win && win.document;
+        if (doc) for (const n of Array.from(doc.querySelectorAll("." + FLASH_CLASS))) n.style.opacity = "0";
+      } catch (e) {}
+      later(() => clearFlash(rp), 700);
+    }, Math.min(10, seconds) * 1000);
+    return true;
   }
 
   // Remove highlights previously created (revert). keys = annotation ids/keys.
-  function revert(keys) {
+  function revert(keys, reader) {
     if (!keys || !keys.length) return 0;
-    const rp = getReaderPdf();
+    const rp = getReaderPdf(reader);
     if (!rp) return 0;
     const Cu = Components.utils;
     const am = rp.ir._annotationManager;
@@ -189,8 +366,8 @@
 
   window.NodusHighlighter = {
     // pure (tested)
-    norm4, rangeRects, sortIndexStr, normChar, normalizeText, buildPageNorm, findQuote, parsePassages, DEFAULT_COLORS,
+    norm4, rangeRects, sortIndexStr, normChar, normalizeText, buildPageNorm, findQuote, locateSpans, parsePassages, DEFAULT_COLORS,
     // reader
-    getReaderPdf, buildPages, highlightPassages, revert,
+    getReaderPdf, collectPageData, buildPages, highlightPassages, revert, flashPassage,
   };
 })();

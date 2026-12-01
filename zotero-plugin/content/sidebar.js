@@ -12,6 +12,7 @@ const NA = window.NodusAgent;
 const NM = window.NodusMarkdown;
 const NU = window.NodusUtil;
 const NH = window.NodusHighlighter;
+const NVoice = window.NodusVoice;
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;
@@ -45,6 +46,16 @@ const I18N = {
     "settings.useFulltext": "Send document text", "settings.useCorpus": "Search my Nodus library for related passages",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
+    "voice.title": "Read aloud (Nodus voices)", "voice.model": "Voice model", "voice.language": "Language", "voice.voice": "Voice", "voice.speed": "Speed",
+    "voice.auto": "Automatic (from the text)", "voice.search": "Search…", "voice.noMatch": "Nothing matches.", "voice.test": "Try this voice",
+    "voice.sample": "Hello. This is the voice that will read your answers and papers in Zotero.",
+    "voice.listen": "Listen", "voice.stop": "Stop", "voice.preparing": "Preparing audio…",
+    "voice.needsNodus": "Listening needs the full Nodus app. Install Nodus and use Link mode.",
+    "voice.offline": "Connect to Nodus to listen.", "voice.updateNodus": "Update Nodus to listen: this version of the app has no voice service.",
+    "voice.noModel": "Install a narration voice in Nodus → Settings → Narration first.", "voice.platform": "Nodus voices are not available on this computer.",
+    "voice.loading": "Loading Nodus voices…", "voice.ready": "Uses the narration models installed in Nodus. Nothing is sent outside your computer.",
+    "voice.cache": "Temporary audio: {size} · deleted automatically after 24 hours", "voice.purge": "Delete temporary audio", "voice.purged": "Temporary audio deleted.",
+    "voice.failed": "Could not read aloud: {error}", "voice.female": "female voice", "voice.male": "male voice",
     "cites.toggle": "Show or hide citations in answers", "cites.shown": "Citations shown", "cites.hidden": "Citations hidden (answers still keep them)",
     "source.currentShort": "Current document", "source.selectionShort": "Selected items", "source.collectionShort": "Collection", "source.libraryShort": "Indexed library",
     "source.currentDesc": "The document open in the reader or selected in the library.",
@@ -202,6 +213,16 @@ const I18N = {
     "settings.useFulltext": "Enviar texto del documento", "settings.useCorpus": "Buscar pasajes relacionados en mi biblioteca Nodus",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
+    "voice.title": "Lectura en voz alta (voces de Nodus)", "voice.model": "Modelo de voz", "voice.language": "Idioma", "voice.voice": "Voz", "voice.speed": "Velocidad",
+    "voice.auto": "Automático (según el texto)", "voice.search": "Buscar…", "voice.noMatch": "Nada coincide.", "voice.test": "Probar esta voz",
+    "voice.sample": "Hola. Esta es la voz que leerá tus respuestas y artículos en Zotero.",
+    "voice.listen": "Escuchar", "voice.stop": "Detener", "voice.preparing": "Preparando el audio…",
+    "voice.needsNodus": "Para escuchar hace falta la app completa de Nodus. Instala Nodus y usa el modo enlazado.",
+    "voice.offline": "Conecta con Nodus para escuchar.", "voice.updateNodus": "Actualiza Nodus para escuchar: esta versión de la app no tiene servicio de voz.",
+    "voice.noModel": "Instala antes una voz de narración en Nodus → Ajustes → Narración.", "voice.platform": "Las voces de Nodus no están disponibles en este ordenador.",
+    "voice.loading": "Cargando las voces de Nodus…", "voice.ready": "Usa los modelos de narración instalados en Nodus. No sale nada de tu ordenador.",
+    "voice.cache": "Audio temporal: {size} · se borra solo a las 24 horas", "voice.purge": "Borrar audio temporal", "voice.purged": "Audio temporal borrado.",
+    "voice.failed": "No se pudo leer en voz alta: {error}", "voice.female": "voz femenina", "voice.male": "voz masculina",
     "cites.toggle": "Mostrar u ocultar las referencias en las respuestas", "cites.shown": "Referencias visibles", "cites.hidden": "Referencias ocultas (las respuestas las siguen llevando)",
     "source.currentShort": "Documento actual", "source.selectionShort": "Ítems seleccionados", "source.collectionShort": "Colección", "source.libraryShort": "Biblioteca indexada",
     "source.currentDesc": "El documento abierto en el lector o seleccionado en la biblioteca.",
@@ -518,6 +539,9 @@ function retryConnectionNow() {
   connect().catch(() => {}).then(scheduleConnectionCheck);
 }
 function renderConn() {
+  // A lost or changed link invalidates the voice list; listen buttons explain why.
+  if (!state.connected) state.voiceCatalog = null;
+  if (typeof updateListenButtons === "function") updateListenButtons();
   const chip = $("#nd-conn");
   // The "Link mode" pill already conveys the mode, so we don't repeat "Connected".
   // The badge only appears as a red warning when linked but the server is unreachable.
@@ -1798,6 +1822,7 @@ function attachMessageActions(wrap, role, index, rawText) {
   const copy = el("button", "nd-msg-act"); copy.innerHTML = ico("copy", 14); copy.title = t("msg.copy");
   copy.addEventListener("click", () => { if (copyToClipboard(rawText)) { copy.innerHTML = ico("check", 14); setTimeout(() => { copy.innerHTML = ico("copy", 14); }, 1200); } });
   row.appendChild(copy);
+  if (role !== "user") row.appendChild(makeListenButton((state.conv ? state.conv.id : "chat") + ":" + index, () => rawText, "markdown"));
   if (role === "user") {
     const edit = el("button", "nd-msg-act"); edit.innerHTML = ico("pencil", 14); edit.title = t("msg.edit");
     edit.addEventListener("click", () => editUserMessage(index));
@@ -2813,6 +2838,7 @@ function friendlyErr(m) {
 
 // ─────────────────────────────────────────── mode + i18n + wiring
 function renderMode() {
+  updateListenButtons();
   $("#nd-mode-pill").textContent = state.mode === "standalone" ? t("mode.standalone") : t("mode.linkTag");
   $$("#nd-mode-seg .nd-seg-btn").forEach((b) => b.classList.toggle("nd-seg-btn--active", b.getAttribute("data-mode") === state.mode));
   $("#nd-mode-hint").textContent = state.mode === "standalone" ? t("mode.hint.standalone") : t("mode.hint.connected");
@@ -2846,6 +2872,220 @@ function applyIcons() {
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.
+// ─────────────────────────────────────────── read aloud (Nodus voices)
+// Answers (and, from the reader, papers) are spoken by the narration models already
+// installed in Nodus. Standalone mode has no voices: the button explains why.
+state.voiceCatalog = null;
+var voiceCatalogPromise = null;
+function voiceStream(request, { signal, onEvent }) {
+  return (async () => {
+    const res = await api("/api/z/tts/stream", { method: "POST", body: JSON.stringify(request), signal });
+    if (!res.ok || !res.body) {
+      let detail = "HTTP " + res.status;
+      try { const j = await res.json(); if (j && j.error) detail = j.error; } catch (e) {}
+      throw new Error(detail);
+    }
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      const split = NVoice.ndjsonSplit(buf + dec.decode(value, { stream: true }));
+      buf = split.rest;
+      for (const ev of split.events) onEvent(ev);
+    }
+  })();
+}
+// var, not const: renderConn/renderMode may repaint buttons before this line runs.
+var voicePlayer = NVoice ? NVoice.createPlayer({ stream: voiceStream }) : null;
+// Why the voices cannot be used right now ("" when they can).
+function voiceBlocker() {
+  if (state.mode !== "connected") return "voice.needsNodus";
+  if (!state.connected) return "voice.offline";
+  const caps = state.serverInfo && state.serverInfo.capabilities;
+  if (!caps || !caps.tts) return "voice.updateNodus";
+  const cat = state.voiceCatalog;
+  if (cat && !cat.available) return cat.reason === "platform" ? "voice.platform" : "voice.noModel";
+  return "";
+}
+async function loadVoiceCatalog(force) {
+  if (voiceBlocker() && voiceBlocker() !== "voice.noModel" && voiceBlocker() !== "voice.platform") return null;
+  if (state.voiceCatalog && !force) return state.voiceCatalog;
+  if (!voiceCatalogPromise) {
+    voiceCatalogPromise = apiJson("/api/z/tts/status")
+      .then((cat) => { state.voiceCatalog = cat; return cat; })
+      .catch(() => null)
+      .finally(() => { voiceCatalogPromise = null; });
+  }
+  return voiceCatalogPromise;
+}
+// The model/voice/language actually used: saved choices when still valid, else Nodus's.
+function effectiveVoice() {
+  const cat = state.voiceCatalog; const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : { rate: 1, language: "auto" };
+  if (!cat || !cat.available) return { modelId: "", voiceId: "", language: prefs.language || "auto", rate: prefs.rate || 1 };
+  const model = cat.models.find((m) => m.id === prefs.modelId) || cat.models.find((m) => m.id === cat.defaults.modelId) || cat.models[0];
+  const usable = cat.voices.filter((v) => v.engines.includes(model.engine));
+  const voice = usable.find((v) => v.id === prefs.voiceId) || usable.find((v) => v.id === cat.defaults.voices[model.engine]) || usable[0];
+  const language = prefs.language && (prefs.language === "auto" || cat.languages.some((l) => l.code === prefs.language)) ? prefs.language : "auto";
+  return { modelId: model.id, voiceId: voice ? voice.id : "", language, rate: prefs.rate || 1, engine: model.engine };
+}
+function voiceRequest(text, kind) {
+  const v = effectiveVoice();
+  return { text: String(text || ""), kind: kind || "markdown", modelId: v.modelId, voiceId: v.voiceId, language: v.language };
+}
+// Start (or stop) reading something. key identifies the source (an answer, the sample).
+async function toggleListen(key, text, kind) {
+  if (!voicePlayer) return;
+  if (voicePlayer.isActive(key)) { voicePlayer.stop(); return; }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (blocker) { showToast(t(blocker)); updateListenButtons(); return; }
+  voicePlayer.playItems(key, [{ request: voiceRequest(text, kind) }], {
+    rate: effectiveVoice().rate, prefetch: 0,
+    onEnd: (reason, error) => { if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") })); },
+  });
+}
+function ringSvg(phase, fraction) {
+  if (phase === "starting") return '<svg class="nd-ring nd-ring--spin" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.2"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 43" stroke-linecap="round"/></svg>';
+  const c = 2 * Math.PI * 9; const f = Math.max(0.02, Math.min(1, Number(fraction) || 0));
+  return '<svg class="nd-ring" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2.4"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="3.1" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(2) + '" stroke-linecap="round" transform="rotate(-90 11 11)"/></svg>';
+}
+// Icon + ring for one listen button: spinning while it starts, generation progress while
+// the audio is prepared, playback progress while it plays (as Nodus's own Listen button).
+function paintListenButton(btn) {
+  const key = btn.dataset.listenKey;
+  const st = voicePlayer ? voicePlayer.state : { key: null };
+  const active = st.key === key && st.phase !== "idle";
+  const blocker = voiceBlocker();
+  btn.classList.toggle("nd-msg-act--off", !!blocker);
+  btn.classList.toggle("nd-listen--on", active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+  let ring = "";
+  if (active) {
+    if (st.phase === "starting") ring = ringSvg("starting");
+    else if (st.phase === "playing") ring = ringSvg("progress", st.played);
+    else ring = ringSvg("progress", st.total ? st.generated / st.total : 0.05);
+  }
+  const text = btn.dataset.labelKey ? '<span class="nd-listen-text">' + t(btn.dataset.labelKey) + "</span>" : "";
+  btn.innerHTML = '<span class="nd-listen-ico">' + ico(active && st.phase === "playing" ? "waveform" : "volume", 14) + ring + "</span>" + text;
+  const label = blocker ? t(blocker) : active ? (st.phase === "playing" ? t("voice.stop") : t("voice.preparing") + " · " + t("voice.stop")) : t("voice.listen");
+  btn.title = label; btn.setAttribute("aria-label", label);
+}
+function updateListenButtons() { $$("[data-listen-key]").forEach(paintListenButton); }
+function makeListenButton(key, getText, kind, extraClass) {
+  const btn = el("button", "nd-msg-act nd-listen" + (extraClass ? " " + extraClass : "")); btn.type = "button";
+  btn.dataset.listenKey = key;
+  btn.addEventListener("click", () => { toggleListen(key, getText(), kind).catch((e) => { try { Zotero.logError(e); } catch (x) {} }); });
+  paintListenButton(btn);
+  return btn;
+}
+if (voicePlayer) voicePlayer.onChange(() => updateListenButtons());
+
+// ── Settings: model, language and voice pickers with a lax search box ──
+function makePicker(host, { items, value, onChange, placeholder }) {
+  host.innerHTML = "";
+  host.classList.add("nd-pick");
+  const current = items.find((i) => i.value === value) || items[0];
+  const btn = el("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.appendChild(el("span", "nd-pick-label", current ? current.label : "—"));
+  const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
+  const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
+  const searchBox = el("div", "nd-menu-search"); const search = el("input"); search.type = "search"; search.placeholder = placeholder || t("voice.search"); search.setAttribute("aria-label", search.placeholder);
+  searchBox.appendChild(search); pop.appendChild(searchBox);
+  const list = el("div", "nd-pick-list"); pop.appendChild(list);
+  const renderList = () => {
+    list.innerHTML = "";
+    const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(items, search.value, (i) => i.label + " " + (i.sub || "") + " " + (i.keywords || "")) : items;
+    for (const it of shown) {
+      const row = el("button", "nd-pick-item" + (current && it.value === current.value ? " nd-pick-item--sel" : "")); row.type = "button"; row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", current && it.value === current.value ? "true" : "false");
+      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", it.label)); if (it.sub) txt.appendChild(el("span", "nd-pick-item-sub", it.sub));
+      row.appendChild(txt);
+      const check = el("span", "nd-src-item-check"); if (current && it.value === current.value) check.innerHTML = ico("check", 14); row.appendChild(check);
+      row.addEventListener("click", () => { close(); onChange(it.value); });
+      list.appendChild(row);
+    }
+    if (!shown.length) list.appendChild(el("div", "nd-dd-empty", t("voice.noMatch")));
+  };
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) { close(); return; }
+    $$(".nd-pick-menu").forEach((m) => { m.hidden = true; });
+    search.value = ""; renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.focus();
+  });
+  search.addEventListener("input", renderList);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); }
+    else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector(".nd-pick-item"); if (first) first.click(); }
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  host.appendChild(btn); host.appendChild(pop);
+}
+document.addEventListener("click", () => { $$(".nd-pick-menu").forEach((m) => { if (!m.hidden) { m.hidden = true; const b = m.parentNode && m.parentNode.querySelector(".nd-pick-btn"); if (b) b.setAttribute("aria-expanded", "false"); } }); });
+
+function languageName(code) {
+  const cat = state.voiceCatalog; const found = cat && cat.languages.find((l) => l.code === code);
+  return found ? found.label : code;
+}
+async function renderVoiceSettings(reload) {
+  const status = $("#nd-voice-status"), controls = $("#nd-voice-controls");
+  if (!status || !controls) return;
+  let blocker = voiceBlocker();
+  if (!blocker || blocker === "voice.noModel" || blocker === "voice.platform") {
+    if (!state.voiceCatalog || reload) { status.textContent = t("voice.loading"); await loadVoiceCatalog(true); }
+    blocker = voiceBlocker();
+  }
+  controls.hidden = !!blocker;
+  status.textContent = blocker ? t(blocker) : t("voice.ready");
+  status.className = blocker ? "nd-index-status--warn nd-muted" : "nd-muted";
+  refreshVoiceCacheLine();
+  if (blocker) { updateListenButtons(); return; }
+  const cat = state.voiceCatalog; const v = effectiveVoice(); const prefs = NS.getVoicePrefs();
+  makePicker($("#nd-voice-model"), {
+    items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
+    value: v.modelId,
+    onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); renderVoiceSettings(false); },
+  });
+  makePicker($("#nd-voice-lang"), {
+    items: [{ value: "auto", label: t("voice.auto") }].concat(cat.languages.map((l) => ({ value: l.code, label: l.label, keywords: l.code }))),
+    value: v.language,
+    onChange: (language) => { NS.setVoicePrefs({ language }); renderVoiceSettings(false); },
+  });
+  const engine = v.engine;
+  const voices = cat.voices.filter((x) => x.engines.includes(engine));
+  // Voices in the chosen language first; every usable voice stays reachable.
+  const lang = v.language !== "auto" ? v.language : null;
+  voices.sort((a, b) => (lang ? (a.language === lang ? 0 : 1) - (b.language === lang ? 0 : 1) : 0) || a.name.localeCompare(b.name));
+  makePicker($("#nd-voice-voice"), {
+    items: voices.map((x) => ({ value: x.id, label: x.name, sub: [languageName(x.language), x.locale, x.gender === "female" || x.gender === "male" ? t("voice." + x.gender) : "", x.description].filter(Boolean).join(" · "), keywords: x.origin })),
+    value: v.voiceId,
+    onChange: (voiceId) => { NS.setVoicePrefs({ voiceId }); renderVoiceSettings(false); },
+  });
+  const rate = $("#nd-voice-rate"); if (rate) rate.value = String(prefs.rate || 1);
+  updateListenButtons();
+}
+async function refreshVoiceCacheLine() {
+  const line = $("#nd-voice-cache"); if (!line || !NVoice) return;
+  try { const st = await NVoice.cacheStats(); line.textContent = tf("voice.cache", { size: formatBytes(st.bytes) }); } catch (e) { line.textContent = ""; }
+}
+function wireVoice() {
+  const rate = $("#nd-voice-rate");
+  if (rate) rate.addEventListener("change", () => { const r = Number(rate.value) || 1; NS.setVoicePrefs({ rate: r }); if (voicePlayer) voicePlayer.setRate(r); });
+  const test = $("#nd-voice-test");
+  if (test) {
+    test.dataset.listenKey = "voice-sample";
+    test.dataset.labelKey = "voice.test";
+    test.addEventListener("click", () => {
+      const v = effectiveVoice();
+      const sample = v.language && v.language !== "auto" && v.language !== state.lang ? (v.language === "es" ? I18N.es["voice.sample"] : I18N.en["voice.sample"]) : t("voice.sample");
+      toggleListen("voice-sample", sample, "plain").catch(() => {});
+    });
+  }
+  const purge = $("#nd-voice-purge");
+  if (purge) purge.addEventListener("click", async () => { if (voicePlayer) voicePlayer.stop(); await NVoice.cachePurge(); showToast(t("voice.purged")); refreshVoiceCacheLine(); });
+  // Expired temporary audio goes away on its own.
+  if (NVoice) NVoice.cachePrune().catch(() => {});
+}
+
 // ─────────────────────────────────────────── source scope popover
 // A styled popover over the hidden <select id="nd-source-scope">, which stays
 // the single source of truth (its "change" handler does the real work).
@@ -3010,6 +3250,7 @@ function applyI18n() {
   renderEmbeddingActiveModel();
   renderSourcePicker();
   applyCitationVisibility();
+  updateListenButtons();
 }
 // Build the reasoning-effort dropdown (in the Thinking modal) and mirror the
 // current level onto the chat-bar button.
@@ -3237,6 +3478,7 @@ function switchTab(name) {
     p.hidden = !selected;
   });
   if (name === "providers") renderProviders();
+  if (name === "settings") renderVoiceSettings(true).catch(() => {});
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
   if (name === "settings") retryConnectionNow();
@@ -3257,6 +3499,7 @@ function wire() {
   wireComposerResizer();
   wireSourcePicker();
   wireCitationToggle();
+  wireVoice();
   wireScrollAnchor();
   window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';

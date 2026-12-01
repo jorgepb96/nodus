@@ -392,3 +392,34 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Read aloud: listen button with Nodus's progress ring (spin → generation → playback). */
+.nd-listen-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
+.nd-ring { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); pointer-events: none; color: var(--nd-accent); }
+.nd-ring--spin { animation: nd-spin 0.9s linear infinite; }
+@keyframes nd-spin { to { transform: rotate(360deg); } }
+.nd-listen--on { color: var(--nd-accent); }
+.nd-msg-act--off { opacity: .45; }
+.nd-msg-act--off:hover { background: transparent; color: var(--nd-muted); }
+.nd-voice-test { display: inline-flex; align-items: center; gap: 6px; }
+.nd-voice-test .nd-listen-ico { width: 18px; height: 18px; }
+
+/* Settings: voice section and searchable pickers. */
+.nd-voice-controls { display: flex; flex-direction: column; gap: 5px; }
+.nd-voice-sub { font-size: 11px; color: var(--nd-muted); margin-top: 3px; }
+.nd-voice-cache { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nd-voice-cache .nd-danger { padding: 4px 10px; font-size: 11px; }
+.nd-pick { position: relative; }
+.nd-pick-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
+.nd-pick-btn:hover, .nd-pick-btn[aria-expanded="true"] { border-color: var(--nd-accent-line); }
+.nd-pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nd-pick-chev { display: inline-flex; color: var(--nd-muted); flex: 0 0 auto; }
+.nd-pick-menu { position: absolute; z-index: 45; top: calc(100% + 4px); left: 0; right: 0; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; }
+.nd-pick-list { max-height: 240px; overflow: auto; padding: 4px; display: flex; flex-direction: column; gap: 1px; }
+.nd-pick-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nd-pick-item:hover, .nd-pick-item:focus-visible { background: var(--nd-accent-soft); outline: none; }
+.nd-pick-item--sel { background: var(--nd-accent-soft); }
+.nd-pick-item-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.nd-pick-item-title { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-pick-item-sub { font-size: 10.5px; color: var(--nd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-voice-controls select { width: 100%; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12px; }

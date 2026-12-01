@@ -23,6 +23,14 @@
   function setMaxTokens(v) { const n = Number(v); S("maxTokens", Number.isFinite(n) && n > 0 ? Math.floor(n) : 8192); }
   // Seconds a cited passage stays highlighted after jumping to it: 0 (off) … 10, default 5.
   function clampCiteSeconds(v) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(10, n)) : 5; }
+  // Read-aloud choices (model, voice, language, speed). Empty values mean "use
+  // what Nodus has saved for narration".
+  function getVoicePrefs() {
+    const v = PJSON("voicePrefs", {});
+    const rate = Number(v.rate);
+    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: Number.isFinite(rate) && rate >= 0.5 && rate <= 2.5 ? rate : 1 };
+  }
+  function setVoicePrefs(v) { SJSON("voicePrefs", Object.assign(getVoicePrefs(), v || {})); }
   // Show the purple citation chips in answers (display only; answers keep them).
   function getShowCitations() { return P("showCitations", true) !== false; }
   function setShowCitations(v) { S("showCitations", !!v); }
@@ -712,7 +720,7 @@
   window.NodusStore = {
     getEmbeddingModel: () => P("embeddingModel", ""),
     setEmbeddingModel: (key) => S("embeddingModel", key),
-    getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
+    getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt,

@@ -159,6 +159,25 @@
         </div>
         <div class="nd-muted" data-i18n="hl.hint">Open the PDF in Zotero's reader, then use the 🖍️ button to highlight the most important passages.</div>
       </div>
+      <div class="nd-field" id="nd-voice-field">
+        <label data-i18n="voice.title">Read aloud (Nodus voices)</label>
+        <div id="nd-voice-status" class="nd-muted"></div>
+        <div id="nd-voice-controls" class="nd-voice-controls" hidden>
+          <label class="nd-voice-sub" data-i18n="voice.model">Voice model</label>
+          <div id="nd-voice-model"></div>
+          <label class="nd-voice-sub" data-i18n="voice.language">Language</label>
+          <div id="nd-voice-lang"></div>
+          <label class="nd-voice-sub" data-i18n="voice.voice">Voice</label>
+          <div id="nd-voice-voice"></div>
+          <label class="nd-voice-sub" for="nd-voice-rate" data-i18n="voice.speed">Speed</label>
+          <select id="nd-voice-rate">
+            <option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1">1×</option>
+            <option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+          </select>
+          <div class="nd-row"><button id="nd-voice-test" class="nd-btn-ghost nd-listen nd-voice-test" type="button">Try this voice</button></div>
+        </div>
+        <div class="nd-voice-cache"><span id="nd-voice-cache" class="nd-muted"></span><button id="nd-voice-purge" class="nd-danger" type="button" data-i18n="voice.purge">Delete temporary audio</button></div>
+      </div>
       <div class="nd-field">
         <label for="nd-cite-seconds" data-i18n="settings.citeFlash">Highlight cited passages</label>
         <input id="nd-cite-seconds" type="number" min="0" max="10" step="1" value="5" />
@@ -236,6 +255,7 @@
   <script src="chrome://nodus/content/util.js"></script>
   <script src="chrome://nodus/content/markdown.js"></script>
   <script src="chrome://nodus/content/highlighter.js"></script>
+  <script src="chrome://nodus/content/voice.js"></script>
   <script src="chrome://nodus/content/sidebar.js"></script>
 </body>
 </html>

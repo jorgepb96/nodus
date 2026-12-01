@@ -2176,6 +2176,108 @@ test('citations toggle: a purple switch hides the chips visually and remembers t
   for (const key of ['cites.toggle', 'cites.shown', 'cites.hidden']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
 });
 
+test('voice: NDJSON, base64, cache keys, pruning and progress helpers', () => {
+  const { NodusVoice: V } = loadModule('voice.js', { atob: (b) => Buffer.from(b, 'base64').toString('binary') });
+  const split = V.ndjsonSplit('{"type":"start"}\n{"type":"fragment","index":0}\n{"type":"fr');
+  assert.deepEqual([...split.events.map((e) => e.type)], ['start', 'fragment']);
+  assert.equal(split.rest, '{"type":"fr');
+  assert.deepEqual([...V.base64ToBytes(Buffer.from([1, 2, 255]).toString('base64'))], [1, 2, 255]);
+  const a = V.hashKey(V.cacheKeySource({ text: 'Hola', modelId: 'k', voiceId: 'v', language: 'es' }));
+  assert.equal(a, V.hashKey(V.cacheKeySource({ text: 'Hola', modelId: 'k', voiceId: 'v', language: 'es' })), 'stable');
+  assert.notEqual(a, V.hashKey(V.cacheKeySource({ text: 'Hola', modelId: 'k', voiceId: 'w', language: 'es' })), 'another voice is another entry');
+  assert.match(a, /^[0-9a-f]{16}$/);
+  const day = V.CACHE_MAX_AGE_MS;
+  const now = 10 * day;
+  const plan = V.planPrune([
+    { path: 'old', bytes: 10, mtime: now - day - 1 },
+    { path: 'big1', bytes: 200, mtime: now - 3000 },
+    { path: 'big2', bytes: 200, mtime: now - 2000 },
+    { path: 'new', bytes: 50, mtime: now - 1000 },
+  ], now, day, 300);
+  assert.deepEqual([...plan], ['old', 'big1'], 'expired first, then oldest until under the cap');
+  assert.equal(V.playedFraction(2, 1, 4, 2, 4), 3 / 8);
+  assert.equal(V.playedFraction(0, 0, 0, 0, 0), 0);
+  assert.equal(V.CACHE_MAX_BYTES, 300 * 1024 * 1024);
+});
+
+test('voice: the player plays fragments in order, prefetches the next items and stops cleanly', async () => {
+  const played = []; const aborted = [];
+  class FakeAudio {
+    constructor(url) { this.url = url; this.currentTime = 0; this.playbackRate = 1; }
+    play() { played.push(this.url); setTimeout(() => this.onended && this.onended(), 5); return Promise.resolve(); }
+    pause() {}
+  }
+  let n = 0;
+  const env = {
+    atob: (b) => Buffer.from(b, 'base64').toString('binary'),
+    Audio: FakeAudio, Blob: class { constructor(parts) { this.parts = parts; } },
+    URL: { createObjectURL: () => 'blob:' + (n++), revokeObjectURL() {} },
+    setTimeout, AbortController,
+  };
+  const { NodusVoice: V } = loadModule('voice.js', env);
+  const requests = [];
+  const stream = (request, { signal, onEvent }) => new Promise((resolve) => {
+    requests.push(request.text);
+    signal.addEventListener('abort', () => { aborted.push(request.text); resolve(); });
+    const frags = request.text === 'B' ? 2 : 1;
+    let i = 0;
+    const tick = () => {
+      if (signal.aborted) return;
+      if (i < frags) { onEvent({ type: 'fragment', index: i, total: frags, durationS: 1, text: request.text + i, audio: Buffer.from([i]).toString('base64') }); i++; setTimeout(tick, 2); }
+      else { onEvent({ type: 'done' }); resolve(); }
+    };
+    setTimeout(tick, 2);
+  });
+  const player = V.createPlayer({ stream });
+  const starts = []; const phases = new Set();
+  player.onChange((st) => phases.add(st.phase));
+  let ended;
+  const done = new Promise((resolve) => { ended = resolve; });
+  player.playItems('paper', ['A', 'B', 'C', 'D'].map((text) => ({ request: { text } })), {
+    prefetch: 1, cache: false,
+    onItemStart: (i) => starts.push(i),
+    onEnd: (reason) => ended(reason),
+  });
+  assert.equal(await done, 'done');
+  assert.deepEqual(starts, [0, 1, 2, 3], 'items start in order');
+  assert.equal(played.length, 5, 'B has two fragments');
+  assert.deepEqual(requests, ['A', 'B', 'C', 'D']);
+  assert.ok(phases.has('starting') && phases.has('playing') && phases.has('idle'));
+
+  // Stop in the middle: the in-flight requests are aborted and the list ends as "stopped".
+  played.length = 0; requests.length = 0;
+  let stopped;
+  const stopDone = new Promise((resolve) => { stopped = resolve; });
+  player.playItems('paper2', ['A', 'B', 'C'].map((text) => ({ request: { text } })), { prefetch: 2, cache: false, onEnd: (reason) => stopped(reason) });
+  await new Promise((r) => setTimeout(r, 8));
+  player.stop();
+  assert.equal(await stopDone, 'stopped');
+  assert.ok(aborted.length >= 1, 'pending generation is cancelled');
+  assert.equal(player.state.phase, 'idle');
+  assert.equal(player.isActive(), false);
+});
+
+test('voice: listen buttons, standalone tooltip and Settings pickers are wired', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const icons = readSource('zotero-plugin/content/icons.js');
+  assert.match(html, /<script src="chrome:\/\/nodus\/content\/voice\.js"><\/script>\s*\n\s*<script src="chrome:\/\/nodus\/content\/sidebar\.js">/);
+  assert.match(js, /if \(role !== "user"\) row\.appendChild\(makeListenButton\(/, 'every answer gets a Listen button');
+  assert.match(js, /if \(state\.mode !== "connected"\) return "voice\.needsNodus";/, 'standalone explains it needs the full app');
+  assert.match(js, /if \(!caps \|\| !caps\.tts\) return "voice\.updateNodus";/, 'an older Nodus asks to be updated');
+  assert.match(js, /api\("\/api\/z\/tts\/stream", \{ method: "POST"/);
+  assert.match(js, /apiJson\("\/api\/z\/tts\/status"\)/);
+  assert.match(js, /ringSvg\("starting"\)[\s\S]{0,200}ringSvg\("progress", st\.played\)/, 'spinning, then generation, then playback ring');
+  for (const id of ['nd-voice-model', 'nd-voice-lang', 'nd-voice-voice', 'nd-voice-rate', 'nd-voice-test', 'nd-voice-purge', 'nd-voice-cache']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(js, /NU\.fuzzyFilter\(items, search\.value/, 'pickers use the lax search');
+  assert.match(js, /NVoice\.cachePrune\(\)/, 'expired audio is removed automatically');
+  assert.match(js, /await NVoice\.cachePurge\(\)/);
+  assert.match(icons, /volume: '/); assert.match(icons, /waveform: '/);
+  for (const key of ['voice.needsNodus', 'voice.listen', 'voice.purge', 'voice.cache', 'voice.noModel', 'voice.updateNodus']) {
+    assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
+  }
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();
@@ -2198,6 +2300,7 @@ test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
     'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
     'content/markdown.js',
     'content/style-loader.js',
+    'content/voice.js',
     'content/util.js',
     'content/highlighter.js',
     'content/icons.js',

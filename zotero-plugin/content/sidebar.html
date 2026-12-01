@@ -70,6 +70,7 @@
       <div id="nd-selection" hidden></div>
       <div id="nd-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div id="nd-prompt-menu" class="nd-menu" hidden></div>
+      <div id="nd-composer-resizer" class="nd-resizer" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="composer.resize" title="Drag to resize the message box"></div>
       <div id="nd-composer">
         <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
         <textarea id="nd-input" rows="2" data-i18n-ph="composer.placeholder" placeholder="Ask about this document…"></textarea>
@@ -149,6 +150,11 @@
           <label class="nd-hl-color"><input type="color" id="nd-hl-medium" value="#ffd400" /> <span data-i18n="hl.medium">Important</span></label>
         </div>
         <div class="nd-muted" data-i18n="hl.hint">Open the PDF in Zotero's reader, then use the 🖍️ button to highlight the most important passages.</div>
+      </div>
+      <div class="nd-field">
+        <label for="nd-cite-seconds" data-i18n="settings.citeFlash">Highlight cited passages</label>
+        <input id="nd-cite-seconds" type="number" min="0" max="10" step="1" value="5" />
+        <div class="nd-muted" data-i18n="settings.citeFlashHint">Seconds the passage stays highlighted after you click a citation (0 = off, up to 10).</div>
       </div>
       <div class="nd-field">
         <label data-i18n="settings.maxTokens">Max response length</label>

@@ -97,8 +97,56 @@
     return Number(a.port) !== Number(b.port) || String(a.token) !== String(b.token);
   }
 
+  // ---- lax search (model lists, prompt templates) ----
+  // Every query word must appear somewhere, in any order. Case, accents and
+  // separators don't matter: "gpt 6.2", "GPT-6.2", "gpt6_2" and "6.2 gpt" all
+  // find "openai/gpt-6.2-mini", and "chatgpt" finds "chat-gpt". Letter/digit
+  // boundaries count as separators, so "sonnet5.5" finds "claude-sonnet-5-5".
+  function foldText(s) {
+    return String(s == null ? "" : s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  // "gpt-6.2 Mini" → "gpt-6-2-mini": runs of non-alphanumerics become one "-".
+  function sepForm(s) {
+    return foldText(s)
+      .replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g, "$1$2-")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function compactForm(s) { return foldText(s).replace(/[^a-z0-9]+/g, ""); }
+  function searchTokens(query) {
+    return foldText(query).split(/[\s,;|+]+/).map((tok) => ({ sep: sepForm(tok), compact: compactForm(tok) })).filter((tok) => tok.compact);
+  }
+  // Lower is better; null = not a match. An empty query matches everything.
+  function fuzzyScore(query, text) {
+    const tokens = Array.isArray(query) ? query : searchTokens(query);
+    if (!tokens.length) return 0;
+    const sep = "-" + sepForm(text) + "-";
+    const compact = compactForm(text);
+    let score = 0;
+    for (const tok of tokens) {
+      if (sep.indexOf("-" + tok.sep + "-") >= 0) score += 0;      // whole word(s)
+      else if (sep.indexOf("-" + tok.sep) >= 0) score += 1;       // word prefix
+      else if (sep.indexOf(tok.sep) >= 0) score += 2;             // inside a word
+      else if (compact.indexOf(tok.compact) >= 0) score += 3;     // across separators
+      else return null;
+    }
+    return score;
+  }
+  // Filter + rank `items` by `query`; ties keep their original order.
+  function fuzzyFilter(items, query, getText) {
+    const list = Array.isArray(items) ? items : [];
+    const tokens = searchTokens(query);
+    if (!tokens.length) return list.slice();
+    const text = typeof getText === "function" ? getText : (x) => x;
+    return list
+      .map((item, i) => ({ item, i, score: fuzzyScore(tokens, text(item)) }))
+      .filter((x) => x.score !== null)
+      .sort((a, b) => a.score - b.score || a.i - b.i)
+      .map((x) => x.item);
+  }
+
   window.NodusUtil = {
     sampleDocText, conversationToHtml, buildItemsSummary, detectLanguage,
     nextConnectDelay, bridgeConfigChanged, CONNECT_DELAYS,
+    fuzzyScore, fuzzyFilter,
   };
 })();

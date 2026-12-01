@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import AdmZip from 'adm-zip';
 import { buildXpi } from './build-zotero-xpi.mjs';
-import { checkPluginTag, notesProblems, parsePluginOnlyVersion, pluginVersionAllowed } from './zotero-plugin-release.mjs';
+import { checkPluginTag, compareVersions, mergeUpdates, notesProblems, parsePluginOnlyVersion, pluginVersionAllowed } from './zotero-plugin-release.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -2080,6 +2080,27 @@ test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never
   // Nodus release workflows ignore zotero-v tags, and Nodus releases require the exact version.
   assert.match(readSource('.github/workflows/release.yml'), /tags:\s*\n\s*- 'v\*'/);
   assert.match(readSource('.github/workflows/release-build.yml'), /node scripts\/zotero-plugin-release\.mjs --nodus-tag "\$RELEASE_TAG"/);
+});
+
+test('plugin-only channel: the Latest Nodus update feed gains the plugin entry, newest first', () => {
+  assert.equal(compareVersions('5.19.1.1', '5.19.1'), 1);
+  assert.equal(compareVersions('5.20.0', '5.19.1.9'), 1);
+  assert.equal(compareVersions('5.19.1', '5.19.1.0'), 0);
+  const entry = (version, tag) => ({ version, update_link: `https://github.com/jorgepb96/nodus/releases/download/${tag}/nodus-zotero.xpi`, update_hash: 'sha256:' + 'a'.repeat(64), applications: { zotero: { strict_min_version: '9.0', strict_max_version: '10.*' } } });
+  const feed = (...updates) => ({ addons: { 'nodus-zotero@nodus.app': { updates } } });
+  const merged = mergeUpdates(feed(entry('5.19.1', 'v5.19.1')), feed(entry('5.19.1.1', 'zotero-v5.19.1.1')));
+  assert.deepEqual(merged.addons['nodus-zotero@nodus.app'].updates.map((e) => e.version), ['5.19.1.1', '5.19.1']);
+  // A second plugin-only release stacks on top; re-running replaces its own entry.
+  const again = mergeUpdates(merged, feed({ ...entry('5.19.1.2', 'zotero-v5.19.1.2') }));
+  assert.deepEqual(again.addons['nodus-zotero@nodus.app'].updates.map((e) => e.version), ['5.19.1.2', '5.19.1.1', '5.19.1']);
+  assert.equal(mergeUpdates(again, feed({ ...entry('5.19.1.2', 'zotero-v5.19.1.2'), update_hash: 'sha256:' + 'b'.repeat(64) })).addons['nodus-zotero@nodus.app'].updates.length, 3);
+  assert.throws(() => mergeUpdates(feed(entry('5.19.1', 'v5.19.1')), feed({ version: '5.19.1.1', update_link: 'http://x', update_hash: 'sha256:00' })), /incomplete entry/);
+  assert.throws(() => mergeUpdates({ addons: {} }, feed(entry('5.19.1.1', 'zotero-v5.19.1.1'))), /no entries/);
+  const wf = readSource('.github/workflows/release-zotero.yml');
+  assert.match(wf, /--merge-updates "\$feed_dir\/updates\.json" dist-zotero\/updates\.json/);
+  assert.match(wf, /gh release upload "\$NODUS_TAG" "\$feed_dir\/merged\/updates\.json" --repo "\$GITHUB_REPOSITORY" --clobber/);
+  assert.match(wf, /if \[\[ "\$latest" != "\$NODUS_TAG" \]\]/, 'never touches a feed that is not the Latest Nodus release');
+  assert.ok(wf.indexOf('Add the plugin to the Latest Nodus update feed') > wf.indexOf('keep Nodus as Latest'), 'the feed is updated after Latest is confirmed');
 });
 
 // ─────────────────────────────────────────── #9 packaging

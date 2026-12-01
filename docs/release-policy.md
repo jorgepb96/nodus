@@ -62,8 +62,11 @@ made: no installers, no What's New modal and no change to the desktop version.
    is green. Then push the annotated tag `zotero-vX.Y.Z.N` («Nodus for Zotero
    X.Y.Z.N») on the merge commit. The *Zotero plugin release* workflow tests and
    packages the plugin and publishes a GitHub release with the XPI and its
-   `updates.json`. It never marks that release as Latest, so desktop downloads,
-   app updates and the plugin's update feed keep pointing at the Nodus release.
+   `updates.json`. It never marks that release as Latest, so desktop downloads
+   and app updates keep pointing at the Nodus release. It then adds the new
+   plugin version to the `updates.json` of the Latest Nodus release, the feed
+   every installed plugin reads, so Zotero's Tools → Plugins → Check for Updates
+   offers it. Only that feed file changes.
 4. **Next Nodus release.** When preparing it, set the plugin manifest back to the
    exact Nodus version (`5.19.1.1` → `5.20.0`, not `5.20.0.1`). The release build
    stops if they differ. Plugin changes already published in a plugin-only

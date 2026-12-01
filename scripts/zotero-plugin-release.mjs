@@ -17,7 +17,11 @@
 //       notes=… lines for $GITHUB_OUTPUT.
 //   node scripts/zotero-plugin-release.mjs --nodus-tag v5.20.0
 //     → checks that a Nodus release carries the plugin at exactly 5.20.0.
-import { existsSync, readFileSync } from 'node:fs';
+//   node scripts/zotero-plugin-release.mjs --merge-updates <nodus.json> <plugin.json> <out.json>
+//     → the Latest Nodus release's updates.json with the plugin-only entry
+//       added. Installed plugins read their update feed from /releases/latest,
+//       so this is how Zotero's "Check for Updates" finds a plugin-only release.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,6 +55,39 @@ export function notesProblems(text) {
   return problems;
 }
 
+export const PLUGIN_ID = 'nodus-zotero@nodus.app';
+
+// Compare dotted numeric versions (5.19.1 < 5.19.1.1 < 5.20.0), as Zotero does.
+export function compareVersions(a, b) {
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+// Add the plugin release's entries to the Nodus updates.json. Entries are
+// keyed by version (the newer file wins on a repeat) and sorted newest first;
+// Zotero installs the highest compatible one. Throws on a malformed feed.
+export function mergeUpdates(nodusFeed, pluginFeed, id = PLUGIN_ID) {
+  const entries = (feed, label) => {
+    const list = feed && feed.addons && feed.addons[id] && feed.addons[id].updates;
+    if (!Array.isArray(list) || !list.length) throw new Error(`${label} updates.json has no entries for ${id}`);
+    for (const e of list) {
+      if (!e || !e.version || !/^https:\/\//.test(e.update_link || '') || !/^sha256:[0-9a-f]{64}$/.test(e.update_hash || '')) {
+        throw new Error(`${label} updates.json has an incomplete entry (${e && e.version})`);
+      }
+    }
+    return list;
+  };
+  const byVersion = new Map();
+  for (const e of entries(nodusFeed, 'Nodus')) byVersion.set(e.version, e);
+  for (const e of entries(pluginFeed, 'Plugin')) byVersion.set(e.version, e);
+  const updates = [...byVersion.values()].sort((a, b) => compareVersions(b.version, a.version));
+  return { ...nodusFeed, addons: { ...nodusFeed.addons, [id]: { ...nodusFeed.addons[id], updates } } };
+}
+
 export function checkPluginTag(tag, { manifestVersion, appVersion, root = repoRoot }) {
   const errors = [];
   if (!String(tag).startsWith(PLUGIN_TAG_PREFIX)) errors.push(`tag ${tag} does not start with ${PLUGIN_TAG_PREFIX}`);
@@ -75,6 +112,15 @@ function readVersions(root = repoRoot) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : null; };
   const { manifestVersion, appVersion } = readVersions();
+  const mergeAt = process.argv.indexOf('--merge-updates');
+  if (mergeAt >= 0) {
+    const [nodusPath, pluginPath, outPath] = process.argv.slice(mergeAt + 1, mergeAt + 4);
+    if (!nodusPath || !pluginPath || !outPath) { console.error('usage: --merge-updates <nodus.json> <plugin.json> <out.json>'); process.exit(2); }
+    const merged = mergeUpdates(JSON.parse(readFileSync(nodusPath, 'utf8')), JSON.parse(readFileSync(pluginPath, 'utf8')));
+    writeFileSync(outPath, JSON.stringify(merged, null, 2) + '\n');
+    console.log(`✔ ${outPath}: ${merged.addons[PLUGIN_ID].updates.map((e) => e.version).join(', ')}`);
+    process.exit(0);
+  }
   const pluginTag = arg('--tag');
   const nodusTag = arg('--nodus-tag');
   if (pluginTag) {

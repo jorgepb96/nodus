@@ -31,7 +31,7 @@
         <button id="nd-highlight-btn" class="nd-iconbtn" data-i18n-title="hl.btn" title="Auto-highlight document">🖍️</button>
         <button id="nd-agent-btn" class="nd-iconbtn" data-i18n-title="agent.mode" title="Agent mode">🛠</button>
         <div id="nd-model-dd" class="nd-dd">
-          <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span></button>
+          <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
           <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
             <div class="nd-dd-search"><input id="nd-model-search" data-i18n-ph="model.search" placeholder="Search models…" /></div>
             <div id="nd-model-list" class="nd-dd-list"></div>
@@ -94,119 +94,190 @@
     </section>
 
     <!-- SETTINGS -->
-    <section id="nd-panel-settings" class="nd-panel" role="tabpanel" aria-labelledby="nd-tab-settings" aria-hidden="true" data-panel="settings" hidden>
-      <div class="nd-field">
-        <label data-i18n="settings.mode">Mode</label>
-        <div id="nd-mode-seg" class="nd-seg">
-          <button class="nd-seg-btn" data-mode="connected" data-i18n="mode.connected">Connected (Nodus)</button>
-          <button class="nd-seg-btn" data-mode="standalone" data-i18n="mode.standalone">Standalone</button>
+    <section id="nd-panel-settings" class="nd-panel nd-settings" role="tabpanel" aria-labelledby="nd-tab-settings" aria-hidden="true" data-panel="settings" hidden>
+      <!-- Settings are grouped in cards: a title, one line saying what the card is
+           for, then rows of label · control · hint. Element ids are what sidebar.js
+           and the tests use; the layout around them is free. -->
+      <section class="nd-set" data-set="connection">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="chain" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.connection.t">Connection</h3><p class="nd-set-desc" data-i18n="set.connection.d">How the plugin works: linked to the Nodus app, or on its own with your API keys.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="settings.mode">Mode</div>
+            <div id="nd-mode-seg" class="nd-seg">
+              <button class="nd-seg-btn" data-mode="connected" data-i18n="mode.connected">Connected (Nodus)</button>
+              <button class="nd-seg-btn" data-mode="standalone" data-i18n="mode.standalone">Standalone</button>
+            </div>
+            <div id="nd-mode-hint" class="nd-set-hint"></div>
+          </div>
+          <div class="nd-set-row" data-nodus-only>
+            <div class="nd-set-label" data-i18n="settings.connection">Nodus connection</div>
+            <div class="nd-set-inline"><div id="nd-conn-detail" class="nd-set-hint nd-grow"></div><button id="nd-test" class="nd-btn-ghost" data-i18n="settings.test">Test connection</button></div>
+            <details class="nd-set-more">
+              <summary data-i18n="set.manual">Manual port and token</summary>
+              <div class="nd-row">
+                <input id="nd-port" type="number" placeholder="4321" />
+                <input id="nd-token" type="password" autocomplete="off" data-i18n-ph="settings.token" placeholder="token" />
+              </div>
+              <div class="nd-set-hint" data-i18n="settings.manualHint">Leave empty to auto-detect from Nodus.</div>
+            </details>
+          </div>
         </div>
-        <div id="nd-mode-hint" class="nd-muted"></div>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="settings.context">Context</label>
-        <label class="nd-check"><input type="checkbox" id="nd-ctx-fulltext" /> <span data-i18n="settings.useFulltext">Send document text</span></label>
-        <select id="nd-ctx-strategy">
-          <option value="auto" data-i18n="evidence.auto">Auto: full text when small, retrieval when large</option>
-          <option value="retrieval" data-i18n="evidence.retrieval">Semantic retrieval</option>
-          <option value="full" data-i18n="evidence.full">Complete text</option>
-        </select>
-        <label for="nd-embedding-model" data-i18n="evidence.chooseModel">Local semantic model</label>
-        <div id="nd-embedding-active" class="nd-muted"></div>
-        <select id="nd-embedding-model"></select>
-        <button id="nd-embedding-apply" data-i18n="evidence.applyModel">Prepare and activate</button>
-        <button id="nd-embedding-cancel" data-i18n="evidence.cancelModel" hidden>Cancel preparation</button>
-        <div id="nd-embedding-status" role="status" aria-live="polite"></div>
-        <div id="nd-local-embedding" class="nd-muted" data-i18n="evidence.localEmbedding">The selected model downloads automatically in the background. Open documents are prepared automatically.</div>
-        <label data-i18n="settings.ocrMode">Visual OCR for text-poor pages</label>
-        <select id="nd-ctx-ocr">
-          <option value="off" data-i18n="evidence.ocrOff">Off (fastest indexing)</option>
-          <option value="ondemand" data-i18n="evidence.ocrOnDemand">On demand (only pages you ask about)</option>
-          <option value="always" data-i18n="evidence.ocrAlways">Always (full index button)</option>
-        </select>
-        <label class="nd-check" data-nodus-only><input type="checkbox" id="nd-ctx-ideas" /> <span data-i18n="settings.useIdeas">Use Nodus ideas when available</span></label>
-        <label class="nd-check" data-nodus-only><input type="checkbox" id="nd-ctx-corpus" /> <span data-i18n="settings.useCorpus">Search my Nodus library for related passages</span></label>
-        <div class="nd-muted" data-nodus-only-hint hidden data-i18n="settings.standaloneNote">Nodus-only features are unavailable in Standalone mode.</div>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="agent.mode">Agent mode</label>
-        <label class="nd-check"><input type="checkbox" id="nd-agent" /> <span data-i18n="agent.modeDesc">Let Nodus act on your Zotero library (create notes, highlight, tag) — with your approval.</span></label>
-        <div class="nd-muted" data-i18n="agent.hint">Each action shows its exact target and preview and requires approval.</div>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="history.privacy">Conversation history</label>
-        <label class="nd-check"><input type="checkbox" id="nd-history-enabled" /> <span data-i18n="history.saveLocal">Save conversations locally in this Zotero profile</span></label>
-        <select id="nd-history-retention">
-          <option value="30" data-i18n="history.days30">Keep 30 days</option>
-          <option value="90" data-i18n="history.days90">Keep 90 days</option>
-          <option value="365" data-i18n="history.days365">Keep 1 year</option>
-          <option value="0" data-i18n="history.forever">Keep until I delete them</option>
-        </select>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="evidence.storage">Evidence index</label>
-        <div id="nd-index-stats" class="nd-muted" aria-live="polite"></div>
-        <div class="nd-row">
-          <button id="nd-index-prune" class="nd-btn-ghost" data-i18n="evidence.prune">Remove obsolete</button>
-          <button id="nd-index-clear" class="nd-danger" data-i18n="evidence.clear">Clear index</button>
+      </section>
+
+      <section class="nd-set" data-set="chat">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="message" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.chat.t">Chat and answers</h3><p class="nd-set-desc" data-i18n="set.chat.d">How long answers can be, how citations behave and what is kept.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <label class="nd-set-label" for="nd-maxtokens" data-i18n="settings.maxTokens">Max response length</label>
+            <input id="nd-maxtokens" type="number" min="256" step="256" placeholder="8192" />
+            <div class="nd-set-hint" data-i18n="settings.maxTokensHint">Maximum tokens the model may generate per reply. Higher = longer answers.</div>
+          </div>
+          <div class="nd-set-row">
+            <label class="nd-set-label" for="nd-cite-seconds" data-i18n="settings.citeFlash">Highlight cited passages</label>
+            <input id="nd-cite-seconds" type="number" min="0" max="10" step="1" value="5" />
+            <div class="nd-set-hint" data-i18n="settings.citeFlashHint">Seconds the passage stays highlighted after you click a citation (0 = off, up to 10).</div>
+          </div>
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="history.privacy">Conversation history</div>
+            <label class="nd-check"><input type="checkbox" id="nd-history-enabled" /> <span data-i18n="history.saveLocal">Save conversations locally in this Zotero profile</span></label>
+            <select id="nd-history-retention">
+              <option value="30" data-i18n="history.days30">Keep 30 days</option>
+              <option value="90" data-i18n="history.days90">Keep 90 days</option>
+              <option value="365" data-i18n="history.days365">Keep 1 year</option>
+              <option value="0" data-i18n="history.forever">Keep until I delete them</option>
+            </select>
+          </div>
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="agent.mode">Agent mode</div>
+            <label class="nd-check"><input type="checkbox" id="nd-agent" /> <span data-i18n="agent.modeDesc">Let Nodus act on your Zotero library (create notes, highlight, tag) — with your approval.</span></label>
+            <div class="nd-set-hint" data-i18n="agent.hint">Each action shows its exact target and preview and requires approval.</div>
+          </div>
         </div>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="hl.title">Auto-highlight colors</label>
-        <div class="nd-row nd-hl-colors">
-          <label class="nd-hl-color"><input type="color" id="nd-hl-high" value="#ff6666" /> <span data-i18n="hl.high">Very important</span></label>
-          <label class="nd-hl-color"><input type="color" id="nd-hl-medium" value="#ffd400" /> <span data-i18n="hl.medium">Important</span></label>
+      </section>
+
+      <section class="nd-set" data-set="context">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="file" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.context.t">Document context</h3><p class="nd-set-desc" data-i18n="set.context.d">What the model reads from your documents before it answers.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="settings.context">Context</div>
+            <label class="nd-check"><input type="checkbox" id="nd-ctx-fulltext" /> <span data-i18n="settings.useFulltext">Send document text</span></label>
+            <select id="nd-ctx-strategy">
+              <option value="auto" data-i18n="evidence.auto">Auto: full text when small, retrieval when large</option>
+              <option value="retrieval" data-i18n="evidence.retrieval">Semantic retrieval</option>
+              <option value="full" data-i18n="evidence.full">Complete text</option>
+            </select>
+          </div>
+          <div class="nd-set-row">
+            <label class="nd-set-label" for="nd-ctx-ocr" data-i18n="settings.ocrMode">Visual OCR for text-poor pages</label>
+            <select id="nd-ctx-ocr">
+              <option value="off" data-i18n="evidence.ocrOff">Off (fastest indexing)</option>
+              <option value="ondemand" data-i18n="evidence.ocrOnDemand">On demand (only pages you ask about)</option>
+              <option value="always" data-i18n="evidence.ocrAlways">Always (full index button)</option>
+            </select>
+          </div>
+          <div class="nd-set-row" data-nodus-only>
+            <div class="nd-set-label" data-i18n="set.nodusLibrary">Your Nodus library</div>
+            <label class="nd-check"><input type="checkbox" id="nd-ctx-ideas" /> <span data-i18n="settings.useIdeas">Use Nodus ideas when available</span></label>
+            <label class="nd-check"><input type="checkbox" id="nd-ctx-corpus" /> <span data-i18n="settings.useCorpus">Search my Nodus library for related passages</span></label>
+          </div>
+          <div class="nd-set-hint" data-nodus-only-hint hidden data-i18n="settings.standaloneNote">Nodus-only features are unavailable in Standalone mode.</div>
         </div>
-        <div class="nd-muted" data-i18n="hl.hint">Open the PDF in Zotero's reader, then use the 🖍️ button to highlight the most important passages.</div>
-      </div>
-      <div class="nd-field" id="nd-voice-field">
-        <label data-i18n="voice.title">Read aloud (Nodus voices)</label>
-        <div id="nd-voice-status" class="nd-muted"></div>
-        <div id="nd-voice-controls" class="nd-voice-controls" hidden>
-          <label class="nd-voice-sub" data-i18n="voice.model">Voice model</label>
-          <div id="nd-voice-model"></div>
-          <label class="nd-voice-sub" data-i18n="voice.language">Language</label>
-          <div id="nd-voice-lang"></div>
-          <label class="nd-voice-sub" data-i18n="voice.voice">Voice</label>
-          <div id="nd-voice-voice"></div>
-          <label class="nd-voice-sub" for="nd-voice-rate" data-i18n="voice.speed">Speed</label>
-          <select id="nd-voice-rate">
-            <option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1">1×</option>
-            <option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
-          </select>
-          <div class="nd-row"><button id="nd-voice-test" class="nd-btn-ghost nd-listen nd-voice-test" type="button">Try this voice</button></div>
+      </section>
+
+      <section class="nd-set" data-set="semantic">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="search" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.semantic.t">Local semantic search</h3><p class="nd-set-desc" data-i18n="set.semantic.d">Finds the passages that matter in long documents. It runs on your computer.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <label class="nd-set-label" for="nd-embedding-model" data-i18n="evidence.chooseModel">Local semantic model</label>
+            <div id="nd-embedding-active" class="nd-set-hint"></div>
+            <select id="nd-embedding-model"></select>
+            <div class="nd-set-inline">
+              <button id="nd-embedding-apply" class="nd-btn-ghost" data-i18n="evidence.applyModel">Prepare and activate</button>
+              <button id="nd-embedding-cancel" class="nd-danger" data-i18n="evidence.cancelModel" hidden>Cancel preparation</button>
+            </div>
+            <div id="nd-embedding-status" class="nd-set-status" role="status" aria-live="polite"></div>
+            <div id="nd-local-embedding" class="nd-set-hint" data-i18n="evidence.localEmbedding">The selected model downloads automatically in the background. Open documents are prepared automatically.</div>
+          </div>
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="evidence.storage">Evidence index</div>
+            <div id="nd-index-stats" class="nd-set-hint" aria-live="polite"></div>
+            <div class="nd-set-inline">
+              <button id="nd-index-prune" class="nd-btn-ghost" data-i18n="evidence.prune">Remove obsolete</button>
+              <button id="nd-index-clear" class="nd-danger" data-i18n="evidence.clear">Clear index</button>
+            </div>
+          </div>
         </div>
-        <div class="nd-voice-cache"><span id="nd-voice-cache" class="nd-muted"></span><button id="nd-voice-purge" class="nd-danger" type="button" data-i18n="voice.purge">Delete temporary audio</button></div>
-      </div>
-      <div class="nd-field">
-        <label for="nd-cite-seconds" data-i18n="settings.citeFlash">Highlight cited passages</label>
-        <input id="nd-cite-seconds" type="number" min="0" max="10" step="1" value="5" />
-        <div class="nd-muted" data-i18n="settings.citeFlashHint">Seconds the passage stays highlighted after you click a citation (0 = off, up to 10).</div>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="settings.maxTokens">Max response length</label>
-        <input id="nd-maxtokens" type="number" min="256" step="256" placeholder="8192" />
-        <div class="nd-muted" data-i18n="settings.maxTokensHint">Maximum tokens the model may generate per reply. Higher = longer answers.</div>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="settings.language">Language</label>
-        <select id="nd-lang"><option value="en">English</option><option value="es">Español</option></select>
-      </div>
-      <div class="nd-field">
-        <label data-i18n="update.title">Updates</label>
-        <div data-i18n="update.manualDesc">Install updates with Zotero's official plugin manager.</div>
-        <div class="nd-muted" data-i18n="update.hint">Save the verified XPI from Nodus, or download a newer plugin-only release (Nodus for Zotero) from the Nodus releases page on GitHub, then open Tools → Plugins → ⚙ → Install Add-on From File in Zotero. Zotero 9 and 10 require an update feed, but background updates are disabled for Nodus.</div>
-      </div>
-      <div class="nd-field" data-nodus-only>
-        <label data-i18n="settings.connection">Nodus connection</label>
-        <div id="nd-conn-detail" class="nd-muted"></div>
-        <button id="nd-test" data-i18n="settings.test">Test connection</button>
-        <div class="nd-row" style="margin-top:6px">
-          <input id="nd-port" type="number" placeholder="4321" />
-          <input id="nd-token" type="password" autocomplete="off" data-i18n-ph="settings.token" placeholder="token" />
+      </section>
+
+      <section class="nd-set" data-set="voice" id="nd-voice-field">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="volume" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="voice.title">Read aloud (Nodus voices)</h3><p class="nd-set-desc" data-i18n="set.voice.d">Listen to answers and papers with the narration voices installed in Nodus.</p></div></header>
+        <div class="nd-set-body">
+          <div id="nd-voice-status" class="nd-set-hint"></div>
+          <div id="nd-voice-controls" class="nd-voice-controls" hidden>
+            <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.model">Voice model</div>
+              <div id="nd-voice-model"></div>
+            </div>
+            <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.voice">Voice</div>
+              <div id="nd-voice-voice"></div>
+              <div class="nd-set-inline"><button id="nd-voice-test" class="nd-btn-ghost nd-listen nd-voice-test" type="button">Try this voice</button></div>
+            </div>
+            <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.language">Language</div>
+              <div id="nd-voice-lang"></div>
+            </div>
+            <div class="nd-set-row">
+              <label class="nd-set-label nd-set-label--split" for="nd-voice-rate"><span data-i18n="voice.speedDefault">Default speed</span><output id="nd-voice-rate-out" class="nd-rate-out">1.25×</output></label>
+              <input id="nd-voice-rate" class="nd-range" type="range" min="0.5" max="4" step="0.05" value="1.25" />
+              <div class="nd-range-scale"><span>0.50×</span><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+              <div class="nd-set-hint" data-i18n="voice.speedHint">Used when you start listening. The listen balloon in the reader can change it while it reads.</div>
+            </div>
+            <div class="nd-set-row">
+              <label class="nd-set-label" for="nd-voice-hl-mode" data-i18n="voice.hlTitle">Highlight while reading a paper</label>
+              <div class="nd-set-inline">
+                <select id="nd-voice-hl-mode" class="nd-grow">
+                  <option value="auto" data-i18n="voice.hlAuto">Automatic (follows the reader theme)</option>
+                  <option value="custom" data-i18n="voice.hlCustom">Custom colour</option>
+                </select>
+                <input type="color" id="nd-voice-hl-color" class="nd-color" value="#8b5cf6" data-i18n-title="voice.hlPick" title="Choose the colour" hidden />
+              </div>
+              <div class="nd-set-hint" data-i18n="voice.hlHint">The sentence being read is marked in this colour and its paragraph in a lighter tone.</div>
+            </div>
+          </div>
+          <div class="nd-set-row nd-voice-cache">
+            <div class="nd-set-inline"><span id="nd-voice-cache" class="nd-set-hint nd-grow"></span><button id="nd-voice-purge" class="nd-danger" type="button" data-i18n="voice.purge">Delete temporary audio</button></div>
+          </div>
         </div>
-        <div class="nd-muted" data-i18n="settings.manualHint">Leave empty to auto-detect from Nodus.</div>
-      </div>
+      </section>
+
+      <section class="nd-set" data-set="highlight">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="highlighter" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.highlight.t">Auto-highlight</h3><p class="nd-set-desc" data-i18n="set.highlight.d">Colours for the passages that the auto-highlight button marks in the PDF.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <div class="nd-row nd-hl-colors">
+              <label class="nd-hl-color"><input type="color" id="nd-hl-high" value="#ff6666" /> <span data-i18n="hl.high">Very important</span></label>
+              <label class="nd-hl-color"><input type="color" id="nd-hl-medium" value="#ffd400" /> <span data-i18n="hl.medium">Important</span></label>
+            </div>
+            <div class="nd-set-hint" data-i18n="hl.hint">Open the PDF in Zotero's reader, then use the 🖍️ button to highlight the most important passages.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="nd-set" data-set="general">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="gear" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.general.t">General</h3><p class="nd-set-desc" data-i18n="set.general.d">Language of the panel and how to update the plugin.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <label class="nd-set-label" for="nd-lang" data-i18n="settings.language">Language</label>
+            <select id="nd-lang"><option value="en">English</option><option value="es">Español</option></select>
+          </div>
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="update.title">Updates</div>
+            <div class="nd-set-text" data-i18n="update.manualDesc">Install updates with Zotero's official plugin manager.</div>
+            <div class="nd-set-hint" data-i18n="update.hint">Save the verified XPI from Nodus, or download a newer plugin-only release (Nodus for Zotero) from the Nodus releases page on GitHub, then open Tools → Plugins → ⚙ → Install Add-on From File in Zotero. Zotero 9 and 10 require an update feed, but background updates are disabled for Nodus.</div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- HISTORY OVERLAY -->
@@ -256,6 +327,7 @@
   <script src="chrome://nodus/content/markdown.js"></script>
   <script src="chrome://nodus/content/highlighter.js"></script>
   <script src="chrome://nodus/content/voice.js"></script>
+  <script src="chrome://nodus/content/paper-reader.js"></script>
   <script src="chrome://nodus/content/sidebar.js"></script>
 </body>
 </html>

@@ -1971,7 +1971,6 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
-  assert.match(readSource('zotero-plugin/bootstrap.js'), /width:6px/, 'sidebar splitter is still the 6px reference');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
   assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
   assert.match(js, /class="nd-menu-search"|"nd-menu-search"/, 'prompt templates have a search box');
@@ -2040,7 +2039,7 @@ test('citations: own-document chips show only the page; clicking flashes the pas
   assert.match(js, /NH\.flashPassage\(reader, \{ pageIndex: Number\(hit\.pageIndex\) \|\| 0, text: hit\.text \|\| "" \}, state\.citeSeconds\)/);
   assert.match(hl, /rgba\(139,92,246,0\.38\)/, 'purple, like Nodus');
   assert.match(hl, /Math\.min\(10, seconds\) \* 1000/, 'never longer than 10 s');
-  assert.doesNotMatch(hl.slice(hl.indexOf('async function flashPassage'), hl.indexOf('// Remove highlights previously created')), /addAnnotation/, 'the flash never writes an annotation');
+  assert.doesNotMatch(hl.slice(hl.indexOf('async function flashPassage'), hl.indexOf('// Create real highlight annotations for char spans')), /addAnnotation/, 'the flash never writes an annotation');
   assert.match(store, /Math\.max\(0, Math\.min\(10, n\)\) : 5/, 'seconds clamp to 0…10, default 5');
   assert.match(html, /id="nd-cite-seconds" type="number" min="0" max="10"/);
 });
@@ -2051,9 +2050,9 @@ test('reader toolbar: the Nodus button uses Zotero\'s toolbar-button box and hov
   assert.match(block, /btn\.className = "toolbar-button";/);
   assert.doesNotMatch(block, /background:transparent/, 'an inline background would cancel the hover square');
   // Readers opened before an update get a fresh button (style + live handler).
-  assert.match(block, /old\.replaceWith\(makeReaderButton\(doc\)\)/);
+  assert.match(block, /const fresh = makeReaderButton\(doc\);\s*old\.replaceWith\(fresh\);\s*fresh\.after\(makeReadButton\(doc\)\);/);
   assert.match(block, /Zotero\.Reader\.registerEventListener\("renderToolbar"[\s\S]{0,120}refreshOpenReaderButtons\(\);/);
-  assert.match(boot, /if \(reason === ADDON_DISABLE \|\| reason === ADDON_UNINSTALL\) \{\s*try \{ eachReaderButton\(\(old\) => old\.remove\(\)\); \}/, 'disable/uninstall removes the button; an update replaces it');
+  assert.match(boot, /if \(reason === ADDON_DISABLE \|\| reason === ADDON_UNINSTALL\) \{\s*try \{ eachReaderButton\(\(old, doc\) => \{ old\.remove\(\);/, 'disable/uninstall removes the buttons; an update replaces them');
 });
 
 test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never Latest', () => {
@@ -2261,7 +2260,7 @@ test('voice: listen buttons, standalone tooltip and Settings pickers are wired',
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const icons = readSource('zotero-plugin/content/icons.js');
-  assert.match(html, /<script src="chrome:\/\/nodus\/content\/voice\.js"><\/script>\s*\n\s*<script src="chrome:\/\/nodus\/content\/sidebar\.js">/);
+  assert.ok(html.indexOf('content/voice.js') > 0 && html.indexOf('content/voice.js') < html.indexOf('content/sidebar.js'), 'voice.js loads before sidebar.js');
   assert.match(js, /if \(role !== "user"\) row\.appendChild\(makeListenButton\(/, 'every answer gets a Listen button');
   assert.match(js, /if \(state\.mode !== "connected"\) return "voice\.needsNodus";/, 'standalone explains it needs the full app');
   assert.match(js, /if \(!caps \|\| !caps\.tts\) return "voice\.updateNodus";/, 'an older Nodus asks to be updated');
@@ -2276,6 +2275,199 @@ test('voice: listen buttons, standalone tooltip and Settings pickers are wired',
   for (const key of ['voice.needsNodus', 'voice.listen', 'voice.purge', 'voice.cache', 'voice.noModel', 'voice.updateNodus']) {
     assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
   }
+});
+
+// A synthetic page: lines of [text, fontSize, y(top, PDF units from bottom)], each ending a line;
+// `para` ends a paragraph. Chars get rects so highlight math works.
+function synthPage(pageIndex, lines) {
+  const chars = [];
+  for (const line of lines) {
+    let x = 50;
+    const [text, size, y, opts = {}] = line;
+    [...text].forEach((c, i) => {
+      if (c === ' ') { if (chars.length) chars[chars.length - 1].spaceAfter = true; return; }
+      const w = size * 0.5;
+      chars.push({ c, fontSize: opts.sup && /\d/.test(c) ? size * 0.6 : size, rect: [x, y - size, x + w, y], inlineRect: [x, y - size, x + w, y], rotation: 0 });
+      x += w + (text[i + 1] === ' ' ? size * 0.3 : 0);
+    });
+    const last = chars[chars.length - 1];
+    if (opts.hyphen) last.ignorable = true;
+    last.lineBreakAfter = true;
+    if (opts.para) last.paragraphBreakAfter = true;
+  }
+  return { pageIndex, chars, viewBox: [0, 0, 600, 800] };
+}
+
+test('paper reader: body paragraphs only, joined across pages, split into sentences, stops at References', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  const p0 = synthPage(0, [
+    ['Lidiar con el franquismo', 9, 780, { para: true }],                       // running head (top band, small)
+    ['El concepto de Eigen-Sinn propuesto por Alf Lüdtke sir-', 11, 700, { hyphen: true }],
+    ['ve para estudiar la vida diaria.1 Las personas no solo obedecen.', 11, 686, { sup: true, para: true }],
+    ['Segundo párrafo con la misma letra del cuerpo que continúa en la', 11, 600],
+    ['página siguiente sin punto final', 11, 586, { para: true }],
+    ['1 Véase Lüdtke, 1993, p. 12.', 8, 90, { para: true }],                    // footnote (small)
+    ['145', 9, 30, { para: true }],                                              // page number
+  ]);
+  const p1 = synthPage(1, [
+    ['porque la frase sigue aquí. Y termina el párrafo.', 11, 740, { para: true }],
+    ['Referencias', 11, 600, { para: true }],
+    ['Lüdtke, A. Eigen-Sinn. Hamburg, 1993.', 11, 580, { para: true }],
+  ]);
+  assert.equal(R.bodyFontSize([p0, p1]), 11);
+  const plan = R.buildReadingPlan([p1, p0]);
+  const texts = plan.paragraphs.map((p) => p.text);
+  assert.equal(texts.length, 2, 'running head, footnote, page number and the references are skipped');
+  assert.match(texts[0], /^El concepto de Eigen-Sinn propuesto por Alf Lüdtke sirve para estudiar la vida diaria\. Las personas no solo obedecen\.$/, 'line-end hyphen joined, superscript note marker dropped');
+  assert.match(texts[1], /continúa en la página siguiente sin punto final porque la frase sigue aquí\. Y termina el párrafo\.$/, 'paragraph joined across the page break');
+  assert.deepEqual([...plan.sentences.map((x) => x.text)], [
+    'El concepto de Eigen-Sinn propuesto por Alf Lüdtke sirve para estudiar la vida diaria.',
+    'Las personas no solo obedecen.',
+    'Segundo párrafo con la misma letra del cuerpo que continúa en la página siguiente sin punto final porque la frase sigue aquí.',
+    'Y termina el párrafo.',
+  ]);
+  // The joined sentence highlights on both pages.
+  const joined = plan.sentences[2];
+  assert.deepEqual([...joined.spans.map((sp) => sp.pageIndex)], [0, 1]);
+  assert.ok(joined.spans.every((sp) => sp.end >= sp.start));
+  assert.equal(R.firstParagraphFrom(plan, 1), 1, 'reading from page 2 starts at the paragraph that reaches it');
+  assert.ok(R.isReferencesHeading('Bibliografía') && R.isReferencesHeading('5. References') && !R.isReferencesHeading('References to the regime were frequent in the press of the time'));
+  assert.deepEqual([...R.splitSentences('Según Lüdtke (p. 12) y et al. 1993, el Sr. García lo dijo. ¿Y después? Nada.').map((x) => x.text)],
+    ['Según Lüdtke (p. 12) y et al. 1993, el Sr. García lo dijo.', '¿Y después?', 'Nada.'], 'abbreviations do not cut sentences');
+});
+
+test('paper reader: toolbar button, sidebar session and margin speakers are wired', () => {
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(boot, /event\.append\(makeReaderButton\(doc\)\);\s*event\.append\(makeReadButton\(doc\)\);/, 'read button next to the Nodus button');
+  assert.match(boot, /sendToSidebar\(win, \{ type: "nodus-read-paper" \}\)/);
+  assert.match(js, /e\.data\.type === "nodus-read-paper"\) \{ toggleReaderPanel\(\)/, 'the toolbar button opens the listen balloon');
+  assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi\)/, 'a margin speaker continues from its paragraph');
+  assert.match(js, /prefetch: 3/, 'three sentences generated ahead');
+  assert.match(js, /request: voiceRequest\(s\.text, "plain"\)/);
+  assert.match(html, /<script src="chrome:\/\/nodus\/content\/paper-reader\.js"><\/script>/);
+});
+
+test('voice setup guide: numbered steps with links for every reason listening is unavailable', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(js, /if \(blocker\) \{ updateListenButtons\(\); showVoiceSetup\(blocker\); return; \}/, 'Listen opens the guide when blocked');
+  assert.match(js, /if \(blocker\) \{ showVoiceSetup\(blocker\); return; \}/, 'the reader button too');
+  assert.match(js, /const NODUS_DOWNLOAD_URL = "https:\/\/github\.com\/jorgepb96\/nodus\/releases\/latest";/);
+  assert.match(js, /kind: "narration-settings"/, 'opens Nodus on the Narration settings');
+  assert.match(js, /if \(blocker === "voice\.needsNodus"\) return \[step\("install", \[download\]\), step\("enable", \[openNodus\]\), step\("voice"\), step\("link"/);
+  assert.match(js, /revealSidebar\(\);/, 'the guide is shown even if the sidebar was closed');
+  for (const key of ['setup.title', 'setup.intro.needsNodus', 'setup.intro.offline', 'setup.intro.updateNodus', 'setup.intro.noModel', 'setup.install.t', 'setup.enable.d', 'setup.voice.d', 'setup.link.t', 'setup.update.a']) {
+    assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
+  }
+  assert.match(css, /\.nd-step-n \{[^}]*border-radius: 50%; background: var\(--nd-accent\)/, 'numbered purple steps');
+  assert.match(readSource('src/App.tsx'), /target\.kind === 'narration-settings'/, 'Nodus opens its Narration settings for the plugin');
+});
+
+test('separators: 3px both, neutral at rest, violet only under the pointer; model menu has a chevron', () => {
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(boot, /min-width:3px;width:3px;max-width:3px;cursor:col-resize;/);
+  assert.match(boot, /hovering \? "rgba\(124,58,237,0\.65\)" : \(dark \? "#1c1c22" : "#ffffff"\)/);
+  assert.match(css, /\.nd-resizer \{[^}]*height: 3px[^}]*background: var\(--nd-bg\)/);
+  assert.match(css, /\.nd-resizer:hover[^{]*\{ background: rgba\(124,58,237,0\.65\)/);
+  assert.match(html, /<span id="nd-model-label">—<\/span><span class="nd-dd-chev" aria-hidden="true"><\/span>/);
+  assert.match(css, /\.nd-dd-btn\[aria-expanded="true"\] \.nd-dd-chev \{ transform: rotate\(180deg\); \}/);
+});
+
+test('listen balloon: transport, status, options and keyboard in the reader', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  const icons = readSource('zotero-plugin/content/icons.js');
+  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = "#7c3aed";/, 'the listen button is lilac');
+  for (const kind of ['prevPara', 'prevSent', 'nextSent', 'nextPara']) assert.match(js, new RegExp(`jump\\("${kind}"\\)`));
+  assert.match(js, /mark\.onclick = \(\) => markCurrentSentence\(\);/, 'highlight the current sentence');
+  assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
+  assert.match(js, /range\.min = "0\.5"; range\.max = "4"; range\.step = "0\.05";/, 'speed 0.50–4.00 in 0.05 steps');
+  assert.match(js, /voicePlayer\.setRate\(readerSpeed\)/, 'speed applies while reading');
+  assert.match(js, /if \(active && voicePlayer\.state\.paused\) voicePlayer\.resume\(\);\s*else if \(active\) voicePlayer\.pause\(\);/);
+  assert.match(js, /e\.key === " "\) \{ e\.preventDefault\(\); play\.click\(\); \}/);
+  assert.match(js, /jump\(e\.shiftKey \? "prevPara" : "prevSent"\)/);
+  assert.match(js, /Zotero\.Prefs\.set\("nodus\.listenOptionsOpen", open\)/, 'options remember being folded');
+  assert.match(js, /else if \(kind === "prevPara"\) target = s\.current > para\.firstSentence \? para\.firstSentence/, 'previous paragraph first rewinds the current one');
+  for (const n of ['chevrons-left', 'chevron-left', 'chevron-right', 'chevrons-right', 'sliders', 'play', 'pause']) assert.match(icons, new RegExp(`"?${n}"?: '`));
+  for (const key of ['rp.title', 'rp.prevPara', 'rp.nextSent', 'rp.mark', 'rp.options', 'rp.keys', 'rp.reading', 'rp.paused', 'voice.speedDefault']) {
+    assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
+  }
+});
+
+test('voice: pause/resume keep position; speed is 0.50–4.00 with a 1.25 default', async () => {
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(store, /rate >= 0\.5 && rate <= 4 \? Math\.round\(rate \* 20\) \/ 20 : 1\.25/);
+  const played = [];
+  class FakeAudio {
+    constructor(url) { this.url = url; this.currentTime = 0; this.paused = true; }
+    play() { this.paused = false; played.push(this.url); clearTimeout(this.t); this.t = setTimeout(() => this.onended && this.onended(), 30); return Promise.resolve(); }
+    pause() { this.paused = true; clearTimeout(this.t); }
+  }
+  let n = 0;
+  const { NodusVoice: V } = loadModule('voice.js', {
+    atob: (b) => Buffer.from(b, 'base64').toString('binary'), Audio: FakeAudio, Blob: class {},
+    URL: { createObjectURL: () => 'blob:' + (n++), revokeObjectURL() {} }, setTimeout, clearTimeout, AbortController,
+  });
+  const stream = (request, { onEvent }) => new Promise((resolve) => { onEvent({ type: 'fragment', index: 0, total: 1, durationS: 1, text: request.text, audio: 'AA==' }); resolve(); });
+  const player = V.createPlayer({ stream });
+  let ended; const done = new Promise((r) => { ended = r; });
+  player.playItems('k', [{ request: { text: 'a' } }, { request: { text: 'b' } }], { cache: false, prefetch: 1, onEnd: (reason) => ended(reason) });
+  await new Promise((r) => setTimeout(r, 10));
+  player.pause();
+  assert.equal(player.state.paused, true);
+  const before = played.length;
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(played.length, before, 'nothing new plays while paused');
+  player.resume();
+  assert.equal(player.state.paused, false);
+  assert.equal(await done, 'done');
+  assert.ok(played.length >= 2, 'both items played after resuming');
+});
+
+test('reading highlight follows the reader theme or a custom colour', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  const light = R.readingColors('light');
+  const dark = R.readingColors('dark');
+  assert.equal(light.blend, 'multiply', 'Original, Snow, Sepia: multiply like Zotero');
+  assert.equal(dark.blend, 'normal', 'Dark, Black: no multiply, which would vanish');
+  assert.notEqual(light.sentence, dark.sentence);
+  const custom = R.readingColors('light', '#ff0000');
+  assert.equal(custom.sentence, 'rgba(255,0,0,0.38)');
+  assert.equal(custom.paragraph, 'rgba(255,0,0,0.14)');
+  assert.equal(R.readerScheme({ _themeColorScheme: 'dark' }), 'dark');
+  assert.equal(R.readerScheme({ _theme: { background: '#111111' } }), 'dark');
+  assert.equal(R.readerScheme({ _theme: { background: '#f4ecd8' } }), 'light', 'sepia is light');
+  assert.equal(R.readerScheme(null), 'light');
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(store, /const highlight = \/\^#\[0-9a-f\]\{6\}\$\/i\.test/, 'only a #rrggbb custom colour is kept');
+  const hl = readSource('zotero-plugin/content/highlighter.js');
+  assert.match(hl, /rp\.pv\._themeColorScheme === "dark"/, 'the citation flash adapts too');
+});
+
+test('settings: cards with a purpose line, consistent fields, and every control still present', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(cards, ['connection', 'chat', 'context', 'semantic', 'voice', 'highlight', 'general']);
+  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 7, 'every card says what it is for');
+  for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
+    'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
+    'nd-index-stats', 'nd-index-prune', 'nd-index-clear', 'nd-voice-model', 'nd-voice-voice', 'nd-voice-lang', 'nd-voice-rate', 'nd-voice-hl-mode', 'nd-voice-hl-color',
+    'nd-voice-test', 'nd-voice-purge', 'nd-hl-high', 'nd-hl-medium', 'nd-lang']) {
+    assert.equal((settings.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, `${id} exists once`);
+  }
+  assert.match(settings, /id="nd-voice-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05" value="1\.25"/);
+  assert.match(css, /\.nd-settings select, \.nd-settings input\[type="number"\]/, 'one look for every field');
+  for (const key of ['set.connection.t', 'set.chat.d', 'set.context.d', 'set.semantic.t', 'set.voice.d', 'set.highlight.t', 'set.general.d', 'voice.hlTitle', 'voice.hlAuto']) {
+    assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
+  }
+  assert.match(js, /hlMode\.addEventListener\("change"[\s\S]{0,200}NS\.setVoicePrefs\(\{ highlight: custom \? hlColor\.value : "" \}\)/);
 });
 
 // ─────────────────────────────────────────── #9 packaging
@@ -2301,6 +2493,7 @@ test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
     'content/markdown.js',
     'content/style-loader.js',
     'content/voice.js',
+    'content/paper-reader.js',
     'content/util.js',
     'content/highlighter.js',
     'content/icons.js',

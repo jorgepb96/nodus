@@ -28,7 +28,10 @@
   function getVoicePrefs() {
     const v = PJSON("voicePrefs", {});
     const rate = Number(v.rate);
-    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: Number.isFinite(rate) && rate >= 0.5 && rate <= 2.5 ? rate : 1 };
+    const highlight = /^#[0-9a-f]{6}$/i.test(String(v.highlight || "")) ? String(v.highlight) : "";
+    // Speed: 0.50–4.00 in 0.05 steps, 1.25 by default.
+    const okRate = Number.isFinite(rate) && rate >= 0.5 && rate <= 4 ? Math.round(rate * 20) / 20 : 1.25;
+    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight };
   }
   function setVoicePrefs(v) { SJSON("voicePrefs", Object.assign(getVoicePrefs(), v || {})); }
   // Show the purple citation chips in answers (display only; answers keep them).

@@ -14,6 +14,11 @@ var Nodus = { rootURI: null, readerToolbarListener: null, selectionListener: nul
 const PLUGIN_ID = "nodus-zotero@nodus.app";
 const BTN_ID = "nodus-tb-button";
 const READER_BTN_ID = "nodus-reader-btn";
+const READ_BTN_ID = "nodus-read-btn";
+const READ_ICON =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>' +
+  '<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
 const SIDEBAR_ID = "nodus-sidebar";
 const SPLITTER_ID = "nodus-splitter";
 const LIB_TOOLBAR_ID = "zotero-toolbar-item-tree";
@@ -94,7 +99,7 @@ async function shutdown(data, reason) {
   // Disabled or removed: take the button out of open readers. On an update the
   // new version's startup replaces it instead (it cannot re-add one).
   if (reason === ADDON_DISABLE || reason === ADDON_UNINSTALL) {
-    try { eachReaderButton((old) => old.remove()); } catch (e) {}
+    try { eachReaderButton((old, doc) => { old.remove(); const read = doc.getElementById(READ_BTN_ID); if (read) read.remove(); }); } catch (e) {}
   }
   if (Nodus.selectionListener) {
     try { Zotero.Reader.unregisterEventListener("renderTextSelectionPopup", Nodus.selectionListener); } catch (e) {}
@@ -127,10 +132,22 @@ function injectSidebar(window) {
   const splitter = doc.createXULElement("splitter");
   splitter.id = SPLITTER_ID;
   splitter.setAttribute("hidden", "true");
-  splitter.style.cssText = "border:0;min-width:6px;width:6px;max-width:6px;cursor:col-resize;background:rgba(124,58,237,0.35);";
+  // 3px like the message-box handle. At rest it takes the panel's own colour
+  // (white in light mode, the dark background in dark mode) with a hairline;
+  // it turns violet only under the pointer.
+  splitter.style.cssText = "border:0;min-width:3px;width:3px;max-width:3px;cursor:col-resize;";
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let hovering = false;
+  const paintSplitter = () => {
+    const dark = !!(darkQuery && darkQuery.matches);
+    splitter.style.background = hovering ? "rgba(124,58,237,0.65)" : (dark ? "#1c1c22" : "#ffffff");
+    splitter.style.boxShadow = hovering ? "none" : (dark ? "inset 1px 0 0 rgba(255,255,255,0.10)" : "inset 1px 0 0 rgba(0,0,0,0.10)");
+  };
+  paintSplitter();
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", paintSplitter);
 
-  splitter.addEventListener("mouseenter", () => { splitter.style.background = "rgba(124,58,237,0.65)"; });
-  splitter.addEventListener("mouseleave", () => { splitter.style.background = "rgba(124,58,237,0.35)"; });
+  splitter.addEventListener("mouseenter", () => { hovering = true; paintSplitter(); });
+  splitter.addEventListener("mouseleave", () => { hovering = false; paintSplitter(); });
 
   const sidebar = doc.createXULElement("vbox");
   sidebar.id = SIDEBAR_ID;
@@ -241,6 +258,29 @@ function makeReaderButton(doc) {
   return btn;
 }
 
+// "Read aloud with Nodus": the sidebar (always injected, maybe hidden) owns the
+// voice link and the player, so the button only asks it to start or stop.
+function makeReadButton(doc) {
+  let es = false;
+  try { es = Zotero.Prefs.get("nodus.lang") === "es"; } catch (e) {}
+  const label = es ? "Modo escucha de Nodus" : "Nodus listen mode";
+  const btn = doc.createElement("button");
+  btn.id = READ_BTN_ID;
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  btn.className = "toolbar-button";
+  btn.tabIndex = -1;
+  btn.innerHTML = READ_ICON;
+  // Lilac like the Nodus mark beside it; the hover square stays Zotero's.
+  btn.style.color = "#7c3aed";
+  btn.addEventListener("click", () => {
+    const win = Zotero.getMainWindow();
+    if (!sidebarFrameWindow(win)) injectSidebar(win);
+    sendToSidebar(win, { type: "nodus-read-paper" });
+  });
+  return btn;
+}
+
 // Reader tabs that were already open keep the button an earlier version made
 // (renderToolbar only fires when a reader is created). Swap it for a fresh one
 // so it gets the current style and a click handler from this scope.
@@ -254,7 +294,13 @@ function eachReaderButton(fn) {
   }
 }
 function refreshOpenReaderButtons() {
-  eachReaderButton((old, doc) => old.replaceWith(makeReaderButton(doc)));
+  eachReaderButton((old, doc) => {
+    const oldRead = doc.getElementById(READ_BTN_ID);
+    if (oldRead) oldRead.remove();
+    const fresh = makeReaderButton(doc);
+    old.replaceWith(fresh);
+    fresh.after(makeReadButton(doc));
+  });
 }
 
 function registerReaderToolbarButton() {
@@ -263,6 +309,7 @@ function registerReaderToolbarButton() {
       const doc = event.doc;
       if (!doc || doc.getElementById(READER_BTN_ID)) return;
       event.append(makeReaderButton(doc));
+      event.append(makeReadButton(doc));
     } catch (e) { Zotero.logError(e); }
   };
   Zotero.Reader.registerEventListener("renderToolbar", Nodus.readerToolbarListener, PLUGIN_ID);

@@ -128,7 +128,7 @@
   // calls onEvent for every NDJSON event. Provided by the sidebar (it owns the link).
   function createPlayer({ stream }) {
     const listeners = new Set();
-    let state = { key: null, phase: "idle", generated: 0, total: 0, played: 0, error: null };
+    let state = { key: null, phase: "idle", generated: 0, total: 0, played: 0, error: null, paused: false };
     let run = null;
     const emit = (patch) => { state = Object.assign({}, state, patch); for (const fn of listeners) { try { fn(state); } catch (e) {} } };
 
@@ -169,9 +169,9 @@
       opts = opts || {};
       const prefetch = Math.max(0, opts.prefetch == null ? 2 : opts.prefetch);
       const useCache = opts.cache !== false;
-      const r = { key, items, loaders: [], stopped: false, audio: null, url: null, doneS: 0, knownS: 0, knownCount: 0, opts };
+      const r = { key, items, loaders: [], stopped: false, paused: false, resumeWaiters: [], audio: null, url: null, doneS: 0, knownS: 0, knownCount: 0, opts };
       run = r;
-      emit({ key, phase: "starting", generated: 0, total: items.length > 1 ? items.length : 0, played: 0, error: null });
+      emit({ key, phase: "starting", generated: 0, total: items.length > 1 ? items.length : 0, played: 0, error: null, paused: false });
       const loaderFor = (i) => {
         if (i >= items.length) return null;
         if (!r.loaders[i]) r.loaders[i] = makeLoader(r, items[i], useCache);
@@ -202,13 +202,15 @@
       if (run !== r) return;
       const reason = r.stopped ? "stopped" : lastError && !r.knownCount ? "error" : "done";
       run = null;
-      emit({ key: null, phase: "idle", played: reason === "done" ? 1 : state.played, error: reason === "error" ? lastError : null });
+      emit({ key: null, phase: "idle", played: reason === "done" ? 1 : state.played, error: reason === "error" ? lastError : null, paused: false });
       if (opts.onEnd) { try { opts.onEnd(reason, lastError); } catch (e) {} }
     }
 
     function playFragment(r, fragment, loader) {
       return new Promise((resolve) => {
         if (r.stopped) { resolve(); return; }
+        // Paused between fragments: the next one waits for resume().
+        if (r.paused) { r.resumeWaiters.push(() => { playFragment(r, fragment, loader).then(resolve); }); return; }
         const url = URL.createObjectURL(new Blob([fragment.bytes], { type: "audio/wav" }));
         const audio = new Audio(url);
         try { audio.preservesPitch = true; audio.mozPreservesPitch = true; } catch (e) {}
@@ -234,16 +236,34 @@
       });
     }
 
+    // Pause keeps the list, the fetched audio and the position; resume continues.
+    function pause() {
+      const r = run;
+      if (!r || r.paused) return;
+      r.paused = true;
+      if (r.audio) { try { r.audio.pause(); } catch (e) {} }
+      emit({ paused: true });
+    }
+    function resume() {
+      const r = run;
+      if (!r || !r.paused) return;
+      r.paused = false;
+      if (r.audio) { const p = r.audio.play(); if (p && p.catch) p.catch(() => {}); }
+      r.resumeWaiters.splice(0).forEach((fn) => fn());
+      emit({ paused: false });
+    }
     function stop() {
       const r = run;
       if (!r) return;
       r.stopped = true;
+      r.paused = false;
+      r.resumeWaiters.splice(0).forEach((fn) => fn());
       for (const l of r.loaders) { if (l) { try { l.controller.abort(); } catch (e) {} l.waiters.splice(0).forEach((fn) => fn()); } }
       if (r.audio) { try { r.audio.pause(); } catch (e) {} }
       if (r.finishCurrent) r.finishCurrent();
     }
     return {
-      playItems, stop,
+      playItems, stop, pause, resume,
       get state() { return state; },
       isActive(key) { return !!run && (key == null || run.key === key); },
       setRate(rate) { if (run) { run.opts.rate = rate; if (run.audio) run.audio.playbackRate = rate; } },

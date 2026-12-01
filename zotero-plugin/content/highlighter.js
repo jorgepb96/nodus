@@ -316,6 +316,9 @@
     if (!(seconds > 0) || !parts.length) return false;
     clearFlash(rp);
     let drawn = 0;
+    // Dark reader themes (Dark, Black): a light lavender without multiply, which
+    // would vanish on a dark page.
+    const dark = (() => { try { return rp.pv._themeColorScheme === "dark"; } catch (e) { return false; } })();
     // The page element may only exist once the scroll brings it into the buffer.
     const draw = () => {
       for (const part of parts) {
@@ -328,7 +331,7 @@
           const d = doc.createElement("div");
           d.className = FLASH_CLASS;
           d.style.cssText = "position:absolute;z-index:6;pointer-events:none;border-radius:2px;" +
-            "background:rgba(139,92,246,0.38);box-shadow:0 0 0 1px rgba(124,58,237,0.35);mix-blend-mode:multiply;transition:opacity .6s ease;" +
+            (dark ? "background:rgba(196,181,253,0.42);box-shadow:0 0 0 1px rgba(196,181,253,0.45);mix-blend-mode:normal;" : "background:rgba(139,92,246,0.38);box-shadow:0 0 0 1px rgba(124,58,237,0.35);mix-blend-mode:multiply;") + "transition:opacity .6s ease;" +
             "left:" + ((r[0] - vb[0]) / W * 100) + "%;top:" + ((vb[3] - r[3]) / H * 100) + "%;" +
             "width:" + ((r[2] - r[0]) / W * 100) + "%;height:" + ((r[3] - r[1]) / H * 100) + "%;";
           el.appendChild(d); drawn++;
@@ -350,6 +353,26 @@
     return true;
   }
 
+  // Create real highlight annotations for char spans [{pageIndex,start,end}] of
+  // already-loaded pages (the listen balloon's "highlight this sentence").
+  function annotateSpans(reader, pages, spans, text, color) {
+    const rp = getReaderPdf(reader);
+    if (!rp) return [];
+    const Cu = Components.utils;
+    const am = rp.ir._annotationManager;
+    const g = Cu.getGlobalForObject(am);
+    const keys = [];
+    for (const sp of spans || []) {
+      const page = pages[sp.pageIndex];
+      if (!page || !page.chars) continue;
+      const rects = rangeRects(page.chars, sp.start, sp.end);
+      if (!rects.length) continue;
+      const annotation = { type: "highlight", color: color || DEFAULT_COLORS.medium, sortIndex: sortIndexStr(sp.pageIndex, page.viewBox, rects[0][3], sp.start), pageLabel: String(sp.pageIndex + 1), position: { pageIndex: sp.pageIndex, rects }, text: String(text || "").slice(0, 500), tags: [], comment: "" };
+      try { const r = am.addAnnotation(Cu.cloneInto(annotation, g)); keys.push(r ? (r.id || r.key) : null); } catch (e) {}
+    }
+    return keys;
+  }
+
   // Remove highlights previously created (revert). keys = annotation ids/keys.
   function revert(keys, reader) {
     if (!keys || !keys.length) return 0;
@@ -368,6 +391,6 @@
     // pure (tested)
     norm4, rangeRects, sortIndexStr, normChar, normalizeText, buildPageNorm, findQuote, locateSpans, parsePassages, DEFAULT_COLORS,
     // reader
-    getReaderPdf, collectPageData, buildPages, highlightPassages, revert, flashPassage,
+    getReaderPdf, collectPageData, buildPages, highlightPassages, revert, flashPassage, annotateSpans,
   };
 })();

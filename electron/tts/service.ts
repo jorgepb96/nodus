@@ -310,6 +310,34 @@ export class TtsService {
     }
   }
 
+  /**
+   * Like synthesize, but hands each fragment over as soon as the engine writes it, so a
+   * client (Nodus for Zotero) can start playing the first sentence while the rest is still
+   * being generated. Resolves when the job ends; `cancelled` is true when it was stopped.
+   */
+  async synthesizeStream(
+    request: TtsSpeakRequest,
+    onFragment: (fragment: TtsFragment) => void,
+    signal?: AbortSignal,
+    onStart?: (info: { jobId: string; language: TtsLanguage; voiceId: string; modelId: string }) => void,
+  ): Promise<{ jobId: string; language: TtsLanguage; voiceId: string; modelId: string; cancelled: boolean }> {
+    signal?.throwIfAborted();
+    const { text, modelId, voiceId, language, ref } = await this.prepareSynthesis(request);
+    const { jobId, done } = this.host.synth(modelId, { text, voice: ref, language, priority: request.priority ?? 0 }, { onFragment });
+    onStart?.({ jobId, language, voiceId, modelId });
+    const abort = () => this.host.cancel(jobId);
+    signal?.addEventListener('abort', abort, { once: true });
+    if (signal?.aborted) abort();
+    try {
+      const result = await done;
+      return { jobId, language, voiceId, modelId, cancelled: result.cancelled || !!signal?.aborted };
+    } finally {
+      signal?.removeEventListener('abort', abort);
+      const dir = path.join(ttsLiveDir(), jobId);
+      setTimeout(() => { void fs.rm(dir, { recursive: true, force: true }).catch(() => {}); }, 10 * 60_000).unref?.();
+    }
+  }
+
   async speak(request: TtsSpeakRequest): Promise<TtsSpeakStarted> {
     const { text, model, modelId, voiceId, language, ref } = await this.prepareSynthesis(request);
     const started = Date.now();

@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { pluginVersionAllowed } from './zotero-plugin-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => readFile(path.join(root, relative), 'utf8');
@@ -39,7 +40,8 @@ test('all first-party release metadata identifies 5.19.1 as AGPL-3.0-only', asyn
   assert.equal(lock.packages[''].license, LICENSE_ID);
   assert.equal(serverPkg.version, VERSION);
   assert.equal(serverPkg.license, LICENSE_ID);
-  assert.equal(plugin.version, VERSION);
+  // The plugin carries the Nodus version, or a plugin-only X.Y.Z.N with its notes.
+  assert.ok(pluginVersionAllowed(plugin.version, VERSION, root), `plugin version ${plugin.version} is neither ${VERSION} nor a documented ${VERSION}.N`);
   assert.equal(plugin.license, LICENSE_ID);
   assert.match(citation, new RegExp(`^version: "${VERSION.replace(/\./g, '\\.')}"$`, 'm'));
   assert.match(citation, /^license: ["']AGPL-3\.0-only["']$/m);

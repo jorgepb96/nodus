@@ -618,6 +618,15 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      # Plugin-only releases (zotero-vX.Y.Z.N) carry a four-part version; a
+      # Nodus release must ship the plugin at exactly its own version.
+      - name: Check the plugin version matches the Nodus release
+        run: |
+          # Tags older than the plugin-only channel do not have the checker.
+          if [[ -f scripts/zotero-plugin-release.mjs ]]; then
+            node scripts/zotero-plugin-release.mjs --nodus-tag "$RELEASE_TAG"
+          fi
+
       - name: Verify plugin
         run: node --test scripts/test-zotero-plugin.mjs
 

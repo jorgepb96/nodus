@@ -44,3 +44,27 @@ Server and the browser extension share one version number.
 
 Monitor the process and start the publication workflow for the release
 immediately after the merge. Make sure every check passes.
+
+## Plugin-only Zotero releases
+
+Nodus for Zotero can ship on its own when only the plugin changes and it keeps
+working with the current Nodus desktop app and server. No Nodus release is
+made: no installers, no What's New modal and no change to the desktop version.
+
+1. **Version.** Use `X.Y.Z.N`, where `X.Y.Z` is the current Nodus version and
+   `N` counts plugin-only releases on top of it (`5.19.1.1`, `5.19.1.2`, …).
+   Zotero installs each one as an update, and the next Nodus release
+   (`5.20.0`) is newer still. Set it in `zotero-plugin/manifest.json` only.
+2. **Notes.** Write `docs/zotero-plugin-releases/X.Y.Z.N.md` in English, with
+   the same rules as the release notes above. Say which Nodus version it works
+   with.
+3. **Publish.** Open the issue and the pull request in English and merge when CI
+   is green. Then push the annotated tag `zotero-vX.Y.Z.N` («Nodus for Zotero
+   X.Y.Z.N») on the merge commit. The *Zotero plugin release* workflow tests and
+   packages the plugin and publishes a GitHub release with the XPI and its
+   `updates.json`. It never marks that release as Latest, so desktop downloads,
+   app updates and the plugin's update feed keep pointing at the Nodus release.
+4. **Next Nodus release.** When preparing it, set the plugin manifest back to the
+   exact Nodus version (`5.19.1.1` → `5.20.0`, not `5.20.0.1`). The release build
+   stops if they differ. Plugin changes already published in a plugin-only
+   release are not repeated in the Nodus release notes.

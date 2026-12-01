@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import AdmZip from 'adm-zip';
 import { buildXpi } from './build-zotero-xpi.mjs';
+import { checkPluginTag, notesProblems, parsePluginOnlyVersion, pluginVersionAllowed } from './zotero-plugin-release.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -2051,6 +2052,36 @@ test('reader toolbar: the Nodus button uses Zotero\'s toolbar-button box and hov
   assert.doesNotMatch(block, /background:transparent/, 'an inline background would cancel the hover square');
 });
 
+test('plugin-only channel: X.Y.Z.N versions, zotero-v tags, English notes, never Latest', () => {
+  assert.deepEqual(parsePluginOnlyVersion('5.19.1.1', '5.19.1'), { appVersion: '5.19.1', n: 1 });
+  assert.equal(parsePluginOnlyVersion('5.19.1.0', '5.19.1'), null, 'N starts at 1');
+  assert.equal(parsePluginOnlyVersion('5.20.0.1', '5.19.1'), null, 'must sit on the current Nodus version');
+  assert.equal(parsePluginOnlyVersion('5.19.1', '5.19.1'), null);
+  assert.ok(pluginVersionAllowed('5.19.1', '5.19.1'));
+  assert.ok(!pluginVersionAllowed('5.19.1.99', '5.19.1'), 'a plugin-only version needs its committed notes');
+  // A Nodus bump that rewrites "5.19.1" inside "5.19.1.1" produces 5.20.0.1: rejected (no notes).
+  assert.ok(!pluginVersionAllowed('5.20.0.1', '5.20.0'));
+  assert.deepEqual(notesProblems('Short'), ['the notes are empty or too short']);
+  assert.ok(notesProblems('Fixes the highlighter on every page of the PDF. Co-Authored-By: Claude').length);
+  assert.ok(notesProblems('Ahora el resaltado encuentra los pasajes en todas las páginas del PDF.').length, 'English only');
+  const manifest = JSON.parse(readSource('zotero-plugin/manifest.json'));
+  const appVersion = JSON.parse(readSource('package.json')).version;
+  if (manifest.version !== appVersion) {
+    const res = checkPluginTag('zotero-v' + manifest.version, { manifestVersion: manifest.version, appVersion });
+    assert.deepEqual([...res.errors], [], 'the current plugin-only release is publishable');
+    assert.ok(!checkPluginTag('v' + manifest.version, { manifestVersion: manifest.version, appVersion }).ok, 'only zotero-v tags');
+  }
+  const wf = readSource('.github/workflows/release-zotero.yml');
+  assert.match(wf, /tags:\s*\n\s*- 'zotero-v\*'/);
+  assert.match(wf, /--latest=false/, 'a plugin-only release is never Latest');
+  assert.match(wf, /gh release edit "\$NODUS_TAG" --repo "\$GITHUB_REPOSITORY" --latest/, 'Latest is restored if GitHub moved it');
+  assert.match(wf, /node --test scripts\/test-zotero-plugin\.mjs/);
+  assert.match(wf, /ZOTERO_XPI_BASE: https:\/\/github\.com\/\$\{\{ github\.repository \}\}\/releases\/download\/\$\{\{ inputs\.tag \|\| github\.ref_name \}\}\//);
+  // Nodus release workflows ignore zotero-v tags, and Nodus releases require the exact version.
+  assert.match(readSource('.github/workflows/release.yml'), /tags:\s*\n\s*- 'v\*'/);
+  assert.match(readSource('.github/workflows/release-build.yml'), /node scripts\/zotero-plugin-release\.mjs --nodus-tag "\$RELEASE_TAG"/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();
@@ -2087,10 +2118,15 @@ test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   }
   const pkg = JSON.parse(readSource('package.json'));
   const serverPkg = JSON.parse(readSource('server/package.json'));
-  assert.equal(manifest.version, serverPkg.version, 'the add-on shares the stable server release version');
-  if (!pkg.version.includes('-')) assert.equal(manifest.version, pkg.version, 'stable desktop and add-on versions agree');
+  // The add-on ships at the Nodus version, or as a documented plugin-only X.Y.Z.N.
+  assert.ok(pluginVersionAllowed(manifest.version, serverPkg.version), 'the add-on shares the stable server release version or is a documented plugin-only release');
+  if (!pkg.version.includes('-')) assert.ok(pluginVersionAllowed(manifest.version, pkg.version), 'stable desktop and add-on versions agree');
   assert.equal(manifest.license, 'AGPL-3.0-only');
   assert.ok(zip.readAsText('SOURCE_CODE.md').includes(`/releases/tag/v${pkg.version}\n`), 'the packaged source offer names the current immutable release');
+  if (manifest.version !== pkg.version) {
+    assert.ok(zip.readAsText('SOURCE_CODE.md').startsWith(`# Nodus for Zotero ${manifest.version}`), 'a plugin-only build names its own source tag first');
+    assert.match(zip.readAsText('SOURCE_CODE.md'), new RegExp(`/releases/tag/zotero-v${manifest.version.replace(/\./g, '\\.')}\n`));
+  }
   assert.equal(manifest.icons['64'], 'icons/nodus.svg');
   assert.match(zip.readAsText('icons/nodus.svg'), /M18 48V16L46 48V16/, 'Zotero keeps the normal Nodus N');
   assert.ok(!names.includes('icons/zotero-z.svg'), 'the rotated release-note mark is not shipped as Zotero UI');

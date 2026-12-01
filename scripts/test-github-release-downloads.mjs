@@ -187,6 +187,8 @@ test('the latest release is the newest published one that is not a prerelease', 
   // GitHub orders by creation; a later-published backport still loses to the newest.
   assert.equal(pickLatestRelease([...releases].reverse())?.tag_name, 'v2.0.0');
   assert.equal(pickLatestRelease([{ draft: true }, { prerelease: true }]), null);
+  // A plugin-only Zotero release is never Latest, even when it is the newest.
+  assert.equal(pickLatestRelease([{ tag_name: 'zotero-v2.0.0.1', published_at: '2026-11-06T00:00:00Z' }, ...releases])?.tag_name, 'v2.0.0');
 });
 
 test('the latest-version column counts only the release the links resolve to', () => {

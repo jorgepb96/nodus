@@ -6,8 +6,10 @@ name: Zotero plugin release
 # scripts/zotero-plugin-release.mjs and docs/release-policy.md).
 #
 # The release is never marked Latest: /releases/latest keeps serving the Nodus
-# release, so desktop downloads, automatic app updates and the plugin's
-# update_url are untouched. The Nodus release workflows only listen to v* tags.
+# release, so desktop downloads and automatic app updates are untouched. The
+# plugin-only entry is added to that release's updates.json (the feed every
+# installed plugin reads), so Zotero's "Check for Updates" offers it. The Nodus
+# release workflows only listen to v* tags.
 on:
   push:
     tags:
@@ -108,3 +110,30 @@ jobs:
             echo "::error::Latest is $latest; a plugin-only release must never be Latest"; exit 1
           fi
           echo "Published $RELEASE_TAG; Latest stays $latest"
+
+      # Installed plugins read their update feed from /releases/latest (the
+      # Nodus release). Adding this plugin-only entry to that updates.json is
+      # what lets Zotero's "Check for Updates" find the new plugin. Only the
+      # feed file changes; the Nodus installers and XPI stay as published.
+      - name: Add the plugin to the Latest Nodus update feed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODUS_TAG: ${{ steps.check.outputs.nodus_tag }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          if [[ "$latest" != "$NODUS_TAG" ]]; then
+            echo "::warning::Latest is $latest, not $NODUS_TAG; the update feed is left unchanged"
+            exit 0
+          fi
+          feed_dir="$(mktemp -d)"
+          mkdir -p "$feed_dir/merged" "$feed_dir/check"
+          gh release download "$NODUS_TAG" --repo "$GITHUB_REPOSITORY" --pattern updates.json --dir "$feed_dir"
+          node scripts/zotero-plugin-release.mjs --merge-updates "$feed_dir/updates.json" dist-zotero/updates.json "$feed_dir/merged/updates.json"
+          gh release upload "$NODUS_TAG" "$feed_dir/merged/updates.json" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download "$NODUS_TAG" --repo "$GITHUB_REPOSITORY" --pattern updates.json --dir "$feed_dir/check"
+          top="$(jq -r '.addons["nodus-zotero@nodus.app"].updates[0].version' "$feed_dir/check/updates.json")"
+          if [[ "$top" != "$VERSION" ]]; then
+            echo "::error::The $NODUS_TAG update feed offers $top, expected $VERSION"; exit 1
+          fi
+          echo "The $NODUS_TAG update feed now offers $VERSION"

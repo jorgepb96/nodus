@@ -2103,6 +2103,30 @@ test('plugin-only channel: the Latest Nodus update feed gains the plugin entry, 
   assert.ok(wf.indexOf('Add the plugin to the Latest Nodus update feed') > wf.indexOf('keep Nodus as Latest'), 'the feed is updated after Latest is confirmed');
 });
 
+test('sidebar stylesheet: each plugin version loads its own URL, so an update never keeps the old CSS', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const loader = readSource('zotero-plugin/content/style-loader.js');
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  assert.doesNotMatch(html, /<link[^>]+sidebar\.css/, 'no unversioned stylesheet link that a stale cache could serve');
+  assert.ok(html.indexOf('style-loader.js') < html.indexOf('<body>'), 'the stylesheet is attached before the body renders');
+  assert.match(loader, /"\?v=" \+ encodeURIComponent\(version\)/);
+  assert.match(loader, /addEventListener\("error"[\s\S]{0,80}link\.href = base/, 'falls back to the plain URL if the versioned one fails');
+  assert.match(boot, /Nodus\.version = version \|\| "";/);
+  assert.match(boot, /sidebar\.html" \+ \(Nodus\.version \? "\?v=" \+ encodeURIComponent\(Nodus\.version\) : ""\)/);
+  // Runs in a DOM-less sandbox: the link it creates carries the version.
+  const appended = [];
+  const link = { rel: '', href: '', addEventListener() {} };
+  vm.runInNewContext(loader, {
+    location: { search: '?v=5.19.1.2' }, URLSearchParams,
+    document: { createElement: () => link, head: { appendChild: (n) => appended.push(n) } },
+  });
+  assert.equal(appended.length, 1);
+  assert.equal(link.href, 'chrome://nodus/content/sidebar.css?v=5.19.1.2');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /\.nd-item-head \{ display: flex; align-items: flex-end;/, 'card icons sit at the bottom-right');
+  assert.match(css, /\.nd-item-icons \{[^}]*gap: 6px/, 'card icons are spaced apart');
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();
@@ -2124,6 +2148,7 @@ test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
     'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
     'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
     'content/markdown.js',
+    'content/style-loader.js',
     'content/util.js',
     'content/highlighter.js',
     'content/icons.js',

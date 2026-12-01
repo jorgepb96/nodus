@@ -54,6 +54,7 @@ async function startup({ id, version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
   Nodus.rootURI = rootURI;
+  Nodus.version = version || "";
 
   // Expose chrome://nodus/content/ so the sidebar iframe + its assets load with
   // chrome privileges (can import Zotero, read the bridge file, fetch localhost).
@@ -137,7 +138,8 @@ function injectSidebar(window) {
   iframe.setAttribute("id", "nodus-sidebar-frame");
   iframe.setAttribute("flex", "1");
   iframe.setAttribute("disableglobalhistory", "true");
-  iframe.setAttribute("src", "chrome://nodus/content/sidebar.html");
+  // ?v= gives each plugin version its own stylesheet URL (style-loader.js).
+  iframe.setAttribute("src", "chrome://nodus/content/sidebar.html" + (Nodus.version ? "?v=" + encodeURIComponent(Nodus.version) : ""));
   sidebar.appendChild(iframe);
 
   browser.appendChild(splitter);

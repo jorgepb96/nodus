@@ -58,11 +58,13 @@ body {
   border: 1px solid var(--nd-border); line-height: 1.4;
 }
 #nd-item .nd-item-title { font-weight: 600; }
-.nd-item-head { display: flex; align-items: flex-start; gap: 8px; }
+/* Title on the left; status + actions sit in the card's bottom-right corner,
+   level with the title's last line, so they never add a row. */
+.nd-item-head { display: flex; align-items: flex-end; gap: 10px; }
 .nd-item-head .nd-item-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.nd-item-icons { flex: 0 0 auto; display: flex; align-items: center; gap: 3px; margin: -2px -4px -2px 0; }
+.nd-item-icons { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; margin: 0 -2px -2px 0; }
 .nd-item-icons:empty { display: none; }
-.nd-item-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; cursor: default; }
+.nd-item-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; cursor: default; }
 .nd-item-ico--ok { color: #059669; background: rgba(16,185,129,0.14); }
 .nd-item-ico--muted { color: var(--nd-muted); background: var(--nd-accent-soft); }
 .nd-item-ico--busy { color: var(--nd-accent); background: var(--nd-accent-soft); }
@@ -348,6 +350,13 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-audit-passage { display:block; width:100%; text-align:left; margin-top:5px; padding:5px 7px; border:0; border-radius:5px; background:rgba(124,58,237,.08); color:inherit; font-size:10px; cursor:pointer; }
 .nd-cite--invalid { opacity:.55; text-decoration:line-through; }
 
+/* Search boxes (prompt menu, model menu, provider models): a soft accent ring
+   instead of the heavy offset outline used for buttons. */
+.nd-menu-search input:focus, .nd-menu-search input:focus-visible,
+.nd-dd-search input:focus, .nd-dd-search input:focus-visible,
+.nd-prov-filter:focus, .nd-prov-filter:focus-visible {
+  outline: none; border-color: var(--nd-accent); box-shadow: 0 0 0 2px var(--nd-accent-soft);
+}
 .nd-sr-only { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [role="tab"]:focus-visible, .nd-dd-item:focus-visible {
   outline:2px solid var(--nd-accent); outline-offset:2px;

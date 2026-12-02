@@ -57,14 +57,17 @@ nodus-zotero-tts/
 
 ## Platforms
 
-| Model | macOS arm64 | macOS x64 | Windows x64 | Linux x64 | Linux arm64 |
+| Model | macOS arm64 | macOS x64 | Windows x64 | Linux x64 | Linux arm64, Windows arm64 |
 | --- | --- | --- | --- | --- | --- |
-| Kokoro 82M | yes | if the lock has wheels | yes | yes | if the lock has wheels |
-| Phonon (en, es) | yes | if the lock has wheels | yes | yes | if the lock has wheels |
+| Kokoro 82M | macOS 14+ | no | yes | yes (glibc 2.28+) | no |
+| Phonon (en, es) | yes | yes | yes | yes | no |
 | Pocket TTS | yes | no | yes | yes | no |
 
-Pocket follows `pocketSupportsPlatform` from `shared/pocketTts.ts`. A model the platform cannot
-run is shown as unavailable, with the reason, instead of failing at install time.
+Checked against the wheels the hash locks pin (PyPI, December 2026): the pinned Python
+(python-build-standalone) exists for macOS arm64 and x64, Windows x64 and Linux x64 only;
+Kokoro's `onnxruntime 1.31` has no Intel-Mac wheel and its Apple-silicon wheel needs macOS 14;
+Phonon's `ptts` has wheels everywhere; Pocket follows `pocketSupportsPlatform`. A model the
+computer cannot run is shown as unavailable, with the reason, instead of failing at install.
 
 ## Hugging Face
 

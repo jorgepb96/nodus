@@ -79,7 +79,7 @@ const I18N = {
     "hfp.intro": "Nodus for Zotero will sign out and delete what it keeps for your Hugging Face account on this computer: the session (access and refresh tokens) and the account name, stored in Zotero's login manager.",
     "hfp.models": "Also delete the restricted models and voices downloaded with this account", "hfp.revoke": "To also withdraw the access you granted, remove Nodus for Zotero from your connected applications on Hugging Face.",
     "hfp.openHf": "Open connected applications", "hfp.confirm": "Sign out and delete", "hfp.done": "Signed out. Hugging Face data deleted from this computer.", "hfp.failed": "Some Hugging Face data could not be deleted. Try again.",
-    "lv.installed": "Installed", "lv.notInstalled": "Not installed", "lv.ready": "Ready to use", "lv.partial": "Download paused", "lv.unsupported": "Not available on this computer",
+    "lv.installed": "Installed", "lv.notInstalled": "Not installed", "lv.ready": "Ready to use", "lv.partial": "Download paused", "lv.unsupported": "Not available on this computer", "lv.needsNewerOs": "Needs macOS 14 or later",
     "lv.downloading": "Downloading · {pct}% · {done} of {total}", "lv.engineInstall": "Installing the voice engine · {phase}",
     "lv.phase.checking": "checking", "lv.phase.python": "downloading Python", "lv.phase.environment": "creating its environment", "lv.phase.dependencies": "installing its libraries", "lv.phase.verifying": "verifying", "lv.phase.ready": "ready",
     "lv.gated": "Hugging Face access", "lv.nonCommercial": "Non-commercial licence",
@@ -350,7 +350,7 @@ const I18N = {
     "hfp.intro": "Nodus for Zotero cerrará la sesión y borrará lo que guarda de tu cuenta de Hugging Face en este ordenador: la sesión (tokens de acceso y de renovación) y el nombre de la cuenta, guardados en el gestor de contraseñas de Zotero.",
     "hfp.models": "Borrar también los modelos y voces restringidos descargados con esta cuenta", "hfp.revoke": "Para retirar además el acceso que concediste, quita Nodus for Zotero de tus aplicaciones conectadas en Hugging Face.",
     "hfp.openHf": "Abrir aplicaciones conectadas", "hfp.confirm": "Cerrar sesión y borrar", "hfp.done": "Sesión cerrada. Datos de Hugging Face borrados de este ordenador.", "hfp.failed": "No se pudieron borrar todos los datos de Hugging Face. Vuelve a intentarlo.",
-    "lv.installed": "Instalado", "lv.notInstalled": "No instalado", "lv.ready": "Listo para usar", "lv.partial": "Descarga en pausa", "lv.unsupported": "No disponible en este ordenador",
+    "lv.installed": "Instalado", "lv.notInstalled": "No instalado", "lv.ready": "Listo para usar", "lv.partial": "Descarga en pausa", "lv.unsupported": "No disponible en este ordenador", "lv.needsNewerOs": "Necesita macOS 14 o posterior",
     "lv.downloading": "Descargando · {pct}% · {done} de {total}", "lv.engineInstall": "Instalando el motor de voz · {phase}",
     "lv.phase.checking": "comprobando", "lv.phase.python": "descargando Python", "lv.phase.environment": "creando su entorno", "lv.phase.dependencies": "instalando sus bibliotecas", "lv.phase.verifying": "verificando", "lv.phase.ready": "listo",
     "lv.gated": "Acceso Hugging Face", "lv.nonCommercial": "Licencia no comercial",
@@ -4545,7 +4545,7 @@ async function renderLocalVoices() {
     }
     const bottom = el("div", "nd-lm-bottom");
     const stateEl = el("span", "nd-lm-state");
-    if (!m.supported) stateEl.textContent = t("lv.unsupported");
+    if (!m.supported) stateEl.textContent = t(m.reason === "os-version" ? "lv.needsNewerOs" : "lv.unsupported");
     else if (m.downloading && m.phase === "download") { stateEl.classList.add("nd-lm-state--busy"); stateEl.textContent = tf("lv.downloading", { pct: Math.round(m.progress * 100), done: formatBytes(m.downloadedBytes), total: formatBytes(m.totalBytes) }); }
     else if (m.installPhase || (m.downloading && m.phase === "engine")) { stateEl.classList.add("nd-lm-state--busy"); stateEl.textContent = tf("lv.engineInstall", { phase: t("lv.phase." + (m.installPhase || "checking")) }); }
     else if (m.installed) { stateEl.classList.add("nd-lm-state--ok"); stateEl.innerHTML = ico("check", 12); stateEl.appendChild(document.createTextNode(" " + t("lv.installed"))); }

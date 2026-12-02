@@ -62,11 +62,19 @@ const isWin = () => platformKey().os === "win32";
 const pythonIn = (envRoot) => PathUtils.join(envRoot, ...(isWin() ? ["Scripts", "python.exe"] : ["bin", "python"]));
 const basePythonIn = (root) => PathUtils.join(root, "python", ...(isWin() ? ["python.exe"] : ["bin", "python3"]));
 
-// Why a model cannot run on this computer ("" when it can).
+// Darwin kernel major version (23 = macOS 14).
+function darwinMajor() { try { return parseInt(Services.sysinfo.getProperty("version"), 10) || 0; } catch (e) { return 0; } }
+// Why a model cannot run on this computer ("" when it can). Checked against the wheels
+// the hash locks pin (PyPI, 2026-12): the pinned Python exists for macOS arm64/x64,
+// Windows x64 and Linux x64; Kokoro's onnxruntime 1.31 has no Intel-Mac wheel and needs
+// macOS 14 on Apple silicon; Phonon (ptts) runs everywhere Python does; Pocket follows
+// pocketSupportsPlatform.
 export function unsupportedReason(model) {
   const { os, arch, key } = platformKey();
   if (!S().python.platforms[key]) return "platform";
   if (model.engine === "pocket" && !S().pocket.supportsPlatform(os, arch)) return "platform";
+  if (model.engine === "kokoro" && os === "darwin" && arch !== "arm64") return "platform";
+  if (model.engine === "kokoro" && os === "darwin" && darwinMajor() && darwinMajor() < 23) return "os-version";
   return "";
 }
 

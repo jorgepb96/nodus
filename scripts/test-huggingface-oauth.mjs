@@ -61,3 +61,18 @@ test('the published client document matches the app', () => {
   assert.equal(doc.scope, o.HF_OAUTH_SCOPE);
   assert.equal(doc.token_endpoint_auth_method, 'none', 'a public client: no secret ships in the app');
 });
+
+test('another public client (Nodus for Zotero) signs in with its own id and redirect; Nodus keeps its defaults', () => {
+  const zotero = JSON.parse(fs.readFileSync(path.join(repoRoot, 'oauth/huggingface-zotero-client.json'), 'utf8'));
+  const client = { clientId: zotero.client_id, redirectUri: zotero.redirect_uris[0] };
+  const url = new URL(o.authorizeUrl({ state: 'st', challenge: 'ch' }, client));
+  assert.equal(url.searchParams.get('client_id'), client.clientId);
+  assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:23119/nodus/hf-oauth');
+  assert.deepEqual(o.exchangeFields('c', 'v', client), { grant_type: 'authorization_code', code: 'c', redirect_uri: client.redirectUri, client_id: client.clientId, code_verifier: 'v' });
+  assert.equal(o.refreshFields('r', client).client_id, client.clientId);
+  assert.equal(new URL(o.authorizeUrl({ state: 's', challenge: 'c' })).searchParams.get('redirect_uri'), 'nodus://oauth/huggingface', 'Nodus Research is unchanged');
+  assert.equal(o.exchangeFields('c', 'v').redirect_uri, 'nodus://oauth/huggingface');
+  assert.match(zotero.client_id, /@hf-oauth-zotero-v1\/oauth\/huggingface-zotero-client\.json$/);
+  assert.equal(zotero.token_endpoint_auth_method, 'none', 'a public client: no secret ships in the plugin');
+  assert.equal(zotero.scope, 'openid profile gated-repos');
+});

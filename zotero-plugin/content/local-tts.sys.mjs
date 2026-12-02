@@ -521,7 +521,8 @@ const host = {
   },
   async stop() {
     const proc = this.proc; if (!proc) return;
-    this.send({ type: "shutdown", id: "bye" });
+    // serve.py answers "exit" with "bye" and leaves at once; a hung process is killed.
+    this.send({ type: "exit", id: "bye" });
     const killer = setTimeout(() => { try { proc.kill(); } catch (e) {} }, 3000);
     try { await proc.wait(); } catch (e) {}
     clearTimeout(killer);

@@ -3374,7 +3374,7 @@ function showAbout() {
 }
 function wireAbout() {
   const b = $("#nd-about-btn"); if (!b) return;
-  b.innerHTML = ico("info", 14);
+  b.innerHTML = ico("info", 16);
   b.setAttribute("aria-label", t("about.open"));
   b.addEventListener("click", (e) => { e.stopPropagation(); showAbout(); });
 }

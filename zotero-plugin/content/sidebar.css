@@ -595,8 +595,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-row-act--del:hover { color: #dc2626; }
 
 /* Header: the info button next to the mode pill. */
-.nd-about-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: -4px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
-.nd-about-btn:hover, .nd-about-btn:focus-visible { background: var(--nd-accent-soft); color: var(--nd-accent); outline: none; }
+/* Same square button as the close one (.nd-iconbtn). */
+.nd-about-btn { flex: 0 0 auto; padding: 0; }
 
 /* About Nodus for Zotero. */
 .nd-about { align-items: center; overflow: auto; }

@@ -312,7 +312,8 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 
 /* Per-message actions (copy · edit/regenerate · save as note): always visible,
    slightly dimmed until the pointer is on the message. */
-.nd-msg-actions { display: flex; gap: 4px; margin-top: 5px; opacity: 0.75; transition: opacity 0.12s; }
+/* Copy, listen, regenerate, save: bottom right of every message, answers included. */
+.nd-msg-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 5px; opacity: 0.75; transition: opacity 0.12s; }
 .nd-msg:hover .nd-msg-actions, .nd-msg-actions:focus-within { opacity: 1; }
 .nd-msg-act:disabled { cursor: wait; opacity: .5; }
 /* Persistent action rows (e.g. Undo highlights) stay visible without hover. */
@@ -324,7 +325,6 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-typing-dot:nth-child(2) { animation-delay: 0.18s; }
 .nd-typing-dot:nth-child(3) { animation-delay: 0.36s; }
 @keyframes nd-typing { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
-.nd-msg--user .nd-msg-actions { justify-content: flex-end; }
 .nd-msg-act { border: none; background: transparent; cursor: pointer; color: var(--nd-muted); font-size: 12px; line-height: 1; padding: 2px 5px; border-radius: 5px; }
 .nd-msg-act:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }
 

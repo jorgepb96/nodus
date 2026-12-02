@@ -1983,6 +1983,8 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   const html = readSource('zotero-plugin/content/sidebar.html');
   assert.match(css, /\.nd-msg-actions \{[^}]*opacity: 0\.75/, 'actions are visible without hovering');
   assert.doesNotMatch(css, /\.nd-msg-actions \{[^}]*opacity: 0;/);
+  assert.match(css, /\.nd-msg-actions \{ display: flex; justify-content: flex-end;/, 'answer actions sit at the bottom right, like the user\'s');
+  assert.ok(!/\.nd-msg--assistant \.nd-msg-actions \{[^}]*justify-content: (flex-start|start)/.test(css));
   assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);

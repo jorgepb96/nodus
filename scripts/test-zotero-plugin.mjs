@@ -2776,7 +2776,8 @@ test('source scopes: the trash is never a source; Nodus scopes passages and idea
 test('about: header name, info button and the About modal with author, apps and donations', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>\s*<span id="nd-mode-pill"[^>]*><\/span>\s*<button id="nd-about-btn" class="nd-iconbtn nd-about-btn"/, 'the info button sits next to the mode pill, square like the close button');
+  assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>/);
+  assert.match(html, /<button id="nd-about-btn" class="nd-iconbtn nd-about-btn"[^>]*><\/button>\s*<button id="nd-close" /, 'the info button sits right before the close button, square like it');
   assert.match(js, /github: \{ label: "jorgepb96", url: "https:\/\/github\.com\/jorgepb96" \}/);
   assert.match(js, /orcid: \{ label: "0000-0002-1150-1930", url: "https:\/\/orcid\.org\/0000-0002-1150-1930" \}/);
   assert.match(js, /kofi: "https:\/\/ko-fi\.com\/drakonis96",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);

@@ -158,7 +158,9 @@ body {
 .nd-stopbtn { background: #ef4444; font-size: 16px; }
 .nd-stopbtn:hover { background: #dc2626; }
 
-.nd-close { margin-left: 4px; }
+.nd-close { margin-left: 4px; flex: 0 0 auto; }
+/* The pills never break into two lines; the title gives way first. */
+.nd-mode-pill, .nd-conn { white-space: nowrap; flex: 0 0 auto; }
 
 /* Composer resize line: 3px like the sidebar splitter, edge to edge. At rest it is
    the panel colour with a hairline; violet under the pointer. A taller transparent
@@ -594,8 +596,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-row-act--del:hover { color: #dc2626; }
 
 /* Header: the info button next to the mode pill. */
-/* Same square button as the close one (.nd-iconbtn). */
-.nd-about-btn { flex: 0 0 auto; padding: 0; }
+/* Same square button as the close one (.nd-iconbtn), right before it. */
+.nd-about-btn { flex: 0 0 auto; padding: 0; margin-left: 4px; }
 
 /* About Nodus for Zotero. */
 .nd-about { align-items: center; overflow: auto; }

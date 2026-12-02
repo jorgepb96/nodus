@@ -105,6 +105,7 @@ const I18N = {
     "source.libraryDesc": "Every document already prepared in this Zotero profile.",
     "source.changed": "Source scope changed; selection and conversation context were reset.",
     "source.historyMismatch": "This conversation belongs to another source scope. Sending a message will start a new conversation for the current sources.",
+    "evidence.completeShared": "Complete text: {complete} of {total} documents whole, the rest from their beginning ({passages} passages).",
     "source.empty.current": "Open or select a supported Zotero attachment.", "source.empty.selection": "Select one or more items with PDF, EPUB, HTML or text attachments.",
     "source.empty.collection": "Select a collection containing supported attachments.", "source.empty.library": "No indexed sources yet. Choose another scope and press Prepare first.",
     "onboarding.title": "Start with trustworthy sources", "onboarding.scope": "Choose the exact document, selection, collection or indexed library Chat may use.",
@@ -324,6 +325,7 @@ const I18N = {
     "source.libraryDesc": "Todos los documentos ya preparados en este perfil de Zotero.",
     "source.changed": "Cambió el alcance de fuentes; se reiniciaron la selección y el contexto de conversación.",
     "source.historyMismatch": "Esta conversación pertenece a otro alcance. Al enviar un mensaje se iniciará una conversación nueva para las fuentes actuales.",
+    "evidence.completeShared": "Texto completo: {complete} de {total} documentos enteros; del resto, su comienzo ({passages} pasajes).",
     "source.empty.current": "Abre o selecciona un adjunto compatible de Zotero.", "source.empty.selection": "Selecciona uno o más ítems con adjuntos PDF, EPUB, HTML o texto.",
     "source.empty.collection": "Selecciona una colección que contenga adjuntos compatibles.", "source.empty.library": "Aún no hay fuentes indexadas. Elige otro alcance y pulsa Preparar primero.",
     "onboarding.title": "Empieza con fuentes fiables", "onboarding.scope": "Elige exactamente qué documento, selección, colección o biblioteca indexada puede usar el chat.",
@@ -969,8 +971,17 @@ function isSupportedAttachment(item) {
       || type === "text/html" || type === "application/xhtml+xml" || type === "text/plain";
   } catch (e) { return false; }
 }
+// An attachment in the trash, or under a parent in the trash, is never a source.
+function isInTrash(item) {
+  try {
+    if (!item) return false;
+    if (item.deleted) return true;
+    const parent = item.parentItem || null;
+    return !!(parent && parent.deleted);
+  } catch (e) { return false; }
+}
 function addAttachment(out, seen, item) {
-  if (!isSupportedAttachment(item) || seen.has(Number(item.id))) return;
+  if (!isSupportedAttachment(item) || isInTrash(item) || seen.has(Number(item.id))) return;
   seen.add(Number(item.id)); out.push(item);
 }
 function addItemAttachments(out, seen, item) {
@@ -1036,6 +1047,9 @@ async function scopedSourceKeys() {
   if (state.sourceScope === "library") {
     const records = NS.listEvidenceRecords ? await NS.listEvidenceRecords() : [];
     for (const record of records.slice(0, SOURCE_ATTACHMENT_LIMIT)) {
+      let attachment = null;
+      try { attachment = Zotero.Items.getByLibraryAndKey(Number(record.libraryID), String(record.attachmentKey)); } catch (e) {}
+      if (attachment && isInTrash(attachment)) continue;
       add(record.libraryID, record.itemKey);
       add(record.libraryID, record.attachmentKey);
     }
@@ -1574,11 +1588,14 @@ async function buildSelectedIndexes(force, signal) {
       const record = records[i];
       let attachment = null;
       try { attachment = Zotero.Items.getByLibraryAndKey(Number(record.libraryID), String(record.attachmentKey)); } catch (e) {}
+      // In the trash: left out, but its index is kept in case it is restored.
+      if (attachment && isInTrash(attachment)) continue;
       if (!isSupportedAttachment(attachment)) { await NS.deleteEvidenceIndex(record.libraryID, record.attachmentKey); continue; }
       setIndexStatus(tf("evidence.indexing", { done: i + 1, total: Math.min(records.length, SOURCE_ATTACHMENT_LIMIT) }), "busy");
       try {
-        // ensureIndex recomputes the full content signature. Indexed-library
-        // scope therefore never serves a stale sidecar after an attachment was
+        // ensureIndex reuses an index only while the file keeps its time and
+        // size, and recomputes the full content signature otherwise, so the
+        // indexed library never serves a stale sidecar after an attachment was
         // replaced or edited under the same Zotero key.
         const result = await NE.ensureIndex(attachment, NS, { force: !!force });
         validated.push(result.index);
@@ -1698,8 +1715,12 @@ async function prepareEvidence(query, signal) {
       bodyParts.push((state.lang === "es" ? "PÁGINAS SOLICITADAS (texto completo):\n" : "REQUESTED PAGES (full text):\n") + NE.evidencePrompt(extraPositional));
     }
     const text = [mapPrompt(coverage), bodyParts.join("\n\n")].filter(Boolean).join("\n\n");
-    state.retrieval = { method: "full", hits, totalChars, totalTokens, truncated: full.truncated };
-    setIndexStatus(tf("evidence.completeText", { passages: hits.length }), full.truncated ? "warn" : "ok");
+    state.retrieval = { method: "full", hits, totalChars, totalTokens, truncated: full.truncated, documents: full.documents };
+    if (full.documents && full.documents.total > 1 && full.truncated) {
+      setIndexStatus(tf("evidence.completeShared", { complete: full.documents.complete, total: full.documents.total, passages: hits.length }), "warn");
+    } else {
+      setIndexStatus(tf("evidence.completeText", { passages: hits.length }), full.truncated ? "warn" : "ok");
+    }
     return { text, hits, method: "full", truncated: full.truncated };
   }
   let queryEmbedding = null;
@@ -1754,6 +1775,13 @@ async function prepareEvidence(query, signal) {
     const existing = new Set(result.hits.map((h) => h.id));
     const extra = positionalHits.filter((h) => !existing.has(h.id));
     if (extra.length) result.hits = extra.concat(result.hits);
+  }
+  // Over several documents, the search keeps a dozen passages from a few of
+  // them; add the best passage of each one it left out, so "summarise each" or
+  // "compare them all" sees every source.
+  if (indexes.length > 1 && NE.coverEverySource) {
+    const covered = NE.coverEverySource(indexes, result.hits, query, { maxAdded: 24, maxTokens: Math.round(tokenBudget * 0.35) });
+    if (covered.length) { result.hits = result.hits.concat(covered); result.method += "+cover" + covered.length; }
   }
   state.evidence = NE.evidenceMap(result.hits);
   state.retrieval = result;

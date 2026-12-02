@@ -929,6 +929,8 @@
     const options = typeof limits === "number" ? { maxChars: limits } : (limits || {});
     const cap = Number(options.maxChars) > 0 ? Number(options.maxChars) : 750000;
     const tokenCap = Number(options.maxTokens) > 0 ? Number(options.maxTokens) : Infinity;
+    const withChunks = (indexes || []).filter((idx) => idx && Array.isArray(idx.chunks) && idx.chunks.length);
+    if (withChunks.length > 1) return sharedFullEvidence(withChunks, cap, tokenCap);
     const chunks = flattenIndexes(indexes);
     const included = [];
     let used = 0, tokens = 0, truncated = false;
@@ -944,7 +946,76 @@
       if (used + block.length > cap || tokens + blockTokens > tokenCap) { truncated = true; break; }
       parts.push(block); included.push(h); used += block.length; tokens += blockTokens;
     }
-    return { text: parts.join("\n"), hits: included, chars: used, tokens, truncated };
+    return { text: parts.join("\n"), hits: included, chars: used, tokens, truncated, documents: { total: withChunks.length, complete: withChunks.length && !truncated ? withChunks.length : 0 } };
+  }
+  // Several documents: the budget is shared, not first come first served (which
+  // let the first papers fill it and dropped the rest). Small documents go in
+  // whole; what they leave is split evenly between the larger ones, each from
+  // its beginning. Documents keep their order in the prompt.
+  function evidenceBlock(h) {
+    const isPdf = String(h.contentType || "").toLowerCase() === "application/pdf";
+    const where = [h.title || h.itemKey, h.section ? "§ " + h.section : "", isPdf && h.pageLabel ? "p. " + h.pageLabel : ""].filter(Boolean).join(" · ");
+    return `\n[[e:${h.id}]] ${where}\n"""${String(h.text || "").trim()}"""\n`;
+  }
+  function sharedFullEvidence(indexes, cap, tokenCap) {
+    const byTokens = Number.isFinite(tokenCap);
+    const groups = indexes.map((idx) => flattenIndexes([idx]).map((h) => {
+      const block = evidenceBlock(h);
+      return { h, block, tokens: estimateTokens(block) };
+    }));
+    const size = (g) => g.reduce((n, b) => n + (byTokens ? b.tokens : b.block.length), 0);
+    let remaining = byTokens ? tokenCap : cap;
+    const alloc = new Array(groups.length).fill(0);
+    const order = groups.map((g, i) => i).sort((a, b) => size(groups[a]) - size(groups[b]));
+    order.forEach((gi, pos) => {
+      const share = remaining / (order.length - pos);
+      alloc[gi] = Math.min(size(groups[gi]), share);
+      remaining -= alloc[gi];
+    });
+    const parts = [
+      "COMPLETE DOCUMENT EVIDENCE — every passage below is full-text content, not a summary.",
+      "Cite factual claims with its exact [[e:...]] token. Never invent evidence ids.",
+    ];
+    const included = [];
+    let used = 0, tokens = 0, complete = 0;
+    groups.forEach((g, gi) => {
+      let spent = 0, all = true;
+      for (const b of g) {
+        const cost = byTokens ? b.tokens : b.block.length;
+        if (spent + cost > alloc[gi] + 0.5 || used + b.block.length > cap || tokens + b.tokens > tokenCap) { all = false; break; }
+        parts.push(b.block); included.push(b.h); used += b.block.length; tokens += b.tokens; spent += cost;
+      }
+      if (all) complete++;
+    });
+    return { text: parts.join("\n"), hits: included, chars: used, tokens, truncated: complete < groups.length, documents: { total: groups.length, complete } };
+  }
+  // Retrieval over several documents: every document the search left out gets
+  // its best passage for the question (or its first substantial one), within a
+  // token budget, so questions about "each" or "all" of them see every source.
+  function coverEverySource(indexes, hits, query, opts) {
+    opts = opts || {};
+    const maxAdded = Number(opts.maxAdded) > 0 ? Number(opts.maxAdded) : 24;
+    const maxTokens = Number(opts.maxTokens) > 0 ? Number(opts.maxTokens) : 8000;
+    const have = new Set((hits || []).map((h) => Number(h.libraryID) + ":" + String(h.attachmentKey || "")));
+    const out = [];
+    let spent = 0;
+    for (const idx of indexes || []) {
+      if (out.length >= maxAdded) break;
+      if (!idx || !Array.isArray(idx.chunks) || !idx.chunks.length) continue;
+      if (have.has(Number(idx.libraryID) + ":" + String(idx.attachmentKey || ""))) continue;
+      let best = null;
+      try { const r = hybridSearch([idx], query, null, { topK: 1, candidateK: 12 }); best = r && r.hits && r.hits[0] ? r.hits[0] : null; } catch (e) {}
+      if (!best) {
+        const first = idx.chunks.find((c) => String(c.text || "").trim().length >= 200) || idx.chunks[0];
+        best = first ? { ...first, indexSignature: idx.signature } : null;
+      }
+      if (!best) continue;
+      const cost = estimateTokens(String(best.text || ""));
+      if (spent + cost > maxTokens) break;
+      spent += cost;
+      out.push({ ...best, coverage: true });
+    }
+    return out;
   }
 
   // ─────────────────────────────────────── document-structure awareness
@@ -1327,11 +1398,48 @@
     };
   }
 
+  // Cheap identity of the file on disk: modification time and size. When both
+  // are unknown there is nothing to trust and the caller extracts as before.
+  async function fileStamp(att) {
+    let mtime = 0, size = 0;
+    try { mtime = Number(await att.attachmentModificationTime) || 0; } catch (e) {}
+    try {
+      const path = await att.getFilePathAsync();
+      if (path && typeof IOUtils !== "undefined") {
+        const stat = await IOUtils.stat(path);
+        size = Number(stat && stat.size) || 0;
+      }
+    } catch (e) {}
+    if (!mtime || !size) return "";
+    return [att.libraryID, att.key, String(att.attachmentContentType || ""), mtime, size].join(":");
+  }
+
   async function ensureIndex(att, store, opts) {
     opts = opts || {};
-    const extracted = await extractAttachment(att);
+    // A message over many sources used to extract every PDF again (pdf-worker)
+    // just to recompute its signature. A file whose time and size have not
+    // changed keeps its index; any change, or a forced rebuild, extracts again.
+    const stamp = await fileStamp(att);
     let existing = null;
-    if (store && store.loadEvidenceIndex) existing = await store.loadEvidenceIndex(extracted.libraryID, extracted.attachmentKey);
+    if (store && store.loadEvidenceIndex) existing = await store.loadEvidenceIndex(att.libraryID, att.key);
+    if (
+      !opts.force
+      && stamp
+      && existing
+      && existing.fileStamp === stamp
+      && existing.version === INDEX_VERSION
+      && existing.extractionVersion === EXTRACTION_VERSION
+      && Array.isArray(existing.chunks)
+    ) {
+      // The parent's title can be edited without touching the file.
+      try {
+        const parent = att.parentItem || null;
+        const title = parent ? (parent.getDisplayTitle ? parent.getDisplayTitle() : parent.getField("title")) : "";
+        if (title && title !== existing.title) existing.title = String(title);
+      } catch (e) {}
+      return { index: existing, rebuilt: false, extracted: null, reused: "stamp" };
+    }
+    const extracted = await extractAttachment(att);
     if (
       !opts.force
       && existing
@@ -1340,6 +1448,11 @@
       && existing.signature === extracted.signature
       && Array.isArray(existing.chunks)
     ) {
+      // Same content: remember the file stamp so the next message skips extraction.
+      if (stamp && existing.fileStamp !== stamp) {
+        existing.fileStamp = stamp;
+        try { if (store && store.saveEvidenceIndex) await store.saveEvidenceIndex(existing); } catch (e) {}
+      }
       return { index: existing, rebuilt: false, extracted };
     }
     if (typeof opts.layoutExtractor === "function" && extracted.contentType === "application/pdf") {
@@ -1366,6 +1479,7 @@
       index.chunks = [];
       for (const page of index.pages) index.chunks.push(...chunkPage(page, extracted, opts));
     }
+    if (stamp) index.fileStamp = stamp;
     if (store && store.saveEvidenceIndex) await store.saveEvidenceIndex(index);
     return { index, rebuilt: true, extracted };
   }
@@ -1382,6 +1496,6 @@
     classifyPositionalQuery, positionalPageHits, candidateChunkIdsForQuery,
     evidenceMap, evidencePrompt, fullTextPrompt, fullEvidencePrompt,
     validateCitations, citationIds, splitClaims, auditTokens, supportScore, auditClaims,
-    attachmentSignature, extractAttachment, ensureIndex,
+    attachmentSignature, extractAttachment, ensureIndex, fileStamp, coverEverySource,
   };
 })();

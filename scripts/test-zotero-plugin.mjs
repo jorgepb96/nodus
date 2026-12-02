@@ -2704,6 +2704,73 @@ test('sidebar: never scrolls sideways', () => {
   assert.match(css, /#nodus-app, #nd-body, \.nd-panel, \.nd-evidencebar, #nd-composer \{ min-width: 0;/);
 });
 
+test('source scopes: an unchanged file is not extracted again on every message', async () => {
+  let reads = 0, mtime = 1000, size = 2048;
+  const { NodusEvidence: E } = loadModule('evidence.js', { IOUtils: { stat: async () => ({ size }) } });
+  const att = {
+    id: 9, libraryID: 1, key: 'ATT9', attachmentContentType: 'text/plain',
+    parentItem: { key: 'ITEM9', getDisplayTitle: () => 'Paper nine' },
+    getFilePathAsync: async () => '/tmp/paper9.txt',
+    get attachmentModificationTime() { return mtime; },
+    get attachmentText() { reads++; return 'first page\fsecond page'; },
+  };
+  let saved = null;
+  const store = { loadEvidenceIndex: async () => saved, saveEvidenceIndex: async (index) => { saved = JSON.parse(JSON.stringify(index)); } };
+  const first = await E.ensureIndex(att, store, {});
+  assert.equal(first.rebuilt, true); assert.equal(reads, 1);
+  assert.equal(saved.fileStamp, '1:ATT9:text/plain:1000:2048');
+  const again = await E.ensureIndex(att, store, {});
+  assert.equal(again.rebuilt, false); assert.equal(again.reused, 'stamp'); assert.equal(reads, 1, 'no extraction while time and size are unchanged');
+  att.parentItem.getDisplayTitle = () => 'Paper nine, retitled';
+  assert.equal((await E.ensureIndex(att, store, {})).index.title, 'Paper nine, retitled', 'a new title shows without extracting');
+  mtime = 2000;
+  await E.ensureIndex(att, store, {});
+  assert.equal(reads, 2, 'a changed file is extracted again');
+  await E.ensureIndex(att, store, { force: true });
+  assert.equal(reads, 3, 'Prepare (force) always extracts');
+  // No time/size known: never trust the stamp.
+  assert.equal(await E.fileStamp({ libraryID: 1, key: 'X', getFilePathAsync: async () => null }), '');
+});
+
+test('source scopes: full text is shared between documents; retrieval covers every document', () => {
+  const { NodusEvidence: E } = loadModule('evidence.js');
+  const doc = (key, pages, words) => E.buildIndex({ libraryID: 1, itemKey: 'I' + key, attachmentKey: key, title: 'Doc ' + key, contentType: 'text/plain' },
+    Array.from({ length: pages }, (_, p) => Array.from({ length: words }, (_, w) => `${key}w${p}x${w}`).join(' ')).join('\f'));
+  const big1 = doc('A', 30, 400), big2 = doc('B', 30, 400), small = doc('C', 1, 60);
+  const one = E.fullEvidencePrompt([big1], { maxChars: 1e9, maxTokens: 6000 });
+  assert.equal(one.documents.total, 1);
+  const shared = E.fullEvidencePrompt([big1, big2, small], { maxChars: 1e9, maxTokens: 9000 });
+  const from = (k) => shared.hits.filter((h) => h.attachmentKey === k).length;
+  assert.ok(from('A') > 0 && from('B') > 0, 'both large documents get a share (first come first served dropped B)');
+  assert.equal(from('C'), small.chunks.length, 'the small document goes in whole');
+  assert.ok(Math.abs(from('A') - from('B')) <= 1, 'the large ones share evenly');
+  assert.deepEqual({ ...shared.documents }, { total: 3, complete: 1 });
+  assert.equal(shared.truncated, true);
+  assert.ok(shared.tokens <= 9000);
+  const fits = E.fullEvidencePrompt([small, doc('D', 1, 60)], { maxChars: 1e9, maxTokens: 9000 });
+  assert.deepEqual({ ...fits.documents }, { total: 2, complete: 2 }); assert.equal(fits.truncated, false);
+  // Retrieval: the documents the search left out get one passage each.
+  const hits = [big1.chunks[0]];
+  const added = E.coverEverySource([big1, big2, small], hits, 'Bw3x5', { maxAdded: 24, maxTokens: 8000 });
+  assert.deepEqual([...added.map((h) => h.attachmentKey)].sort(), ['B', 'C']);
+  assert.ok(added.every((h) => h.coverage === true));
+  assert.equal(E.coverEverySource([big1, big2], hits, 'q', { maxTokens: 1 }).length, 0, 'the token budget is respected');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /if \(indexes\.length > 1 && NE\.coverEverySource\) \{/);
+  assert.match(js, /tf\("evidence\.completeShared", \{ complete: full\.documents\.complete, total: full\.documents\.total, passages: hits\.length \}\)/);
+});
+
+test('source scopes: the trash is never a source; Nodus scopes passages and ideas to several sources', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /function isInTrash\(item\)[\s\S]{0,200}if \(item\.deleted\) return true;[\s\S]{0,120}parent && parent\.deleted/);
+  assert.match(js, /if \(!isSupportedAttachment\(item\) \|\| isInTrash\(item\) \|\| seen\.has/, 'selection and collection skip trashed attachments');
+  assert.match(js, /if \(attachment && isInTrash\(attachment\)\) continue;\s*if \(!isSupportedAttachment\(attachment\)\) \{ await NS\.deleteEvidenceIndex/, 'the indexed library skips the trash but keeps the index');
+  const server = readSource('electron/zotero-plugin/server.ts');
+  assert.match(server, /searchCopilotPassages\(lastUserText, sourceKeys\.size > 1 \? 50 : 8\)/);
+  assert.match(server, /sourceKeys\.has\(passage\.zoteroKey\)\)\.slice\(0, 8\)/);
+  assert.match(server, /if \(useIdeas && sourceKeys\.size > 1 && !\(work && workInScope\)\) \{[\s\S]{0,400}getIdeasByWork\(scopedWork\.nodus_id, 10, 0\)/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

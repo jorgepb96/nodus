@@ -400,6 +400,25 @@ async function buildChatContext(body: Record<string, unknown>, lastUserText: str
   const usedZotero: string[] = [];
 
   let ideasBlock = '';
+  // Several selected sources: ideas of each analysed work among them (a few per
+  // work), not only of the open document.
+  if (useIdeas && sourceKeys.size > 1 && !(work && workInScope)) {
+    const blocks: string[] = [];
+    const seenWorks = new Set<string>();
+    for (const key of sourceKeys) {
+      if (seenWorks.size >= 6) break;
+      const scopedWork = getWorkByZoteroKey(key) ?? getWorkByAliasKey(key);
+      if (!scopedWork || scopedWork.deep_status !== 'done' || seenWorks.has(scopedWork.nodus_id)) continue;
+      seenWorks.add(scopedWork.nodus_id);
+      const { ideas } = getIdeasByWork(scopedWork.nodus_id, 10, 0);
+      if (!ideas.length) continue;
+      blocks.push(`From "${scopedWork.title || key}":\n` + ideas.map((i) => {
+        usedIdeas.push({ globalId: i.global_id, label: i.label });
+        return `- [[idea:${i.global_id}]] (${i.role}) ${i.label}: ${i.statement}`;
+      }).join('\n'));
+    }
+    if (blocks.length) ideasBlock = 'NODUS IDEAS for the selected sources (Nodus already deep-analysed them):\n' + blocks.join('\n\n');
+  }
   if (work && workInScope && work.deep_status === 'done' && useIdeas) {
     const { ideas } = getIdeasByWork(work.nodus_id, 60, 0);
     if (ideas.length) {
@@ -440,9 +459,11 @@ async function buildChatContext(body: Record<string, unknown>, lastUserText: str
   let passagesBlock = '';
   if (useCorpus && lastUserText.trim()) {
     try {
-      const found = await searchCopilotPassages(lastUserText, 8);
+      // The search ranks the whole Nodus library; with several sources, ask for
+      // more and keep the best 8 inside the scope (top 8 overall rarely were).
+      const found = await searchCopilotPassages(lastUserText, sourceKeys.size > 1 ? 50 : 8);
       const scopedPassages = found.available
-        ? found.passages.filter((passage) => !!passage.zoteroKey && sourceKeys.has(passage.zoteroKey))
+        ? found.passages.filter((passage) => !!passage.zoteroKey && sourceKeys.has(passage.zoteroKey)).slice(0, 8)
         : [];
       if (scopedPassages.length) {
         passagesBlock =

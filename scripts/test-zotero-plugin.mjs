@@ -1970,6 +1970,7 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /#nd-composer \{ display: flex; gap: 6px; align-items: center;/, 'side buttons centred on the message box');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
   assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
@@ -2001,7 +2002,7 @@ test('chat: figure instructions reach both modes; stop, history and autoscroll b
   const js = readSource('zotero-plugin/content/sidebar.js');
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(js, /system \+= "\\n\\n" \+ VISUALS_SYSTEM;/, 'standalone prompt offers figures');
-  assert.match(js, /agentInstructions: \[VISUALS_SYSTEM, state\.agentEnabled && NA \? NA\.SYSTEM : ""\]/, 'Link mode carries them in the slot the server appends');
+  assert.match(js, /agentInstructions: \[currentModeLayer\(conversation\), VISUALS_SYSTEM, state\.agentEnabled && NA \? NA\.SYSTEM : ""\]/, 'Link mode carries them in the slot the server appends');
   assert.match(js, /set\("#nd-stop", "square", 22\)/, 'stop square is drawn large');
   assert.match(js, /function thinkBarsSvg\(level, size\)/, 'thinking level drawn as three bars');
   assert.match(js, /btnIco\.innerHTML = thinkBarsSvg\(state\.reasoning, 15\)/);
@@ -2384,6 +2385,13 @@ test('separators: 3px both, neutral at rest, violet only under the pointer; mode
 });
 
 test('listen balloon: transport, status, options and keyboard in the reader', () => {
+  {
+    const js = readSource('zotero-plugin/content/sidebar.js');
+    assert.match(js, /function readerClickDocs\(reader\)[\s\S]{0,500}ir\._primaryView, ir\._secondaryView[\s\S]{0,300}Zotero\.getMainWindow\(\)\.document/, 'clicks on the PDF views and the Zotero window count as outside');
+    assert.match(js, /if \(menu && !menu\.hidden && !\(inside && pick\.contains\(t\)\)\) \{\s*menu\.hidden = true;/, 'a click outside an open dropdown closes it');
+    assert.match(js, /if \(!inside && !onButton\) closeReaderPanel\(reader\);/, 'a click outside the balloon closes it');
+    assert.match(js, /if \(panel\) \{ if \(panel\._unlisten\) panel\._unlisten\(\); panel\.remove\(\); \}/, 'closing removes every listener');
+  }
   const js = readSource('zotero-plugin/content/sidebar.js');
   const boot = readSource('zotero-plugin/bootstrap.js');
   const icons = readSource('zotero-plugin/content/icons.js');
@@ -2460,7 +2468,7 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const css = readSource('zotero-plugin/content/sidebar.css');
   const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['connection', 'chat', 'context', 'semantic', 'voice', 'highlight', 'general']);
+  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'highlight']);
   assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 7, 'every card says what it is for');
   for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
     'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
@@ -2474,6 +2482,319 @@ test('settings: cards with a purpose line, consistent fields, and every control 
     assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
   }
   assert.match(js, /hlMode\.addEventListener\("change"[\s\S]{0,200}NS\.setVoicePrefs\(\{ highlight: custom \? hlColor\.value : "" \}\)/);
+});
+
+test('tabs: an icon on every tab, the name only on the open one', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  for (const [tab, icon] of [['chat', 'message'], ['providers', 'key'], ['settings', 'gear']]) {
+    assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
+  }
+  assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
+  assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
+  assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
+});
+
+test('paper reader: footnotes only slightly smaller or opening with a marker are skipped; drop caps join; left-column speakers go left', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  // A two-column page like Historia Actual Online: body 11pt; a footnote at 10.5pt
+  // (under 5% smaller) opening with a superscript "1"; a drop cap "D".
+  const page = synthPage(0, [
+    ['INTRODUCCIÓN', 11, 690, { para: true }],
+    ['D', 30, 670, { para: true }],
+    ['ecía Javier Alfaya que la dictadura franquista tuvo tiempo de meterse en los huesos.', 11, 660, { para: true }],
+    ['Marcar las trayectorias individuales hubiera sido imposible solo mediante impulsos.', 11, 600, { para: true }],
+    ['1 Alfaya, Javier, Crónica de los años perdidos. Madrid, Temas de Hoy, 2003, 43.', 10.5, 110, { para: true, sup: true }],
+  ]);
+  const plan = R.buildReadingPlan([page]);
+  const texts = plan.paragraphs.map((p) => p.text);
+  assert.ok(texts.every((t) => !/Alfaya, Javier/.test(t)), 'the footnote is not read');
+  assert.ok(texts.some((t) => t.startsWith('Decía Javier Alfaya')), 'the drop cap joins its word');
+  assert.ok(!texts.includes('D'));
+  // A footnote with a plain "1 " and a slightly smaller size is also skipped; body
+  // text in the lower half that starts with a year is kept.
+  const page2 = synthPage(0, [
+    ['Primer párrafo del cuerpo con la letra normal del artículo que se lee.', 11, 700, { para: true }],
+    ['1990 fue el año en que se publicó la obra que analizamos en este apartado.', 11, 300, { para: true }],
+    ['2 Véase también la nota anterior y la bibliografía citada en ella.', 10.6, 100, { para: true }],
+  ]);
+  const texts2 = R.buildReadingPlan([page2]).paragraphs.map((p) => p.text);
+  assert.ok(texts2.some((t) => t.startsWith('1990 fue')), 'body text starting with a year stays');
+  assert.ok(!texts2.some((t) => /Véase también/.test(t)), 'a plain-numbered smaller footnote is skipped');
+  // Speakers: a left-column paragraph puts its speaker in the left margin.
+  const vb = [0, 0, 600, 800];
+  assert.equal(R.speakerPosition({ left: 50, right: 290, top: 700 }, vb).side, 'left');
+  assert.equal(R.speakerPosition({ left: 320, right: 560, top: 700 }, vb).side, 'right');
+  assert.equal(R.speakerPosition({ left: 50, right: 560, top: 700 }, vb).side, 'right', 'a full-width paragraph keeps it on the right');
+});
+
+test('paper reader: one speaker per paragraph, lined up by column, never on top of another', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  // Zotero cut one paragraph in three, mid-sentence ("… del Estado. Por" | "ello, …").
+  const page = synthPage(0, [
+    ['Marcar las trayectorias individuales hubiera sido imposible solo mediante impulsos procedentes del Estado. Por', 11, 600, { para: true }],
+    ['ello, este artículo plantea una visión desde abajo que enriquezca nuestro panorama de la dictadura. Una visión desde lo local', 11, 587, { para: true }],
+    ['que hable de las raíces de la dictadura en las provincias.', 11, 574, { para: true }],
+    ['Un párrafo nuevo empieza aquí con mayúscula y queda aparte del anterior.', 11, 540, { para: true }],
+  ]);
+  const texts = R.buildReadingPlan([page]).paragraphs.map((p) => p.text);
+  assert.equal(texts.length, 2, texts.join(' | '));
+  assert.ok(texts[0].includes('Estado. Por ello, este artículo') && texts[0].includes('local que hable'));
+  // A lowercase piece far below (another block) is not glued on.
+  const far = R.joinContinuations([
+    { pageIndex: 0, text: 'sin punto final', locs: [], top: 700, bottom: 690, left: 50, right: 290, size: 11 },
+    { pageIndex: 0, text: 'otra cosa lejos', locs: [], top: 400, bottom: 390, left: 50, right: 290, size: 11 },
+  ], 11);
+  assert.equal(far.length, 2);
+  // Side by column: every left-column piece goes left, even one slightly wider.
+  const vb = [0, 0, 600, 800];
+  const paras = [{ left: 50, right: 280 }, { left: 50, right: 335 }, { left: 320, right: 560 }];
+  assert.equal(R.twoColumnPage(paras, vb), true);
+  assert.equal(R.twoColumnPage([{ left: 70, right: 530 }, { left: 90, right: 530 }], vb), false);
+  assert.equal(R.speakerPosition({ left: 50, right: 335, top: 700 }, vb, true).side, 'left');
+  assert.equal(R.speakerPosition({ left: 320, right: 560, top: 700 }, vb, true).side, 'right');
+  assert.equal(R.speakerPosition({ left: 70, right: 300, top: 700 }, vb, false).side, 'right', 'a single-column page keeps every speaker on the right');
+  const src = readSource('zotero-plugin/content/paper-reader.js');
+  assert.match(src, /Math\.abs\(s\.top - pos\.top\) \* pxPerPct < SPEAKER_GAP\) \{ pos\.top = s\.top \+ SPEAKER_GAP \/ pxPerPct;/, 'close speakers are pushed apart');
+});
+
+test('listen tab: the balloon controls in the sidebar, kept in sync with it', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /data-tab="listen" data-i18n-title="tab\.listen"[^>]*><span class="nd-tab-ico" data-ico="volume"/);
+  const panel = html.slice(html.indexOf('<section id="nd-panel-listen"'), html.indexOf('<section id="nd-panel-providers"'));
+  for (const id of ['nd-lp-doc-title', 'nd-lp-prev-para', 'nd-lp-prev-sent', 'nd-lp-play', 'nd-lp-next-sent', 'nd-lp-next-para', 'nd-lp-status', 'nd-lp-fill', 'nd-lp-mark', 'nd-lp-stop', 'nd-lp-model', 'nd-lp-voice', 'nd-lp-rate', 'nd-lp-rate-out', 'nd-lp-blocked', 'nd-lp-setup']) {
+    assert.ok(panel.includes(`id="${id}"`), id);
+  }
+  assert.match(panel, /id="nd-lp-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05"/);
+  // One source of truth for both: play/pause, speed, pickers and the status.
+  assert.match(js, /play\.onclick = \(\) => playPausePaper\(reader\);/);
+  assert.match(js, /on\("#nd-lp-play", \(\) => \{[\s\S]{0,160}playPausePaper\(reader\);/);
+  assert.match(js, /function setReaderSpeed\(value\)[\s\S]{0,200}voicePlayer\.setRate\(readerSpeed\)[\s\S]{0,40}refreshReaderPanel\(\);/);
+  assert.match(js, /function refreshReaderPanel\(\) \{\s*refreshListenTab\(\);/, 'every player change repaints the tab');
+  assert.match(js, /function syncListenPickers\(\)[\s\S]{0,400}nodus-rp-model/, 'a voice chosen in one place shows in the other');
+  assert.match(js, /if \(name === "listen"\) renderListenTab\(\)/);
+  assert.match(js, /if \(blocker\) \{ const msg = \$\("#nd-lp-blocked-msg"\); if \(msg\) msg\.textContent = t\(blocker\); \}/, 'without Nodus voices it says why');
+  assert.match(css, /\.nd-lp-play \{[^}]*border-radius: 50%; background: var\(--nd-accent\)/);
+  for (const key of ['tab.listen', 'lp.reading', 'lp.noDoc', 'lp.waiting', 'lp.setup', 'lp.optionsDesc']) {
+    assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  }
+});
+
+test('tooltips: styled ones replace the tiny native ones without losing the title', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /function installTooltips\(doc, scope\)/);
+  assert.match(js, /target\.setAttribute\("data-nd-tip", text\); target\.removeAttribute\("title"\);/, 'the native tooltip never shows');
+  assert.match(js, /if \(saved != null && !cur\.hasAttribute\("title"\)\) cur\.setAttribute\("title", saved\);/, 'the title comes back on leave');
+  assert.match(js, /installTooltips\(document\);/);
+  assert.match(js, /readerTooltips\(reader\);\s*if \(!doc\.getElementById\("nodus-rp-style"\)\)/, 'the listen balloon gets them too');
+  assert.match(js, /scope && !target\.closest\(scope\)/, 'in the reader only our own controls');
+});
+
+test('settings search: by word family, keywords in both languages and one typo', () => {
+  const { NodusUtil: U } = loadModule('util.js');
+  const m = (q, h) => U.settingsMatch(q, h);
+  assert.equal(m('', 'anything'), true, 'an empty query shows everything');
+  assert.equal(m('idiomas', 'Idioma del panel'), true, 'plural finds singular');
+  assert.equal(m('velocid', 'Velocidad predeterminada'), true, 'a prefix while typing');
+  assert.equal(m('VOZ', 'voz voces'), true, 'case and accents ignored');
+  assert.equal(m('conexión', 'conexion servidor'), true);
+  assert.equal(m('lenguage', 'language idioma'), true, 'one typo is forgiven');
+  assert.equal(m('colour', 'colours colors'), true);
+  assert.equal(m('cómo cambio la velocidad', 'velocidad cambiar'), true, 'stopwords are ignored, every other word must match');
+  assert.equal(m('velocidad oscuro', 'velocidad rapido lento'), false, 'a word that matches nothing hides the setting');
+  assert.equal(m('id', 'idioma'), false, 'two letters only match a whole word');
+  assert.equal(m('api', 'api key'), true);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  // Every card and row anchor in the keyword map exists in Settings.
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const block = js.slice(js.indexOf('const SETTINGS_KEYWORDS'), js.indexOf('function settingsRows'));
+  for (const [, id] of block.matchAll(/"(nd-[\w-]+)":/g)) assert.ok(settings.includes(`id="${id}"`), id);
+  for (const card of [...settings.matchAll(/data-set="([a-z]+)"/g)].map((x) => x[1])) assert.ok(new RegExp(`\\n    ${card}: "`).test(block), card);
+  assert.ok(settings.indexOf('id="nd-settings-search"') < settings.indexOf('data-set="connection"'), 'the box is above the cards');
+  assert.match(js, /row\.classList\.toggle\("nd-search-hidden", !hit\);/);
+  assert.match(js, /let picked = title && NU\.settingsMatch\(query, title\.textContent\) \? rows\.slice\(\) : rows\.filter\(\(row\) => NU\.settingsMatch\(query, rowText\(row\)\)\);[\s\S]{0,400}const wholeCard = !picked\.length && NU\.settingsMatch\(query, cardText\);/, 'rows that match on their own win over the whole card');
+  assert.match(js, /empty\.textContent = tf\("settings\.noMatch", \{ q: raw \}\);/);
+  assert.match(js, /wireSettingsSearch\(\);/);
+});
+
+test('chat context dropdown: auto, full text, passages or none, the same setting as Settings', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const bar = html.slice(html.indexOf('id="nd-evidencebar"'), html.indexOf('id="nd-embed-progress"'));
+  assert.ok(bar.indexOf('id="nd-source-dd"') < bar.indexOf('id="nd-ctx-dd"'), 'next to the sources dropdown');
+  assert.match(bar, /id="nd-ctx-btn" class="nd-src-btn"[^>]*aria-haspopup="listbox"/);
+  assert.match(js, /if \(full && !full\.checked\) return "none";/, '"No text" is the Settings checkbox off');
+  assert.match(js, /if \(value === "none"\) full\.checked = false;\s*else \{ full\.checked = true; strategy\.value = value; \}\s*saveContext\(\);/, 'a choice is stored like the Settings controls');
+  assert.match(js, /ocr: \$\("#nd-ctx-ocr"\)\.value,\s*\}\);\s*renderContextPicker\(\);/, 'a change in Settings shows in the chat');
+  for (const v of ['auto', 'full', 'retrieval', 'none']) {
+    for (const suffix of ['', 'Short', 'Desc']) assert.equal((js.match(new RegExp(`"ctxdd\\.${v}${suffix}":`, 'g')) || []).length, 2, v + suffix);
+  }
+  assert.match(js, /wireContextPicker\(\);/);
+  assert.equal((js.match(/menu\.hidden = false; btn\.setAttribute\("aria-expanded", "true"\);\s*fitMenu\(menu\);/g) || []).length, 2, 'both menus stay inside the sidebar');
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-src-dd \{ position: relative; flex: 0 1 136px; width: 136px;/, 'one fixed width for both, whatever is chosen');
+});
+
+test('chat modes: a role layer after the fixed rules, chosen per chat, in both modes', () => {
+  const { NodusUtil: U } = loadModule('util.js');
+  assert.deepEqual([...U.CHAT_MODES.map((m) => m.id)], ['research', 'critic', 'tutor', 'writer', 'methods']);
+  assert.equal(U.chatModeLayer('research', []), '', 'the default adds nothing: the assistant behaves as before');
+  const critic = U.chatModeLayer('critic', []);
+  assert.match(critic, /^RESPONSE MODE \(critic, chosen by the user\): Act as a rigorous peer reviewer/);
+  assert.match(critic, /grounding, citation, security and output-language rules above still apply and take precedence/);
+  const mine = U.chatModeLayer('um_1', [{ id: 'um_1', title: 'Historiador', instructions: 'Contextualiza cada hecho en su época.' }]);
+  assert.match(mine, /RESPONSE MODE \(Historiador, chosen by the user\): Contextualiza cada hecho en su época\./);
+  assert.equal(U.chatModeLayer('um_gone', []), '', 'a deleted mode falls back to the default');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const store = readSource('zotero-plugin/content/store.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  // Standalone: after the base rules; Linked: in agentInstructions, which Nodus appends after its own rules.
+  assert.match(js, /const modeLayer = currentModeLayer\(conversation\);\s*if \(modeLayer\) system \+= "\\n\\n" \+ modeLayer;\s*system \+= "\\n\\n" \+ VISUALS_SYSTEM;/);
+  assert.match(js, /agentInstructions: \[currentModeLayer\(conversation\), VISUALS_SYSTEM/);
+  assert.match(readSource('electron/zotero-plugin/server.ts'), /CITE_INSTRUCTIONS,[\s\S]{0,200}\.\.\.\(agentInstructions \? \[agentInstructions\] : \[\]\)/, 'Nodus puts the plugin instructions after its own rules');
+  // Per conversation, remembered for new chats, kept by the history compactor.
+  assert.match(js, /chatMode: state\.chatMode \|\| "research", sourceScope: state\.sourceScope,/);
+  assert.match(js, /if \(state\.conv\) \{ state\.conv\.chatMode = id;/);
+  assert.match(store, /chatMode: String\(conversation\.chatMode \|\| "research"\)\.slice\(0, 80\),/);
+  // UI: tabs in the prompts menu, chip only when not the default.
+  assert.match(js, /\["prompts", "quote", "mode\.tabPrompts"\], \["modes", "sliders", "mode\.tabModes"\]/);
+  assert.match(js, /bar\.hidden = false;/, 'the mode is always shown, the default too');
+  assert.match(html, /id="nd-mode-bar" class="nd-mode-bar">/);
+  assert.ok(!/nd-mode-reset/.test(html + js), 'no reset button: the chip opens the modes');
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-mode-bar \{[^}]*justify-content: center;/);
+  for (const id of ['research', 'critic', 'tutor', 'writer', 'methods']) {
+    assert.equal((js.match(new RegExp(`"mode\\.${id}":`, 'g')) || []).length, 2, id);
+    assert.equal((js.match(new RegExp(`"mode\\.${id}Desc":`, 'g')) || []).length, 2, id + 'Desc');
+  }
+});
+
+test('templates and modes: user-made ones can be edited; one even row design', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(js, /mk\("pencil", kind \+ "\.edit", onEdit\);\s*mk\("trash", kind \+ "\.del", onDelete, "nd-row-act--del"\);/);
+  assert.match(js, /openPromptModal\("prompt", \{ id: cp\.id, title: cp\.title, text: cp\.prompt \}\)/);
+  assert.match(js, /openPromptModal\("mode", \{ id: saved\.id, title: saved\.title, text: saved\.instructions \}\)/);
+  assert.match(js, /if \(promptModalEditing\) \{\s*NS\.updateCustomMode\(promptModalEditing, title, text\);/);
+  assert.match(js, /if \(promptModalEditing\) \{\s*NS\.updateCustomPrompt\(promptModalEditing, title, text\);/);
+  assert.match(store, /function updateCustomPrompt\(id, title, prompt\)/);
+  assert.match(store, /function updateCustomMode\(id, title, instructions\)/);
+  for (const k of ['prompt.edit', 'prompt.editTitle', 'prompt.updated', 'mode.edit', 'mode.editTitle', 'mode.updated']) {
+    assert.equal((js.match(new RegExp(`"${k.replace('.', '\\.')}":`, 'g')) || []).length, 2, k);
+  }
+  // The row is the card: background on the row, two-line descriptions everywhere.
+  assert.match(css, /\.nd-pick-row--sel \{ background: var\(--nd-accent-soft\); \}/);
+  assert.match(css, /\.nd-pick-row \.nd-src-item-desc \{[^}]*-webkit-line-clamp: 2;[^}]*min-height: calc\(2 \* 1\.35em\);/);
+  assert.ok(!/class="nd-menu-item nd-menu-item--custom"|"nd-menu-item nd-menu-item--custom"/.test(js), 'the old uneven custom row is gone');
+});
+
+test('popovers: close on a press outside or when the focus leaves the sidebar', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-model-dd', 'nd-think-dd']) {
+    const line = js.split('\n').find((l) => l.includes('const dd = $("#' + id + '")') && l.includes('addEventListener'));
+    assert.ok(line && line.includes('addEventListener("mousedown"') && line.trim().endsWith('}, true);'), id);
+  }
+  assert.match(js, /document\.addEventListener\("mousedown", \(e\) => \{ const menu = \$\("#nd-prompt-menu"\);[^\n]*\}, true\);\s*window\.addEventListener\("blur", closeAllPopovers\);/);
+});
+
+test('sidebar: never scrolls sideways', () => {
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /html, body \{ overflow-x: hidden; max-width: 100%; \}/);
+  assert.match(css, /#nodus-app, #nd-body, \.nd-panel, \.nd-evidencebar, #nd-composer \{ min-width: 0;/);
+});
+
+test('source scopes: an unchanged file is not extracted again on every message', async () => {
+  let reads = 0, mtime = 1000, size = 2048;
+  const { NodusEvidence: E } = loadModule('evidence.js', { IOUtils: { stat: async () => ({ size }) } });
+  const att = {
+    id: 9, libraryID: 1, key: 'ATT9', attachmentContentType: 'text/plain',
+    parentItem: { key: 'ITEM9', getDisplayTitle: () => 'Paper nine' },
+    getFilePathAsync: async () => '/tmp/paper9.txt',
+    get attachmentModificationTime() { return mtime; },
+    get attachmentText() { reads++; return 'first page\fsecond page'; },
+  };
+  let saved = null;
+  const store = { loadEvidenceIndex: async () => saved, saveEvidenceIndex: async (index) => { saved = JSON.parse(JSON.stringify(index)); } };
+  const first = await E.ensureIndex(att, store, {});
+  assert.equal(first.rebuilt, true); assert.equal(reads, 1);
+  assert.equal(saved.fileStamp, '1:ATT9:text/plain:1000:2048');
+  const again = await E.ensureIndex(att, store, {});
+  assert.equal(again.rebuilt, false); assert.equal(again.reused, 'stamp'); assert.equal(reads, 1, 'no extraction while time and size are unchanged');
+  att.parentItem.getDisplayTitle = () => 'Paper nine, retitled';
+  assert.equal((await E.ensureIndex(att, store, {})).index.title, 'Paper nine, retitled', 'a new title shows without extracting');
+  mtime = 2000;
+  await E.ensureIndex(att, store, {});
+  assert.equal(reads, 2, 'a changed file is extracted again');
+  await E.ensureIndex(att, store, { force: true });
+  assert.equal(reads, 3, 'Prepare (force) always extracts');
+  // No time/size known: never trust the stamp.
+  assert.equal(await E.fileStamp({ libraryID: 1, key: 'X', getFilePathAsync: async () => null }), '');
+});
+
+test('source scopes: full text is shared between documents; retrieval covers every document', () => {
+  const { NodusEvidence: E } = loadModule('evidence.js');
+  const doc = (key, pages, words) => E.buildIndex({ libraryID: 1, itemKey: 'I' + key, attachmentKey: key, title: 'Doc ' + key, contentType: 'text/plain' },
+    Array.from({ length: pages }, (_, p) => Array.from({ length: words }, (_, w) => `${key}w${p}x${w}`).join(' ')).join('\f'));
+  const big1 = doc('A', 30, 400), big2 = doc('B', 30, 400), small = doc('C', 1, 60);
+  const one = E.fullEvidencePrompt([big1], { maxChars: 1e9, maxTokens: 6000 });
+  assert.equal(one.documents.total, 1);
+  const shared = E.fullEvidencePrompt([big1, big2, small], { maxChars: 1e9, maxTokens: 9000 });
+  const from = (k) => shared.hits.filter((h) => h.attachmentKey === k).length;
+  assert.ok(from('A') > 0 && from('B') > 0, 'both large documents get a share (first come first served dropped B)');
+  assert.equal(from('C'), small.chunks.length, 'the small document goes in whole');
+  assert.ok(Math.abs(from('A') - from('B')) <= 1, 'the large ones share evenly');
+  assert.deepEqual({ ...shared.documents }, { total: 3, complete: 1 });
+  assert.equal(shared.truncated, true);
+  assert.ok(shared.tokens <= 9000);
+  const fits = E.fullEvidencePrompt([small, doc('D', 1, 60)], { maxChars: 1e9, maxTokens: 9000 });
+  assert.deepEqual({ ...fits.documents }, { total: 2, complete: 2 }); assert.equal(fits.truncated, false);
+  // Retrieval: the documents the search left out get one passage each.
+  const hits = [big1.chunks[0]];
+  const added = E.coverEverySource([big1, big2, small], hits, 'Bw3x5', { maxAdded: 24, maxTokens: 8000 });
+  assert.deepEqual([...added.map((h) => h.attachmentKey)].sort(), ['B', 'C']);
+  assert.ok(added.every((h) => h.coverage === true));
+  assert.equal(E.coverEverySource([big1, big2], hits, 'q', { maxTokens: 1 }).length, 0, 'the token budget is respected');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /if \(indexes\.length > 1 && NE\.coverEverySource\) \{/);
+  assert.match(js, /tf\("evidence\.completeShared", \{ complete: full\.documents\.complete, total: full\.documents\.total, passages: hits\.length \}\)/);
+});
+
+test('source scopes: the trash is never a source; Nodus scopes passages and ideas to several sources', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /function isInTrash\(item\)[\s\S]{0,200}if \(item\.deleted\) return true;[\s\S]{0,120}parent && parent\.deleted/);
+  assert.match(js, /if \(!isSupportedAttachment\(item\) \|\| isInTrash\(item\) \|\| seen\.has/, 'selection and collection skip trashed attachments');
+  assert.match(js, /if \(attachment && isInTrash\(attachment\)\) continue;\s*if \(!isSupportedAttachment\(attachment\)\) \{ await NS\.deleteEvidenceIndex/, 'the indexed library skips the trash but keeps the index');
+  const server = readSource('electron/zotero-plugin/server.ts');
+  assert.match(server, /searchCopilotPassages\(lastUserText, sourceKeys\.size > 1 \? 50 : 8\)/);
+  assert.match(server, /sourceKeys\.has\(passage\.zoteroKey\)\)\.slice\(0, 8\)/);
+  assert.match(server, /if \(useIdeas && sourceKeys\.size > 1 && !\(work && workInScope\)\) \{[\s\S]{0,400}getIdeasByWork\(scopedWork\.nodus_id, 10, 0\)/);
+});
+
+test('about: header name, info button and the About modal with author, apps and donations', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>/);
+  assert.match(html, /<button id="nd-about-btn" class="nd-iconbtn nd-about-btn"[^>]*><\/button>\s*<button id="nd-close" /, 'the info button sits right before the close button, square like it');
+  assert.match(js, /github: \{ label: "jorgepb96", url: "https:\/\/github\.com\/jorgepb96" \}/);
+  assert.match(js, /orcid: \{ label: "0000-0002-1150-1930", url: "https:\/\/orcid\.org\/0000-0002-1150-1930" \}/);
+  assert.match(js, /kofi: "https:\/\/ko-fi\.com\/drakonis96",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);
+  const apps = [...js.slice(js.indexOf('const ABOUT = {'), js.indexOf('const ORCID_MARK')).matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", icon: "([a-z-]+)"/g)];
+  assert.deepEqual(apps.map((m) => m[2]), ['Nodus Research', 'Nodus Imago', 'Nodus Reader', 'Nodus Drift', 'Nodus Presenter']);
+  const icons = readSource('zotero-plugin/content/icons.js');
+  for (const [, id, , icon] of apps) {
+    assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), 'icon ' + icon);
+    assert.equal((js.match(new RegExp(`"app\\.${id}":`, 'g')) || []).length, 2, 'description in both languages: ' + id);
+  }
+  for (const icon of ['info', 'github', 'external', 'heart', 'coffee']) assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), icon);
+  assert.match(js, /b\.onclick = \(\) => openExternal\(a\.url\);/, 'each app opens its page');
+  assert.match(js, /wireAbout\(\);/);
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /\.nd-about-box \{[^}]*overflow: hidden;[^}]*flex-direction: column; \}/, 'header and footer stay put');
+  assert.match(css, /\.nd-about-scroll \{ flex: 1 1 auto; min-height: 0; overflow: auto; \}/);
+  assert.match(css, /\.nd-about-links \{ display: grid; grid-template-columns: 1fr;/, 'GitHub and ORCID buttons the same size');
 });
 
 // ─────────────────────────────────────────── #9 packaging

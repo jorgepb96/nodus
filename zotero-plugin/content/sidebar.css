@@ -23,6 +23,11 @@
    so hidden overlays/buttons would leak. Force it. */
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
+/* The sidebar never scrolls sideways: everything fits its width (flex children may
+   shrink below their content; long labels ellipsise or wrap). */
+html, body { overflow-x: hidden; max-width: 100%; }
+#nodus-app, #nd-body, .nd-panel, .nd-evidencebar, #nd-composer { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#nd-composer > textarea { min-width: 0; }
 body {
   font: 13px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif;
   color: var(--nd-fg);
@@ -37,7 +42,7 @@ body {
 }
 #nd-logo { width: 18px; height: 18px; display: inline-flex; }
 #nd-logo svg { width: 18px; height: 18px; }
-#nd-title { font-weight: 700; font-size: 14px; }
+#nd-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .nd-conn { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
 .nd-conn--on { background: rgba(16,185,129,0.15); color: #059669; }
 .nd-conn--off { background: rgba(239,68,68,0.15); color: #dc2626; }
@@ -49,6 +54,12 @@ body {
   color: var(--nd-muted); font-weight: 600; font-size: 12px; border-bottom: 2px solid transparent;
 }
 .nd-tab--active { color: var(--nd-accent); border-bottom-color: var(--nd-accent); }
+/* Every tab shows its icon; only the open one adds its name (the others say it in
+   their tooltip). */
+.nd-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.nd-tab-ico { display: inline-flex; flex: 0 0 auto; }
+.nd-tab:not(.nd-tab--active) .nd-tab-label { display: none; }
+.nd-tab:not(.nd-tab--active):not(.nd-tab--disabled):hover { color: var(--nd-fg); }
 
 .nd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 10px; overflow: auto; }
 .nd-panel--active { display: flex; }
@@ -139,15 +150,17 @@ body {
 }
 #nd-selection .nd-sel-clear { float: right; cursor: pointer; color: var(--nd-muted); }
 
-#nd-composer { display: flex; gap: 6px; align-items: flex-end; flex: 0 0 auto; }
-#nd-composer > .nd-iconbtn, #nd-composer > .nd-sendbtn { margin-bottom: 2px; }
+/* The prompts and send buttons stay centred on the message box as it grows or shrinks. */
+#nd-composer { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
 #nd-input { flex: 1 1 auto; resize: none; min-height: 38px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--nd-border); background: var(--nd-bg); color: var(--nd-fg); font: inherit; box-sizing: border-box; }
 .nd-sendbtn { flex: 0 0 auto; width: 34px; height: 34px; border: none; border-radius: 50%; cursor: pointer; background: var(--nd-accent); color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
 .nd-sendbtn:disabled { opacity: 0.45; cursor: default; }
 .nd-stopbtn { background: #ef4444; font-size: 16px; }
 .nd-stopbtn:hover { background: #dc2626; }
 
-.nd-close { margin-left: 4px; }
+.nd-close { margin-left: 4px; flex: 0 0 auto; }
+/* The pills never break into two lines; the title gives way first. */
+.nd-mode-pill, .nd-conn { white-space: nowrap; flex: 0 0 auto; }
 
 /* Composer resize line: 3px like the sidebar splitter, edge to edge. At rest it is
    the panel colour with a hairline; violet under the pointer. A taller transparent
@@ -336,7 +349,12 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
    and Prepare/Vision with its right edge (both inside the panel's 12px gutter). */
 .nd-evidencebar { display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--nd-border); font-size:11px; }
 /* Source scope: a button that opens a styled popover (the <select> is hidden). */
-.nd-src-dd { position: relative; flex: 0 1 auto; min-width: 0; }
+/* Both dropdowns shrink with the sidebar: the label ellipsises, never overlaps. */
+/* Both dropdowns have one fixed width, whatever is chosen (they shrink together,
+   never apart, in a narrow sidebar); the label ellipsises, the chevron stays right. */
+.nd-src-dd { position: relative; flex: 0 1 136px; width: 136px; min-width: 0; display: flex; }
+.nd-src-dd .nd-src-btn { width: 100%; max-width: 100%; min-width: 0; }
+.nd-src-dd .nd-src-btn-label { flex: 1 1 auto; text-align: left; }
 .nd-src-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 170px; padding: 3px 6px 3px 7px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11px; cursor: pointer; }
 .nd-src-btn:hover, .nd-src-btn[aria-expanded="true"] { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
 .nd-src-btn-ico { display: inline-flex; color: var(--nd-accent); flex: 0 0 auto; }
@@ -353,7 +371,8 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-item-title { font-size: 12px; font-weight: 600; }
 .nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
 .nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent); align-self: center; }
-.nd-evidencebar #nd-index-status { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--nd-muted); }
+/* The status gets the room left over (its full text is in its tooltip). */
+.nd-evidencebar #nd-index-status { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--nd-muted); }
 .nd-index-status--busy { color:var(--nd-accent) !important; }
 .nd-index-status--ok { color:#16803c !important; }
 .nd-index-status--warn { color:#b45309 !important; }
@@ -493,3 +512,139 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-rate-out { font-variant-numeric: tabular-nums; color: var(--nd-accent); font-weight: 700; }
 .nd-range { width: 100%; accent-color: var(--nd-accent); margin: 2px 0 0; }
 .nd-range-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--nd-muted); }
+
+/* Listen tab: the listen balloon's controls, in the sidebar's own look. */
+.nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
+.nd-lp-doc { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
+.nd-lp-doc-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lp-doc-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nd-lp-doc-label { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--nd-muted); }
+.nd-lp-doc-title { font-size: 12.5px; font-weight: 600; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nd-lp-doc-title--none { font-weight: 400; color: var(--nd-muted); }
+.nd-lp-main { display: flex; flex-direction: column; gap: 12px; }
+.nd-lp-main[hidden] { display: none; }
+.nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
+.nd-lp-transport { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.nd-lp-tb { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--nd-fg); cursor: pointer; }
+.nd-lp-tb:hover:not(:disabled) { background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lp-tb:disabled { opacity: .35; cursor: default; }
+.nd-lp-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 6px; border: 0; border-radius: 50%; background: var(--nd-accent); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(124,58,237,.35); }
+.nd-lp-play:hover:not(:disabled) { filter: brightness(1.08); }
+.nd-lp-play:disabled { opacity: .6; cursor: wait; }
+.nd-lp-status-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; background: var(--nd-card); border: 1px solid var(--nd-border); }
+.nd-lp-status { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.nd-lp-status-main { font-size: 12px; line-height: 1.35; }
+.nd-lp-bar { height: 4px; border-radius: 999px; background: var(--nd-accent-soft); overflow: hidden; }
+.nd-lp-bar > span { display: block; height: 100%; width: 0; background: var(--nd-accent); border-radius: 999px; transition: width .3s; }
+.nd-lp-act { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--nd-border); border-radius: 8px; background: var(--nd-bg); color: var(--nd-muted); cursor: pointer; }
+.nd-lp-act:hover:not(:disabled) { color: var(--nd-accent); border-color: var(--nd-accent-line); }
+.nd-lp-act--stop:hover:not(:disabled) { color: #dc2626; border-color: rgba(239,68,68,.4); }
+.nd-lp-act:disabled { opacity: .4; cursor: default; }
+.nd-lp-card .nd-set-body > .nd-set-row:first-child { border-top: 0; padding-top: 2px; }
+.nd-lp-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--nd-muted); }
+.nd-lp-hint { margin: 0; padding: 0 2px; font-size: 11px; line-height: 1.45; color: var(--nd-muted); }
+.nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); text-align: center; }
+.nd-lp-blocked[hidden] { display: none; }
+.nd-lp-blocked-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lp-blocked-msg { margin: 0; font-size: 12px; line-height: 1.45; }
+
+/* Settings search: sticky at the top, over the cards. */
+.nd-set-search { position: sticky; top: -12px; z-index: 30; display: flex; align-items: center; gap: 6px; margin: -12px -12px 0; padding: 12px 12px 8px; background: var(--nd-card); flex: 0 0 auto; }
+.nd-set-search-ico { position: absolute; left: 22px; top: 50%; margin-top: 2px; transform: translateY(-50%); display: inline-flex; color: var(--nd-muted); pointer-events: none; }
+.nd-settings .nd-set-search input { flex: 1 1 auto; min-height: 34px; padding: 7px 30px 7px 32px; border-radius: 9px; font-size: 12.5px; }
+.nd-settings .nd-set-search input::-webkit-search-cancel-button { display: none; }
+.nd-set-search-x { position: absolute; right: 18px; top: 50%; margin-top: 2px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
+.nd-set-search-x:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-set-search-x[hidden] { display: none; }
+.nd-search-hidden { display: none !important; }
+.nd-set-empty { padding: 18px 12px; text-align: center; font-size: 12px; line-height: 1.45; color: var(--nd-muted); }
+.nd-set-empty[hidden] { display: none; }
+
+/* Prompts menu: Templates | Modes tabs, and the mode cards. */
+.nd-menu-tabs { flex: 0 0 auto; display: flex; gap: 4px; padding: 6px 6px 0; }
+.nd-menu-tab { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--nd-muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.nd-menu-tab:hover { color: var(--nd-fg); background: var(--nd-card); }
+.nd-menu-tab--active { color: var(--nd-accent); background: var(--nd-accent-soft); }
+.nd-menu-tab-ico { display: inline-flex; }
+.nd-mode-list-hint { padding: 4px 8px 6px; font-size: 10.5px; line-height: 1.4; color: var(--nd-muted); }
+.nd-mode-tag { margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--nd-card); border: 1px solid var(--nd-border); color: var(--nd-muted); font-size: 9.5px; font-weight: 600; vertical-align: 1px; }
+/* The active mode, shown above the message box when it is not the default. */
+/* The answer mode of this chat, always shown, centred above the message box. */
+.nd-mode-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; margin: 0 0 -4px; }
+.nd-mode-bar[hidden] { display: none; }
+.nd-mode-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 9px 3px 7px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.nd-mode-chip:hover { border-color: var(--nd-accent); }
+.nd-mode-chip-ico { display: inline-flex; flex: 0 0 auto; }
+.nd-mode-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* One row design for templates and modes: the whole row is the card (hover and
+   selection fill it edge to edge, actions included), every description takes
+   two lines so all rows have the same height, the check sits at the far right. */
+.nd-pick-row { display: flex; align-items: center; gap: 2px; padding-right: 6px; border-radius: 8px; }
+.nd-pick-row + .nd-pick-row { margin-top: 2px; }
+.nd-pick-row:hover, .nd-pick-row:focus-within { background: var(--nd-accent-soft); }
+.nd-pick-row--sel { background: var(--nd-accent-soft); }
+.nd-pick-row-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 7px 4px 7px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.nd-pick-row-main:focus-visible { outline: 2px solid var(--nd-accent-line); outline-offset: -2px; }
+.nd-pick-row--sel .nd-src-item-ico { background: var(--nd-accent); border-color: var(--nd-accent); color: #fff; }
+.nd-pick-row .nd-src-item-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: calc(2 * 1.35em); overflow-wrap: anywhere; }
+.nd-pick-row--prompt .nd-pick-row-main { padding-left: 10px; }
+.nd-pick-row > .nd-src-item-check { cursor: pointer; }
+.nd-row-acts { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 1px; }
+.nd-row-act { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
+.nd-row-act:hover { background: var(--nd-bg); color: var(--nd-accent); }
+.nd-row-act--del:hover { color: #dc2626; }
+
+/* Header: the info button next to the mode pill. */
+/* Same square button as the close one (.nd-iconbtn), right before it. */
+.nd-about-btn { flex: 0 0 auto; padding: 0; margin-left: 4px; }
+
+/* About Nodus for Zotero. */
+.nd-about { align-items: center; overflow: auto; }
+/* Header (name, version, close) and footer stay put; only the middle scrolls. */
+.nd-about-box { width: 100%; max-width: 400px; max-height: calc(100% - 8px); overflow: hidden; padding: 0; gap: 0; display: flex; flex-direction: column; }
+.nd-about-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.nd-about-hero, .nd-about-foot { flex: 0 0 auto; }
+.nd-about-lead { padding: 12px 18px 14px; text-align: center; border-bottom: 1px solid var(--nd-border); }
+.nd-about-lead .nd-about-tag { margin: 0 auto; }
+.nd-about-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 18px 12px; text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(124,58,237,0.16), rgba(124,58,237,0) 70%); border-bottom: 1px solid var(--nd-border); }
+.nd-about-x { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; }
+.nd-about-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 15px; background: var(--nd-bg); border: 1px solid var(--nd-accent-line); box-shadow: 0 6px 20px rgba(124,58,237,0.22); }
+.nd-about-mark svg { width: 27px; height: 27px; }
+.nd-about-name { margin: 4px 0 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.nd-about-ver { display: inline-flex; padding: 1px 8px; border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nd-about-tag { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--nd-muted); max-width: 300px; }
+.nd-about-sec { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--nd-border); }
+.nd-about-sec:last-of-type { border-bottom: 0; }
+.nd-about-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nd-muted); }
+.nd-about-text { margin: 0; font-size: 12px; line-height: 1.5; }
+.nd-about-text b { font-weight: 700; }
+.nd-about-links { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.nd-about-link { display: flex; align-items: center; gap: 7px; width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.nd-about-link:hover, .nd-about-link:focus-visible { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); outline: none; }
+.nd-about-link-ico { display: inline-flex; flex: 0 0 auto; }
+.nd-about-link-sub { margin-left: auto; font-weight: 500; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
+.nd-about-foot .nd-about-link { width: auto; }
+.nd-orcid { display: inline-flex; }
+.nd-apps { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.nd-app { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 10px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-bg); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nd-app:hover, .nd-app:focus-visible { border-color: var(--nd-accent-line); box-shadow: 0 2px 10px rgba(124,58,237,0.10); outline: none; }
+.nd-app-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; color: #fff; }
+.nd-app-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nd-app-head { display: flex; flex-direction: column; gap: 1px; }
+.nd-app-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nd-app-plat { font-size: 10px; font-weight: 600; letter-spacing: 0.02em; color: var(--nd-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nd-app-desc { margin-top: 2px; }
+.nd-app-desc { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }
+.nd-app-go { flex: 0 0 auto; display: inline-flex; color: var(--nd-muted); align-self: center; }
+.nd-app:hover .nd-app-go { color: var(--nd-accent); }
+.nd-about-free { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--nd-muted); }
+.nd-about-free b { color: #059669; font-weight: 700; }
+.nd-about-donate { background: linear-gradient(180deg, rgba(124,58,237,0.06), rgba(124,58,237,0)); }
+.nd-donate { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nd-donate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border: 0; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
+.nd-donate-btn:hover, .nd-donate-btn:focus-visible { filter: brightness(1.07); outline: none; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+.nd-donate-btn--kofi { background: #ff5e5b; }
+.nd-donate-btn--paypal { background: #0070ba; }
+.nd-about-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--nd-border); }

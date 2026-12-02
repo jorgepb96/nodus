@@ -3308,9 +3308,10 @@ function showAbout() {
   const mark = el("span", "nd-about-mark"); mark.innerHTML = ($("#nd-logo") && $("#nd-logo").innerHTML) || ""; hero.appendChild(mark);
   const name = el("h2", "nd-about-name", "Nodus for Zotero"); name.id = "nd-about-name"; hero.appendChild(name);
   const ver = pluginVersion(); if (ver) hero.appendChild(el("span", "nd-about-ver", "v" + ver));
-  hero.appendChild(el("p", "nd-about-tag", t("about.tagline")));
   box.appendChild(hero);
-  const section = (kicker) => { const s = el("section", "nd-about-sec"); s.appendChild(el("div", "nd-about-kicker", t(kicker))); box.appendChild(s); return s; };
+  const scroll = el("div", "nd-about-scroll"); box.appendChild(scroll);
+  const lead = el("div", "nd-about-lead"); lead.appendChild(el("p", "nd-about-tag", t("about.tagline"))); scroll.appendChild(lead);
+  const section = (kicker) => { const s = el("section", "nd-about-sec"); s.appendChild(el("div", "nd-about-kicker", t(kicker))); scroll.appendChild(s); return s; };
   const linkBtn = (iconHtml, label, sub, url) => {
     const b = el("button", "nd-about-link"); b.type = "button";
     const i = el("span", "nd-about-link-ico"); i.innerHTML = iconHtml; b.appendChild(i);

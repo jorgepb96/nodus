@@ -600,12 +600,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 /* About Nodus for Zotero. */
 .nd-about { align-items: center; overflow: auto; }
-.nd-about-box { width: 100%; max-width: 400px; max-height: calc(100% - 8px); overflow: auto; padding: 0; gap: 0; }
-.nd-about-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 18px 16px; text-align: center;
+/* Header (name, version, close) and footer stay put; only the middle scrolls. */
+.nd-about-box { width: 100%; max-width: 400px; max-height: calc(100% - 8px); overflow: hidden; padding: 0; gap: 0; display: flex; flex-direction: column; }
+.nd-about-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.nd-about-hero, .nd-about-foot { flex: 0 0 auto; }
+.nd-about-lead { padding: 12px 18px 14px; text-align: center; border-bottom: 1px solid var(--nd-border); }
+.nd-about-lead .nd-about-tag { margin: 0 auto; }
+.nd-about-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 18px 12px; text-align: center;
   background: radial-gradient(120% 90% at 50% 0%, rgba(124,58,237,0.16), rgba(124,58,237,0) 70%); border-bottom: 1px solid var(--nd-border); }
 .nd-about-x { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; }
-.nd-about-mark { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 15px; background: var(--nd-bg); border: 1px solid var(--nd-accent-line); box-shadow: 0 6px 20px rgba(124,58,237,0.22); }
-.nd-about-mark svg { width: 32px; height: 32px; }
+.nd-about-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 15px; background: var(--nd-bg); border: 1px solid var(--nd-accent-line); box-shadow: 0 6px 20px rgba(124,58,237,0.22); }
+.nd-about-mark svg { width: 27px; height: 27px; }
 .nd-about-name { margin: 4px 0 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
 .nd-about-ver { display: inline-flex; padding: 1px 8px; border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .nd-about-tag { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--nd-muted); max-width: 300px; }
@@ -614,11 +619,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-about-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nd-muted); }
 .nd-about-text { margin: 0; font-size: 12px; line-height: 1.5; }
 .nd-about-text b { font-weight: 700; }
-.nd-about-links { display: flex; flex-wrap: wrap; gap: 6px; }
-.nd-about-link { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.nd-about-links { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.nd-about-link { display: flex; align-items: center; gap: 7px; width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
 .nd-about-link:hover, .nd-about-link:focus-visible { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); outline: none; }
 .nd-about-link-ico { display: inline-flex; flex: 0 0 auto; }
-.nd-about-link-sub { font-weight: 500; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
+.nd-about-link-sub { margin-left: auto; font-weight: 500; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
+.nd-about-foot .nd-about-link { width: auto; }
 .nd-orcid { display: inline-flex; }
 .nd-apps { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
 .nd-app { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 10px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-bg); color: inherit; font: inherit; text-align: left; cursor: pointer; }

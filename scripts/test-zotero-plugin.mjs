@@ -2788,6 +2788,10 @@ test('about: header name, info button and the About modal with author, apps and 
   for (const icon of ['info', 'github', 'external', 'heart', 'coffee']) assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), icon);
   assert.match(js, /b\.onclick = \(\) => openExternal\(a\.url\);/, 'each app opens its page');
   assert.match(js, /wireAbout\(\);/);
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /\.nd-about-box \{[^}]*overflow: hidden;[^}]*flex-direction: column; \}/, 'header and footer stay put');
+  assert.match(css, /\.nd-about-scroll \{ flex: 1 1 auto; min-height: 0; overflow: auto; \}/);
+  assert.match(css, /\.nd-about-links \{ display: grid; grid-template-columns: 1fr;/, 'GitHub and ORCID buttons the same size');
 });
 
 // ─────────────────────────────────────────── #9 packaging

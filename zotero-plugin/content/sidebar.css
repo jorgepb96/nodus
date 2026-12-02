@@ -692,3 +692,8 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-swatch:hover { transform: scale(1.08); }
 .nd-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--nd-bg), 0 0 0 4px var(--nd-accent); }
 .nd-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-bg), 0 0 0 4px var(--nd-accent-line); }
+
+/* Auto-highlight result: Undo and Redo, centred; the unavailable one is greyed out. */
+.nd-hl-actions { justify-content: center; gap: 8px; margin-top: 8px; }
+.nd-hl-actions .nd-msg-act:disabled { cursor: default; opacity: 1; color: var(--nd-muted); border-color: var(--nd-border); background: transparent; filter: grayscale(1); }
+.nd-hl-actions .nd-msg-act:disabled:hover { background: transparent; color: var(--nd-muted); }

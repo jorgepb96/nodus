@@ -258,7 +258,7 @@ const I18N = {
     "hl.noText": "Couldn't read the document text.", "hl.noPassages": "The model didn't return any passages to highlight.",
     "hl.result": "🖍️ Highlighted {n} passages — {high} very important (red), {medium} important (yellow).",
     "hl.missed": "{n} couldn't be located in the PDF and were skipped.",
-    "hl.revert": "Undo highlights", "hl.reverted": "Highlights removed.",
+    "hl.revert": "Undo highlights", "hl.reverted": "Highlights removed.", "hl.redo": "Redo highlights", "hl.redone": "Highlights restored.",
     "model.search": "Search models…", "model.pinHint": "— pin models in Providers —", "model.noMatch": "No models match.",
     "prov.delKey": "Remove API key", "prov.delKeyConfirm": "Remove the saved {provider} API key? This can't be undone.",
     "providers.linkedMsg": "Providers are only used in Standalone mode. In Link mode, models come from Nodus — add or pin models in the Nodus app.",
@@ -497,7 +497,7 @@ const I18N = {
     "hl.noText": "No se pudo leer el texto del documento.", "hl.noPassages": "El modelo no devolvió pasajes para subrayar.",
     "hl.result": "🖍️ Subrayados {n} pasajes — {high} muy importantes (rojo), {medium} importantes (amarillo).",
     "hl.missed": "{n} no se pudieron localizar en el PDF y se omitieron.",
-    "hl.revert": "Deshacer subrayados", "hl.reverted": "Subrayados eliminados.",
+    "hl.revert": "Deshacer subrayados", "hl.reverted": "Subrayados eliminados.", "hl.redo": "Rehacer subrayados", "hl.redone": "Subrayados restaurados.",
     "model.search": "Buscar modelos…", "model.pinHint": "— fija modelos en Proveedores —", "model.noMatch": "Ningún modelo coincide.",
     "prov.delKey": "Eliminar API key", "prov.delKeyConfirm": "¿Eliminar la API key guardada de {provider}? No se puede deshacer.",
     "providers.linkedMsg": "Los proveedores solo se usan en modo Autónomo. En modo Link, los modelos vienen de Nodus — añade o fija modelos en la app de Nodus.",
@@ -2513,10 +2513,28 @@ function renderHighlightResult(bodyEl, res) {
   const keys = applied.map((a) => a.key).filter(Boolean);
   if (!keys.length) return;
   state.lastHighlightKeys = keys;
-  const row = el("div", "nd-msg-actions nd-msg-actions--persist");
-  const undo = el("button", "nd-msg-act nd-hl-undo"); undo.innerHTML = ico("undo", 14); undo.appendChild(document.createTextNode(" " + t("hl.revert")));
-  undo.addEventListener("click", () => { try { NH.revert(keys, res.reader); } catch (e) {} showToast(t("hl.reverted")); undo.remove(); });
-  row.appendChild(undo);
+  // Undo and Redo, centred. Redo is greyed out until Undo is used; each one
+  // enables the other, so the highlights can be removed and restored again.
+  const annotations = applied.map((a) => a.annotation).filter(Boolean);
+  let live = keys;
+  const row = el("div", "nd-msg-actions nd-msg-actions--persist nd-hl-actions");
+  const mkBtn = (icon, label) => { const b = el("button", "nd-msg-act nd-hl-undo"); b.type = "button"; b.innerHTML = ico(icon, 14); b.appendChild(document.createTextNode(" " + label)); return b; };
+  const undo = mkBtn("undo", t("hl.revert"));
+  const redo = mkBtn("redo", t("hl.redo")); redo.classList.add("nd-hl-redo"); redo.disabled = true;
+  undo.addEventListener("click", () => {
+    try { NH.revert(live, res.reader); } catch (e) {}
+    showToast(t("hl.reverted"));
+    undo.disabled = true; redo.disabled = !(annotations.length && NH.reapply);
+  });
+  redo.addEventListener("click", () => {
+    let again = [];
+    try { again = NH.reapply(annotations, res.reader); } catch (e) {}
+    if (!again.length) return;
+    live = again; state.lastHighlightKeys = again;
+    showToast(t("hl.redone"));
+    redo.disabled = true; undo.disabled = false;
+  });
+  row.appendChild(undo); row.appendChild(redo);
   bodyEl.parentNode.appendChild(row);
 }
 

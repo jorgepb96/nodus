@@ -2129,8 +2129,14 @@ function copyToClipboard(text) {
 function rerenderConversation() {
   messagesEl().innerHTML = "";
   if (!state.conv || !state.conv.messages.length) { const h = el("div", "nd-hint"); h.textContent = t("chat.hint"); messagesEl().appendChild(h); return; }
+  // Passages accumulate over the thread: an answer's chips resolve against its own
+  // evidence and against earlier answers' (live answers only cite their own).
+  const seen = new Map();
   state.conv.messages.forEach((m, i) => {
-    if (m.role === "assistant" && Array.isArray(m.evidence)) state.evidence = NE ? NE.evidenceMap(m.evidence) : new Map();
+    if (m.role === "assistant" && Array.isArray(m.evidence) && NE) {
+      for (const [id, hit] of NE.evidenceMap(m.evidence)) seen.set(id, hit);
+      state.evidence = new Map(seen);
+    } else if (m.role === "assistant" && Array.isArray(m.evidence)) state.evidence = new Map();
     const b = addMessage(m.role, m.content, i);
     if (m.role === "assistant") {
       b.setAttribute("data-raw", m.content); renderRich(b, m.content);
@@ -3211,8 +3217,10 @@ function renderMode() {
   renderPromptMenu();
 }
 async function setMode(m) {
+  const engineBefore = voiceEngine();
   state.mode = m === "standalone" ? "standalone" : "connected"; NS.setMode(state.mode);
   renderMode();
+  voiceFollowMode(engineBefore);
   state.connAttempts = 0;
   await connect({ quiet: true });
   await loadModelsForMode();
@@ -3248,6 +3256,18 @@ function voiceEngine() {
   if (pref === "local" && LTTS) return "local";
   if (pref === "nodus") return "nodus";
   return state.mode === "connected" || !LTTS ? "nodus" : "local";
+}
+// With the engine on "follow the plugin" (the default), a mode change switches the voices:
+// stop what is playing from the old engine and reload the catalogue and both voice cards.
+function voiceFollowMode(engineBefore) {
+  renderEngineSwitch();
+  if (voiceEngine() !== engineBefore) {
+    if (voicePlayer) voicePlayer.stop();
+    state.voiceCatalog = null;
+  }
+  renderVoiceSettings(true).catch(() => {});
+  renderLocalVoices().catch(logLocalVoices);
+  updateListenButtons();
 }
 function voiceStream(request, { signal, onEvent }) {
   if (voiceEngine() === "local") return LTTS.stream(request, { signal, onEvent });
@@ -4225,6 +4245,7 @@ function wireListenTab() {
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
   placeSpeedScale($("#nd-lp-panel-scale") || document.querySelector("#nd-panel-listen .nd-scale"));
+  placeSpeedScale($("#nd-voice-rate-scale"));
   renderMarkColors($("#nd-lp-colors"));
   // Same keys as the balloon while the focus is in the tab (not in a field or a menu).
   const panel = $("#nd-panel-listen");
@@ -4497,7 +4518,8 @@ function lvError(code) {
   return t(key) !== key ? t(key) : tf("lv.err.generic", { error: friendlyErr(raw.replace(/^TTS_PROCESS_FAILED:\s*/, "")) });
 }
 let lvRenderTimer = null;
-function scheduleLocalVoices() { if (lvRenderTimer) return; lvRenderTimer = setTimeout(() => { lvRenderTimer = null; renderLocalVoices().catch(() => {}); }, 250); }
+function scheduleLocalVoices() { if (lvRenderTimer) return; lvRenderTimer = setTimeout(() => { lvRenderTimer = null; renderLocalVoices().catch(logLocalVoices); }, 250); }
+function logLocalVoices(e) { try { Zotero.logError(e); } catch (x) {} }
 function renderEngineSwitch() {
   const engine = voiceEngine();
   $$("#nd-voice-engine .nd-seg-btn").forEach((b) => { const on = b.dataset.engine === engine; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("aria-checked", on ? "true" : "false"); b.setAttribute("role", "radio"); });
@@ -4515,7 +4537,15 @@ async function renderLocalVoices() {
   if (hfBtn && !hfBtn.dataset.busy) hfBtn.textContent = t(hf.signedIn ? "lv.signOut" : "lv.signIn");
   const purgeBtn = $("#nd-hf-purge"); if (purgeBtn) purgeBtn.hidden = !hf.signedIn;
   // Models
-  const models = await LTTS.models();
+  let models;
+  try { models = await LTTS.models(); }
+  catch (e) {
+    // Never an empty card: say what failed.
+    try { Zotero.logError(e); } catch (x) {}
+    list.innerHTML = "";
+    list.appendChild(el("div", "nd-lm-err", lvError(String((e && e.message) || e))));
+    return;
+  }
   list.innerHTML = "";
   for (const m of models) {
     const row = el("div", "nd-lm" + (m.supported ? "" : " nd-lm--off")); row.dataset.model = m.id;
@@ -4545,7 +4575,8 @@ async function renderLocalVoices() {
     }
     const bottom = el("div", "nd-lm-bottom");
     const stateEl = el("span", "nd-lm-state");
-    if (!m.supported) stateEl.textContent = t(m.reason === "os-version" ? "lv.needsNewerOs" : "lv.unsupported");
+    if (m.reason === "error") { stateEl.textContent = lvError(m.error); stateEl.classList.add("nd-lm-state--err"); }
+    else if (!m.supported) stateEl.textContent = t(m.reason === "os-version" ? "lv.needsNewerOs" : "lv.unsupported");
     else if (m.downloading && m.phase === "download") { stateEl.classList.add("nd-lm-state--busy"); stateEl.textContent = tf("lv.downloading", { pct: Math.round(m.progress * 100), done: formatBytes(m.downloadedBytes), total: formatBytes(m.totalBytes) }); }
     else if (m.installPhase || (m.downloading && m.phase === "engine")) { stateEl.classList.add("nd-lm-state--busy"); stateEl.textContent = tf("lv.engineInstall", { phase: t("lv.phase." + (m.installPhase || "checking")) }); }
     else if (m.installed) { stateEl.classList.add("nd-lm-state--ok"); stateEl.innerHTML = ico("check", 12); stateEl.appendChild(document.createTextNode(" " + t("lv.installed"))); }
@@ -4562,7 +4593,7 @@ async function renderLocalVoices() {
     list.appendChild(row);
   }
   const plat = $("#nd-local-platform");
-  if (plat) { const p = LTTS.platform(); plat.textContent = models.every((m) => !m.supported) ? tf("lv.platformNote", { platform: p.key }) : ""; }
+  if (plat) { const p = LTTS.platform(); plat.textContent = models.every((m) => !m.supported && m.reason !== "error") ? tf("lv.platformNote", { platform: p.key }) : ""; }
   // Storage
   try {
     const st = await LTTS.storage();
@@ -5560,7 +5591,7 @@ function switchTab(name) {
   });
   if (name === "providers") renderProviders();
   if (name === "listen") renderListenTab().catch(() => {});
-  if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(() => {}); }
+  if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(logLocalVoices); }
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
   if (name === "settings") retryConnectionNow();

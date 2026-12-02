@@ -275,11 +275,36 @@ function makeReadButton(doc) {
   // Lilac like the Nodus mark beside it; the hover square stays Zotero's.
   btn.style.color = "#7c3aed";
   btn.addEventListener("click", () => {
-    const win = Zotero.getMainWindow();
-    if (!sidebarFrameWindow(win)) injectSidebar(win);
-    sendToSidebar(win, { type: "nodus-read-paper" });
+    try { openListenBalloon(Zotero.getMainWindow()); } catch (e) { Zotero.logError(e); }
   });
   return btn;
+}
+
+// The sidebar page's API once it has loaded (it may be hidden; that is fine).
+function sidebarApi(win) {
+  try {
+    const fw = sidebarFrameWindow(win);
+    const w = fw && (fw.wrappedJSObject || fw);
+    return w && w.document && w.document.readyState === "complete" && w.NodusSidebar ? w.NodusSidebar : null;
+  } catch (e) { return null; }
+}
+// Open the listen balloon in the active reader. The sidebar owns the voice link
+// and the player, so its page must be loaded. A XUL <browser> under a hidden box
+// never loads its page, so a sidebar that was not opened in this session is shown
+// once; the balloon opens in the reader as soon as the page is ready.
+function openListenBalloon(win) {
+  if (!win.document.getElementById(SIDEBAR_ID)) injectSidebar(win);
+  let api = sidebarApi(win);
+  if (api) { api.toggleReaderPanel(); return; }
+  toggleSidebar(win, true);
+  let tries = 0;
+  const timer = win.setInterval(() => {
+    api = sidebarApi(win);
+    if (!api && ++tries < 100) return;
+    win.clearInterval(timer);
+    if (api) api.toggleReaderPanel();
+    else log("listen: the sidebar page did not load");
+  }, 100);
 }
 
 // Reader tabs that were already open keep the button an earlier version made

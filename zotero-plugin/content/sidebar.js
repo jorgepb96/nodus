@@ -3496,6 +3496,16 @@ function refreshReaderPanel() {
   if (fill) fill.style.width = (plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0) + "%";
 }
 if (voicePlayer) voicePlayer.onChange(() => refreshReaderPanel());
+// Called by the reader toolbar button (bootstrap.js) directly, not by message: a
+// failure is shown in the reader instead of doing nothing.
+function openReaderPanelSafely() {
+  return toggleReaderPanel().catch((error) => {
+    try { Zotero.logError(error); } catch (x) {}
+    const reader = activeReader();
+    if (reader && NPR) NPR.readerNotice(reader, tf("voice.failed", { error: friendlyErr((error && error.message) || String(error)) }));
+  });
+}
+window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
 function makePicker(host, { items, value, onChange, placeholder }) {
@@ -4177,7 +4187,7 @@ function wire() {
     scheduleConnectionCheck();
   });
   window.addEventListener("message", (e) => {
-    if (e.source === window.parent && e.data && e.data.type === "nodus-read-paper") { toggleReaderPanel().catch((x) => { try { Zotero.logError(x); } catch (y) {} }); return; }
+    if (e.data && e.data.type === "nodus-read-paper" && (e.source === window.parent || e.source == null)) { openReaderPanelSafely(); return; }
     if (e.source !== window.parent || !e.data || e.data.type !== "nodus-selection") return;
     if (typeof e.data.text !== "string" || e.data.text.length > 20000 || (e.data.action && e.data.action !== "explain")) return;
     state.selection = String(e.data.text || ""); state.selectionDraft = e.data.draft || null;

@@ -2777,7 +2777,7 @@ test('about: header name, info button and the About modal with author, apps and 
   assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>\s*<span id="nd-mode-pill"[^>]*><\/span>\s*<button id="nd-about-btn"/, 'the info button sits next to the mode pill');
   assert.match(js, /github: \{ label: "jorgepb96", url: "https:\/\/github\.com\/jorgepb96" \}/);
   assert.match(js, /orcid: \{ label: "0000-0002-1150-1930", url: "https:\/\/orcid\.org\/0000-0002-1150-1930" \}/);
-  assert.match(js, /kofi: "https:\/\/ko-fi\.com\/nodus_app",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);
+  assert.match(js, /kofi: "https:\/\/ko-fi\.com\/drakonis96",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);
   const apps = [...js.slice(js.indexOf('const ABOUT = {'), js.indexOf('const ORCID_MARK')).matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", icon: "([a-z-]+)"/g)];
   assert.deepEqual(apps.map((m) => m[2]), ['Nodus Research', 'Nodus Imago', 'Nodus Reader', 'Nodus Drift', 'Nodus Presenter']);
   const icons = readSource('zotero-plugin/content/icons.js');

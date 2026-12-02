@@ -3276,7 +3276,7 @@ const ABOUT = {
   author: "Jorge Pérez Burgueño",
   github: { label: "jorgepb96", url: "https://github.com/jorgepb96" },
   orcid: { label: "0000-0002-1150-1930", url: "https://orcid.org/0000-0002-1150-1930" },
-  kofi: "https://ko-fi.com/nodus_app",
+  kofi: "https://ko-fi.com/drakonis96",
   paypal: "https://paypal.me/Jorgepb96",
   site: "https://nodusresearch.com/",
   apps: [

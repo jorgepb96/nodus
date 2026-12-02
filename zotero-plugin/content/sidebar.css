@@ -49,6 +49,12 @@ body {
   color: var(--nd-muted); font-weight: 600; font-size: 12px; border-bottom: 2px solid transparent;
 }
 .nd-tab--active { color: var(--nd-accent); border-bottom-color: var(--nd-accent); }
+/* Every tab shows its icon; only the open one adds its name (the others say it in
+   their tooltip). */
+.nd-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.nd-tab-ico { display: inline-flex; flex: 0 0 auto; }
+.nd-tab:not(.nd-tab--active) .nd-tab-label { display: none; }
+.nd-tab:not(.nd-tab--active):not(.nd-tab--disabled):hover { color: var(--nd-fg); }
 
 .nd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 10px; overflow: auto; }
 .nd-panel--active { display: flex; }

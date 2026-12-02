@@ -2938,6 +2938,7 @@ function applyIcons() {
   set("#nd-history-close", "x"); set(".nd-think-ico", "idea", 15); renderReasoningSelect();
   set("#nd-model-btn .nd-dd-chev", "chevron", 14);
   $$(".nd-set-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
+  $$(".nd-tab-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.

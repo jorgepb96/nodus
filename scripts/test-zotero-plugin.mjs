@@ -2483,6 +2483,18 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   assert.match(js, /hlMode\.addEventListener\("change"[\s\S]{0,200}NS\.setVoicePrefs\(\{ highlight: custom \? hlColor\.value : "" \}\)/);
 });
 
+test('tabs: an icon on every tab, the name only on the open one', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  for (const [tab, icon] of [['chat', 'message'], ['providers', 'key'], ['settings', 'gear']]) {
+    assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
+  }
+  assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
+  assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
+  assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

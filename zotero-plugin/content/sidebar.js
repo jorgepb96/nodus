@@ -199,7 +199,7 @@ const I18N = {
     "mode.addNew": "New mode", "mode.newTitle": "New mode", "mode.titlePh": "Name of the mode",
     "mode.textPh": "Instructions: how the assistant should answer in this mode (role, tone, structure)…",
     "mode.needBoth": "Add a name and the instructions.", "mode.saved": "Mode saved.", "mode.del": "Delete mode", "mode.edit": "Edit mode", "mode.editTitle": "Edit mode", "mode.updated": "Mode updated.", "mode.delConfirm": "Delete this mode? This cannot be undone.",
-    "mode.custom": "yours", "mode.chosen": "Mode: {name}", "mode.chipTitle": "Answer mode of this chat. Click to change it.", "mode.reset": "Back to Research assistant",
+    "mode.custom": "yours", "mode.chosen": "Mode: {name}", "mode.chipTitle": "Answer mode of this chat. Click to change it.",
     "mode.hint": "How the assistant answers in this chat and the next ones. Sources and citations work the same in every mode.",
     "mode.research": "Research assistant", "mode.researchDesc": "Answers grounded in your sources, with citations. The default.",
     "mode.critic": "Critical reviewer", "mode.criticDesc": "Reviews like a peer reviewer: weaknesses, biases, gaps and what would strengthen the work.",
@@ -430,7 +430,7 @@ const I18N = {
     "mode.addNew": "Nuevo modo", "mode.newTitle": "Nuevo modo", "mode.titlePh": "Nombre del modo",
     "mode.textPh": "Instrucciones: cómo debe responder el asistente en este modo (papel, tono, estructura)…",
     "mode.needBoth": "Añade un nombre y las instrucciones.", "mode.saved": "Modo guardado.", "mode.del": "Eliminar modo", "mode.edit": "Editar modo", "mode.editTitle": "Editar modo", "mode.updated": "Modo actualizado.", "mode.delConfirm": "¿Eliminar este modo? No se puede deshacer.",
-    "mode.custom": "tuyo", "mode.chosen": "Modo: {name}", "mode.chipTitle": "Modo de respuesta de este chat. Pulsa para cambiarlo.", "mode.reset": "Volver a Asistente de investigación",
+    "mode.custom": "tuyo", "mode.chosen": "Modo: {name}", "mode.chipTitle": "Modo de respuesta de este chat. Pulsa para cambiarlo.",
     "mode.hint": "Cómo responde el asistente en este chat y en los siguientes. Las fuentes y las citas funcionan igual en todos los modos.",
     "mode.research": "Asistente de investigación", "mode.researchDesc": "Respuestas basadas en tus fuentes, con citas. El predeterminado.",
     "mode.critic": "Revisor crítico", "mode.criticDesc": "Revisa como un evaluador: debilidades, sesgos, huecos y qué reforzaría el trabajo.",
@@ -4295,11 +4295,9 @@ function chooseMode(id) {
 function renderModeChip() {
   const bar = $("#nd-mode-bar"); if (!bar) return;
   const mode = modeOf(state.conv);
-  bar.hidden = mode.id === "research";
-  if (bar.hidden) return;
+  bar.hidden = false;
   const label = $("#nd-mode-chip-label"); if (label) label.textContent = mode.title;
   const ic = $("#nd-mode-chip .nd-mode-chip-ico"); if (ic) ic.innerHTML = modeIcon(mode, 13);
-  const reset = $("#nd-mode-reset"); if (reset) { reset.innerHTML = ico("x", 12); reset.setAttribute("aria-label", t("mode.reset")); }
   const chip = $("#nd-mode-chip"); if (chip) chip.setAttribute("aria-label", tf("mode.chosen", { name: mode.title }));
 }
 function renderModesList(list, query) {
@@ -4806,7 +4804,6 @@ function wire() {
   $("#nd-onboarding-done").addEventListener("click", () => { NS.setOnboarded(true); $("#nd-onboarding").hidden = true; });
   $("#nd-prompt-btn").addEventListener("click", () => togglePromptMenu());
   $("#nd-mode-chip").addEventListener("click", (e) => { e.stopPropagation(); promptMenuTab = "modes"; togglePromptMenu(true); });
-  $("#nd-mode-reset").addEventListener("click", () => chooseMode("research"));
   $("#nd-prompt-save").addEventListener("click", savePrompt);
   $("#nd-prompt-cancel").addEventListener("click", closePromptModal);
   $("#nd-prompt-modal").addEventListener("click", (e) => { if (e.target === $("#nd-prompt-modal")) closePromptModal(); });

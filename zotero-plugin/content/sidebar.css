@@ -567,14 +567,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-mode-list-hint { padding: 4px 8px 6px; font-size: 10.5px; line-height: 1.4; color: var(--nd-muted); }
 .nd-mode-tag { margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--nd-card); border: 1px solid var(--nd-border); color: var(--nd-muted); font-size: 9.5px; font-weight: 600; vertical-align: 1px; }
 /* The active mode, shown above the message box when it is not the default. */
-.nd-mode-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; margin: 0 0 -4px; }
+/* The answer mode of this chat, always shown, centred above the message box. */
+.nd-mode-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; margin: 0 0 -4px; }
 .nd-mode-bar[hidden] { display: none; }
-.nd-mode-chip { display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 30px); padding: 3px 9px 3px 7px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.nd-mode-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 9px 3px 7px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .nd-mode-chip:hover { border-color: var(--nd-accent); }
 .nd-mode-chip-ico { display: inline-flex; flex: 0 0 auto; }
 .nd-mode-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.nd-mode-reset { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
-.nd-mode-reset:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }
 
 /* One row design for templates and modes: the whole row is the card (hover and
    selection fill it edge to edge, actions included), every description takes

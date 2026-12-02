@@ -2661,8 +2661,10 @@ test('chat modes: a role layer after the fixed rules, chosen per chat, in both m
   assert.match(store, /chatMode: String\(conversation\.chatMode \|\| "research"\)\.slice\(0, 80\),/);
   // UI: tabs in the prompts menu, chip only when not the default.
   assert.match(js, /\["prompts", "quote", "mode\.tabPrompts"\], \["modes", "sliders", "mode\.tabModes"\]/);
-  assert.match(js, /bar\.hidden = mode\.id === "research";/);
-  assert.match(html, /id="nd-mode-bar" class="nd-mode-bar" hidden>/);
+  assert.match(js, /bar\.hidden = false;/, 'the mode is always shown, the default too');
+  assert.match(html, /id="nd-mode-bar" class="nd-mode-bar">/);
+  assert.ok(!/nd-mode-reset/.test(html + js), 'no reset button: the chip opens the modes');
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-mode-bar \{[^}]*justify-content: center;/);
   for (const id of ['research', 'critic', 'tutor', 'writer', 'methods']) {
     assert.equal((js.match(new RegExp(`"mode\\.${id}":`, 'g')) || []).length, 2, id);
     assert.equal((js.match(new RegExp(`"mode\\.${id}Desc":`, 'g')) || []).length, 2, id + 'Desc');

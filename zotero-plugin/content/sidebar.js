@@ -76,7 +76,7 @@ const I18N = {
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
     "mini.title": "Reading the answer", "mini.sentence": "Sentence {n} of {total}", "mini.stop": "Stop and close",
-    "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
+    "rp.markShort": "Highlight this sentence", "rp.locate": "Scroll the document back to the sentence being read", "rp.locateShort": "Go to current position", "rp.markColor": "Highlight colour",
     "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
     "lv.title": "Local voice models", "lv.desc": "Download and manage voices that run on this computer, without Nodus Research.",
     "lv.name.kokoro-82m-int8": "Kokoro 82M · int8", "lv.name.phonon-31m-en": "Phonon S · 31M · English", "lv.name.phonon-40m-es": "Phonon · 40M · Spanish", "lv.name.pocket-tts-6l": "Pocket TTS · multilingual · 6 layers", "lv.engineLocal": "Standalone mode: answers and documents are read with the models below, on this computer. Nodus Research is not needed.", "lv.engineNodus": "Linked mode: voices come from Nodus Research, which must be open. The models below are used in Standalone mode.",
@@ -347,7 +347,7 @@ const I18N = {
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
     "mini.title": "Leyendo la respuesta", "mini.sentence": "Frase {n} de {total}", "mini.stop": "Detener y cerrar",
-    "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
+    "rp.markShort": "Subrayar esta frase", "rp.locate": "Volver en el documento a la frase que se está leyendo", "rp.locateShort": "Ir al punto actual", "rp.markColor": "Color del subrayado",
     "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
     "lv.title": "Modelos de voz locales", "lv.desc": "Descarga y gestiona voces que funcionan en este ordenador, sin Nodus Research.",
     "lv.name.kokoro-82m-int8": "Kokoro 82M · int8", "lv.name.phonon-31m-en": "Phonon S · 31M · inglés", "lv.name.phonon-40m-es": "Phonon · 40M · español", "lv.name.pocket-tts-6l": "Pocket TTS · multilingüe · 6 capas", "lv.engineLocal": "Modo autónomo: las respuestas y los documentos se leen con los modelos de abajo, en este ordenador. No hace falta Nodus Research.", "lv.engineNodus": "Modo vinculado: las voces vienen de Nodus Research, que debe estar abierto. Los modelos de abajo se usan en modo autónomo.",
@@ -3629,16 +3629,7 @@ async function togglePaperReading(fromParagraph, fromSentence) {
       }
       NPR.highlight(session.doc, session.pages, plan, item.sentence, paperColors(session));
       redraw();
-      // Keep the sentence on screen (only scrolls when it is out of view).
-      const span = plan.sentences[item.sentence].spans[0];
-      const page = span && session.pages[span.pageIndex];
-      if (page && session.rp.pv && typeof session.rp.pv.navigateToPosition === "function") {
-        try {
-          const Cu = Components.utils, g = Cu.getGlobalForObject(session.rp.pv);
-          const rects = NH.rangeRects(page.chars, span.start, span.end);
-          if (rects.length) session.rp.pv.navigateToPosition(Cu.cloneInto({ pageIndex: span.pageIndex, rects }, g), Cu.cloneInto({ ifNeeded: true, block: "center" }, g));
-        } catch (e) {}
-      }
+      revealReading(session, false); // only scrolls when it is out of view
     },
     onEnd: (reason, error) => {
       if (paperSession !== session || session.token !== token) return; // replaced by a jump
@@ -4008,6 +3999,9 @@ async function toggleReaderPanel() {
   mark.innerHTML = ico("highlighter", 15); mark.appendChild(mk("span", null, t("rp.markShort")));
   markRow.appendChild(mark);
   const colors = mk("div", "nd-swatches"); colors.id = "nodus-rp-colors"; colors.setAttribute("role", "radiogroup"); markRow.appendChild(colors);
+  const locate = mk("button", "nd-rp-markbtn"); locate.type = "button"; locate.id = "nodus-rp-locate"; locate.title = t("rp.locate"); locate.setAttribute("aria-label", t("rp.locate"));
+  locate.innerHTML = ico("locate", 15); locate.appendChild(mk("span", null, t("rp.locateShort")));
+  markRow.appendChild(locate);
   panel.appendChild(markRow);
   renderMarkColors(colors);
   // Options (model, voice, speed), folded like Zotero's options button but in place.
@@ -4040,6 +4034,7 @@ async function toggleReaderPanel() {
   prevPara.onclick = () => jump("prevPara"); prevSent.onclick = () => jump("prevSent");
   nextSent.onclick = () => jump("nextSent"); nextPara.onclick = () => jump("nextPara");
   mark.onclick = () => markCurrentSentence();
+  locate.onclick = () => goToReadingPoint();
   const showRate = () => { rateOut.textContent = Number(readerRate()).toFixed(2) + "×"; };
   range.id = "nodus-rp-range"; rateOut.id = "nodus-rp-rate";
   range.addEventListener("input", () => setReaderSpeed(range.value));
@@ -4223,6 +4218,7 @@ function refreshListenTab() {
   play.title = s.label; play.setAttribute("aria-label", s.label);
   $$(".nd-lp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
   const mark = $("#nd-lp-mark"); if (mark) mark.disabled = !s.canMark;
+  const locate = $("#nd-lp-locate"); if (locate) locate.disabled = !s.canNavigate;
   const stop = $("#nd-lp-stop"); if (stop) stop.disabled = !s.canStop;
   const status = $("#nd-lp-status"); if (status) status.textContent = reader ? s.status : t("lp.waiting");
   const fill = $("#nd-lp-fill"); if (fill) fill.style.width = s.fill + "%";
@@ -4246,6 +4242,7 @@ function wireListenTab() {
   });
   on("#nd-lp-stop", () => { stopPaperReading(); refreshReaderPanel(); });
   on("#nd-lp-mark", () => markCurrentSentence());
+  on("#nd-lp-locate", () => goToReadingPoint());
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
@@ -4279,6 +4276,30 @@ async function paperJump(kind) {
   return togglePaperReading(null, Math.max(0, target));
 }
 // A real Zotero highlight on the sentence being read (Auto-highlight "important" colour).
+// Bring the sentence being read into view: while reading only when it left the screen,
+// and centred on demand (Go to current position, after scrolling away by hand).
+function revealReading(session, center) {
+  if (!session || !session.plan || !(session.current >= 0)) return false;
+  if (session.kind === "dom") { NDR.reveal(session, session.current); return true; }
+  const sentence = session.plan.sentences[session.current];
+  const span = sentence && sentence.spans[0];
+  const page = span && session.pages[span.pageIndex];
+  const pv = session.rp && session.rp.pv;
+  if (!page || !pv || typeof pv.navigateToPosition !== "function") return false;
+  try {
+    const Cu = Components.utils, g = Cu.getGlobalForObject(pv);
+    const rects = NH.rangeRects(page.chars, span.start, span.end);
+    if (!rects.length) return false;
+    pv.navigateToPosition(Cu.cloneInto({ pageIndex: span.pageIndex, rects }, g), Cu.cloneInto({ ifNeeded: !center, block: "center" }, g));
+    return true;
+  } catch (e) { return false; }
+}
+// Go to current position: open the reader tab that is reading and centre its sentence.
+function goToReadingPoint() {
+  const s = paperSession; if (!s || !(s.current >= 0)) return;
+  try { const tabs = Zotero.getMainWindow().Zotero_Tabs; if (s.reader && s.reader.tabID && tabs.selectedID !== s.reader.tabID) tabs.select(s.reader.tabID); } catch (e) {}
+  revealReading(s, true);
+}
 function markCurrentSentence() {
   const s = paperSession;
   const cur = s && s.plan && s.plan.sentences[s.current];
@@ -4437,6 +4458,7 @@ function refreshReaderBalloon(reader) {
   play.title = s.label; play.setAttribute("aria-label", s.label);
   const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !s.canStop;
   const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !s.canMark;
+  const locate = doc.getElementById("nodus-rp-locate"); if (locate) locate.disabled = !s.canNavigate;
   doc.querySelectorAll("#nodus-rp .nd-rp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
   const status = doc.getElementById("nodus-rp-status"); if (status) status.textContent = s.status;
   const fill = doc.getElementById("nodus-rp-fill"); if (fill) fill.style.width = s.fill + "%";

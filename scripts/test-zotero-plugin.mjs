@@ -3040,6 +3040,25 @@ test('accent colour: presets with Zotero red, saved colours, default violet, app
   assert.match(boot, /Zotero\.Prefs\.get\("nodus\.accent"\)/);
 });
 
+test('listen: Go to current position under the highlight colours, in the tab and the balloon', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const colorsAt = html.indexOf('id="nd-lp-colors"'), locateAt = html.indexOf('id="nd-lp-locate"');
+  assert.ok(html.indexOf('<div class="nd-lp-markbox">') < colorsAt && colorsAt < locateAt, 'the tab button sits under the colours');
+  assert.ok(html.slice(colorsAt, locateAt).split('</div>').length === 2, 'inside the same block, right after the colours');
+  assert.match(js, /markRow\.appendChild\(colors\);\n  const locate = mk\("button", "nd-rp-markbtn"\);[^\n]*id = "nodus-rp-locate"[\s\S]{0,200}markRow\.appendChild\(locate\);/, 'and so does the balloon button');
+  assert.match(js, /on\("#nd-lp-locate", \(\) => goToReadingPoint\(\)\);/);
+  assert.match(js, /locate\.onclick = \(\) => goToReadingPoint\(\);/);
+  // Enabled once something has been read; one function serves following and jumping back.
+  assert.match(js, /const locate = \$\("#nd-lp-locate"\); if \(locate\) locate\.disabled = !s\.canNavigate;/);
+  assert.match(js, /const locate = doc\.getElementById\("nodus-rp-locate"\); if \(locate\) locate\.disabled = !s\.canNavigate;/);
+  assert.match(js, /revealReading\(session, false\); \/\/ only scrolls when it is out of view/, 'reading still only scrolls when the sentence left the screen');
+  assert.match(js, /function goToReadingPoint\(\) \{[\s\S]{0,300}tabs\.select\(s\.reader\.tabID\)[\s\S]{0,60}revealReading\(s, true\);/, 'the button opens the reading tab and centres the sentence');
+  assert.match(js, /Cu\.cloneInto\(\{ ifNeeded: !center, block: "center" \}, g\)/);
+  for (const key of ['rp.locate', 'rp.locateShort']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    locate: '/);
+});
+
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');

@@ -16,7 +16,14 @@ const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
 const NDR = window.NodusDomReader; // EPUB and HTML snapshots
 // Standalone voices: a session-long module (survives this page), see local-tts.sys.mjs.
-const LTTS = (() => { try { return ChromeUtils.importESModule("chrome://nodus/content/local-tts.sys.mjs").LocalTTS; } catch (e) { return null; } })();
+// Imported at this plugin version's URL, like bootstrap.js: a module cached from the
+// previous version (until Zotero restarts) is never used after an update.
+const LTTS = (() => {
+  const base = "chrome://nodus/content/local-tts.sys.mjs";
+  const version = (() => { try { return new URLSearchParams(location.search).get("v") || ""; } catch (e) { return ""; } })();
+  if (version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)).LocalTTS; } catch (e) {} }
+  try { return ChromeUtils.importESModule(base).LocalTTS; } catch (e) { return null; }
+})();
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;

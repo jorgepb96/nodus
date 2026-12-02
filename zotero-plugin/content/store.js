@@ -526,13 +526,21 @@
     }
     return copy;
   }
+  // The same per-version module URL as bootstrap.js (sidebar.html?v=<version>).
+  function importNodusModule(name) {
+    const base = "chrome://nodus/content/" + name;
+    let version = typeof NODUS_VERSION === "string" ? NODUS_VERSION : "";
+    try { if (!version && typeof location !== "undefined") version = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+    if (version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)); } catch (e) {} }
+    return ChromeUtils.importESModule(base);
+  }
   async function evidenceDb() {
     if (evidenceDbClosed) throw new Error("evidence-db-closed");
     if (evidenceDbPromise) return evidenceDbPromise;
     evidenceDbPromise = (async () => {
       await IOUtils.makeDirectory(evidenceDir(), { ignoreExisting: true });
       if (evidenceDbClosed) throw new Error("evidence-db-closed");
-      evidenceDatabases = ChromeUtils.importESModule("chrome://nodus/content/evidence-db.sys.mjs").EvidenceDatabases;
+      evidenceDatabases = importNodusModule("evidence-db.sys.mjs").EvidenceDatabases;
       const db = evidenceDatabases.open(evidenceDbPath());
       evidenceDbConnection = db;
       await db.queryAsync(

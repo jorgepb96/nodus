@@ -56,6 +56,14 @@ async function disableBackgroundUpdates() {
   }
 }
 
+// Session modules (.sys.mjs) stay cached until Zotero quits: after an update the plugin would
+// keep talking to the previous version's module. Each version imports its own URL; the
+// sidebar (sidebar.html?v=) and store.js build the same one, so they share the instance.
+function importNodusModule(name) {
+  const base = "chrome://nodus/content/" + name;
+  if (Nodus.version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(Nodus.version)); } catch (e) {} }
+  return ChromeUtils.importESModule(base);
+}
 async function startup({ id, version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
@@ -68,12 +76,12 @@ async function startup({ id, version, rootURI, resourceURI }) {
     .getService(Components.interfaces.amIAddonManagerStartup);
   const manifestURI = Services.io.newURI(rootURI + "manifest.json");
   chromeHandle = aomStartup.registerChrome(manifestURI, [["content", "nodus", rootURI + "content/"]]);
-  Nodus.databases = ChromeUtils.importESModule("chrome://nodus/content/evidence-db.sys.mjs").EvidenceDatabases;
+  Nodus.databases = importNodusModule("evidence-db.sys.mjs").EvidenceDatabases;
   Nodus.databases.start();
   // Standalone voices (Kokoro, Phonon, Pocket) run in this session-long module, so a
   // download or a narration survives the sidebar; shutdown stops the sidecar.
   try {
-    Nodus.localTTS = ChromeUtils.importESModule("chrome://nodus/content/local-tts.sys.mjs").LocalTTS;
+    Nodus.localTTS = importNodusModule("local-tts.sys.mjs").LocalTTS;
     Nodus.localTTS.start(version);
   } catch (e) { Zotero.logError(e); }
 
@@ -384,7 +392,7 @@ var _popupMods = null;
 function popupModules() {
   if (_popupMods) return _popupMods;
   const mw = Zotero.getMainWindow();
-  const scope = { window: {}, ChromeUtils: ChromeUtils, Components: Components, Services: Services, fetch: mw.fetch.bind(mw), TextDecoder: mw.TextDecoder, AbortController: mw.AbortController };
+  const scope = { window: {}, ChromeUtils: ChromeUtils, Components: Components, Services: Services, fetch: mw.fetch.bind(mw), TextDecoder: mw.TextDecoder, AbortController: mw.AbortController, NODUS_VERSION: Nodus.version || "" };
   Services.scriptloader.loadSubScript("chrome://nodus/content/providers.js", scope);
   Services.scriptloader.loadSubScript("chrome://nodus/content/store.js", scope);
   _popupMods = { NP: scope.window.NodusProviders, NS: scope.window.NodusStore };

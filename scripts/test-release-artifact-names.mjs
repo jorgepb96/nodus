@@ -125,6 +125,13 @@ test('every README download counter reads a count the deploy publishes', () => {
   const base = 'https://github.com/jorgepb96/nodus/releases/latest/download/';
   const readme = read('README.md');
   const rows = readme.split('\n').filter((line) => line.includes(base));
+  // Plugin-only releases (zotero-vX.Y.Z.N) are never Latest, so /releases/latest/ would
+  // serve the plugin of the last desktop release: the Zotero row links its newest tag.
+  const zoteroRows = readme.split('\n').filter((line) => /releases\/download\/zotero-v\d+\.\d+\.\d+\.\d+\/nodus-zotero\.xpi/.test(line));
+  assert.equal(zoteroRows.length, 1, 'README.md links the newest plugin-only release in one row');
+  const manifestVersion = JSON.parse(read('zotero-plugin/manifest.json')).version;
+  assert.ok(zoteroRows[0].includes(`/releases/download/zotero-v${manifestVersion}/nodus-zotero.xpi`) || !/^\d+\.\d+\.\d+\.\d+$/.test(manifestVersion),
+    `the Zotero row links zotero-v${manifestVersion}, the plugin version in zotero-plugin/manifest.json`);
 
   const ROW_KEYS = [
     { name: 'Nodus-mac-arm64.dmg', key: 'macosArm64' },
@@ -143,8 +150,8 @@ test('every README download counter reads a count the deploy publishes', () => {
     'the table names its two counter columns');
 
   // Every row reads its all-time count first and the latest release's second.
-  const counted = [...ROW_KEYS.map(({ name, key }) => ({ name, key: `installers.${key}` })),
-    { name: 'nodus-zotero.xpi', key: 'zotero' }];
+  const counted = ROW_KEYS.map(({ name, key }) => ({ name, key: `installers.${key}` }));
+  assert.deepEqual(queries(zoteroRows[0]), ['zotero', 'latest.zotero'], 'the Zotero row counts $.zotero and $.latest.zotero');
   for (const { name, key } of counted) {
     const row = rows.filter((line) => line.includes(`${base}${name}`));
     assert.equal(row.length, 1, `README.md offers ${name} in exactly one row`);

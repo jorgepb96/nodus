@@ -23,8 +23,9 @@
   const SKIP_TYPES = /\b(footnote|endnote|endnotes|rearnote|rearnotes|noteref|pagebreak|annoref|toc|landmarks|page-list)\b/i;
   const SKIP_ROLES = /\bdoc-(footnote|endnote|endnotes|noteref|pagebreak|toc|pagelist)\b/i;
 
-  function isSkipped(el) {
+  function isSkipped(el, extra) {
     for (let e = el; e && e.nodeType === 1; e = e.parentNode) {
+      if (extra && e.matches) { try { if (e.matches(extra)) return true; } catch (x) {} }
       if (SKIP_TAGS.has(String(e.tagName || "").toUpperCase())) return true;
       const type = (e.getAttribute && (e.getAttribute("epub:type") || e.getAttributeNS && e.getAttributeNS("http://www.idpf.org/2007/ops", "type"))) || "";
       const role = (e.getAttribute && e.getAttribute("role")) || "";
@@ -50,7 +51,7 @@
 
   // Paragraphs of one root: [{ block, text, map }] where map[i] = [textNode, offset]
   // for each character of text (spaces collapsed, text trimmed).
-  function rootParagraphs(root) {
+  function rootParagraphs(root, extraSkip) {
     const doc = root.ownerDocument;
     const out = [];
     const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
@@ -65,7 +66,7 @@
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const value = n.nodeValue || "";
       if (!value.trim() && (!cur || /\s$/.test(cur.text) || !cur.text)) continue;
-      if (isSkipped(n.parentNode)) continue;
+      if (isSkipped(n.parentNode, extraSkip)) continue;
       const block = blockOf(n);
       if (!cur || cur.block !== block) { flush(); cur = { block, text: "", map: [] }; }
       for (let i = 0; i < value.length; i++) {
@@ -73,7 +74,11 @@
         if (/\s/.test(ch)) {
           if (!cur.text.length || /\s$/.test(cur.text)) continue;
           cur.text += " "; cur.map.push([n, i]);
-        } else { cur.text += ch; cur.map.push([n, i]); }
+        } else {
+          // A skipped element (a citation chip, a note mark) leaves "word ." behind.
+          if (/[.,;:!?)\]»”]/.test(ch) && / $/.test(cur.text)) { cur.text = cur.text.slice(0, -1); cur.map.pop(); }
+          cur.text += ch; cur.map.push([n, i]);
+        }
       }
     }
     flush();
@@ -82,14 +87,15 @@
 
   // The reading plan: same shape as paper-reader.js (paragraphs with sentence
   // ranges), with DOM positions instead of pdf.js character spans.
-  function buildDomPlan(roots, helpers) {
+  function buildDomPlan(roots, helpers, opts) {
+    const extraSkip = opts && opts.skip ? String(opts.skip) : "";
     const R = helpers || globalThis.NodusPaperReader || {};
     const split = R.splitSentences || ((t) => [{ start: 0, end: t.length, text: t }]);
     const isRefs = R.isReferencesHeading || (() => false);
     const paragraphs = [], sentences = [];
     outer:
     for (let r = 0; r < roots.length; r++) {
-      for (const p of rootParagraphs(roots[r])) {
+      for (const p of rootParagraphs(roots[r], extraSkip)) {
         const tag = String(p.block.tagName || "").toUpperCase();
         if (/^H[1-6]$/.test(tag) && isRefs(p.text)) break outer;
         const index = paragraphs.length;

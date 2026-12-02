@@ -66,6 +66,7 @@ const I18N = {
     "ctxdd.none": "No document text", "ctxdd.noneShort": "No text", "ctxdd.noneDesc": "Only your question and the item's details (title, authors, abstract).",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
+    "mini.title": "Reading the answer", "mini.sentence": "Sentence {n} of {total}", "mini.stop": "Stop and close",
     "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
     "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
     "voice.langs": "Voice languages", "voice.allLangs": "All languages", "voice.langsShown": "{n} voices", "voice.langsShownOne": "1 voice", "voice.langsClear": "All languages",
@@ -306,6 +307,7 @@ const I18N = {
     "ctxdd.none": "Sin texto del documento", "ctxdd.noneShort": "Sin texto", "ctxdd.noneDesc": "Solo tu pregunta y los datos del elemento (título, autores, resumen).",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
+    "mini.title": "Leyendo la respuesta", "mini.sentence": "Frase {n} de {total}", "mini.stop": "Detener y cerrar",
     "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
     "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
     "voice.langs": "Idiomas de las voces", "voice.allLangs": "Todos los idiomas", "voice.langsShown": "{n} voces", "voice.langsShownOne": "1 voz", "voice.langsClear": "Todos los idiomas",
@@ -2011,7 +2013,7 @@ function attachMessageActions(wrap, role, index, rawText) {
   const copy = el("button", "nd-msg-act"); copy.innerHTML = ico("copy", 14); copy.title = t("msg.copy");
   copy.addEventListener("click", () => { if (copyToClipboard(rawText)) { copy.innerHTML = ico("check", 14); setTimeout(() => { copy.innerHTML = ico("copy", 14); }, 1200); } });
   row.appendChild(copy);
-  if (role !== "user") row.appendChild(makeListenButton((state.conv ? state.conv.id : "chat") + ":" + index, () => rawText, "markdown"));
+  if (role !== "user") row.appendChild(makeListenButton((state.conv ? state.conv.id : "chat") + ":" + index, () => rawText, "markdown", "", () => wrap.querySelector(".nd-body")));
   if (role === "user") {
     const edit = el("button", "nd-msg-act"); edit.innerHTML = ico("pencil", 14); edit.title = t("msg.edit");
     edit.addEventListener("click", () => editUserMessage(index));
@@ -3206,6 +3208,7 @@ function voiceRequest(text, kind) {
 async function toggleListen(key, text, kind) {
   if (!voicePlayer) return;
   if (voicePlayer.isActive(key)) { voicePlayer.stop(); return; }
+  stopAnswerReading();
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
@@ -3214,6 +3217,132 @@ async function toggleListen(key, text, kind) {
     onEnd: (reason, error) => { if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") })); },
   });
 }
+// ── Reading a chat answer: sentence by sentence, highlighted in the bubble, with
+// a floating mini-player (paragraph/sentence back and forward, play/pause, stop).
+var answerReading = null; // { key, body, doc, pv, plan, current, token, text }
+const ANSWER_SKIP = ".nd-cite, .nd-msg-actions, pre, code, svg, img, figure, .nd-chart, .nd-figure, .nd-typing, .nd-doc-note, button";
+function answerColors() {
+  const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : {};
+  let dark = false; try { dark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) {}
+  return NPR.readingColors(dark ? "dark" : "light", prefs.highlight || "");
+}
+async function toggleAnswerReading(key, body, fallbackText) {
+  if (!voicePlayer) return;
+  if (answerReading && answerReading.key === key) { stopAnswerReading(); return; }
+  if (voicePlayer.isActive(key)) { voicePlayer.stop(); return; }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
+  const plan = NDR.buildDomPlan([body], Object.assign({}, NPR, { isReferencesHeading: () => false }), { skip: ANSWER_SKIP });
+  if (!plan.sentences.length) return toggleListen(key, fallbackText, "markdown");
+  startAnswerReading({ key, body, doc: document, pv: {}, plan, current: -1, token: 0 }, 0);
+}
+function startAnswerReading(session, first) {
+  if (paperSession) stopPaperReading();
+  if (answerReading && answerReading !== session) stopAnswerReading();
+  answerReading = session;
+  const token = ++session.token;
+  const plan = session.plan;
+  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
+  showMiniPlayer();
+  voicePlayer.playItems(session.key, items, {
+    rate: effectiveVoice().rate, prefetch: 3,
+    onItemStart: (i, item) => {
+      if (answerReading !== session || session.token !== token) return;
+      session.current = item.sentence;
+      try { NDR.highlight(session, item.sentence, answerColors()); NDR.reveal(session, item.sentence); } catch (e) {}
+      refreshMiniPlayer();
+    },
+    onEnd: (reason, error) => {
+      if (answerReading !== session || session.token !== token) return; // replaced by a jump
+      if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") }));
+      stopAnswerReading();
+    },
+  });
+  refreshMiniPlayer();
+}
+function stopAnswerReading() {
+  const s = answerReading; answerReading = null;
+  if (!s) return;
+  if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
+  try { NDR.clear(s); } catch (e) {}
+  const mini = $("#nd-miniplayer"); if (mini) mini.remove();
+  updateListenButtons();
+}
+// Like the reader: "previous paragraph" first goes back to the start of the current one.
+function answerJump(kind) {
+  const s = answerReading; if (!s) return;
+  const plan = s.plan;
+  const curIdx = s.current >= 0 ? s.current : 0;
+  const cur = plan.sentences[curIdx];
+  const at = plan.paragraphs.findIndex((p) => p.index === cur.paragraph);
+  const para = plan.paragraphs[at];
+  let target = curIdx;
+  if (kind === "prevSent") target = curIdx - 1;
+  else if (kind === "nextSent") target = curIdx + 1;
+  else if (kind === "nextPara") target = at + 1 < plan.paragraphs.length ? plan.paragraphs[at + 1].firstSentence : plan.sentences.length;
+  else if (kind === "prevPara") target = curIdx > para.firstSentence ? para.firstSentence : at > 0 ? plan.paragraphs[at - 1].firstSentence : 0;
+  if (target >= plan.sentences.length) { stopAnswerReading(); return; }
+  startAnswerReading(s, Math.max(0, target));
+}
+function answerPlayPause() {
+  const s = answerReading; if (!s || !voicePlayer) return;
+  if (!voicePlayer.isActive(s.key)) { startAnswerReading(s, Math.max(0, s.current)); return; }
+  if (voicePlayer.state.paused) voicePlayer.resume(); else voicePlayer.pause();
+  refreshMiniPlayer();
+}
+// The mini-player floats in the bottom-right corner, just above the message box.
+function placeMiniPlayer() {
+  const mini = $("#nd-miniplayer"), body = $("#nd-body");
+  const anchor = $("#nd-composer-resizer") || $("#nd-composer");
+  if (!mini || !body || !anchor) return;
+  const top = anchor.getBoundingClientRect().top, bottom = body.getBoundingClientRect().bottom;
+  if (top && bottom) mini.style.bottom = Math.max(8, Math.round(bottom - top + 10)) + "px";
+}
+function showMiniPlayer() {
+  let mini = $("#nd-miniplayer");
+  if (!mini) {
+    mini = el("div", "nd-mini"); mini.id = "nd-miniplayer"; mini.setAttribute("role", "region"); mini.setAttribute("aria-label", t("mini.title"));
+    const head = el("div", "nd-mini-head");
+    const logo = el("span", "nd-mini-logo"); logo.innerHTML = ico("waveform", 13); head.appendChild(logo);
+    head.appendChild(el("span", "nd-mini-title", t("mini.title")));
+    const pos = el("span", "nd-mini-pos"); pos.id = "nd-mini-pos"; head.appendChild(pos);
+    mini.appendChild(head);
+    const row = el("div", "nd-mini-row");
+    const btn = (icon, key, fn, cls) => {
+      const b = el("button", "nd-mini-btn" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, cls === "nd-mini-play" ? 17 : 15);
+      b.title = t(key); b.setAttribute("aria-label", t(key)); b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+      row.appendChild(b); return b;
+    };
+    btn("chevrons-left", "rp.prevPara", () => answerJump("prevPara"));
+    btn("chevron-left", "rp.prevSent", () => answerJump("prevSent"));
+    const play = btn("pause", "rp.pause", answerPlayPause, "nd-mini-play"); play.id = "nd-mini-play"; play.dataset.icon = "pause";
+    btn("chevron-right", "rp.nextSent", () => answerJump("nextSent"));
+    btn("chevrons-right", "rp.nextPara", () => answerJump("nextPara"));
+    btn("square", "mini.stop", stopAnswerReading, "nd-mini-stop");
+    mini.appendChild(row);
+    mini.addEventListener("keydown", (e) => {
+      if (e.key === " ") { e.preventDefault(); answerPlayPause(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); answerJump(e.shiftKey ? "prevPara" : "prevSent"); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); answerJump(e.shiftKey ? "nextPara" : "nextSent"); }
+      else if (e.key === "Escape") { e.preventDefault(); stopAnswerReading(); }
+    });
+    $("#nodus-app").appendChild(mini);
+  }
+  placeMiniPlayer();
+}
+function refreshMiniPlayer() {
+  const s = answerReading; const play = $("#nd-mini-play"); if (!s || !play) return;
+  const st = voicePlayer ? voicePlayer.state : {};
+  const active = voicePlayer && voicePlayer.isActive(s.key);
+  const icon = active && !st.paused ? "pause" : "play";
+  if (play.dataset.icon !== icon) { play.innerHTML = ico(icon, 17); play.dataset.icon = icon; }
+  const label = t(active ? (st.paused ? "rp.resume" : "rp.pause") : "rp.resume"); play.title = label; play.setAttribute("aria-label", label);
+  const pos = $("#nd-mini-pos");
+  if (pos) pos.textContent = s.current >= 0 ? tf("mini.sentence", { n: s.current + 1, total: s.plan.sentences.length }) : t("voice.preparing");
+}
+if (voicePlayer) voicePlayer.onChange(() => refreshMiniPlayer());
+
 function ringSvg(phase, fraction) {
   if (phase === "starting") return '<svg class="nd-ring nd-ring--spin" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.2"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 43" stroke-linecap="round"/></svg>';
   const c = 2 * Math.PI * 9; const f = Math.max(0.02, Math.min(1, Number(fraction) || 0));
@@ -3241,10 +3370,14 @@ function paintListenButton(btn) {
   btn.title = label; btn.setAttribute("aria-label", label);
 }
 function updateListenButtons() { $$("[data-listen-key]").forEach(paintListenButton); }
-function makeListenButton(key, getText, kind, extraClass) {
+function makeListenButton(key, getText, kind, extraClass, getBody) {
   const btn = el("button", "nd-msg-act nd-listen" + (extraClass ? " " + extraClass : "")); btn.type = "button";
   btn.dataset.listenKey = key;
-  btn.addEventListener("click", () => { toggleListen(key, getText(), kind).catch((e) => { try { Zotero.logError(e); } catch (x) {} }); });
+  btn.addEventListener("click", () => {
+    const body = getBody && NDR ? getBody() : null;
+    const run = body ? toggleAnswerReading(key, body, getText()) : toggleListen(key, getText(), kind);
+    run.catch((e) => { try { Zotero.logError(e); } catch (x) {} });
+  });
   paintListenButton(btn);
   return btn;
 }
@@ -3301,6 +3434,7 @@ async function togglePaperReading(fromParagraph, fromSentence) {
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { showVoiceSetup(blocker); return; }
   if (paperSession && paperSession.reader !== reader) stopPaperReading();
+  if (answerReading) stopAnswerReading();
   let session;
   paperPreparing = !(paperSession && paperSession.reader === reader && paperSession.plan); refreshReaderPanel();
   try { session = await paperPlan(reader); } catch (e) { try { Zotero.logError(e); } catch (x) {} session = null; }
@@ -4850,6 +4984,7 @@ function wireComposerResizer() {
     input.style.height = next + "px";
     bar.setAttribute("aria-valuenow", String(next));
     const menu = $("#nd-prompt-menu"); if (menu && !menu.hidden) placePromptMenu();
+    placeMiniPlayer();
   };
   let drag = null;
   bar.addEventListener("pointerdown", (e) => {
@@ -5111,7 +5246,7 @@ function wire() {
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}
   wireScrollAnchor();
-  window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); });
+  window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); placeMiniPlayer(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';
   $$(".nd-tab").forEach((b) => {
     b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));

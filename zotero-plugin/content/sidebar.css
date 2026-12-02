@@ -697,3 +697,18 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-hl-actions { justify-content: center; gap: 8px; margin-top: 8px; }
 .nd-hl-actions .nd-msg-act:disabled { cursor: default; opacity: 1; color: var(--nd-muted); border-color: var(--nd-border); background: transparent; filter: grayscale(1); }
 .nd-hl-actions .nd-msg-act:disabled:hover { background: transparent; color: var(--nd-muted); }
+
+/* Mini-player while a chat answer is read aloud: bottom-right, above the message box. */
+.nd-mini { position: absolute; right: 12px; bottom: 90px; z-index: 50; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 9px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); box-shadow: 0 8px 26px rgba(0,0,0,0.18); max-width: calc(100% - 24px); box-sizing: border-box; }
+.nd-mini-head { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.nd-mini-logo { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: var(--nd-accent-soft); color: var(--nd-accent); flex: 0 0 auto; }
+.nd-mini-title { font-weight: 700; white-space: nowrap; }
+.nd-mini-pos { margin-left: auto; padding-left: 10px; color: var(--nd-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nd-mini-row { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.nd-mini-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--nd-fg); cursor: pointer; }
+.nd-mini-btn > svg { pointer-events: none; }
+.nd-mini-btn:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-mini-play { width: 36px; height: 36px; margin: 0 4px; border-radius: 50%; background: var(--nd-accent); color: #fff; box-shadow: 0 2px 8px rgba(124,58,237,0.32); }
+.nd-mini-play:hover { background: var(--nd-accent); color: #fff; filter: brightness(1.08); }
+.nd-mini-stop { margin-left: 6px; border: 1px solid var(--nd-border); width: 28px; height: 28px; color: var(--nd-muted); }
+.nd-mini-stop:hover { color: #dc2626; border-color: rgba(239,68,68,0.4); background: transparent; }

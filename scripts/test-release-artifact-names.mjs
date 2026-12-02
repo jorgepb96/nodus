@@ -145,8 +145,8 @@ test('every README download counter reads a count the deploy publishes', () => {
     'every count the deploy publishes belongs to a row of the download table');
 
   const queries = (line) => [...line.matchAll(/query=%24\.([A-Za-z0-9.]+)/g)].map((match) => match[1]);
-  const header = readme.split('\n').find((line) => line.startsWith('| Platform |'));
-  assert.equal(header, '| Platform | Latest installer | Total downloads | Latest version downloads |',
+  const header = readme.split('\n').find((line) => line.startsWith('| | Platform |'));
+  assert.equal(header, '| | Platform | Latest installer | Total downloads | Latest version downloads |',
     'the table names its two counter columns');
 
   // Every row reads its all-time count first and the latest release's second.
@@ -160,8 +160,8 @@ test('every README download counter reads a count the deploy publishes', () => {
   }
 
   // Two totals close the table: installers alone first, then with the Zotero plugin.
-  const totals = readme.split('\n').filter((line) => line.startsWith('| **Total'));
-  assert.deepEqual(totals.map((line) => line.split('|')[1].trim()),
+  const totals = readme.split('\n').filter((line) => line.startsWith('| | **Total'));
+  assert.deepEqual(totals.map((line) => line.split('|')[2].trim()),
     ['**Total without the Zotero plugin**', '**Total with the Zotero plugin**'],
     'the table ends with the total without the Zotero plugin, then the total with it');
   assert.deepEqual(queries(totals[0]), ['total', 'latest.total'],

@@ -252,7 +252,8 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 .nd-conv-del:hover { color: #ef4444; background: rgba(239,68,68,0.12); }
 
 /* confirm modal */
-.nd-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+/* Above everything in the sidebar, the sticky Settings search included. */
+.nd-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
 .nd-modal-box { background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; padding: 16px; max-width: 320px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
 .nd-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .nd-modal-title { font-weight: 700; font-size: 14px; }
@@ -541,7 +542,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-lp-act--stop:hover:not(:disabled) { color: #dc2626; border-color: rgba(239,68,68,.4); }
 .nd-lp-act:disabled { opacity: .4; cursor: default; }
 .nd-lp-card .nd-set-body > .nd-set-row:first-child { border-top: 0; padding-top: 2px; }
-.nd-lp-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--nd-muted); }
+/* Speed marks under the slider, each at its real value (0.5–4 is linear, so 1× sits
+   near the left end): positioned in JS from data-v. */
+.nd-lp-scale { position: relative; height: 14px; font-size: 10px; color: var(--nd-muted); }
+.nd-scale > span { position: absolute; top: 0; white-space: nowrap; }
 .nd-lp-hint { margin: 0; padding: 0 2px; font-size: 11px; line-height: 1.45; color: var(--nd-muted); }
 .nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); text-align: center; }
 .nd-lp-blocked[hidden] { display: none; }
@@ -648,3 +652,43 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-donate-btn--kofi { background: #ff5e5b; }
 .nd-donate-btn--paypal { background: #0070ba; }
 .nd-about-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--nd-border); }
+
+/* Edit/new template or mode: wide enough to read the text. */
+#nd-prompt-modal .nd-modal-box { width: 100%; max-width: 520px; box-sizing: border-box; }
+#nd-prompt-modal #nd-prompt-text { min-height: 180px; resize: vertical; line-height: 1.45; }
+
+/* Player buttons: the icon is never the click target, so redrawing it while
+   audio streams can never swallow a click on play/pause. */
+.nd-lp-play svg, .nd-lp-tb svg, .nd-lp-act svg { pointer-events: none; }
+
+/* "Not connected": a button that tests the connection again. */
+button.nd-conn { border: 0; font: inherit; font-size: 11px; cursor: pointer; }
+button.nd-conn--off:hover, button.nd-conn--off:focus-visible { background: rgba(239,68,68,0.24); outline: none; }
+button.nd-conn--checking { cursor: progress; opacity: 0.8; }
+
+/* Multi-select (voice languages): the same button as a picker, checkboxes inside. */
+.nd-mpick-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 12px; box-sizing: border-box; }
+.nd-mpick-item:hover { background: var(--nd-accent-soft); }
+.nd-mpick-check { appearance: none; -moz-appearance: none; flex: 0 0 auto; width: 15px; height: 15px; margin: 0; border: 1.5px solid var(--nd-border); border-radius: 4px; background: var(--nd-bg); display: inline-grid; place-content: center; cursor: pointer; }
+.nd-mpick-check:checked { background: var(--nd-accent); border-color: var(--nd-accent); }
+.nd-mpick-check:checked::after { content: ""; width: 8px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.nd-mpick-check:focus-visible { outline: 2px solid var(--nd-accent-line); outline-offset: 1px; }
+.nd-mpick-name { flex: 1 1 auto; min-width: 0; }
+.nd-mpick-count { flex: 0 0 auto; font-size: 10.5px; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
+.nd-mpick-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; border-top: 1px solid var(--nd-border); }
+.nd-mpick-clear { border: 0; background: transparent; color: var(--nd-accent); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px 4px; border-radius: 5px; }
+.nd-mpick-clear:hover { background: var(--nd-accent-soft); }
+.nd-mpick-note { font-size: 10.5px; color: var(--nd-muted); }
+
+/* Listen tab: highlight block under the status row. */
+.nd-lp-markbox { display: flex; flex-direction: column; gap: 9px; padding: 10px; border-radius: 10px; background: var(--nd-card); border: 1px solid var(--nd-border); }
+.nd-lp-markbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 36px; padding: 8px 12px; border: 1px solid var(--nd-accent-line); border-radius: 9px; background: var(--nd-bg); color: var(--nd-accent); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; box-sizing: border-box; }
+.nd-lp-markbtn:hover:not(:disabled) { background: var(--nd-accent-soft); }
+.nd-lp-markbtn:disabled { opacity: .45; cursor: default; }
+.nd-lp-markbtn > * { pointer-events: none; }
+.nd-lp-markbtn-ico { display: inline-flex; }
+.nd-swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.nd-swatch { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; cursor: pointer; box-sizing: border-box; }
+.nd-swatch:hover { transform: scale(1.08); }
+.nd-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--nd-bg), 0 0 0 4px var(--nd-accent); }
+.nd-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-bg), 0 0 0 4px var(--nd-accent-line); }

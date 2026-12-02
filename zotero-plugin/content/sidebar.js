@@ -65,6 +65,12 @@ const I18N = {
     "ctxdd.none": "No document text", "ctxdd.noneShort": "No text", "ctxdd.noneDesc": "Only your question and the item's details (title, authors, abstract).",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
+    "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
+    "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
+    "voice.langs": "Voice languages", "voice.allLangs": "All languages", "voice.langsShown": "{n} voices", "voice.langsShownOne": "1 voice", "voice.langsClear": "All languages",
+    "conn.retry": "Test the connection again", "conn.checking": "Checking…",
+    "ctxdd.nocontext": "No context", "ctxdd.nocontextShort": "No context", "ctxdd.nocontextDesc": "A plain assistant: nothing from Zotero or Nodus is sent, only the conversation.",
+    "ctxdd.nocontextStatus": "No context: only the conversation is sent.",
     "voice.title": "Read aloud (Nodus voices)", "voice.model": "Voice model", "voice.language": "Language", "voice.voice": "Voice", "voice.speed": "Speed",
     "voice.auto": "Automatic (from the text)", "voice.search": "Search…", "voice.noMatch": "Nothing matches.", "voice.test": "Try this voice",
     "voice.sample": "Hello. This is the voice that will read your answers and papers in Zotero.",
@@ -296,6 +302,12 @@ const I18N = {
     "ctxdd.none": "Sin texto del documento", "ctxdd.noneShort": "Sin texto", "ctxdd.noneDesc": "Solo tu pregunta y los datos del elemento (título, autores, resumen).",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
+    "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
+    "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
+    "voice.langs": "Idiomas de las voces", "voice.allLangs": "Todos los idiomas", "voice.langsShown": "{n} voces", "voice.langsShownOne": "1 voz", "voice.langsClear": "Todos los idiomas",
+    "conn.retry": "Volver a probar la conexión", "conn.checking": "Comprobando…",
+    "ctxdd.nocontext": "Sin contexto", "ctxdd.nocontextShort": "Sin contexto", "ctxdd.nocontextDesc": "Asistente básico: no se envía nada de Zotero ni de Nodus, solo la conversación.",
+    "ctxdd.nocontextStatus": "Sin contexto: solo se envía la conversación.",
     "voice.title": "Lectura en voz alta (voces de Nodus)", "voice.model": "Modelo de voz", "voice.language": "Idioma", "voice.voice": "Voz", "voice.speed": "Velocidad",
     "voice.auto": "Automático (según el texto)", "voice.search": "Buscar…", "voice.noMatch": "Nada coincide.", "voice.test": "Probar esta voz",
     "voice.sample": "Hola. Esta es la voz que leerá tus respuestas y artículos en Zotero.",
@@ -675,7 +687,9 @@ function renderConn() {
   // The "Link mode" pill already conveys the mode, so we don't repeat "Connected".
   // The badge only appears as a red warning when linked but the server is unreachable.
   if (state.mode === "standalone" || state.connected) { chip.className = "nd-conn"; chip.textContent = ""; chip.hidden = true; }
+  else if (connectInFlight) { chip.className = "nd-conn nd-conn--off nd-conn--checking"; chip.textContent = t("conn.checking"); chip.hidden = false; }
   else { chip.className = "nd-conn nd-conn--off"; chip.textContent = t("conn.off"); chip.hidden = false; }
+  chip.title = t("conn.retry"); chip.setAttribute("aria-label", chip.textContent + (chip.hidden ? "" : " · " + t("conn.retry")));
   const detail = $("#nd-conn-detail");
   if (detail) detail.textContent = state.connected ? t("conn.detailOn") + " " + (state.config ? state.config.port : "") : t("conn.detailOff");
   updateSendEnabled();
@@ -1257,7 +1271,7 @@ function automaticPreparationStatus(text, tone) {
   if (!state.embeddingSwitch && select && select.value === NL.MODEL.key) embeddingSettingsStatus(text, tone);
 }
 function automaticPreparationEnabled() {
-  return !!(NL && typeof NL.warmup === "function" && NS.getContext().useFulltext && !automaticPreparation.closed);
+  return !!(NL && typeof NL.warmup === "function" && NS.getContext().useFulltext && !NS.getContext().noContext && !automaticPreparation.closed);
 }
 function scheduleAutomaticPreparation(delay = 600) {
   if (!automaticPreparationEnabled()) return;
@@ -2541,7 +2555,7 @@ async function generateAssistant() {
     await pauseAutomaticPreparation(false);
     await cancelBackgroundEmbeddings(true);
     let docInfo = { text: "", hits: [], method: "off", truncated: false };
-    if (NS.getContext().useFulltext) {
+    if (NS.getContext().useFulltext && !NS.getContext().noContext) {
       const lastUser = [...conversation.messages].reverse().find((m) => m.role === "user");
       try {
         docInfo = await prepareEvidence(lastUser ? lastUser.content : "", controller.signal);
@@ -2631,8 +2645,19 @@ async function generateAssistant() {
   }
 }
 
+// No context: the conversation only, with a plain-assistant instruction.
+const NO_CONTEXT_SYSTEM = "NO CONTEXT MODE (chosen by the user): no document, selection, library item or Nodus data is attached to this conversation. Answer from your general knowledge, say when you are not sure, and never invent sources, quotations, page numbers or citation tokens.";
 async function sendConnected(bodyEl, signal, docInfo, conversation) {
   const ctx = NS.getContext();
+  if (ctx.noContext) {
+    const payload = {
+      model: state.model,
+      messages: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
+      context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: state.sourceScope, sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: [NO_CONTEXT_SYSTEM, currentModeLayer(conversation), VISUALS_SYSTEM].filter(Boolean).join("\n\n"), extraContext: "", reasoning: state.reasoning },
+    };
+    if (state.visuals.length) payload.images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
+    return streamConnected(payload, bodyEl, signal);
+  }
   const liveItems = state.sourceScope === "selection" ? getSelectedItemInfos() : state.items;
   const extraContext = NU ? NU.buildItemsSummary(liveItems) : "";
   const sourceKeys = await scopedSourceKeys();
@@ -2655,6 +2680,9 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
   };
   if (docInfo && docInfo.text) payload.context.evidenceText = docInfo.text;
   if (state.visuals.length) payload.images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
+  return streamConnected(payload, bodyEl, signal);
+}
+async function streamConnected(payload, bodyEl, signal) {
   const res = await api("/api/z/chat/stream", { method: "POST", body: JSON.stringify(payload), signal });
   if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
   let acc = ""; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
@@ -2681,6 +2709,7 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
 }
 
 async function sendStandalone(bodyEl, signal, docInfo, conversation) {
+  if (NS.getContext().noContext) return sendStandaloneNoContext(bodyEl, signal, conversation);
   const parts = [];
   if (state.item && state.item.title) parts.push("Open document: " + state.item.title);
   const itemsSummary = NU ? NU.buildItemsSummary(state.items) : "";
@@ -2714,6 +2743,24 @@ async function sendStandalone(bodyEl, signal, docInfo, conversation) {
   if (NP.isProbablyTruncated && NP.isProbablyTruncated(acc, meta && meta.finishReason)) {
     throw new Error("The provider returned an incomplete response after retrying.");
   }
+  state.visuals = [];
+  return acc;
+}
+
+async function sendStandaloneNoContext(bodyEl, signal, conversation) {
+  const lastUser = [...conversation.messages].reverse().find((m) => m.role === "user");
+  const lang = NU && NU.detectLanguage ? NU.detectLanguage(lastUser && lastUser.content, state.lang) : (state.lang === "es" ? "Spanish" : "English");
+  let system = "You are a helpful research assistant embedded in Zotero. " + NO_CONTEXT_SYSTEM + "\n\nOUTPUT LANGUAGE (highest priority): answer entirely in " + lang + ".";
+  const modeLayer = currentModeLayer(conversation);
+  if (modeLayer) system += "\n\n" + modeLayer;
+  system += "\n\n" + VISUALS_SYSTEM;
+  const key = await NS.getKey(state.model.provider);
+  const localBase = NS.getLocalBase(state.model.provider);
+  let acc = "";
+  const messages = conversation.messages.map((m) => ({ role: m.role, content: m.content }));
+  const images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
+  await NP.chatStream(state.model, { system, key, localBase, maxTokens: state.maxTokens, reasoning: state.reasoning, messages, images },
+    (delta) => { acc += delta; renderStreamingRich(bodyEl, acc); }, signal);
   state.visuals = [];
   return acc;
 }
@@ -3034,6 +3081,7 @@ function applyIcons() {
   $$(".nd-lp-doc-ico, .nd-lp-blocked-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
   $$(".nd-lp-tb").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 17); });
   $$(".nd-lp-act").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), e.getAttribute("data-ico") === "square" ? 14 : 15); });
+  $$(".nd-lp-markbtn-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.
@@ -3087,7 +3135,7 @@ function effectiveVoice() {
   const cat = state.voiceCatalog; const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : { rate: 1, language: "auto" };
   if (!cat || !cat.available) return { modelId: "", voiceId: "", language: prefs.language || "auto", rate: prefs.rate || 1 };
   const model = cat.models.find((m) => m.id === prefs.modelId) || cat.models.find((m) => m.id === cat.defaults.modelId) || cat.models[0];
-  const usable = cat.voices.filter((v) => v.engines.includes(model.engine));
+  const usable = NVoice && NVoice.voicesFor ? NVoice.voicesFor(cat, model.id, prefs.voiceLangs) : cat.voices.filter((v) => v.engines.includes(model.engine));
   const voice = usable.find((v) => v.id === prefs.voiceId) || usable.find((v) => v.id === cat.defaults.voices[model.engine]) || usable[0];
   const language = prefs.language && (prefs.language === "auto" || cat.languages.some((l) => l.code === prefs.language)) ? prefs.language : "auto";
   return { modelId: model.id, voiceId: voice ? voice.id : "", language, rate: prefs.rate || 1, engine: model.engine };
@@ -3494,7 +3542,27 @@ const READER_PANEL_CSS = `
 .nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
 .nd-rp-range{width:100%;accent-color:#7c3aed !important;margin:2px 0 0}
-.nd-rp-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.nd-rp button svg{pointer-events:none}
+.nd-rp .nd-mpick-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12px;box-sizing:border-box}
+.nd-rp .nd-mpick-item:hover{background:var(--a-soft)}
+.nd-rp .nd-mpick-check{appearance:none;-moz-appearance:none;flex:0 0 auto;width:15px;height:15px;margin:0;border:1.5px solid var(--border);border-radius:4px;background:var(--bg);display:inline-grid;place-content:center;cursor:pointer}
+.nd-rp .nd-mpick-check:checked{background:var(--a);border-color:var(--a)}
+.nd-rp .nd-mpick-check:checked::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.nd-rp .nd-mpick-name{flex:1 1 auto;min-width:0}
+.nd-rp .nd-mpick-count{flex:0 0 auto;font-size:10.5px;color:var(--muted)}
+.nd-rp .nd-mpick-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--border)}
+.nd-rp .nd-mpick-clear{border:0;background:transparent;color:var(--a);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
+.nd-rp .nd-mpick-note{font-size:10.5px;color:var(--muted)}
+.nd-rp-scale{position:relative;height:14px;font-size:10px;color:var(--muted)}
+.nd-rp-scale>span{position:absolute;top:0;white-space:nowrap}
+.nd-rp-markrow{display:flex;flex-direction:column;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
+.nd-rp-markbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--a-line);border-radius:9px;background:var(--bg);color:var(--a);font-size:12px;font-weight:700;cursor:pointer}
+.nd-rp-markbtn:hover:not(:disabled){background:var(--a-soft)}
+.nd-rp-markbtn:disabled{opacity:.45;cursor:default}
+.nd-rp-markbtn>*{pointer-events:none}
+.nd-rp .nd-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.nd-rp .nd-swatch{width:20px;height:20px;padding:0;border:1px solid rgba(0,0,0,.12);border-radius:6px;cursor:pointer}
+.nd-rp .nd-swatch[aria-checked="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--a)}
 .nd-rp-hint{font-size:11px;line-height:1.4;color:var(--muted);padding-top:2px;border-top:1px solid var(--border);padding-top:8px}
 .nd-rp .nd-pick{position:relative}
 .nd-rp .nd-pick-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:12px;cursor:pointer;text-align:left}
@@ -3568,10 +3636,17 @@ async function toggleReaderPanel() {
   status.appendChild(mk("div", "nd-rp-status-main")).id = "nodus-rp-status";
   const bar = mk("div", "nd-rp-bar"); const fill = mk("span"); fill.id = "nodus-rp-fill"; bar.appendChild(fill); status.appendChild(bar);
   statusRow.appendChild(status);
-  const mark = mk("button", "nd-rp-stop nd-rp-mark"); mark.type = "button"; mark.id = "nodus-rp-mark"; mark.innerHTML = ico("highlighter", 15); mark.title = t("rp.mark"); mark.setAttribute("aria-label", t("rp.mark"));
   const stop = mk("button", "nd-rp-stop"); stop.type = "button"; stop.id = "nodus-rp-stop"; stop.innerHTML = ico("square", 14); stop.title = t("rp.stop"); stop.setAttribute("aria-label", t("rp.stop"));
-  statusRow.appendChild(mark); statusRow.appendChild(stop);
+  statusRow.appendChild(stop);
   panel.appendChild(statusRow);
+  // Highlight the sentence being read, in one of Zotero's colours.
+  const markRow = mk("div", "nd-rp-markrow");
+  const mark = mk("button", "nd-rp-markbtn"); mark.type = "button"; mark.id = "nodus-rp-mark"; mark.title = t("rp.mark"); mark.setAttribute("aria-label", t("rp.mark"));
+  mark.innerHTML = ico("highlighter", 15); mark.appendChild(mk("span", null, t("rp.markShort")));
+  markRow.appendChild(mark);
+  const colors = mk("div", "nd-swatches"); colors.id = "nodus-rp-colors"; colors.setAttribute("role", "radiogroup"); markRow.appendChild(colors);
+  panel.appendChild(markRow);
+  renderMarkColors(colors);
   // Options (model, voice, speed), folded like Zotero's options button but in place.
   const optToggle = mk("button", "nd-rp-opt"); optToggle.type = "button"; optToggle.setAttribute("aria-expanded", "true");
   optToggle.innerHTML = '<span class="nd-rp-opt-ico">' + ico("sliders", 14) + '</span><span class="nd-rp-opt-label"></span><span class="nd-rp-opt-chev">' + ico("chevron", 13) + "</span>";
@@ -3580,6 +3655,7 @@ async function toggleReaderPanel() {
   const options = mk("div", "nd-rp-options");
   const field = (labelNode, control) => { const f = mk("div", "nd-rp-field"); f.appendChild(labelNode); f.appendChild(control); options.appendChild(f); return f; };
   const modelHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.model")), modelHost);
+  const langHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.langs")), langHost);
   const voiceHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.voice")), voiceHost);
   const speedLabel = mk("div", "nd-rp-label");
   speedLabel.appendChild(doc.createTextNode(t("rp.speed")));
@@ -3587,7 +3663,8 @@ async function toggleReaderPanel() {
   const range = mk("input", "nd-rp-range"); range.type = "range"; range.min = "0.5"; range.max = "4"; range.step = "0.05"; range.value = String(readerRate());
   range.setAttribute("aria-label", t("rp.speed"));
   const speedBox = mk("div"); speedBox.appendChild(range);
-  const scale = mk("div", "nd-rp-scale"); ["0.50×", "1×", "2×", "3×", "4×"].forEach((s) => scale.appendChild(mk("span", null, s))); speedBox.appendChild(scale);
+  const scale = mk("div", "nd-rp-scale nd-scale"); [["0.5", "0.50×"], ["1", "1×"], ["2", "2×"], ["3", "3×"], ["4", "4×"]].forEach(([v, s]) => { const e = mk("span", null, s); e.setAttribute("data-v", v); scale.appendChild(e); }); speedBox.appendChild(scale);
+  placeSpeedScale(scale);
   field(speedLabel, speedBox);
   panel.appendChild(options);
   let optionsOpen = true;
@@ -3606,8 +3683,8 @@ async function toggleReaderPanel() {
   showRate();
   play.onclick = () => playPausePaper(reader);
   stop.onclick = () => { stopPaperReading(); refreshReaderPanel(); };
-  modelHost.id = "nodus-rp-model"; voiceHost.id = "nodus-rp-voice";
-  renderListenPickers(modelHost, voiceHost);
+  modelHost.id = "nodus-rp-model"; voiceHost.id = "nodus-rp-voice"; langHost.id = "nodus-rp-langs";
+  renderListenPickers(modelHost, voiceHost, langHost);
   // Anchor under the toolbar button, right-aligned to it.
   const anchor = doc.getElementById("nodus-read-btn");
   const win = doc.defaultView;
@@ -3667,8 +3744,34 @@ function restartPaperHere() {
     if (cur) togglePaperReading(cur.paragraph).catch(() => {});
   }
 }
-// Model and voice pickers (the balloon's or the tab's); a change shows everywhere.
-function renderListenPickers(modelHost, voiceHost) {
+// Voice languages picked (checkboxes): only voices in them are listed. Changing
+// them keeps the current voice when it is still listed, otherwise takes the first.
+function setVoiceLanguages(langs) {
+  const before = effectiveVoice().voiceId;
+  NS.setVoicePrefs({ voiceLangs: langs });
+  const after = effectiveVoice();
+  if (after.voiceId !== NS.getVoicePrefs().voiceId) NS.setVoicePrefs({ voiceId: after.voiceId });
+  syncListenPickers(); renderVoiceSettings(false).catch(() => {});
+  if (after.voiceId !== before) restartPaperHere();
+}
+function renderVoiceLanguages(host) {
+  const cat = state.voiceCatalog; if (!host || !cat || !cat.available || !NVoice || !NVoice.voiceLanguagesFor) return;
+  // The one being ticked stays open (it already shows the new choice).
+  const open = host.querySelector(".nd-pick-menu");
+  if (open && !open.hidden) return;
+  const v = effectiveVoice();
+  const offered = NVoice.voiceLanguagesFor(cat, v.modelId);
+  const picked = (NS.getVoicePrefs().voiceLangs || []).filter((l) => offered.includes(l));
+  const count = (code) => NVoice.voicesFor(cat, v.modelId, [code]).length;
+  makeMultiPicker(host, {
+    items: offered.map((code) => ({ value: code, label: languageName(code), count: count(code) })).sort((a, b) => a.label.localeCompare(b.label)),
+    values: picked,
+    allLabel: t("voice.allLangs"),
+    onChange: setVoiceLanguages,
+  });
+}
+// Model, languages and voice pickers (the balloon's, the tab's or Settings'); a change shows everywhere.
+function renderListenPickers(modelHost, voiceHost, langHost) {
   const cat = state.voiceCatalog; const v = effectiveVoice();
   if (!cat || !cat.available || !modelHost || !voiceHost) return;
   const changed = () => { syncListenPickers(); renderVoiceSettings(false).catch(() => {}); restartPaperHere(); };
@@ -3677,7 +3780,8 @@ function renderListenPickers(modelHost, voiceHost) {
     value: v.modelId,
     onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); changed(); },
   });
-  const voices = cat.voices.filter((x) => x.engines.includes(v.engine)).sort((a, b) => a.name.localeCompare(b.name));
+  if (langHost) renderVoiceLanguages(langHost);
+  const voices = (NVoice && NVoice.voicesFor ? NVoice.voicesFor(cat, v.modelId, NS.getVoicePrefs().voiceLangs) : cat.voices.filter((x) => x.engines.includes(v.engine))).slice().sort((a, b) => a.name.localeCompare(b.name));
   makePicker(voiceHost, {
     items: voices.map(voicePickItem),
     value: v.voiceId,
@@ -3685,10 +3789,10 @@ function renderListenPickers(modelHost, voiceHost) {
   });
 }
 function syncListenPickers() {
-  renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"));
+  renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"), $("#nd-lp-langs"));
   const reader = (paperSession && paperSession.reader) || activeReader();
   const doc = reader && readerPanelDoc(reader);
-  if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"));
+  if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"), doc.getElementById("nodus-rp-langs"));
 }
 // What the player shows: play/pause, status line, progress, which buttons work.
 function listenState(reader) {
@@ -3725,7 +3829,7 @@ async function renderListenTab() {
   if (blocked) blocked.hidden = !blocker;
   if (main) main.hidden = !!blocker;
   if (blocker) { const msg = $("#nd-lp-blocked-msg"); if (msg) msg.textContent = t(blocker); }
-  else renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"));
+  else renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"), $("#nd-lp-langs"));
   const group = $("#nd-lp-transport"); if (group) group.setAttribute("aria-label", t("rp.title"));
   refreshListenTab();
   // The document in the reader can change while the tab is open.
@@ -3745,7 +3849,10 @@ function refreshListenTab() {
   }
   const s = listenState(reader);
   play.disabled = s.preparing || !reader;
-  play.innerHTML = s.active && !s.paused ? ico("pause", 20) : ico("play", 20);
+  // Redraw the icon only when it changes: replacing it on every progress event
+  // could swallow a click that started on the old icon.
+  const playIcon = s.active && !s.paused ? "pause" : "play";
+  if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 20); play.dataset.icon = playIcon; }
   play.title = s.label; play.setAttribute("aria-label", s.label);
   $$(".nd-lp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
   const mark = $("#nd-lp-mark"); if (mark) mark.disabled = !s.canMark;
@@ -3763,12 +3870,20 @@ function wireListenTab() {
   on("#nd-lp-prev-sent", () => jump("prevSent"));
   on("#nd-lp-next-sent", () => jump("nextSent"));
   on("#nd-lp-next-para", () => jump("nextPara"));
-  on("#nd-lp-play", () => { const reader = activeReader(); if (!reader) { showToast(t("hl.noReader")); return; } playPausePaper(reader); });
+  // A reading in progress pauses or resumes wherever it runs (another reader tab
+  // may be selected); otherwise it starts in the active reader.
+  on("#nd-lp-play", () => {
+    if (paperSession && voicePlayer && voicePlayer.isActive(paperSession.key)) { playPausePaper(paperSession.reader); return; }
+    const reader = activeReader(); if (!reader) { showToast(t("hl.noReader")); return; }
+    playPausePaper(reader);
+  });
   on("#nd-lp-stop", () => { stopPaperReading(); refreshReaderPanel(); });
   on("#nd-lp-mark", () => markCurrentSentence());
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
+  placeSpeedScale($("#nd-lp-panel-scale") || document.querySelector("#nd-panel-listen .nd-scale"));
+  renderMarkColors($("#nd-lp-colors"));
   // Same keys as the balloon while the focus is in the tab (not in a field or a menu).
   const panel = $("#nd-panel-listen");
   if (panel) panel.addEventListener("keydown", (e) => {
@@ -3800,8 +3915,43 @@ function markCurrentSentence() {
   const s = paperSession;
   const cur = s && s.plan && s.plan.sentences[s.current];
   if (!cur || !NH || !NH.annotateSpans) return;
-  const keys = NH.annotateSpans(s.reader, s.pages, cur.spans, cur.text, (state.hlColors && state.hlColors.medium) || "#ffd400");
+  const keys = NH.annotateSpans(s.reader, s.pages, cur.spans, cur.text, NS.getMarkColor ? NS.getMarkColor() : "#ffd400");
   if (keys.length) { NPR.readerNotice(s.reader, t("rp.marked")); }
+}
+// Colour swatches for "highlight this sentence" (Zotero's eight colours). Built in
+// the host's document: the Listen tab or the reader's balloon.
+const COLOR_NAMES = { "#ffd400": "yellow", "#ff6666": "red", "#5fb236": "green", "#2ea8e5": "blue", "#a28ae5": "purple", "#e56eee": "magenta", "#f19837": "orange", "#aaaaaa": "gray" };
+function renderMarkColors(host) {
+  if (!host || !NS.ZOTERO_COLORS) return;
+  const d = host.ownerDocument || document;
+  const current = NS.getMarkColor();
+  host.innerHTML = "";
+  host.setAttribute("aria-label", t("rp.markColor"));
+  for (const c of NS.ZOTERO_COLORS) {
+    const b = d.createElement("button"); b.type = "button"; b.className = "nd-swatch";
+    b.style.background = c; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", c === current ? "true" : "false");
+    const name = t("color." + (COLOR_NAMES[c] || "yellow")); b.title = name; b.setAttribute("aria-label", name);
+    b.addEventListener("click", (e) => { e.stopPropagation(); NS.setMarkColor(c); syncMarkColors(); });
+    host.appendChild(b);
+  }
+}
+function syncMarkColors() {
+  renderMarkColors($("#nd-lp-colors"));
+  const reader = (paperSession && paperSession.reader) || activeReader();
+  const doc = reader && readerPanelDoc(reader);
+  if (doc) renderMarkColors(doc.getElementById("nodus-rp-colors"));
+}
+// Speed marks at their real value on a 0.5–4 slider (thumb ≈ 16 px wide).
+function placeSpeedScale(scale) {
+  if (!scale) return;
+  const spans = Array.from(scale.children);
+  spans.forEach((s, i) => {
+    const v = Number(s.getAttribute("data-v")); if (!Number.isFinite(v)) return;
+    const f = (v - 0.5) / 3.5;
+    if (i === 0) { s.style.left = "0"; s.style.transform = "none"; }
+    else if (i === spans.length - 1) { s.style.left = "auto"; s.style.right = "0"; s.style.transform = "none"; }
+    else { s.style.left = "calc(8px + (100% - 16px) * " + f.toFixed(4) + ")"; s.style.transform = "translateX(-50%)"; }
+  });
 }
 // Play/pause icon, status line and progress of the balloon (if open).
 function refreshReaderPanel() {
@@ -3811,7 +3961,8 @@ function refreshReaderPanel() {
   const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
   const s = listenState(reader);
   play.disabled = s.preparing;
-  play.innerHTML = s.active && !s.paused ? ico("pause", 18) : ico("play", 18);
+  const playIcon = s.active && !s.paused ? "pause" : "play";
+  if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 18); play.dataset.icon = playIcon; }
   play.title = s.label; play.setAttribute("aria-label", s.label);
   const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !s.canStop;
   const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !s.canMark;
@@ -3878,6 +4029,53 @@ function makePicker(host, { items, value, onChange, placeholder }) {
   pop.addEventListener("click", (e) => e.stopPropagation());
   host.appendChild(btn); host.appendChild(pop);
 }
+// Multi-select with checkboxes, same look as makePicker; the menu stays open while
+// you tick. No box ticked means "all". Builds in the host's own document.
+function makeMultiPicker(host, { items, values, onChange, allLabel }) {
+  const d = host.ownerDocument || document;
+  const mk = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  host.innerHTML = "";
+  host.classList.add("nd-pick", "nd-mpick");
+  let chosen = (values || []).slice();
+  const btn = mk("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const label = mk("span", "nd-pick-label"); btn.appendChild(label);
+  const chev = mk("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
+  const showLabel = () => {
+    const names = items.filter((i) => chosen.includes(i.value)).map((i) => i.label);
+    label.textContent = !names.length ? allLabel : names.length <= 2 ? names.join(", ") : names.slice(0, 2).join(", ") + " +" + (names.length - 2);
+  };
+  const pop = mk("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-multiselectable", "true");
+  const list = mk("div", "nd-pick-list"); pop.appendChild(list);
+  for (const it of items) {
+    const row = mk("label", "nd-mpick-item");
+    const box = mk("input", "nd-mpick-check"); box.type = "checkbox"; box.value = it.value; box.checked = chosen.includes(it.value);
+    row.appendChild(box);
+    row.appendChild(mk("span", "nd-mpick-name", it.label));
+    if (it.count != null) row.appendChild(mk("span", "nd-mpick-count", tf(it.count === 1 ? "voice.langsShownOne" : "voice.langsShown", { n: it.count })));
+    box.addEventListener("change", () => {
+      chosen = Array.from(list.querySelectorAll(".nd-mpick-check")).filter((b) => b.checked).map((b) => b.value);
+      showLabel(); onChange(chosen.slice());
+    });
+    list.appendChild(row);
+  }
+  const foot = mk("div", "nd-mpick-foot");
+  foot.appendChild(mk("span", "nd-mpick-note", ""));
+  const clear = mk("button", "nd-mpick-clear", t("voice.langsClear")); clear.type = "button";
+  clear.addEventListener("click", () => { list.querySelectorAll(".nd-mpick-check").forEach((b) => { b.checked = false; }); chosen = []; showLabel(); onChange([]); });
+  foot.appendChild(clear); pop.appendChild(foot);
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) { close(); return; }
+    Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const first = list.querySelector(".nd-mpick-check"); if (first) first.focus();
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); } });
+  showLabel();
+  host.appendChild(btn); host.appendChild(pop);
+}
 document.addEventListener("click", () => { $$(".nd-pick-menu").forEach((m) => { if (!m.hidden) { m.hidden = true; const b = m.parentNode && m.parentNode.querySelector(".nd-pick-btn"); if (b) b.setAttribute("aria-expanded", "false"); } }); });
 
 const GENDER_WORDS = { female: "female woman mujer femenina femenino voz femenina", male: "male man hombre masculina masculino voz masculina" };
@@ -3921,9 +4119,10 @@ async function renderVoiceSettings(reload) {
     value: v.language,
     onChange: (language) => { NS.setVoicePrefs({ language }); renderVoiceSettings(false); },
   });
+  renderVoiceLanguages($("#nd-voice-langs"));
   const engine = v.engine;
-  const voices = cat.voices.filter((x) => x.engines.includes(engine));
-  // Voices in the chosen language first; every usable voice stays reachable.
+  const voices = NVoice && NVoice.voicesFor ? NVoice.voicesFor(cat, v.modelId, prefs.voiceLangs).slice() : cat.voices.filter((x) => x.engines.includes(engine));
+  // Voices in the chosen language first; every listed voice stays reachable.
   const lang = v.language !== "auto" ? v.language : null;
   voices.sort((a, b) => (lang ? (a.language === lang ? 0 : 1) - (b.language === lang ? 0 : 1) : 0) || a.name.localeCompare(b.name));
   makePicker($("#nd-voice-voice"), {
@@ -4053,8 +4252,10 @@ const CONTEXT_OPTIONS = [
   { value: "full", icon: "file" },
   { value: "retrieval", icon: "search" },
   { value: "none", icon: "message" },
+  { value: "nocontext", icon: "bot" },
 ];
 function currentContextChoice() {
+  if (NS.getContext().noContext) return "nocontext";
   const full = $("#nd-ctx-fulltext"), strategy = $("#nd-ctx-strategy");
   if (full && !full.checked) return "none";
   const v = strategy ? strategy.value : state.contextStrategy;
@@ -4088,6 +4289,15 @@ function chooseContext(value) {
   closeContextMenu(true);
   const full = $("#nd-ctx-fulltext"), strategy = $("#nd-ctx-strategy");
   if (!full || !strategy || value === currentContextChoice()) return;
+  // No context: a plain assistant. Nothing from Zotero or Nodus is sent.
+  if (value === "nocontext") {
+    NS.setContext({ ...NS.getContext(), noContext: true });
+    pauseAutomaticPreparation(true).catch(() => {});
+    renderContextPicker();
+    setIndexStatus(t("ctxdd.nocontextStatus"), "");
+    return;
+  }
+  if (NS.getContext().noContext) NS.setContext({ ...NS.getContext(), noContext: false });
   if (value === "none") full.checked = false;
   else { full.checked = true; strategy.value = value; }
   saveContext();
@@ -4787,6 +4997,15 @@ function wire() {
   wireVoice();
   wireListenTab();
   wireAbout();
+  // "Not connected" tests the connection again on click.
+  $("#nd-conn").addEventListener("click", () => {
+    const chip = $("#nd-conn");
+    if (state.mode !== "connected" || state.connected) return;
+    chip.className = "nd-conn nd-conn--off nd-conn--checking"; chip.textContent = t("conn.checking");
+    state.connAttempts = 0;
+    if (connectInFlight) return;
+    connect().catch(() => {}).then(() => { scheduleConnectionCheck(); renderConn(); });
+  });
   wireSettingsSearch();
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}

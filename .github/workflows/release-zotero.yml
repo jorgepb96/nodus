@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: zotero-plugin-release-${{ inputs.tag || github.ref_name }}
@@ -137,3 +138,10 @@ jobs:
             echo "::error::The $NODUS_TAG update feed offers $top, expected $VERSION"; exit 1
           fi
           echo "The $NODUS_TAG update feed now offers $VERSION"
+
+      # The website links the newest plugin release (scripts/build-pages-artifact.mjs);
+      # redeploy it now instead of waiting for the twice-daily build.
+      - name: Redeploy the website with the new plugin link
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

@@ -9,6 +9,7 @@ import {
   fetchAllReleases,
   isZoteroPluginAsset,
   pickLatestRelease,
+  pickLatestZoteroPlugin,
   refreshReleaseDownloadStats,
   sumReleaseDownloads,
 } from './github-release-downloads.mjs';
@@ -358,5 +359,45 @@ test('a stats file that predates the installer breakdown is still a fallback', a
     assert.equal(result.stats.latest.version, null);
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('names the newest Nodus for Zotero, which /releases/latest never serves', async () => {
+  const xpi = [{ name: 'nodus-zotero.xpi', download_count: 1 }];
+  const releases = [
+    { tag_name: 'v5.20.0', published_at: '2026-12-01T00:00:00Z', assets: xpi },
+    { tag_name: 'zotero-v5.20.0.7', published_at: '2026-12-02T18:00:00Z', assets: xpi },
+    { tag_name: 'zotero-v5.20.0.10', published_at: '2026-12-02T10:00:00Z', assets: xpi },
+    { tag_name: 'zotero-v5.20.0.11', draft: true, assets: xpi },
+    { tag_name: 'zotero-v5.20.0.12', prerelease: true, assets: xpi },
+    { tag_name: 'zotero-v5.20.0.13', assets: [] },
+  ];
+  assert.deepEqual(pickLatestZoteroPlugin(releases), {
+    version: '5.20.0.10', tag: 'zotero-v5.20.0.10',
+    url: 'https://github.com/jorgepb96/nodus/releases/download/zotero-v5.20.0.10/nodus-zotero.xpi',
+  }, 'by version, not publish date; drafts, prereleases and releases without the XPI skipped');
+  assert.equal(pickLatestZoteroPlugin([...releases, { tag_name: 'v5.21.0', assets: xpi }]).tag, 'v5.21.0', 'a newer Nodus release ships a newer plugin');
+  assert.equal(pickLatestZoteroPlugin([]), null);
+
+  const { linkNewestZoteroPlugin } = await import('./build-pages-artifact.mjs');
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'nodus-pages-'));
+  try {
+    const latest = 'https://github.com/jorgepb96/nodus/releases/latest/download/nodus-zotero.xpi';
+    const { mkdir } = await import('node:fs/promises');
+    await mkdir(path.join(dir, 'data'), { recursive: true });
+    await mkdir(path.join(dir, 'zotero-plugin'), { recursive: true });
+    await writeFile(path.join(dir, 'index.html'), `<a href="${latest}">a</a> <a href="${latest}">b</a>`);
+    await writeFile(path.join(dir, 'zotero-plugin', 'index.html'), `"downloadUrl": "${latest}"`);
+    await writeFile(path.join(dir, 'other.html'), '<a href="https://example.com">x</a>');
+    assert.deepEqual(linkNewestZoteroPlugin(dir), [], 'without release data the latest-release link stays');
+    await writeFile(path.join(dir, 'data', 'github-release-downloads.json'), JSON.stringify({ zoteroPlugin: pickLatestZoteroPlugin(releases) }));
+    assert.deepEqual(linkNewestZoteroPlugin(dir).sort(), ['index.html', path.join('zotero-plugin', 'index.html')]);
+    const home = await readFile(path.join(dir, 'index.html'), 'utf8');
+    assert.ok(!home.includes(latest) && home.split('zotero-v5.20.0.10/nodus-zotero.xpi').length === 3, 'every link on the page moves');
+    await writeFile(path.join(dir, 'data', 'github-release-downloads.json'), JSON.stringify({ zoteroPlugin: { url: 'https://evil.example/nodus-zotero.xpi' } }));
+    await writeFile(path.join(dir, 'index.html'), `<a href="${latest}">a</a>`);
+    assert.deepEqual(linkNewestZoteroPlugin(dir), [], 'only a release URL of this repository is ever linked');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

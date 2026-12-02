@@ -550,3 +550,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-search-hidden { display: none !important; }
 .nd-set-empty { padding: 18px 12px; text-align: center; font-size: 12px; line-height: 1.45; color: var(--nd-muted); }
 .nd-set-empty[hidden] { display: none; }
+
+/* Prompts menu: Templates | Modes tabs, and the mode cards. */
+.nd-menu-tabs { flex: 0 0 auto; display: flex; gap: 4px; padding: 6px 6px 0; }
+.nd-menu-tab { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--nd-muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.nd-menu-tab:hover { color: var(--nd-fg); background: var(--nd-card); }
+.nd-menu-tab--active { color: var(--nd-accent); background: var(--nd-accent-soft); }
+.nd-menu-tab-ico { display: inline-flex; }
+.nd-mode-list-hint { padding: 4px 8px 6px; font-size: 10.5px; line-height: 1.4; color: var(--nd-muted); }
+.nd-mode-row { display: flex; align-items: center; gap: 4px; }
+.nd-mode-row > .nd-src-item { flex: 1 1 auto; min-width: 0; }
+.nd-mode-row .nd-src-item-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nd-mode-tag { margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--nd-card); border: 1px solid var(--nd-border); color: var(--nd-muted); font-size: 9.5px; font-weight: 600; vertical-align: 1px; }
+/* The active mode, shown above the message box when it is not the default. */
+.nd-mode-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; margin: 0 0 -4px; }
+.nd-mode-bar[hidden] { display: none; }
+.nd-mode-chip { display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 30px); padding: 3px 9px 3px 7px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.nd-mode-chip:hover { border-color: var(--nd-accent); }
+.nd-mode-chip-ico { display: inline-flex; flex: 0 0 auto; }
+.nd-mode-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nd-mode-reset { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
+.nd-mode-reset:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }

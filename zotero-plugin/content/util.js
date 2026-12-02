@@ -180,9 +180,29 @@
     return qs.every((q) => words.some((w) => searchWordMatch(q, w)));
   }
 
+  // ── Chat modes: a role/style layer added AFTER the fixed rules (grounding,
+  // citation tokens, security, output language), never replacing them. The
+  // default mode adds nothing, so the assistant behaves exactly as before.
+  const CHAT_MODES = [
+    { id: "research", icon: "book", instructions: "" },
+    { id: "critic", icon: "alert", instructions: "Act as a rigorous peer reviewer. Assess the claims, evidence, method and reasoning of the sources. Point out weaknesses, unsupported or overstated claims, possible biases, alternative explanations and gaps, and say what would strengthen the work. Be fair and name real strengths too. When reviewing a whole work, organise the answer as Strengths, Weaknesses and Questions for the author." },
+    { id: "tutor", icon: "idea", instructions: "Act as a patient tutor for a student. Explain in plain language, define technical terms the first time they appear, use a short example or analogy when it helps, and go from the basics to the details. End with two or three short questions the student can answer to check their understanding." },
+    { id: "writer", icon: "pencil", instructions: "Act as an academic writing assistant. When asked to write, produce text ready to adapt into a paper: formal academic register, clear topic sentences, paraphrase rather than quotation unless the exact wording matters, and a citation token after every sentence that uses a source. Do not pad the text." },
+    { id: "methods", icon: "sliders", instructions: "Focus on research design and data: questions and hypotheses, sources, sample and selection, variables and measurement, analysis and statistics, validity, reliability and limitations. Say explicitly when the sources do not report something a reader needs to judge the method." },
+  ];
+  function chatModeLayer(modeId, customModes) {
+    const builtIn = CHAT_MODES.find((m) => m.id === modeId);
+    const custom = !builtIn && Array.isArray(customModes) ? customModes.find((m) => m && m.id === modeId) : null;
+    const text = builtIn ? builtIn.instructions : custom ? String(custom.instructions || "").trim().slice(0, 4000) : "";
+    if (!text) return "";
+    const name = builtIn ? builtIn.id : String(custom.title || "custom").slice(0, 80);
+    return "RESPONSE MODE (" + name + ", chosen by the user): " + text
+      + "\nThis mode changes your role and style only. The grounding, citation, security and output-language rules above still apply and take precedence.";
+  }
+
   window.NodusUtil = {
     sampleDocText, conversationToHtml, buildItemsSummary, detectLanguage,
     nextConnectDelay, bridgeConfigChanged, CONNECT_DELAYS,
-    fuzzyScore, fuzzyFilter, settingsMatch, settingsQuery,
+    fuzzyScore, fuzzyFilter, settingsMatch, settingsQuery, CHAT_MODES, chatModeLayer,
   };
 })();

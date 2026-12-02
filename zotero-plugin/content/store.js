@@ -168,6 +168,18 @@
   }
   function removeCustomPrompt(id) { setCustomPrompts(getCustomPrompts().filter((p) => p.id !== id)); }
 
+  // ---- chat modes (role/style layer; the mode of new chats is the last chosen) ----
+  function getCustomModes() { const a = PJSON("customModes", []); return Array.isArray(a) ? a.filter((m) => m && m.id) : []; }
+  function setCustomModes(arr) { SJSON("customModes", Array.isArray(arr) ? arr : []); }
+  function addCustomMode(title, instructions) {
+    const a = getCustomModes();
+    const mode = { id: "um_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title: String(title || "").trim().slice(0, 80), instructions: String(instructions || "").trim().slice(0, 4000) };
+    a.push(mode); setCustomModes(a); return mode;
+  }
+  function removeCustomMode(id) { setCustomModes(getCustomModes().filter((m) => m.id !== id)); }
+  function getChatMode() { return String(P("chatMode", "research") || "research").slice(0, 80); }
+  function setChatMode(id) { S("chatMode", String(id || "research").slice(0, 80)); }
+
   // ---- self-update (explicit opt-in; privileged code never updates silently by default) ----
   function getAutoUpdate() { return P("autoUpdate", "0") === "1"; }
   function setAutoUpdate(v) { S("autoUpdate", v ? "1" : "0"); }
@@ -276,6 +288,7 @@
         title: String(conversation.title || "").slice(0, 300),
         mode: conversation.mode === "standalone" ? "standalone" : "connected",
         sourceScope: SOURCE_SCOPES.includes(conversation.sourceScope) ? conversation.sourceScope : "current",
+        chatMode: String(conversation.chatMode || "research").slice(0, 80),
         sourceIdentity: String(conversation.sourceIdentity || "").slice(0, 20000),
         zoteroItem: conversationItem(conversation),
         model: conversation.model && typeof conversation.model === "object" ? {
@@ -727,6 +740,7 @@
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt,
+    getCustomModes, setCustomModes, addCustomMode, removeCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

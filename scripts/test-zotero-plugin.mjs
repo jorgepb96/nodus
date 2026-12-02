@@ -2002,7 +2002,7 @@ test('chat: figure instructions reach both modes; stop, history and autoscroll b
   const js = readSource('zotero-plugin/content/sidebar.js');
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(js, /system \+= "\\n\\n" \+ VISUALS_SYSTEM;/, 'standalone prompt offers figures');
-  assert.match(js, /agentInstructions: \[VISUALS_SYSTEM, state\.agentEnabled && NA \? NA\.SYSTEM : ""\]/, 'Link mode carries them in the slot the server appends');
+  assert.match(js, /agentInstructions: \[currentModeLayer\(conversation\), VISUALS_SYSTEM, state\.agentEnabled && NA \? NA\.SYSTEM : ""\]/, 'Link mode carries them in the slot the server appends');
   assert.match(js, /set\("#nd-stop", "square", 22\)/, 'stop square is drawn large');
   assert.match(js, /function thinkBarsSvg\(level, size\)/, 'thinking level drawn as three bars');
   assert.match(js, /btnIco\.innerHTML = thinkBarsSvg\(state\.reasoning, 15\)/);
@@ -2636,6 +2636,37 @@ test('chat context dropdown: auto, full text, passages or none, the same setting
   assert.match(js, /wireContextPicker\(\);/);
   assert.equal((js.match(/menu\.hidden = false; btn\.setAttribute\("aria-expanded", "true"\);\s*fitMenu\(menu\);/g) || []).length, 2, 'both menus stay inside the sidebar');
   assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-src-dd \.nd-src-btn \{ max-width: 100%; min-width: 0; \}/, 'the buttons shrink instead of overlapping');
+});
+
+test('chat modes: a role layer after the fixed rules, chosen per chat, in both modes', () => {
+  const { NodusUtil: U } = loadModule('util.js');
+  assert.deepEqual([...U.CHAT_MODES.map((m) => m.id)], ['research', 'critic', 'tutor', 'writer', 'methods']);
+  assert.equal(U.chatModeLayer('research', []), '', 'the default adds nothing: the assistant behaves as before');
+  const critic = U.chatModeLayer('critic', []);
+  assert.match(critic, /^RESPONSE MODE \(critic, chosen by the user\): Act as a rigorous peer reviewer/);
+  assert.match(critic, /grounding, citation, security and output-language rules above still apply and take precedence/);
+  const mine = U.chatModeLayer('um_1', [{ id: 'um_1', title: 'Historiador', instructions: 'Contextualiza cada hecho en su época.' }]);
+  assert.match(mine, /RESPONSE MODE \(Historiador, chosen by the user\): Contextualiza cada hecho en su época\./);
+  assert.equal(U.chatModeLayer('um_gone', []), '', 'a deleted mode falls back to the default');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const store = readSource('zotero-plugin/content/store.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  // Standalone: after the base rules; Linked: in agentInstructions, which Nodus appends after its own rules.
+  assert.match(js, /const modeLayer = currentModeLayer\(conversation\);\s*if \(modeLayer\) system \+= "\\n\\n" \+ modeLayer;\s*system \+= "\\n\\n" \+ VISUALS_SYSTEM;/);
+  assert.match(js, /agentInstructions: \[currentModeLayer\(conversation\), VISUALS_SYSTEM/);
+  assert.match(readSource('electron/zotero-plugin/server.ts'), /CITE_INSTRUCTIONS,[\s\S]{0,200}\.\.\.\(agentInstructions \? \[agentInstructions\] : \[\]\)/, 'Nodus puts the plugin instructions after its own rules');
+  // Per conversation, remembered for new chats, kept by the history compactor.
+  assert.match(js, /chatMode: state\.chatMode \|\| "research", sourceScope: state\.sourceScope,/);
+  assert.match(js, /if \(state\.conv\) \{ state\.conv\.chatMode = id;/);
+  assert.match(store, /chatMode: String\(conversation\.chatMode \|\| "research"\)\.slice\(0, 80\),/);
+  // UI: tabs in the prompts menu, chip only when not the default.
+  assert.match(js, /\["prompts", "quote", "mode\.tabPrompts"\], \["modes", "sliders", "mode\.tabModes"\]/);
+  assert.match(js, /bar\.hidden = mode\.id === "research";/);
+  assert.match(html, /id="nd-mode-bar" class="nd-mode-bar" hidden>/);
+  for (const id of ['research', 'critic', 'tutor', 'writer', 'methods']) {
+    assert.equal((js.match(new RegExp(`"mode\\.${id}":`, 'g')) || []).length, 2, id);
+    assert.equal((js.match(new RegExp(`"mode\\.${id}Desc":`, 'g')) || []).length, 2, id + 'Desc');
+  }
 });
 
 // ─────────────────────────────────────────── #9 packaging

@@ -3144,7 +3144,9 @@ test('local model activation: a busy chat explains why preparation cannot start'
   assert.match(sidebar.doc.querySelector('#nd-embedding-status').textContent, /Wait for the current operation/);
 });
 
-test('local model activation: Prepare also validates the already-active model', async () => {
+test('local model activation: the already-active model is not prepared again', async () => {
+  // Pressing it re-embedded every cached document and looked like the model had
+  // to be activated again; now it only says the model is already active.
   let calls = 0, saved;
   const embeddings = selectableEmbeddingStub(async () => { calls++; return []; });
   const sidebar = conversationSidebar({ embeddings });
@@ -3152,8 +3154,8 @@ test('local model activation: Prepare also validates the already-active model', 
   sidebar.store.setEmbeddingModel = key => { saved = key; };
   sidebar.doc.querySelector('#nd-embedding-model').value = 'e5-small';
   await sidebar.run('changeEmbeddingModel()');
-  assert.equal(calls, 1);
-  assert.equal(saved, 'e5-small');
+  assert.equal(calls, 0);
+  assert.equal(saved, undefined);
 });
 
 function automaticSidebar() {

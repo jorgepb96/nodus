@@ -23,6 +23,11 @@
    so hidden overlays/buttons would leak. Force it. */
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
+/* The sidebar never scrolls sideways: everything fits its width (flex children may
+   shrink below their content; long labels ellipsise or wrap). */
+html, body { overflow-x: hidden; max-width: 100%; }
+#nodus-app, #nd-body, .nd-panel, .nd-evidencebar, #nd-composer { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#nd-composer > textarea { min-width: 0; }
 body {
   font: 13px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif;
   color: var(--nd-fg);

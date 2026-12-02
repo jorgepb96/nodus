@@ -2698,6 +2698,12 @@ test('popovers: close on a press outside or when the focus leaves the sidebar', 
   assert.match(js, /document\.addEventListener\("mousedown", \(e\) => \{ const menu = \$\("#nd-prompt-menu"\);[^\n]*\}, true\);\s*window\.addEventListener\("blur", closeAllPopovers\);/);
 });
 
+test('sidebar: never scrolls sideways', () => {
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /html, body \{ overflow-x: hidden; max-width: 100%; \}/);
+  assert.match(css, /#nodus-app, #nd-body, \.nd-panel, \.nd-evidencebar, #nd-composer \{ min-width: 0;/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

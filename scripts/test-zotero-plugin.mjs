@@ -2495,6 +2495,39 @@ test('tabs: an icon on every tab, the name only on the open one', () => {
   assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
 });
 
+test('paper reader: footnotes only slightly smaller or opening with a marker are skipped; drop caps join; left-column speakers go left', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  // A two-column page like Historia Actual Online: body 11pt; a footnote at 10.5pt
+  // (under 5% smaller) opening with a superscript "1"; a drop cap "D".
+  const page = synthPage(0, [
+    ['INTRODUCCIÓN', 11, 690, { para: true }],
+    ['D', 30, 670, { para: true }],
+    ['ecía Javier Alfaya que la dictadura franquista tuvo tiempo de meterse en los huesos.', 11, 660, { para: true }],
+    ['Marcar las trayectorias individuales hubiera sido imposible solo mediante impulsos.', 11, 600, { para: true }],
+    ['1 Alfaya, Javier, Crónica de los años perdidos. Madrid, Temas de Hoy, 2003, 43.', 10.5, 110, { para: true, sup: true }],
+  ]);
+  const plan = R.buildReadingPlan([page]);
+  const texts = plan.paragraphs.map((p) => p.text);
+  assert.ok(texts.every((t) => !/Alfaya, Javier/.test(t)), 'the footnote is not read');
+  assert.ok(texts.some((t) => t.startsWith('Decía Javier Alfaya')), 'the drop cap joins its word');
+  assert.ok(!texts.includes('D'));
+  // A footnote with a plain "1 " and a slightly smaller size is also skipped; body
+  // text in the lower half that starts with a year is kept.
+  const page2 = synthPage(0, [
+    ['Primer párrafo del cuerpo con la letra normal del artículo que se lee.', 11, 700, { para: true }],
+    ['1990 fue el año en que se publicó la obra que analizamos en este apartado.', 11, 300, { para: true }],
+    ['2 Véase también la nota anterior y la bibliografía citada en ella.', 10.6, 100, { para: true }],
+  ]);
+  const texts2 = R.buildReadingPlan([page2]).paragraphs.map((p) => p.text);
+  assert.ok(texts2.some((t) => t.startsWith('1990 fue')), 'body text starting with a year stays');
+  assert.ok(!texts2.some((t) => /Véase también/.test(t)), 'a plain-numbered smaller footnote is skipped');
+  // Speakers: a left-column paragraph puts its speaker in the left margin.
+  const vb = [0, 0, 600, 800];
+  assert.equal(R.speakerPosition({ left: 50, right: 290, top: 700 }, vb).side, 'left');
+  assert.equal(R.speakerPosition({ left: 320, right: 560, top: 700 }, vb).side, 'right');
+  assert.equal(R.speakerPosition({ left: 50, right: 560, top: 700 }, vb).side, 'right', 'a full-width paragraph keeps it on the right');
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

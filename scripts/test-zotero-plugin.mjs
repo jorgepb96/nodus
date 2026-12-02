@@ -2343,8 +2343,12 @@ test('paper reader: toolbar button, sidebar session and margin speakers are wire
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   assert.match(boot, /event\.append\(makeReaderGroup\(doc\)\);/, 'read button next to the Nodus button, in one append');
-  assert.match(boot, /sendToSidebar\(win, \{ type: "nodus-read-paper" \}\)/);
-  assert.match(js, /e\.data\.type === "nodus-read-paper"\) \{ toggleReaderPanel\(\)/, 'the toolbar button opens the listen balloon');
+  assert.match(boot, /try \{ openListenBalloon\(Zotero\.getMainWindow\(\)\); \}/, 'the toolbar button opens the balloon directly');
+  assert.match(boot, /if \(api\) \{ api\.toggleReaderPanel\(\); return; \}\s*toggleSidebar\(win, true\);/, 'a sidebar that never loaded is shown once, then the balloon opens');
+  assert.match(boot, /w\.document\.readyState === "complete" && w\.NodusSidebar/);
+  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely \};/);
+  assert.match(js, /NPR\.readerNotice\(reader, tf\("voice\.failed"/, 'a failure is shown in the reader, never silent');
+  assert.match(js, /e\.data\.type === "nodus-read-paper" && \(e\.source === window\.parent \|\| e\.source == null\)\) \{ openReaderPanelSafely\(\); return; \}/, 'the old message path still opens the listen balloon');
   assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi\)/, 'a margin speaker continues from its paragraph');
   assert.match(js, /prefetch: 3/, 'three sentences generated ahead');
   assert.match(js, /request: voiceRequest\(s\.text, "plain"\)/);

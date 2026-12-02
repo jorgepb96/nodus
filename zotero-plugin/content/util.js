@@ -144,9 +144,45 @@
       .map((x) => x.item);
   }
 
+  // ── Settings search: by words and their family, not only literal text ──
+  // "idiomas" finds "Idioma", "velocid" finds "Velocidad", "colour" finds
+  // "color", one typo is forgiven ("lenguage"). Every meaningful word of the query
+  // must match a word of the haystack (a setting's text plus its keywords).
+  const SEARCH_STOP = new Set(("a an the of to for in on at and or my me is are how what where can i do does "
+    + "el la los las lo un una unos unas de del al y o u en para por con como que mi mis se es son quiero puedo donde cual").split(" "));
+  function searchWords(text) {
+    return String(text || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  function wordStem(w) { return w.length <= 4 ? w : w.slice(0, Math.max(4, Math.ceil(w.length * 0.7))); }
+  function withinOneEdit(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  }
+  function searchWordMatch(q, w) {
+    if (q.length <= 2) return w === q;
+    if (w.startsWith(q)) return true;
+    const sq = wordStem(q), sw = wordStem(w);
+    if (w.startsWith(sq) || (sw.length >= 4 && q.startsWith(sw))) return true;
+    return q.length >= 5 && w.length >= 5 && (withinOneEdit(q, w) || withinOneEdit(q, w.slice(0, q.length)));
+  }
+  function settingsQuery(query) { return searchWords(query).filter((w) => !SEARCH_STOP.has(w)); }
+  function settingsMatch(query, haystack) {
+    const qs = Array.isArray(query) ? query : settingsQuery(query);
+    if (!qs.length) return true;
+    const words = Array.from(new Set(searchWords(haystack)));
+    return qs.every((q) => words.some((w) => searchWordMatch(q, w)));
+  }
+
   window.NodusUtil = {
     sampleDocText, conversationToHtml, buildItemsSummary, detectLanguage,
     nextConnectDelay, bridgeConfigChanged, CONNECT_DELAYS,
-    fuzzyScore, fuzzyFilter,
+    fuzzyScore, fuzzyFilter, settingsMatch, settingsQuery,
   };
 })();

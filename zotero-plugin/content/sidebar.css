@@ -534,3 +534,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-lp-blocked[hidden] { display: none; }
 .nd-lp-blocked-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--nd-accent-soft); color: var(--nd-accent); }
 .nd-lp-blocked-msg { margin: 0; font-size: 12px; line-height: 1.45; }
+
+/* Settings search: sticky at the top, over the cards. */
+.nd-set-search { position: sticky; top: -12px; z-index: 30; display: flex; align-items: center; gap: 6px; margin: -12px -12px 0; padding: 12px 12px 8px; background: var(--nd-card); flex: 0 0 auto; }
+.nd-set-search-ico { position: absolute; left: 22px; top: 50%; margin-top: 2px; transform: translateY(-50%); display: inline-flex; color: var(--nd-muted); pointer-events: none; }
+.nd-settings .nd-set-search input { flex: 1 1 auto; min-height: 34px; padding: 7px 30px 7px 32px; border-radius: 9px; font-size: 12.5px; }
+.nd-settings .nd-set-search input::-webkit-search-cancel-button { display: none; }
+.nd-set-search-x { position: absolute; right: 18px; top: 50%; margin-top: 2px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
+.nd-set-search-x:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-set-search-x[hidden] { display: none; }
+.nd-search-hidden { display: none !important; }
+.nd-set-empty { padding: 18px 12px; text-align: center; font-size: 12px; line-height: 1.45; color: var(--nd-muted); }
+.nd-set-empty[hidden] { display: none; }

@@ -143,7 +143,8 @@ const I18N = {
     "evidence.ocrOff": "Off (fastest indexing)", "evidence.ocrOnDemand": "On demand (only pages you ask about)", "evidence.ocrAlways": "During Prepare (when the PDF reader is open)",
     "settings.ocrMode": "Visual OCR for text-poor pages",
     "settings.standaloneNote": "Nodus-only features are unavailable in Standalone mode.",
-    "settings.language": "Language", "settings.connection": "Nodus connection", "settings.test": "Test connection",
+    "settings.language": "Language", "settings.search": "Search settings (voice, language, colours…)", "settings.searchClear": "Clear the search",
+    "settings.noMatch": "No setting matches “{q}”. Try another word, such as voice, language, colour or connection.", "settings.connection": "Nodus connection", "settings.test": "Test connection",
     "settings.token": "token", "settings.manualHint": "Leave empty to auto-detect from Nodus.",
     "providers.intro": "Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.",
     "providers.load": "Load models", "providers.loading": "Loading…", "providers.key": "API key", "providers.baseUrl": "Server URL",
@@ -345,7 +346,8 @@ const I18N = {
     "evidence.ocrOff": "Desactivado (indexado más rápido)", "evidence.ocrOnDemand": "Bajo demanda (solo páginas por las que preguntes)", "evidence.ocrAlways": "Durante Preparar (con el lector PDF abierto)",
     "settings.ocrMode": "OCR visual para páginas sin texto",
     "settings.standaloneNote": "Las funciones exclusivas de Nodus no están disponibles en modo Autónomo.",
-    "settings.language": "Idioma", "settings.connection": "Conexión con Nodus", "settings.test": "Probar conexión",
+    "settings.language": "Idioma", "settings.search": "Buscar ajustes (voz, idioma, colores…)", "settings.searchClear": "Borrar la búsqueda",
+    "settings.noMatch": "Ningún ajuste coincide con «{q}». Prueba otra palabra, como voz, idioma, color o conexión.", "settings.connection": "Conexión con Nodus", "settings.test": "Probar conexión",
     "settings.token": "token", "settings.manualHint": "Déjalo vacío para detectarlo automáticamente desde Nodus.",
     "providers.intro": "Añade API keys por proveedor, carga sus modelos y fija los que quieras en el menú de modelos. Se usan en modo Autónomo.",
     "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
@@ -4150,6 +4152,96 @@ function showSelection() {
   box.appendChild(clr); box.appendChild(el("div", null, "“" + state.selection.slice(0, 400) + (state.selection.length > 400 ? "…" : "") + "”"));
 }
 let toastTimer = null;
+// ─────────────────────────────────────────── settings search
+// Words people may use for each card and row, in both languages, beyond what the
+// labels say. The matcher (NU.settingsMatch) also accepts word families and one
+// typo, so these lists only need the concepts.
+const SETTINGS_KEYWORDS = {
+  card: {
+    connection: "nodus connect connection link linked standalone server port token key api mode offline online status vincular vinculado conectar conexion servidor puerto clave modo autonomo independiente estado desconectado",
+    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento",
+    chat: "chat answer answers response reply length long short tokens citations references history conversations privacy agent tools respuesta respuestas largo corto longitud citas referencias historial conversaciones privacidad agente herramientas",
+    context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
+    semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
+    voice: "voice voices audio listen read aloud speech tts narration speaker speed rate language highlight cache voz voces escuchar leer lectura voz alta narracion altavoz velocidad idioma subrayado cache",
+    highlight: "highlight highlighter auto colours colors yellow mark important passages subrayar subrayado resaltar resaltado colores amarillo marcar importantes pasajes",
+  },
+  row: {
+    "nd-mode-seg": "mode linked standalone nodus app keys modo vinculado autonomo app claves",
+    "nd-conn-detail": "status test check connected port retry estado probar comprobar conectado puerto reintentar",
+    "nd-lang": "language idioma english spanish ingles espanol castellano translate traducir",
+    "nd-maxtokens": "length long short tokens answer size limit longitud largo corto respuesta tamano limite",
+    "nd-cite-seconds": "citation reference flash purple seconds duration highlight click cita referencia parpadeo morado violeta segundos duracion destacar",
+    "nd-history-enabled": "history conversations privacy save delete retention days historial conversaciones privacidad guardar borrar dias",
+    "nd-agent": "agent tools autonomous steps agente herramientas autonomo pasos",
+    "nd-ctx-fulltext": "fulltext full text pages strategy context window texto completo paginas estrategia ventana",
+    "nd-ctx-ocr": "ocr scan scanned image images vision read text escaneo escaneado imagen imagenes vision",
+    "nd-ctx-ideas": "ideas corpus library nodus graph biblioteca grafo",
+    "nd-embedding-active": "model embedding embeddings vector local change apply modelo cambiar aplicar",
+    "nd-index-stats": "storage disk space size prune clear delete index almacenamiento disco espacio tamano podar borrar indice",
+    "nd-voice-model": "model engine kokoro voice modelo motor voz",
+    "nd-voice-voice": "voice speaker woman man female male gender try test voz locutor mujer hombre femenina masculina genero probar",
+    "nd-voice-lang": "language accent idioma acento",
+    "nd-voice-rate-out": "speed rate fast slow faster slower default velocidad rapido lento rapida lenta predeterminada",
+    "nd-voice-hl-mode": "highlight colour color theme dark light sentence reading subrayado color tema oscuro claro frase lectura",
+    "nd-voice-cache": "cache temporary audio files disk space purge delete cache temporal audio archivos disco espacio purgar borrar",
+    "nd-hl-high": "colours colors high medium low important yellow red green colores alta media baja importante amarillo rojo verde",
+  },
+};
+function settingsRows(card) {
+  return Array.from(card.querySelectorAll(".nd-set-row")).filter((r) => !r.parentElement.closest(".nd-set-row"));
+}
+function rowKeywords(row) {
+  for (const n of row.querySelectorAll("[id]")) { const k = SETTINGS_KEYWORDS.row[n.id]; if (k) return k; }
+  return "";
+}
+function applySettingsSearch() {
+  const input = $("#nd-settings-search"); if (!input) return;
+  const raw = input.value.trim();
+  const query = NU.settingsQuery(raw);
+  const clear = $("#nd-settings-search-clear"); if (clear) clear.hidden = !raw;
+  let shown = 0;
+  for (const card of $$("#nd-panel-settings .nd-set")) {
+    const rows = settingsRows(card);
+    if (!query.length) { card.classList.remove("nd-search-hidden"); rows.forEach((r) => r.classList.remove("nd-search-hidden")); shown++; continue; }
+    const head = card.querySelector(".nd-set-head");
+    const cardText = (head ? head.textContent : "") + " " + (SETTINGS_KEYWORDS.card[card.getAttribute("data-set")] || "");
+    // Rows that match on their own win ("velocidad" shows the speed row, not the
+    // whole Voice card); then the whole card if it matches; then rows matching
+    // with the card's words ("voz velocidad").
+    const rowText = (row) => row.textContent + " " + rowKeywords(row);
+    // A query that names the card ("voz", "conexión") shows all of it.
+    const title = card.querySelector(".nd-set-title");
+    let picked = title && NU.settingsMatch(query, title.textContent) ? rows.slice() : rows.filter((row) => NU.settingsMatch(query, rowText(row)));
+    // "voz velocidad": the card gives one word, the row the other.
+    if (!picked.length) picked = rows.filter((row) => NU.settingsMatch(query, cardText + " " + rowText(row)) && query.some((q) => NU.settingsMatch([q], rowText(row))));
+    const wholeCard = !picked.length && NU.settingsMatch(query, cardText);
+    let any = false;
+    for (const row of rows) {
+      const hit = wholeCard || picked.includes(row);
+      row.classList.toggle("nd-search-hidden", !hit);
+      if (hit) {
+        any = true;
+        // A match inside a folded section ("Manual connection") opens it.
+        const more = row.querySelector("details");
+        if (more && !wholeCard && !NU.settingsMatch(query, cardText + " " + Array.from(row.childNodes).filter((n) => n !== more).map((n) => n.textContent).join(" ") + " " + rowKeywords(row))) more.open = true;
+      }
+    }
+    card.classList.toggle("nd-search-hidden", !any);
+    if (any) shown++;
+  }
+  const empty = $("#nd-settings-empty");
+  if (empty) { empty.hidden = shown > 0; if (!shown) empty.textContent = tf("settings.noMatch", { q: raw }); }
+}
+function wireSettingsSearch() {
+  const input = $("#nd-settings-search"); if (!input) return;
+  const ic = $(".nd-set-search-ico"); if (ic) ic.innerHTML = ico("search", 14);
+  const clear = $("#nd-settings-search-clear"); if (clear) clear.innerHTML = ico("x", 13);
+  input.addEventListener("input", applySettingsSearch);
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape" && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ""; applySettingsSearch(); } });
+  if (clear) clear.addEventListener("click", () => { input.value = ""; applySettingsSearch(); input.focus(); });
+}
+
 // ─────────────────────────────────────────── tooltips
 // Zotero draws native `title` tooltips tiny. Our own: the title moves to
 // data-nd-tip while the pointer is on the element (so the native one never shows)
@@ -4261,6 +4353,7 @@ function wire() {
   wireCitationToggle();
   wireVoice();
   wireListenTab();
+  wireSettingsSearch();
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}
   wireScrollAnchor();

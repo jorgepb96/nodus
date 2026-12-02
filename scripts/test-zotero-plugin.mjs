@@ -2592,6 +2592,34 @@ test('tooltips: styled ones replace the tiny native ones without losing the titl
   assert.match(js, /scope && !target\.closest\(scope\)/, 'in the reader only our own controls');
 });
 
+test('settings search: by word family, keywords in both languages and one typo', () => {
+  const { NodusUtil: U } = loadModule('util.js');
+  const m = (q, h) => U.settingsMatch(q, h);
+  assert.equal(m('', 'anything'), true, 'an empty query shows everything');
+  assert.equal(m('idiomas', 'Idioma del panel'), true, 'plural finds singular');
+  assert.equal(m('velocid', 'Velocidad predeterminada'), true, 'a prefix while typing');
+  assert.equal(m('VOZ', 'voz voces'), true, 'case and accents ignored');
+  assert.equal(m('conexión', 'conexion servidor'), true);
+  assert.equal(m('lenguage', 'language idioma'), true, 'one typo is forgiven');
+  assert.equal(m('colour', 'colours colors'), true);
+  assert.equal(m('cómo cambio la velocidad', 'velocidad cambiar'), true, 'stopwords are ignored, every other word must match');
+  assert.equal(m('velocidad oscuro', 'velocidad rapido lento'), false, 'a word that matches nothing hides the setting');
+  assert.equal(m('id', 'idioma'), false, 'two letters only match a whole word');
+  assert.equal(m('api', 'api key'), true);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  // Every card and row anchor in the keyword map exists in Settings.
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const block = js.slice(js.indexOf('const SETTINGS_KEYWORDS'), js.indexOf('function settingsRows'));
+  for (const [, id] of block.matchAll(/"(nd-[\w-]+)":/g)) assert.ok(settings.includes(`id="${id}"`), id);
+  for (const card of [...settings.matchAll(/data-set="([a-z]+)"/g)].map((x) => x[1])) assert.ok(new RegExp(`\\n    ${card}: "`).test(block), card);
+  assert.ok(settings.indexOf('id="nd-settings-search"') < settings.indexOf('data-set="connection"'), 'the box is above the cards');
+  assert.match(js, /row\.classList\.toggle\("nd-search-hidden", !hit\);/);
+  assert.match(js, /let picked = title && NU\.settingsMatch\(query, title\.textContent\) \? rows\.slice\(\) : rows\.filter\(\(row\) => NU\.settingsMatch\(query, rowText\(row\)\)\);[\s\S]{0,400}const wholeCard = !picked\.length && NU\.settingsMatch\(query, cardText\);/, 'rows that match on their own win over the whole card');
+  assert.match(js, /empty\.textContent = tf\("settings\.noMatch", \{ q: raw \}\);/);
+  assert.match(js, /wireSettingsSearch\(\);/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

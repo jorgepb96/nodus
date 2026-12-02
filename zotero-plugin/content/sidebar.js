@@ -3266,7 +3266,7 @@ function stopAnswerReading() {
   if (!s) return;
   if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
   try { NDR.clear(s); } catch (e) {}
-  const mini = $("#nd-miniplayer"); if (mini) mini.remove();
+  hideMiniPlayer();
   updateListenButtons();
 }
 // Like the reader: "previous paragraph" first goes back to the start of the current one.
@@ -3291,15 +3291,12 @@ function answerPlayPause() {
   if (voicePlayer.state.paused) voicePlayer.resume(); else voicePlayer.pause();
   refreshMiniPlayer();
 }
-// The mini-player floats in the bottom-right corner, just above the message box.
-function placeMiniPlayer() {
-  const mini = $("#nd-miniplayer"), body = $("#nd-body");
-  const anchor = $("#nd-composer-resizer") || $("#nd-composer");
-  if (!mini || !body || !anchor) return;
-  const top = anchor.getBoundingClientRect().top, bottom = body.getBoundingClientRect().bottom;
-  if (top && bottom) mini.style.bottom = Math.max(8, Math.round(bottom - top + 10)) + "px";
-}
+// The mini-player is a drawer hanging under the document card: it slides down
+// when an answer starts playing and back up when it ends or Stop is pressed.
+function placeMiniPlayer() {}
 function showMiniPlayer() {
+  const dock = $("#nd-mini-dock"), drawer = dock && dock.querySelector(".nd-mini-drawer");
+  if (!dock || !drawer) return;
   let mini = $("#nd-miniplayer");
   if (!mini) {
     mini = el("div", "nd-mini"); mini.id = "nd-miniplayer"; mini.setAttribute("role", "region"); mini.setAttribute("aria-label", t("mini.title"));
@@ -3327,9 +3324,21 @@ function showMiniPlayer() {
       else if (e.key === "ArrowRight") { e.preventDefault(); answerJump(e.shiftKey ? "nextPara" : "nextSent"); }
       else if (e.key === "Escape") { e.preventDefault(); stopAnswerReading(); }
     });
-    $("#nodus-app").appendChild(mini);
+    drawer.appendChild(mini);
   }
-  placeMiniPlayer();
+  clearTimeout(dock._hideTimer);
+  dock.setAttribute("aria-hidden", "false");
+  // Next frame, so the closed state is painted first and the slide plays.
+  const open = () => dock.classList.add("nd-mini-dock--open");
+  if (window.requestAnimationFrame) window.requestAnimationFrame(() => setTimeout(open, 0)); else setTimeout(open, 16);
+}
+function hideMiniPlayer() {
+  const dock = $("#nd-mini-dock"); if (!dock) return;
+  dock.classList.remove("nd-mini-dock--open");
+  dock.setAttribute("aria-hidden", "true");
+  // Empty it once the slide up has finished.
+  clearTimeout(dock._hideTimer);
+  dock._hideTimer = setTimeout(() => { if (!dock.classList.contains("nd-mini-dock--open")) { const m = $("#nd-miniplayer"); if (m) m.remove(); } }, 420);
 }
 function refreshMiniPlayer() {
   const s = answerReading; const play = $("#nd-mini-play"); if (!s || !play) return;

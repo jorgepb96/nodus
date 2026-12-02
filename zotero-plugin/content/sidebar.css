@@ -698,8 +698,18 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-hl-actions .nd-msg-act:disabled { cursor: default; opacity: 1; color: var(--nd-muted); border-color: var(--nd-border); background: transparent; filter: grayscale(1); }
 .nd-hl-actions .nd-msg-act:disabled:hover { background: transparent; color: var(--nd-muted); }
 
-/* Mini-player while a chat answer is read aloud: bottom-right, above the message box. */
-.nd-mini { position: absolute; right: 12px; bottom: 90px; z-index: 50; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 9px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); box-shadow: 0 8px 26px rgba(0,0,0,0.18); max-width: calc(100% - 24px); box-sizing: border-box; }
+/* Mini-player while a chat answer is read aloud: a drawer hanging under the
+   document card. The dock grows from 0 to its height (grid rows 0fr → 1fr) while
+   the drawer slides down from behind the card; closing plays it in reverse. */
+.nd-mini-dock { display: grid; grid-template-rows: 0fr; margin: -10px 12px 0; position: relative; z-index: 1;
+  transition: grid-template-rows .36s cubic-bezier(.22,.9,.24,1), margin-bottom .36s cubic-bezier(.22,.9,.24,1); }
+.nd-mini-dock--open { grid-template-rows: 1fr; }
+.nd-mini-drawer { min-height: 0; overflow: hidden; }
+.nd-mini { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 9px; border: 1px solid var(--nd-border); border-top: 0; border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, var(--nd-accent-soft), var(--nd-bg) 70%); box-shadow: 0 8px 18px rgba(0,0,0,0.10); box-sizing: border-box;
+  transform: translateY(-100%); opacity: 0.4; transition: transform .36s cubic-bezier(.22,.9,.24,1), opacity .25s ease; }
+.nd-mini-dock--open .nd-mini { transform: translateY(0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nd-mini-dock, .nd-mini { transition: none; } }
 .nd-mini-head { display: flex; align-items: center; gap: 6px; font-size: 11px; }
 .nd-mini-logo { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: var(--nd-accent-soft); color: var(--nd-accent); flex: 0 0 auto; }
 .nd-mini-title { font-weight: 700; white-space: nowrap; }

@@ -355,6 +355,37 @@
         </div>
       </section>
 
+      <section class="nd-set" data-set="localvoice" id="nd-local-voices">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="waveform" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="lv.title">Local voice models</h3><p class="nd-set-desc" data-i18n="lv.desc">Download and manage voices that run on this computer, without Nodus Research.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row">
+            <div class="nd-set-label" data-i18n="lv.engine">Narration engine</div>
+            <div id="nd-voice-engine" class="nd-seg" role="radiogroup">
+              <button class="nd-seg-btn" type="button" data-engine="local" data-i18n="mode.standalone">Standalone</button>
+              <button class="nd-seg-btn" type="button" data-engine="nodus" data-i18n="mode.connected">Linked with Nodus</button>
+            </div>
+            <div id="nd-voice-engine-hint" class="nd-set-hint"></div>
+          </div>
+          <div class="nd-set-row nd-hf-row">
+            <div class="nd-hf-main">
+              <div class="nd-hf-title"><span data-i18n="lv.hf">Hugging Face</span><button id="nd-hf-help" class="nd-hf-help" type="button" data-i18n-title="lv.hfHelp" title="What is this?"></button></div>
+              <div id="nd-hf-status" class="nd-set-hint"></div>
+            </div>
+            <button id="nd-hf-btn" class="nd-btn-ghost nd-hf-btn" type="button"></button>
+          </div>
+          <div class="nd-set-row">
+            <div id="nd-local-models" class="nd-lm-list"></div>
+            <div id="nd-local-platform" class="nd-set-hint"></div>
+          </div>
+          <div class="nd-set-row nd-ls">
+            <div class="nd-set-label" data-i18n="lv.storage">Storage</div>
+            <div class="nd-ls-line"><span data-i18n="lv.downloaded">Downloaded models</span><span id="nd-ls-models" class="nd-ls-val"></span></div>
+            <div class="nd-ls-line"><span data-i18n="lv.cache">Generated audio cache</span><span id="nd-ls-cache" class="nd-ls-val"></span><button id="nd-ls-clear" class="nd-btn-ghost nd-ls-btn" type="button" data-i18n="lv.clearCache">Clear cache</button></div>
+            <div class="nd-ls-line"><span data-i18n="lv.files">Local model files and runtimes</span><span id="nd-ls-files" class="nd-ls-val"></span><button id="nd-ls-remove" class="nd-danger nd-ls-btn" type="button" data-i18n="lv.removeAll">Remove all</button></div>
+          </div>
+        </div>
+      </section>
+
       <section class="nd-set" data-set="highlight">
         <header class="nd-set-head"><span class="nd-set-ico" data-ico="highlighter" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.highlight.t">Auto-highlight</h3><p class="nd-set-desc" data-i18n="set.highlight.d">Colours for the passages that the auto-highlight button marks in the PDF.</p></div></header>
         <div class="nd-set-body">

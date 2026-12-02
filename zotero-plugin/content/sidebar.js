@@ -15,6 +15,8 @@ const NH = window.NodusHighlighter;
 const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
 const NDR = window.NodusDomReader; // EPUB and HTML snapshots
+// Standalone voices: a session-long module (survives this page), see local-tts.sys.mjs.
+const LTTS = (() => { try { return ChromeUtils.importESModule("chrome://nodus/content/local-tts.sys.mjs").LocalTTS; } catch (e) { return null; } })();
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;
@@ -69,6 +71,31 @@ const I18N = {
     "mini.title": "Reading the answer", "mini.sentence": "Sentence {n} of {total}", "mini.stop": "Stop and close",
     "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
     "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
+    "lv.title": "Local voice models", "lv.desc": "Download and manage voices that run on this computer, without Nodus Research.",
+    "lv.engine": "Narration engine", "lv.engineLocal": "Voices run on this computer with the models below. Nodus Research is not needed.", "lv.engineNodus": "Voices come from Nodus Research, which must be open.",
+    "lv.hf": "Hugging Face", "lv.hfHelp": "What is this?", "lv.hfSignedOut": "Sign in to download restricted models.", "lv.hfSignedIn": "Signed in as {account}.", "lv.hfSignedInNoName": "Signed in.",
+    "lv.signIn": "Sign in", "lv.signOut": "Sign out", "lv.signingIn": "Waiting for the browser…",
+    "lv.installed": "Installed", "lv.notInstalled": "Not installed", "lv.ready": "Ready to use", "lv.partial": "Download paused", "lv.unsupported": "Not available on this computer",
+    "lv.downloading": "Downloading · {pct}% · {done} of {total}", "lv.engineInstall": "Installing the voice engine · {phase}",
+    "lv.phase.checking": "checking", "lv.phase.python": "downloading Python", "lv.phase.environment": "creating its environment", "lv.phase.dependencies": "installing its libraries", "lv.phase.verifying": "verifying", "lv.phase.ready": "ready",
+    "lv.gated": "Hugging Face access", "lv.nonCommercial": "Non-commercial licence",
+    "lv.download": "Download", "lv.resume": "Resume download", "lv.cancel": "Cancel", "lv.verify": "Verify and repair", "lv.delete": "Delete",
+    "lv.deleteConfirm": "Delete {model} from this computer? You can download it again later.", "lv.verified": "{model} is complete and working.", "lv.repairing": "Some files of {model} were damaged and are being downloaded again.",
+    "lv.storage": "Storage", "lv.downloaded": "Downloaded models", "lv.cache": "Generated audio cache", "lv.files": "Local model files and runtimes", "lv.nInstalled": "{n} installed · {size}",
+    "lv.clearCache": "Clear cache", "lv.removeAll": "Remove all", "lv.removeAllConfirm": "Remove every local voice model, the voice engines and their Python? Nothing in Nodus Research is touched.",
+    "lv.platformNote": "This computer ({platform}) cannot run local voices.",
+    "lv.err.TTS_HF_TOKEN_REQUIRED": "Sign in with Hugging Face first.", "lv.err.TTS_HF_TOKEN_INVALID": "Your Hugging Face session expired. Sign in again.",
+    "lv.err.TTS_HF_ACCESS_DENIED": "Accept this model's terms on its Hugging Face page with the same account, then try again.",
+    "lv.err.TTS_DOWNLOAD_FAILED": "The download failed. Check the connection and try again; it resumes where it stopped.",
+    "lv.err.TTS_INTEGRITY_FAILED": "A downloaded file did not match its checksum and was removed. Try again.",
+    "lv.err.TTS_PLATFORM_UNSUPPORTED": "This model cannot run on this computer.", "lv.err.TTS_CANCELLED": "Cancelled.",
+    "lv.err.generic": "It did not work: {error}",
+    "hfh.title": "Models that need Hugging Face", "hfh.intro": "Some voice models are published on Hugging Face behind a licence you have to accept once. Nodus for Zotero downloads them with your account.",
+    "hfh.s1t": "Sign in with Hugging Face", "hfh.s1d": "Your browser opens Hugging Face; after you allow access you come back here. No token to copy.",
+    "hfh.s2t": "Accept each model's terms", "hfh.s2d": "Open the model's page while signed in with the same account and accept its conditions.",
+    "hfh.s3t": "Download it here", "hfh.s3d": "Press the download button of the model. If it says access is denied, the terms are not accepted yet.",
+    "hfh.open": "Open {model}", "hfh.nc": "Phonon Spanish is for non-commercial use.",
+    "voice.noLocalModel": "Download a voice model in Settings → Local voice models first.",
     "voice.langs": "Voice languages", "voice.allLangs": "All languages", "voice.langsShown": "{n} voices", "voice.langsShownOne": "1 voice", "voice.langsClear": "All languages",
     "conn.retry": "Test the connection again", "conn.checking": "Checking…",
     "ctxdd.nocontext": "No context", "ctxdd.nocontextShort": "No context", "ctxdd.nocontextDesc": "A plain assistant: nothing from Zotero or Nodus is sent, only the conversation.",
@@ -311,6 +338,31 @@ const I18N = {
     "mini.title": "Leyendo la respuesta", "mini.sentence": "Frase {n} de {total}", "mini.stop": "Detener y cerrar",
     "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
     "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
+    "lv.title": "Modelos de voz locales", "lv.desc": "Descarga y gestiona voces que funcionan en este ordenador, sin Nodus Research.",
+    "lv.engine": "Motor de narración", "lv.engineLocal": "Las voces funcionan en este ordenador con los modelos de abajo. No hace falta Nodus Research.", "lv.engineNodus": "Las voces vienen de Nodus Research, que debe estar abierto.",
+    "lv.hf": "Hugging Face", "lv.hfHelp": "¿Qué es esto?", "lv.hfSignedOut": "Inicia sesión para descargar modelos restringidos.", "lv.hfSignedIn": "Sesión iniciada como {account}.", "lv.hfSignedInNoName": "Sesión iniciada.",
+    "lv.signIn": "Iniciar sesión", "lv.signOut": "Cerrar sesión", "lv.signingIn": "Esperando al navegador…",
+    "lv.installed": "Instalado", "lv.notInstalled": "No instalado", "lv.ready": "Listo para usar", "lv.partial": "Descarga en pausa", "lv.unsupported": "No disponible en este ordenador",
+    "lv.downloading": "Descargando · {pct}% · {done} de {total}", "lv.engineInstall": "Instalando el motor de voz · {phase}",
+    "lv.phase.checking": "comprobando", "lv.phase.python": "descargando Python", "lv.phase.environment": "creando su entorno", "lv.phase.dependencies": "instalando sus bibliotecas", "lv.phase.verifying": "verificando", "lv.phase.ready": "listo",
+    "lv.gated": "Acceso Hugging Face", "lv.nonCommercial": "Licencia no comercial",
+    "lv.download": "Descargar", "lv.resume": "Reanudar descarga", "lv.cancel": "Cancelar", "lv.verify": "Verificar y reparar", "lv.delete": "Eliminar",
+    "lv.deleteConfirm": "¿Eliminar {model} de este ordenador? Podrás volver a descargarlo.", "lv.verified": "{model} está completo y funciona.", "lv.repairing": "Algunos archivos de {model} estaban dañados y se están descargando de nuevo.",
+    "lv.storage": "Almacenamiento", "lv.downloaded": "Modelos descargados", "lv.cache": "Caché de audio generado", "lv.files": "Archivos de modelos y entornos locales", "lv.nInstalled": "{n} instalados · {size}",
+    "lv.clearCache": "Borrar caché", "lv.removeAll": "Eliminar todo", "lv.removeAllConfirm": "¿Eliminar todos los modelos de voz locales, los motores y su Python? No se toca nada de Nodus Research.",
+    "lv.platformNote": "Este ordenador ({platform}) no puede usar voces locales.",
+    "lv.err.TTS_HF_TOKEN_REQUIRED": "Inicia sesión con Hugging Face primero.", "lv.err.TTS_HF_TOKEN_INVALID": "Tu sesión de Hugging Face caducó. Vuelve a iniciarla.",
+    "lv.err.TTS_HF_ACCESS_DENIED": "Acepta las condiciones de este modelo en su página de Hugging Face con la misma cuenta y vuelve a intentarlo.",
+    "lv.err.TTS_DOWNLOAD_FAILED": "La descarga falló. Revisa la conexión y vuelve a intentarlo; seguirá donde se quedó.",
+    "lv.err.TTS_INTEGRITY_FAILED": "Un archivo descargado no coincidía con su suma de verificación y se eliminó. Vuelve a intentarlo.",
+    "lv.err.TTS_PLATFORM_UNSUPPORTED": "Este modelo no puede funcionar en este ordenador.", "lv.err.TTS_CANCELLED": "Cancelado.",
+    "lv.err.generic": "No ha funcionado: {error}",
+    "hfh.title": "Modelos que necesitan Hugging Face", "hfh.intro": "Algunos modelos de voz se publican en Hugging Face tras una licencia que hay que aceptar una vez. Nodus for Zotero los descarga con tu cuenta.",
+    "hfh.s1t": "Inicia sesión con Hugging Face", "hfh.s1d": "Se abre Hugging Face en el navegador; al permitir el acceso vuelves aquí. Sin copiar ningún token.",
+    "hfh.s2t": "Acepta las condiciones de cada modelo", "hfh.s2d": "Abre la página del modelo con la sesión iniciada en la misma cuenta y acepta sus condiciones.",
+    "hfh.s3t": "Descárgalo aquí", "hfh.s3d": "Pulsa el botón de descarga del modelo. Si dice que el acceso está denegado, aún no se han aceptado las condiciones.",
+    "hfh.open": "Abrir {model}", "hfh.nc": "Phonon español es para uso no comercial.",
+    "voice.noLocalModel": "Descarga primero un modelo de voz en Ajustes → Modelos de voz locales.",
     "voice.langs": "Idiomas de las voces", "voice.allLangs": "Todos los idiomas", "voice.langsShown": "{n} voces", "voice.langsShownOne": "1 voz", "voice.langsClear": "Todos los idiomas",
     "conn.retry": "Volver a probar la conexión", "conn.checking": "Comprobando…",
     "ctxdd.nocontext": "Sin contexto", "ctxdd.nocontextShort": "Sin contexto", "ctxdd.nocontextDesc": "Asistente básico: no se envía nada de Zotero ni de Nodus, solo la conversación.",
@@ -3182,7 +3234,15 @@ function applyIcons() {
 // installed in Nodus. Standalone mode has no voices: the button explains why.
 state.voiceCatalog = null;
 var voiceCatalogPromise = null;
+// Which engine narrates: the standalone voices or Nodus Research.
+function voiceEngine() {
+  const pref = NS.getVoiceEngine ? NS.getVoiceEngine() : "auto";
+  if (pref === "local" && LTTS) return "local";
+  if (pref === "nodus") return "nodus";
+  return state.mode === "connected" || !LTTS ? "nodus" : "local";
+}
 function voiceStream(request, { signal, onEvent }) {
+  if (voiceEngine() === "local") return LTTS.stream(request, { signal, onEvent });
   return (async () => {
     const res = await api("/api/z/tts/stream", { method: "POST", body: JSON.stringify(request), signal });
     if (!res.ok || !res.body) {
@@ -3203,6 +3263,10 @@ function voiceStream(request, { signal, onEvent }) {
 var voicePlayer = NVoice ? NVoice.createPlayer({ stream: voiceStream }) : null;
 // Why the voices cannot be used right now ("" when they can).
 function voiceBlocker() {
+  if (voiceEngine() === "local") {
+    const cat = state.voiceCatalog;
+    return cat && !cat.available ? "voice.noLocalModel" : "";
+  }
   if (state.mode !== "connected") return "voice.needsNodus";
   if (!state.connected) return "voice.offline";
   const caps = state.serverInfo && state.serverInfo.capabilities;
@@ -3212,6 +3276,12 @@ function voiceBlocker() {
   return "";
 }
 async function loadVoiceCatalog(force) {
+  if (voiceEngine() === "local") {
+    if (state.voiceCatalog && state.voiceCatalog.local && !force) return state.voiceCatalog;
+    try { state.voiceCatalog = await LTTS.catalog(); } catch (e) { state.voiceCatalog = { available: false, local: true, models: [], voices: [], languages: [] }; }
+    return state.voiceCatalog;
+  }
+  if (state.voiceCatalog && state.voiceCatalog.local) state.voiceCatalog = null;
   if (voiceBlocker() && voiceBlocker() !== "voice.noModel" && voiceBlocker() !== "voice.platform") return null;
   if (state.voiceCatalog && !force) return state.voiceCatalog;
   if (!voiceCatalogPromise) {
@@ -3682,6 +3752,13 @@ function wireAbout() {
 
 function closeVoiceSetup() { const m = $("#nd-voice-setup"); if (m) m.remove(); }
 function showVoiceSetup(blocker) {
+  if (blocker === "voice.noLocalModel") {
+    revealSidebar();
+    switchTab("settings");
+    setTimeout(() => { const card = $("#nd-local-voices"); if (card) card.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80);
+    showToast(t("voice.noLocalModel"));
+    return;
+  }
   closeVoiceSetup();
   revealSidebar();
   const key = String(blocker || "").replace(/^voice\./, "");
@@ -4356,7 +4433,9 @@ function voicePickItem(x) {
 }
 function languageName(code) {
   const cat = state.voiceCatalog; const found = cat && cat.languages.find((l) => l.code === code);
-  return found ? found.label : code;
+  if (found && found.label && found.label !== code) return found.label;
+  try { const name = new Intl.DisplayNames([state.lang || "en"], { type: "language" }).of(code); if (name) return name.charAt(0).toUpperCase() + name.slice(1); } catch (e) {}
+  return code;
 }
 async function renderVoiceSettings(reload) {
   const status = $("#nd-voice-status"), controls = $("#nd-voice-controls");
@@ -4403,6 +4482,182 @@ async function renderVoiceSettings(reload) {
   if (hlMode && hlColor) { hlMode.value = prefs.highlight ? "custom" : "auto"; hlColor.hidden = !prefs.highlight; if (prefs.highlight) hlColor.value = prefs.highlight; }
   updateListenButtons();
 }
+// ── Local voice models (standalone TTS) ──
+function lvError(code) {
+  const raw = String(code || "");
+  const key = "lv.err." + raw.split(":")[0].trim();
+  return t(key) !== key ? t(key) : tf("lv.err.generic", { error: friendlyErr(raw.replace(/^TTS_PROCESS_FAILED:\s*/, "")) });
+}
+let lvRenderTimer = null;
+function scheduleLocalVoices() { if (lvRenderTimer) return; lvRenderTimer = setTimeout(() => { lvRenderTimer = null; renderLocalVoices().catch(() => {}); }, 250); }
+function renderEngineSwitch() {
+  const engine = voiceEngine();
+  $$("#nd-voice-engine .nd-seg-btn").forEach((b) => { const on = b.dataset.engine === engine; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("aria-checked", on ? "true" : "false"); b.setAttribute("role", "radio"); });
+  const hint = $("#nd-voice-engine-hint"); if (hint) hint.textContent = t(engine === "local" ? "lv.engineLocal" : "lv.engineNodus");
+}
+async function renderLocalVoices() {
+  const list = $("#nd-local-models"); if (!list) return;
+  renderEngineSwitch();
+  const card = $("#nd-local-voices");
+  if (!LTTS) { if (card) card.hidden = true; return; }
+  // Hugging Face
+  const hf = LTTS.hf.status();
+  const hfStatus = $("#nd-hf-status"), hfBtn = $("#nd-hf-btn");
+  if (hfStatus && !hfBtn.dataset.busy) hfStatus.textContent = hf.signedIn ? (hf.account ? tf("lv.hfSignedIn", { account: hf.account }) : t("lv.hfSignedInNoName")) : t("lv.hfSignedOut");
+  if (hfBtn && !hfBtn.dataset.busy) hfBtn.textContent = t(hf.signedIn ? "lv.signOut" : "lv.signIn");
+  // Models
+  const models = await LTTS.models();
+  list.innerHTML = "";
+  for (const m of models) {
+    const row = el("div", "nd-lm" + (m.supported ? "" : " nd-lm--off")); row.dataset.model = m.id;
+    const top = el("div", "nd-lm-top");
+    const ic = el("span", "nd-lm-ico"); ic.innerHTML = ico("waveform", 15); top.appendChild(ic);
+    const txt = el("div", "nd-lm-txt");
+    txt.appendChild(el("span", "nd-lm-name", m.label));
+    txt.appendChild(el("span", "nd-lm-langs", m.languages.map(languageName).join(" · ")));
+    top.appendChild(txt);
+    const acts = el("div", "nd-lm-acts");
+    const act = (icon, key, fn, cls) => { const b = el("button", "nd-lm-act" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, 14); b.title = t(key); b.setAttribute("aria-label", t(key) + " · " + m.label); b.addEventListener("click", fn); acts.appendChild(b); return b; };
+    const busy = m.downloading || !!m.installPhase;
+    if (busy) act("x", "lv.cancel", () => LTTS.cancel(m.id), "nd-lm-act--danger");
+    else if (m.installed) {
+      act("file-check", "lv.verify", () => verifyLocalModel(m));
+      act("trash", "lv.delete", () => deleteLocalModel(m), "nd-lm-act--danger");
+    } else if (m.supported) {
+      act("download", m.partial ? "lv.resume" : "lv.download", () => downloadLocalModel(m), "nd-lm-act--primary");
+      if (m.partial) act("trash", "lv.delete", () => deleteLocalModel(m), "nd-lm-act--danger");
+    }
+    top.appendChild(acts);
+    row.appendChild(top);
+    if (m.downloading && m.phase === "download") {
+      const bar = el("div", "nd-lm-bar"); const fill = el("span"); fill.style.width = Math.round(m.progress * 100) + "%"; bar.appendChild(fill); row.appendChild(bar);
+    } else if (m.installPhase || (m.downloading && m.phase === "engine")) {
+      const bar = el("div", "nd-lm-bar nd-lm-bar--engine"); const fill = el("span"); fill.style.width = Math.round((m.installProgress || 0.05) * 100) + "%"; bar.appendChild(fill); row.appendChild(bar);
+    }
+    const bottom = el("div", "nd-lm-bottom");
+    const stateEl = el("span", "nd-lm-state");
+    if (!m.supported) stateEl.textContent = t("lv.unsupported");
+    else if (m.downloading && m.phase === "download") { stateEl.classList.add("nd-lm-state--busy"); stateEl.textContent = tf("lv.downloading", { pct: Math.round(m.progress * 100), done: formatBytes(m.downloadedBytes), total: formatBytes(m.totalBytes) }); }
+    else if (m.installPhase || (m.downloading && m.phase === "engine")) { stateEl.classList.add("nd-lm-state--busy"); stateEl.textContent = tf("lv.engineInstall", { phase: t("lv.phase." + (m.installPhase || "checking")) }); }
+    else if (m.installed) { stateEl.classList.add("nd-lm-state--ok"); stateEl.innerHTML = ico("check", 12); stateEl.appendChild(document.createTextNode(" " + t("lv.installed"))); }
+    else stateEl.textContent = t(m.partial ? "lv.partial" : "lv.notInstalled");
+    bottom.appendChild(stateEl);
+    const meta = el("span", "nd-lm-meta");
+    if (m.installed) meta.textContent = t("lv.ready") + " · " + formatBytes(m.diskBytes);
+    else if (m.gated) { meta.innerHTML = ico("lock", 11); meta.appendChild(document.createTextNode(" " + t("lv.gated"))); meta.title = t("lv.hfHelp"); meta.style.cursor = "pointer"; meta.addEventListener("click", showHfHelp); }
+    else meta.textContent = formatBytes(m.totalBytes);
+    bottom.appendChild(meta);
+    row.appendChild(bottom);
+    const err = lvErrors.get(m.id);
+    if (err) row.appendChild(el("div", "nd-lm-err", lvError(err)));
+    list.appendChild(row);
+  }
+  const plat = $("#nd-local-platform");
+  if (plat) { const p = LTTS.platform(); plat.textContent = models.every((m) => !m.supported) ? tf("lv.platformNote", { platform: p.key }) : ""; }
+  // Storage
+  try {
+    const st = await LTTS.storage();
+    const n = models.filter((m) => m.installed).length;
+    const v1 = $("#nd-ls-models"); if (v1) v1.textContent = tf("lv.nInstalled", { n, size: formatBytes(st.models) });
+    const v3 = $("#nd-ls-files"); if (v3) v3.textContent = formatBytes(st.models + st.runtimes + st.voices);
+  } catch (e) {}
+  try { const c = await NVoice.cacheStats(); const v2 = $("#nd-ls-cache"); if (v2) v2.textContent = formatBytes(c.bytes); } catch (e) {}
+}
+const lvErrors = new Map();
+async function downloadLocalModel(m) {
+  lvErrors.delete(m.id);
+  if (m.gated && !LTTS.hf.status().signedIn) { showHfHelp(); return; }
+  scheduleLocalVoices();
+  try { await LTTS.download(m.id); state.voiceCatalog = null; await loadVoiceCatalog(true); renderVoiceSettings(false).catch(() => {}); updateListenButtons(); }
+  catch (e) { const code = String((e && e.message) || e); if (code !== "TTS_CANCELLED") lvErrors.set(m.id, code); }
+  scheduleLocalVoices();
+}
+async function verifyLocalModel(m) {
+  try {
+    const r = await LTTS.verify(m.id);
+    if (r.ok) showToast(tf("lv.verified", { model: m.label }));
+    else { showToast(tf("lv.repairing", { model: m.label })); downloadLocalModel(m); }
+  } catch (e) { lvErrors.set(m.id, String((e && e.message) || e)); }
+  scheduleLocalVoices();
+}
+async function deleteLocalModel(m) {
+  if (!(await showConfirm(tf("lv.deleteConfirm", { model: m.label }), t("modal.delete")))) return;
+  lvErrors.delete(m.id);
+  await LTTS.remove(m.id).catch(() => {});
+  state.voiceCatalog = null; await loadVoiceCatalog(true); renderVoiceSettings(false).catch(() => {}); updateListenButtons();
+  scheduleLocalVoices();
+}
+function showHfHelp() {
+  const old = $("#nd-hf-helpmodal"); if (old) old.remove();
+  const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-hf-helpmodal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
+  const box = el("div", "nd-modal-box nd-setup-box nd-hfhelp-box");
+  const head = el("div", "nd-setup-head");
+  const badge = el("span", "nd-setup-badge"); badge.innerHTML = ico("lock", 18); head.appendChild(badge);
+  const heading = el("div", "nd-setup-heading"); heading.appendChild(el("div", "nd-modal-title", t("hfh.title"))); heading.appendChild(el("div", "nd-setup-intro", t("hfh.intro"))); head.appendChild(heading);
+  const close = () => modal.remove();
+  const x = el("button", "nd-iconbtn nd-setup-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("about.close"); x.onclick = close; head.appendChild(x);
+  box.appendChild(head);
+  const ol = el("ol", "nd-steps");
+  const step = (n, title, text, actions) => {
+    const li = el("li", "nd-step"); li.appendChild(el("span", "nd-step-n", String(n)));
+    const body = el("div", "nd-step-body"); body.appendChild(el("div", "nd-step-title", title)); body.appendChild(el("div", "nd-step-text", text));
+    if (actions.length) { const a = el("div", "nd-step-actions"); actions.forEach((b) => a.appendChild(b)); body.appendChild(a); }
+    li.appendChild(body); ol.appendChild(li);
+  };
+  const btn = (label, fn, primary) => { const b = el("button", primary ? "nd-btn-primary nd-step-btn" : "nd-btn-ghost nd-step-btn", label); b.type = "button"; b.onclick = fn; return b; };
+  const signedIn = LTTS.hf.status().signedIn;
+  step(1, t("hfh.s1t"), t("hfh.s1d"), signedIn ? [] : [btn(t("lv.signIn"), () => { close(); hfSignIn(); }, true)]);
+  LTTS.models().then((models) => {
+    const gated = models.filter((m) => m.gated && m.supported);
+    step(2, t("hfh.s2t"), t("hfh.s2d") + (gated.some((m) => m.nonCommercial) ? " " + t("hfh.nc") : ""), gated.map((m) => btn(tf("hfh.open", { model: m.label }) + " ↗", () => openExternal(m.sourceUrl))));
+    step(3, t("hfh.s3t"), t("hfh.s3d"), []);
+  });
+  box.appendChild(ol);
+  const foot = el("div", "nd-modal-actions"); foot.appendChild(btn(t("about.close"), close, false)); box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+  $("#nodus-app").appendChild(modal);
+}
+async function hfSignIn() {
+  const b = $("#nd-hf-btn"), st = $("#nd-hf-status");
+  if (b) { b.dataset.busy = "1"; b.disabled = true; }
+  if (st) st.textContent = t("lv.signingIn");
+  try { await LTTS.hf.signIn((url) => openExternal(url)); }
+  catch (e) { showToast(friendlyErr(String((e && e.message) || e))); }
+  if (b) { delete b.dataset.busy; b.disabled = false; }
+  scheduleLocalVoices();
+}
+function wireLocalVoices() {
+  if (!LTTS) { const card = $("#nd-local-voices"); if (card) card.hidden = true; return; }
+  const help = $("#nd-hf-help"); if (help) { help.innerHTML = ico("help", 14); help.addEventListener("click", showHfHelp); }
+  const hfBtn = $("#nd-hf-btn");
+  if (hfBtn) hfBtn.addEventListener("click", () => { if (LTTS.hf.status().signedIn) { LTTS.hf.signOut(); scheduleLocalVoices(); } else hfSignIn(); });
+  $$("#nd-voice-engine .nd-seg-btn").forEach((b) => b.addEventListener("click", async () => {
+    NS.setVoiceEngine(b.dataset.engine);
+    if (voicePlayer) voicePlayer.stop();
+    state.voiceCatalog = null;
+    renderEngineSwitch();
+    await loadVoiceCatalog(true).catch(() => {});
+    renderVoiceSettings(true).catch(() => {});
+    updateListenButtons();
+  }));
+  const clear = $("#nd-ls-clear"); if (clear) clear.addEventListener("click", async () => { try { await NVoice.cachePurge(); showToast(t("voice.purged")); } catch (e) {} scheduleLocalVoices(); refreshVoiceCacheLine(); });
+  const remove = $("#nd-ls-remove"); if (remove) remove.addEventListener("click", async () => {
+    if (!(await showConfirm(t("lv.removeAllConfirm"), t("modal.delete")))) return;
+    await LTTS.removeAll().catch(() => {});
+    lvErrors.clear(); state.voiceCatalog = null; await loadVoiceCatalog(true); renderVoiceSettings(false).catch(() => {}); updateListenButtons();
+    scheduleLocalVoices();
+  });
+  // Progress comes from the module, so it keeps updating however the page was closed and reopened.
+  const off = LTTS.onChange((ev) => {
+    if (ev && ev.kind === "model" && (ev.phase === "ready" || ev.phase === "removed")) { state.voiceCatalog = null; if (voiceEngine() === "local") loadVoiceCatalog(true).then(() => { renderVoiceSettings(false).catch(() => {}); updateListenButtons(); }); }
+    scheduleLocalVoices();
+  });
+  // The module outlives this page: stop listening when the page goes away.
+  window.addEventListener("unload", () => { try { off(); } catch (e) {} }, { once: true });
+}
+
 async function refreshVoiceCacheLine() {
   const line = $("#nd-voice-cache"); if (!line || !NVoice) return;
   try { const st = await NVoice.cacheStats(); line.textContent = tf("voice.cache", { size: formatBytes(st.bytes) }); } catch (e) { line.textContent = ""; }
@@ -5093,6 +5348,7 @@ const SETTINGS_KEYWORDS = {
     context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
     semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
     voice: "voice voices audio listen read aloud speech tts narration speaker speed rate language highlight cache voz voces escuchar leer lectura voz alta narracion altavoz velocidad idioma subrayado cache",
+    localvoice: "local voices offline narration download models kokoro phonon pocket hugging face sign in login standalone engine storage disk space remove delete repair verify voces locales sin conexion narracion descargar modelos iniciar sesion autonomo motor almacenamiento espacio eliminar borrar reparar verificar",
     highlight: "highlight highlighter auto colours colors yellow mark important passages subrayar subrayado resaltar resaltado colores amarillo marcar importantes pasajes",
   },
   row: {
@@ -5259,7 +5515,7 @@ function switchTab(name) {
   });
   if (name === "providers") renderProviders();
   if (name === "listen") renderListenTab().catch(() => {});
-  if (name === "settings") renderVoiceSettings(true).catch(() => {});
+  if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(() => {}); }
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
   if (name === "settings") retryConnectionNow();
@@ -5284,6 +5540,7 @@ function wire() {
   wireVoice();
   wireListenTab();
   wireAbout();
+  wireLocalVoices();
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");

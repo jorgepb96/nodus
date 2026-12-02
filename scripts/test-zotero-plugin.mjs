@@ -2468,8 +2468,8 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const css = readSource('zotero-plugin/content/sidebar.css');
   const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'highlight']);
-  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 7, 'every card says what it is for');
+  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight']);
+  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 8, 'every card says what it is for');
   for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
     'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
     'nd-index-stats', 'nd-index-prune', 'nd-index-clear', 'nd-voice-model', 'nd-voice-voice', 'nd-voice-lang', 'nd-voice-rate', 'nd-voice-hl-mode', 'nd-voice-hl-color',

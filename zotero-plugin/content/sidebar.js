@@ -3291,7 +3291,7 @@ function answerPlayPause() {
   if (voicePlayer.state.paused) voicePlayer.resume(); else voicePlayer.pause();
   refreshMiniPlayer();
 }
-// The mini-player is a drawer hanging under the document card: it slides down
+// The mini-player is a drawer hanging from the line under the source row: it slides down
 // when an answer starts playing and back up when it ends or Stop is pressed.
 function placeMiniPlayer() {}
 function showMiniPlayer() {

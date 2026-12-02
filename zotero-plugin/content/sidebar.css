@@ -698,8 +698,8 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-hl-actions .nd-msg-act:disabled { cursor: default; opacity: 1; color: var(--nd-muted); border-color: var(--nd-border); background: transparent; filter: grayscale(1); }
 .nd-hl-actions .nd-msg-act:disabled:hover { background: transparent; color: var(--nd-muted); }
 
-/* Mini-player while a chat answer is read aloud: a drawer hanging under the
-   document card. The dock grows from 0 to its height (grid rows 0fr → 1fr) while
+/* Mini-player while a chat answer is read aloud: a drawer hanging from the line
+   under the source row (the border between the chat controls and the chat). The dock grows from 0 to its height (grid rows 0fr → 1fr) while
    the drawer slides down from behind the card; closing plays it in reverse. */
 .nd-mini-dock { display: grid; grid-template-rows: 0fr; margin: -10px 12px 0; position: relative; z-index: 1;
   transition: grid-template-rows .36s cubic-bezier(.22,.9,.24,1), margin-bottom .36s cubic-bezier(.22,.9,.24,1); }

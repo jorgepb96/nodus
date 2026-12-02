@@ -2384,6 +2384,13 @@ test('separators: 3px both, neutral at rest, violet only under the pointer; mode
 });
 
 test('listen balloon: transport, status, options and keyboard in the reader', () => {
+  {
+    const js = readSource('zotero-plugin/content/sidebar.js');
+    assert.match(js, /function readerClickDocs\(reader\)[\s\S]{0,500}ir\._primaryView, ir\._secondaryView[\s\S]{0,300}Zotero\.getMainWindow\(\)\.document/, 'clicks on the PDF views and the Zotero window count as outside');
+    assert.match(js, /if \(menu && !menu\.hidden && !\(inside && pick\.contains\(t\)\)\) \{\s*menu\.hidden = true;/, 'a click outside an open dropdown closes it');
+    assert.match(js, /if \(!inside && !onButton\) closeReaderPanel\(reader\);/, 'a click outside the balloon closes it');
+    assert.match(js, /if \(panel\) \{ if \(panel\._unlisten\) panel\._unlisten\(\); panel\.remove\(\); \}/, 'closing removes every listener');
+  }
   const js = readSource('zotero-plugin/content/sidebar.js');
   const boot = readSource('zotero-plugin/bootstrap.js');
   const icons = readSource('zotero-plugin/content/icons.js');

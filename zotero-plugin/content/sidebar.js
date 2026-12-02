@@ -3289,7 +3289,7 @@ const READER_PANEL_CSS = `
 .nd-rp-label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:600}
 .nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
-.nd-rp-range{width:100%;accent-color:var(--a);margin:2px 0 0}
+.nd-rp-range{width:100%;accent-color:#7c3aed !important;margin:2px 0 0}
 .nd-rp-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
 .nd-rp-hint{font-size:11px;line-height:1.4;color:var(--muted);padding-top:2px;border-top:1px solid var(--border);padding-top:8px}
 .nd-rp .nd-pick{position:relative}
@@ -3316,7 +3316,18 @@ function readerPanelDoc(reader) { try { return reader._iframeWindow.document; } 
 function closeReaderPanel(reader) {
   const doc = reader ? readerPanelDoc(reader) : null;
   const panel = doc && doc.getElementById("nodus-rp");
-  if (panel) panel.remove();
+  if (panel) { if (panel._unlisten) panel._unlisten(); panel.remove(); }
+}
+// Documents where a click means "outside the balloon": the reader UI itself, the
+// PDF views (pdf.js renders pages in nested iframes, whose clicks never reach the
+// reader document) and the Zotero window around the reader.
+function readerClickDocs(reader) {
+  const docs = [];
+  const add = (d) => { if (d && !docs.includes(d)) docs.push(d); };
+  try { add(reader._iframeWindow.document); } catch (e) {}
+  try { const ir = reader._internalReader; for (const v of [ir._primaryView, ir._secondaryView]) { const w = v && (v._iframeWindow || (v._pdfView && v._pdfView._iframeWindow)); if (w) add(w.document); } } catch (e) {}
+  try { add(Zotero.getMainWindow().document); } catch (e) {}
+  return docs;
 }
 async function toggleReaderPanel() {
   const reader = activeReader();
@@ -3426,12 +3437,25 @@ async function toggleReaderPanel() {
   panel.style.right = Math.max(8, Math.round(win.innerWidth - r.right - 4)) + "px";
   doc.body.appendChild(panel);
   // Outside click / Escape close it (the pickers stop their own clicks).
+  // A click outside an open dropdown closes it; a click outside the balloon
+  // (on the PDF, the toolbar, the sidebar or the library) closes the balloon.
+  const clickDocs = readerClickDocs(reader);
   const onDown = (e) => {
-    if (!doc.getElementById("nodus-rp")) { doc.removeEventListener("mousedown", onDown, true); return; }
-    if (!panel.contains(e.target) && !(anchor && anchor.contains(e.target))) { closeReaderPanel(reader); doc.removeEventListener("mousedown", onDown, true); }
-    else if (panel.contains(e.target) && !e.target.closest(".nd-pick")) panel.querySelectorAll(".nd-pick-menu").forEach((m) => { m.hidden = true; });
+    if (!panel.isConnected) { panel._unlisten(); return; }
+    const t = e.target;
+    const inside = t && t.ownerDocument === doc && panel.contains(t);
+    panel.querySelectorAll(".nd-pick").forEach((pick) => {
+      const menu = pick.querySelector(".nd-pick-menu");
+      if (menu && !menu.hidden && !(inside && pick.contains(t))) {
+        menu.hidden = true;
+        const b = pick.querySelector(".nd-pick-btn"); if (b) b.setAttribute("aria-expanded", "false");
+      }
+    });
+    const onButton = t && t.ownerDocument === doc && t.closest && t.closest("#nodus-read-btn");
+    if (!inside && !onButton) closeReaderPanel(reader);
   };
-  doc.addEventListener("mousedown", onDown, true);
+  panel._unlisten = () => { for (const d of clickDocs) { try { d.removeEventListener("mousedown", onDown, true); } catch (e) {} } };
+  for (const d of clickDocs) { try { d.addEventListener("mousedown", onDown, true); } catch (e) {} }
   panel.addEventListener("keydown", (e) => {
     if (e.target.closest(".nd-pick-menu") || e.target.tagName === "INPUT") { if (e.key === "Escape" && !e.target.closest(".nd-pick-menu")) { e.preventDefault(); closeReaderPanel(reader); } return; }
     if (e.key === "Escape") { e.preventDefault(); closeReaderPanel(reader); }

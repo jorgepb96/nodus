@@ -148,6 +148,33 @@
     return out;
   }
 
+  // Zotero's structured text sometimes ends a paragraph in the middle of a line
+  // run ("… del Estado. Por" | "ello, este artículo…"), often around italics. A
+  // piece that starts in lowercase, right below the previous one, in the same
+  // column, after a piece with no closing punctuation, is the same paragraph.
+  function joinContinuations(paragraphs, body) {
+    const out = [];
+    for (const p of paragraphs) {
+      const prev = out[out.length - 1];
+      if (prev && prev.pageIndex === p.pageIndex && !/[.!?:»”"')\]]$/.test(prev.text) && /^[a-záéíóúüñàèìòùçäöß]/.test(p.text)) {
+        const size = prev.size || body || 10;
+        const gap = prev.bottom - p.top;
+        const sameColumn = p.left < prev.right && p.right > prev.left;
+        if (sameColumn && gap > -size && gap < size * 2.5) {
+          out[out.length - 1] = Object.assign({}, prev, {
+            text: prev.text + " " + p.text, locs: prev.locs.concat([null], p.locs),
+            top: Math.max(prev.top, p.top), bottom: Math.min(prev.bottom, p.bottom),
+            left: Math.min(prev.left, p.left), right: Math.max(prev.right, p.right),
+            first: Math.min(prev.first, p.first), last: Math.max(prev.last, p.last),
+          });
+          continue;
+        }
+      }
+      out.push(p);
+    }
+    return out;
+  }
+
   // A paragraph cut by a page break continues on the next page in lowercase.
   function joinAcrossPages(paragraphs) {
     const out = [];
@@ -218,7 +245,7 @@
   function buildReadingPlan(pages) {
     const sorted = (pages || []).filter((p) => p && p.chars && p.chars.length).sort((a, b) => a.pageIndex - b.pageIndex);
     const body = bodyFontSize(sorted);
-    const paragraphs = joinAcrossPages(mergeDropCaps(bodyParagraphs(sorted, body), body));
+    const paragraphs = joinAcrossPages(joinContinuations(mergeDropCaps(bodyParagraphs(sorted, body), body), body));
     const sentences = [];
     paragraphs.forEach((p, pi) => {
       p.index = pi;
@@ -301,19 +328,36 @@
     drawSpans(doc, pages, plan.paragraphs.find((p) => p.index === s.paragraph).spans, "nodus-read-para", c.paragraph, c.blend);
     drawSpans(doc, pages, s.spans, "nodus-read-sent", c.sentence, c.blend);
   }
-  // Where a paragraph's speaker goes, in % of the page plus a px nudge. A paragraph
-  // that ends before the middle of the page belongs to a left column: its speaker
-  // goes in the left margin, so it never covers the text of the next column.
-  function speakerPosition(p, vb) {
+  // Whether a page is set in two columns: some paragraph starts in the left part
+  // and another starts past the middle.
+  function twoColumnPage(paragraphs, vb) {
+    const W = (vb[2] - vb[0]) || 1;
+    const lefts = paragraphs.map((p) => (p.left - vb[0]) / W).filter(Number.isFinite);
+    return lefts.some((x) => x < 0.3) && lefts.some((x) => x > 0.48);
+  }
+  // Where a paragraph's speaker goes, in % of the page plus a px nudge. On a
+  // two-column page every paragraph of the left column puts its speaker in the
+  // left margin (never over the next column); everything else, right of the text.
+  // The side is decided by the column, so the pieces of one column all line up.
+  function speakerPosition(p, vb, twoColumns) {
     const W = (vb[2] - vb[0]) || 1, H = (vb[3] - vb[1]) || 1;
     const top = (vb[3] - p.top) / H * 100;
-    const leftColumn = Number.isFinite(p.right) && (p.right - vb[0]) < W * 0.55 && Number.isFinite(p.left);
+    const leftColumn = twoColumns === undefined
+      ? Number.isFinite(p.right) && (p.right - vb[0]) < W * 0.55 && Number.isFinite(p.left)
+      : !!twoColumns && Number.isFinite(p.left) && (p.left - vb[0]) < W * 0.45 && (p.right - vb[0]) < W * 0.62;
     if (leftColumn) return { left: Math.max(0, (p.left - vb[0]) / W * 100), top, dx: -30, side: "left" };
     return { left: Math.min(97, (p.right - vb[0]) / W * 100), top, dx: 8, side: "right" };
   }
   const SPEAKER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
   // Lilac speaker in the right margin of each paragraph (on pages pdf.js has laid out).
+  // Speakers closer than this (px) on the same side are pushed down.
+  const SPEAKER_GAP = 26;
   function drawParagraphButtons(doc, pages, plan, label, onClick, activeParagraph) {
+    const columns = new Map();
+    const isTwoColumns = (pageIndex, vb) => {
+      if (!columns.has(pageIndex)) columns.set(pageIndex, twoColumnPage(plan.paragraphs.filter((x) => x.pageIndex === pageIndex), vb));
+      return columns.get(pageIndex);
+    };
     for (const p of plan.paragraphs) {
       const first = p.spans[0]; if (!first) continue;
       const layer = layerFor(doc, first.pageIndex); const page = pages[first.pageIndex];
@@ -325,7 +369,16 @@
         btn = doc.createElement("button"); btn.id = id; btn.dataset.nodusPara = String(p.index);
         btn.type = "button"; btn.title = label; btn.setAttribute("aria-label", label);
         btn.innerHTML = SPEAKER;
-        const pos = speakerPosition(p, vb);
+        const pos = speakerPosition(p, vb, isTwoColumns(first.pageIndex, vb));
+        const spots = layer._nodusSpots || (layer._nodusSpots = []);
+        const pxPerPct = ((layer.getBoundingClientRect && layer.getBoundingClientRect().height) || 1000) / 100;
+        for (let moved = true, guard = 0; moved && guard < 20; guard++) {
+          moved = false;
+          for (const s of spots) {
+            if (s.side === pos.side && Math.abs(s.top - pos.top) * pxPerPct < SPEAKER_GAP) { pos.top = s.top + SPEAKER_GAP / pxPerPct; moved = true; }
+          }
+        }
+        spots.push({ side: pos.side, top: pos.top });
         btn.style.cssText = "position:absolute;pointer-events:auto;cursor:pointer;width:22px;height:22px;padding:0;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;"
           + "background:rgba(124,58,237,0.10);color:#7c3aed;transform:translate(" + pos.dx + "px,-2px);left:" + pos.left + "%;top:" + pos.top + "%;";
         btn.addEventListener("mouseenter", () => { btn.style.background = "rgba(124,58,237,0.22)"; });
@@ -364,7 +417,7 @@
 
   window.NodusPaperReader = {
     // pure (tested)
-    bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition,
+    bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition, joinContinuations, twoColumnPage,
     // reader
     readerDoc, highlight, drawParagraphButtons, clearAll, setToolbarState, readerNotice,
   };

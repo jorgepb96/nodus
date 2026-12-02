@@ -2467,7 +2467,7 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const css = readSource('zotero-plugin/content/sidebar.css');
   const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['connection', 'chat', 'context', 'semantic', 'voice', 'highlight', 'general']);
+  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'highlight']);
   assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 7, 'every card says what it is for');
   for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
     'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
@@ -2526,6 +2526,36 @@ test('paper reader: footnotes only slightly smaller or opening with a marker are
   assert.equal(R.speakerPosition({ left: 50, right: 290, top: 700 }, vb).side, 'left');
   assert.equal(R.speakerPosition({ left: 320, right: 560, top: 700 }, vb).side, 'right');
   assert.equal(R.speakerPosition({ left: 50, right: 560, top: 700 }, vb).side, 'right', 'a full-width paragraph keeps it on the right');
+});
+
+test('paper reader: one speaker per paragraph, lined up by column, never on top of another', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  // Zotero cut one paragraph in three, mid-sentence ("… del Estado. Por" | "ello, …").
+  const page = synthPage(0, [
+    ['Marcar las trayectorias individuales hubiera sido imposible solo mediante impulsos procedentes del Estado. Por', 11, 600, { para: true }],
+    ['ello, este artículo plantea una visión desde abajo que enriquezca nuestro panorama de la dictadura. Una visión desde lo local', 11, 587, { para: true }],
+    ['que hable de las raíces de la dictadura en las provincias.', 11, 574, { para: true }],
+    ['Un párrafo nuevo empieza aquí con mayúscula y queda aparte del anterior.', 11, 540, { para: true }],
+  ]);
+  const texts = R.buildReadingPlan([page]).paragraphs.map((p) => p.text);
+  assert.equal(texts.length, 2, texts.join(' | '));
+  assert.ok(texts[0].includes('Estado. Por ello, este artículo') && texts[0].includes('local que hable'));
+  // A lowercase piece far below (another block) is not glued on.
+  const far = R.joinContinuations([
+    { pageIndex: 0, text: 'sin punto final', locs: [], top: 700, bottom: 690, left: 50, right: 290, size: 11 },
+    { pageIndex: 0, text: 'otra cosa lejos', locs: [], top: 400, bottom: 390, left: 50, right: 290, size: 11 },
+  ], 11);
+  assert.equal(far.length, 2);
+  // Side by column: every left-column piece goes left, even one slightly wider.
+  const vb = [0, 0, 600, 800];
+  const paras = [{ left: 50, right: 280 }, { left: 50, right: 335 }, { left: 320, right: 560 }];
+  assert.equal(R.twoColumnPage(paras, vb), true);
+  assert.equal(R.twoColumnPage([{ left: 70, right: 530 }, { left: 90, right: 530 }], vb), false);
+  assert.equal(R.speakerPosition({ left: 50, right: 335, top: 700 }, vb, true).side, 'left');
+  assert.equal(R.speakerPosition({ left: 320, right: 560, top: 700 }, vb, true).side, 'right');
+  assert.equal(R.speakerPosition({ left: 70, right: 300, top: 700 }, vb, false).side, 'right', 'a single-column page keeps every speaker on the right');
+  const src = readSource('zotero-plugin/content/paper-reader.js');
+  assert.match(src, /Math\.abs\(s\.top - pos\.top\) \* pxPerPct < SPEAKER_GAP\) \{ pos\.top = s\.top \+ SPEAKER_GAP \/ pxPerPct;/, 'close speakers are pushed apart');
 });
 
 // ─────────────────────────────────────────── #9 packaging

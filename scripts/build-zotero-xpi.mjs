@@ -28,6 +28,14 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
 const outDir = path.join(repoRoot, 'dist-zotero');
 const workerEntry = path.join(repoRoot, 'scripts', 'zotero-local-embedding-worker.mjs');
+// Standalone voices: Nodus Research's catalogues and pure helpers, and its Python sidecar.
+const ttsSharedEntry = path.join(repoRoot, 'scripts', 'zotero-tts-shared.mjs');
+const ttsSidecarDir = path.join(repoRoot, 'runtime', 'ming-tts');
+export const TTS_SIDECAR_FILES = [
+  'serve.py', 'ming_text.py', 'fragment_guard.py', 'prompt_audio.py',
+  'backend_kokoro.py', 'backend_phonon.py', 'backend_pocket.py',
+  'requirements-kokoro.lock', 'requirements-phonon.lock', 'requirements-pocket.lock',
+];
 
 function parseBase() {
   const arg = process.argv.find((a) => a.startsWith('--base='));
@@ -107,6 +115,22 @@ export function buildXpi() {
       define: { 'process.env.NODE_ENV': '"production"' },
       logLevel: 'warning',
     });
+    buildSync({
+      entryPoints: [ttsSharedEntry],
+      outfile: path.join(runtimeDir, 'tts-shared.js'),
+      bundle: true,
+      globalName: 'NodusTtsShared',
+      minify: false,
+      sourcemap: false,
+      platform: 'browser',
+      format: 'iife',
+      target: ['firefox128'],
+      loader: { '.json': 'json' },
+      logLevel: 'warning',
+    });
+    const ttsDir = path.join(runtimeDir, 'tts');
+    mkdirSync(ttsDir, { recursive: true });
+    for (const name of TTS_SIDECAR_FILES) cpSync(path.join(ttsSidecarDir, name), path.join(ttsDir, name));
     for (const name of ['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm', 'ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm', 'ort-wasm-simd-threaded.jspi.mjs', 'ort-wasm-simd-threaded.jspi.wasm']) {
       cpSync(path.join(repoRoot, 'node_modules', '@nodus', 'embeddinggemma-transformers', 'node_modules', 'onnxruntime-web', 'dist', name), path.join(runtimeDir, name));
     }
@@ -124,6 +148,8 @@ export function buildXpi() {
       'content/runtime/ort-wasm-simd-threaded.jspi.mjs',
       'content/runtime/ort-wasm-simd-threaded.jspi.wasm',
       'content/runtime/local-embedding-worker.js',
+      'content/runtime/tts-shared.js',
+      ...TTS_SIDECAR_FILES.map((name) => `content/runtime/tts/${name}`),
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
       'icons/nodus.svg',

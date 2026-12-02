@@ -2468,8 +2468,8 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const css = readSource('zotero-plugin/content/sidebar.css');
   const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'highlight']);
-  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 7, 'every card says what it is for');
+  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight']);
+  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 8, 'every card says what it is for');
   for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
     'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
     'nd-index-stats', 'nd-index-prune', 'nd-index-clear', 'nd-voice-model', 'nd-voice-voice', 'nd-voice-lang', 'nd-voice-rate', 'nd-voice-hl-mode', 'nd-voice-hl-color',
@@ -2864,6 +2864,73 @@ test('chat: no-context mode, a wider edit modal, modals above the settings searc
   assert.match(css, /\.nd-modal \{[^}]*z-index: 100;/, 'modals sit above the sticky settings search (z-index 30)');
   assert.match(html, /<button id="nd-conn" class="nd-conn" type="button" data-i18n-title="conn.retry"/);
   assert.match(js, /\$\("#nd-conn"\)\.addEventListener\("click", \(\) => \{[\s\S]{0,300}connect\(\)\.catch\(\(\) => \{\}\)\.then\(\(\) => \{ scheduleConnectionCheck\(\); renderConn\(\); \}\);/);
+});
+
+test('standalone TTS: Nodus catalogues bundled, four models only, no cloning', async () => {
+  const { buildSync } = await import('esbuild');
+  const r = buildSync({ entryPoints: [path.join(repoRoot, 'scripts', 'zotero-tts-shared.mjs')], bundle: true, write: false, format: 'iife', globalName: 'NodusTtsShared', platform: 'browser', loader: { '.json': 'json' }, logLevel: 'silent' });
+  const scope = { URL, URLSearchParams };
+  vm.createContext(scope); vm.runInContext(r.outputFiles[0].text, scope);
+  const S = scope.NodusTtsShared;
+  assert.deepEqual([...S.models.map((m) => m.id)], ['kokoro-82m-int8', 'phonon-31m-en', 'phonon-40m-es', 'pocket-tts-6l']);
+  assert.ok(S.models.every((m) => m.engine !== 'ming'), 'no Ming');
+  assert.deepEqual([...S.models.filter((m) => m.gated).map((m) => m.id)], ['phonon-40m-es', 'pocket-tts-6l']);
+  assert.ok(S.models.every((m) => m.assets.every((a) => /^https:\/\//.test(a.url) && a.bytes > 0)), 'every asset has an HTTPS URL and a size');
+  assert.ok(S.kokoro.voices.length > 10 && S.phonon.voices.length > 10 && S.pocket.voices.length > 5);
+  assert.deepEqual(Object.keys(S.python.platforms).sort(), ['darwin-arm64', 'darwin-x64', 'linux-x64', 'win32-x64']);
+  assert.equal(typeof S.oauth.authorizeUrl, 'function');
+  const build = readSource('scripts/build-zotero-xpi.mjs');
+  for (const f of ['serve.py', 'backend_kokoro.py', 'backend_phonon.py', 'backend_pocket.py', 'fragment_guard.py', 'requirements-kokoro.lock', 'requirements-phonon.lock', 'requirements-pocket.lock']) assert.ok(build.includes(`'${f}'`), f);
+  assert.ok(!/backend_mlx|backend_torch|speaker\.py/.test(build.slice(build.indexOf('TTS_SIDECAR_FILES'), build.indexOf('TTS_SIDECAR_FILES') + 400)), 'no Ming or cloning code ships');
+});
+
+test('standalone TTS: secure downloads, installs and Hugging Face session', () => {
+  const m = readSource('zotero-plugin/content/local-tts.sys.mjs');
+  // Downloads: resumable, verified by size and SHA-256 before they count.
+  assert.match(m, /download\.tryToKeepPartialData = true;/);
+  assert.match(m, /if \(size !== asset\.bytes\) \{ await IOUtils\.remove\(target\)[\s\S]{0,80}TTS_INTEGRITY_FAILED/);
+  assert.match(m, /if \(asset\.sha256 && \(await sha256File\(target, signal\)\) !== asset\.sha256\)/);
+  assert.match(m, /await IOUtils\.writeUTF8\(PathUtils\.join\(dir, "ready\.json"\)/, 'ready only after every file matched');
+  assert.match(m, /if \(\(await sha256File\(archive, signal\)\) !== target\.sha256\) throw new Error\("TTS_INTEGRITY_FAILED"\);/, 'the pinned Python is verified');
+  // Installs: hash-locked wheels only, isolated interpreter, scrubbed environment.
+  assert.match(m, /"--only-binary=:all:", "--require-hashes", "--no-deps"/);
+  assert.match(m, /PYTHONNOUSERSITE: "1"/);
+  assert.match(m, /environmentAppend: false/);
+  assert.match(m, /"-I", "-B", PathUtils\.join\(dir, "serve\.py"\)/);
+  // Its own folder under the Zotero profile, never Nodus Research's.
+  assert.match(m, /root: \(\) => PathUtils\.join\(PathUtils\.profileDir, "nodus-zotero-tts"\)/);
+  // Fragments are read only from the job's own folder.
+  assert.match(m, /if \(!path\.startsWith\(outDir\)\) return true;/);
+  // Hugging Face: PKCE, the callback endpoint acts only while a sign-in is pending.
+  assert.match(m, /allowRequestsFromUnsafeWebContent: true,/);
+  assert.match(m, /if \(!self\.pending\) return \[400,/);
+  assert.match(m, /const code = S\(\)\.oauth\.codeFromCallback\(url, state\);/, 'the PKCE state is checked');
+  assert.match(m, /Services\.logins\.addLoginAsync\(info\)/, 'the session lives in Zotero\'s login manager');
+  assert.ok(!/huggingface\.co\/settings\/tokens|setHuggingFaceToken|pasted token/i.test(m), 'sign-in only, no token field');
+  assert.match(m, /this\.send\(\{ type: "exit", id: "bye" \}\);/, 'serve.py leaves on "exit"');
+  // Sign out and delete: session, pending sign-in, gated downloads, optionally gated models; verified.
+  assert.match(m, /async purge\(\{ removeModels \} = \{\}\) \{[\s\S]{0,900}this\.clearSession\(\);[\s\S]{0,900}if \(left\) throw new Error\("HF_PURGE_INCOMPLETE"\);/);
+  // Platform limits.
+  assert.match(m, /if \(model\.engine === "kokoro" && os === "darwin" && arch !== "arm64"\) return "platform";/);
+  // Session-long module, stopped on shutdown.
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  assert.match(boot, /importESModule\("chrome:\/\/nodus\/content\/local-tts\.sys\.mjs"\)\.LocalTTS;/);
+  assert.match(boot, /await Nodus\.localTTS\.shutdown\(\)/);
+});
+
+test('standalone TTS: the narration engine follows the plugin mode unless changed; Settings card', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(js, /return state\.mode === "connected" \|\| !LTTS \? "nodus" : "local";/, 'auto: Nodus in Linked mode, local otherwise');
+  assert.match(js, /if \(voiceEngine\(\) === "local"\) return LTTS\.stream\(request, \{ signal, onEvent \}\);/);
+  assert.match(js, /if \(voiceEngine\(\) === "local"\) \{\s*if \(state\.voiceCatalog && state\.voiceCatalog\.local && !force\)/);
+  assert.match(js, /window\.addEventListener\("unload", \(\) => \{ try \{ off\(\); \} catch \(e\) \{\} \}, \{ once: true \}\);/, 'the page stops listening to the module when it goes');
+  assert.match(html, /id="nd-voice-engine" class="nd-seg"/);
+  for (const id of ['nd-hf-btn', 'nd-hf-purge', 'nd-hf-help', 'nd-local-models', 'nd-ls-clear', 'nd-ls-remove']) assert.ok(html.includes(`id="${id}"`), id);
+  assert.match(css, /\.nd-settings \.nd-ls-btn \{ width: 118px;/, 'storage buttons the same size');
+  assert.match(readSource('zotero-plugin/content/store.js'), /function getVoiceEngine\(\) \{ const v = String\(P\("voiceEngine", "auto"\)\);/);
+  assert.match(readSource('zotero-plugin/content/voice.js'), /bytes: ev\.bytes \|\| base64ToBytes\(ev\.audio\)/);
 });
 
 // ─────────────────────────────────────────── #9 packaging

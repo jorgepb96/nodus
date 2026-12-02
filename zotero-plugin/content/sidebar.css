@@ -722,3 +722,48 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-mini-play:hover { background: var(--nd-accent); color: #fff; filter: brightness(1.08); }
 .nd-mini-stop { margin-left: 6px; border: 1px solid var(--nd-border); width: 28px; height: 28px; color: var(--nd-muted); }
 .nd-mini-stop:hover { color: #dc2626; border-color: rgba(239,68,68,0.4); background: transparent; }
+
+/* Local voice models (standalone TTS). */
+.nd-hf-row { flex-direction: row; align-items: center; gap: 10px; }
+.nd-hf-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nd-hf-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.nd-hf-help { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--nd-muted); cursor: pointer; }
+.nd-hf-help:hover { color: var(--nd-accent); background: var(--nd-accent-soft); }
+.nd-hf-btn { flex: 0 0 auto; }
+.nd-lm-list { display: flex; flex-direction: column; gap: 8px; }
+.nd-lm { display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-bg); }
+.nd-lm--off { opacity: .6; }
+.nd-lm-top { display: flex; align-items: center; gap: 10px; }
+.nd-lm-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9px; background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lm-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nd-lm-name { font-size: 12.5px; font-weight: 700; }
+.nd-lm-langs { font-size: 11px; color: var(--nd-muted); }
+.nd-lm-acts { flex: 0 0 auto; display: flex; gap: 4px; }
+.nd-lm-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--nd-border); border-radius: 8px; background: var(--nd-bg); color: var(--nd-fg); cursor: pointer; }
+.nd-lm-act:hover:not(:disabled) { border-color: var(--nd-accent-line); color: var(--nd-accent); background: var(--nd-accent-soft); }
+.nd-lm-act--primary { color: var(--nd-accent); border-color: var(--nd-accent-line); }
+.nd-lm-act--danger:hover:not(:disabled) { color: #dc2626; border-color: rgba(239,68,68,.4); background: transparent; }
+.nd-lm-act:disabled { opacity: .4; cursor: default; }
+.nd-lm-act > svg { pointer-events: none; }
+.nd-lm-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+.nd-lm-state { display: inline-flex; align-items: center; gap: 5px; color: var(--nd-muted); min-width: 0; }
+.nd-lm-state--ok { color: #059669; }
+.nd-lm-state--busy { color: var(--nd-accent); }
+.nd-lm-state--warn { color: #b45309; }
+.nd-lm-meta { display: inline-flex; align-items: center; gap: 5px; color: var(--nd-muted); white-space: nowrap; }
+.nd-lm-bar { height: 5px; border-radius: 999px; background: var(--nd-accent-soft); overflow: hidden; }
+.nd-lm-bar > span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--nd-accent); transition: width .3s ease; }
+.nd-lm-bar--engine > span { background: linear-gradient(90deg, var(--nd-accent), #a78bfa); }
+.nd-lm-err { font-size: 11px; line-height: 1.4; color: #b45309; }
+.nd-ls-line { display: grid; grid-template-columns: 1fr auto 118px; align-items: center; gap: 8px; font-size: 12px; min-height: 30px; }
+.nd-ls-line > span:first-child { color: var(--nd-muted); }
+.nd-ls-val { font-variant-numeric: tabular-nums; text-align: right; }
+.nd-ls-line:not(:has(button)) { grid-template-columns: 1fr auto; }
+.nd-settings .nd-ls-btn { width: 118px; justify-content: center; text-align: center; box-sizing: border-box; }
+.nd-hfhelp-box { max-width: 380px; }
+
+.nd-hf-btns { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.nd-settings .nd-hf-btns .nd-hf-btn { width: 118px; justify-content: center; text-align: center; box-sizing: border-box; }
+.nd-hfpurge-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.45; }
+.nd-hfpurge-check input { margin-top: 2px; accent-color: var(--nd-accent); }
+.nd-hfpurge-note { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }

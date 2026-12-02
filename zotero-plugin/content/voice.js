@@ -143,8 +143,9 @@
           await stream(item.request, {
             signal: loader.controller.signal,
             onEvent: (ev) => {
-              if (ev.type === "fragment" && ev.audio) {
-                loader.fragments.push({ index: ev.index, total: ev.total, durationS: Number(ev.durationS) || 0, text: ev.text || "", bytes: base64ToBytes(ev.audio) });
+              // Nodus sends base64 over HTTP; the standalone engine hands the bytes over directly.
+              if (ev.type === "fragment" && (ev.audio || ev.bytes)) {
+                loader.fragments.push({ index: ev.index, total: ev.total, durationS: Number(ev.durationS) || 0, text: ev.text || "", bytes: ev.bytes || base64ToBytes(ev.audio) });
                 loader.total = Number(ev.total) || loader.fragments.length;
                 wake();
                 if (r === run) r.onGenerated();

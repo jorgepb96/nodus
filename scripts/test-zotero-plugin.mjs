@@ -2393,9 +2393,9 @@ test('separators: 3px both, neutral at rest, violet only under the pointer; mode
   const css = readSource('zotero-plugin/content/sidebar.css');
   const html = readSource('zotero-plugin/content/sidebar.html');
   assert.match(boot, /min-width:3px;width:3px;max-width:3px;cursor:col-resize;/);
-  assert.match(boot, /hovering \? "rgba\(124,58,237,0\.65\)" : \(dark \? "#1c1c22" : "#ffffff"\)/);
+  assert.match(boot, /hovering \? accentRgba\(0\.65\) : \(dark \? "#1c1c22" : "#ffffff"\)/, 'the accent colour under the pointer');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px[^}]*background: var\(--nd-bg\)/);
-  assert.match(css, /\.nd-resizer:hover[^{]*\{ background: rgba\(124,58,237,0\.65\)/);
+  assert.match(css, /\.nd-resizer:hover[^{]*\{ background: rgba\(var\(--nd-accent-rgb\), 0\.65\)/);
   assert.match(html, /<span id="nd-model-label">—<\/span><span class="nd-dd-chev" aria-hidden="true"><\/span>/);
   assert.match(css, /\.nd-dd-btn\[aria-expanded="true"\] \.nd-dd-chev \{ transform: rotate\(180deg\); \}/);
 });
@@ -2411,7 +2411,7 @@ test('listen balloon: transport, status, options and keyboard in the reader', ()
   const js = readSource('zotero-plugin/content/sidebar.js');
   const boot = readSource('zotero-plugin/bootstrap.js');
   const icons = readSource('zotero-plugin/content/icons.js');
-  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = "#7c3aed";/, 'the listen button is lilac');
+  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = accentHex\(\);/, 'the listen button takes the accent colour');
   for (const kind of ['prevPara', 'prevSent', 'nextSent', 'nextPara']) assert.match(js, new RegExp(`jump\\("${kind}"\\)`));
   assert.match(js, /mark\.onclick = \(\) => markCurrentSentence\(\);/, 'highlight the current sentence');
   assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
@@ -2997,6 +2997,47 @@ test('standalone TTS: local voice model names follow the interface language', ()
   const local = js.slice(js.indexOf('async function renderLocalVoices()'), js.indexOf('const lvErrors = new Map();'));
   assert.ok(local.includes('voiceModelName(m)') && !/\bm\.label\b/.test(local), 'the model cards never show the catalogue label');
   assert.equal((js.match(/label: voiceModelName\(m\), sub:/g) || []).length, 2, 'both voice model pickers use the translated names');
+});
+
+test('accent colour: presets with Zotero red, saved colours, default violet, applied everywhere', () => {
+  const prefs = new Map();
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
+  const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
+  assert.equal(store.getAccent(), '#7c3aed', 'Nodus violet by default');
+  assert.ok(store.ACCENT_PRESETS.some((p) => p.id === 'zotero' && p.color === '#cc2936'), 'Zotero red is a preset');
+  assert.equal(store.ACCENT_PRESETS[0].color, store.DEFAULT_ACCENT, 'the default violet is the first preset');
+  store.setAccent('#CC2936'); assert.equal(store.getAccent(), '#cc2936');
+  store.setAccent('not a colour'); assert.equal(store.getAccent(), '#7c3aed', 'an invalid value restores the default');
+  assert.deepEqual([...store.addCustomAccent('#123ABC')], ['#123abc']);
+  assert.deepEqual([...store.addCustomAccent('#cc2936')], ['#123abc'], 'a preset is not saved twice');
+  assert.deepEqual([...store.addCustomAccent('#00ff00')], ['#00ff00', '#123abc'], 'newest first');
+  assert.deepEqual([...store.addCustomAccent('#123abc')], ['#123abc', '#00ff00'], 'no duplicates');
+  for (let i = 0; i < 20; i++) store.addCustomAccent('#0000' + i.toString(16).padStart(2, '0'));
+  assert.equal(store.getCustomAccents().length, store.MAX_CUSTOM_ACCENTS, 'the saved list is bounded');
+  assert.ok(!store.removeCustomAccent('#000013').includes('#000013'));
+
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  for (const id of ['nd-accent-swatches', 'nd-accent-picker', 'nd-accent-save', 'nd-accent-reset']) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  assert.match(js, /reset\.addEventListener\("click", \(\) => chooseAccent\(NS\.DEFAULT_ACCENT\)\)/, 'Restore default goes back to the violet');
+  for (const key of ['accent.title', 'accent.save', 'accent.reset', 'accent.p.zotero', 'accent.p.nodus']) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  // Text on the accent stays readable: white on dark accents, dark on light ones.
+  const fn = (name) => js.slice(js.indexOf('function ' + name + '('), js.indexOf('\n}\n', js.indexOf('function ' + name + '(')) + 2);
+  const onAccent = vm.runInNewContext(fn('accentRgb') + fn('onAccent') + '; onAccent');
+  assert.equal(onAccent('#7c3aed'), '#ffffff'); assert.equal(onAccent('#cc2936'), '#ffffff'); assert.equal(onAccent('#fde047'), '#111827');
+  // No hard-coded violet left where the accent applies; the mark follows it too.
+  assert.ok(!/rgba\(\s*124\s*,\s*58\s*,\s*237/.test(css.replace(/--nd-accent-rgb: 124, 58, 237;/, '')), 'sidebar.css derives every shade from --nd-accent-rgb');
+  assert.ok(!/background: ?var\(--nd-accent\)[^}]*color: ?#fff\b/.test(css), 'text on the accent uses --nd-on-accent');
+  assert.match(js, /style="stop-color:var\(--nd-logo-1\)"/, 'the header N reads the accent');
+  for (const f of ['paper-reader.js', 'dom-reader.js']) {
+    const src = readSource('zotero-plugin/content/' + f);
+    assert.ok(!/rgba\(124,58,237|#7c3aed/.test(src.replace('let ACCENT = "124,58,237";', '').replace('if (ACCENT === "124,58,237")', '')), f + ' paints with the accent');
+    assert.match(src, /\n    setAccent,\n/, f + ' exposes setAccent');
+  }
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  assert.ok(!/MARK_SVG|rgba\(124,58,237/.test(boot), 'bootstrap paints the mark, splitter and popup with the accent');
+  assert.match(boot, /Zotero\.Prefs\.get\("nodus\.accent"\)/);
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

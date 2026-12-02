@@ -25,14 +25,20 @@ const SPLITTER_ID = "nodus-splitter";
 const LIB_TOOLBAR_ID = "zotero-toolbar-item-tree";
 const LIB_INSERT_BEFORE = "zotero-tb-search-spinner";
 
-const MARK_SVG =
-  '<svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
-  '<defs><linearGradient id="ng" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">' +
-  '<stop offset="0" stop-color="#ddd6fe"/><stop offset="0.45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/>' +
-  '</linearGradient></defs>' +
-  '<path d="M18 48V16L46 48V16" fill="none" stroke="url(#ng)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/>' +
-  '<circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';
+// The Nodus mark in the accent colour: the exact violets for the default, tints of any
+// other accent (the sidebar's logoShades does the same for its header).
+function markSvg() {
+  const a = accentHex();
+  const mix = (amount) => "#" + [0, 1, 2].map((i) => { const c = parseInt(a.substr(1 + i * 2, 2), 16); return Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0"); }).join("");
+  const [l1, l2, l3] = a === "#7c3aed" ? ["#ddd6fe", "#a78bfa", "#8b5cf6"] : [mix(0.78), mix(0.45), mix(0.18)];
+  return '<svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="ng" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="' + l1 + '"/><stop offset="0.45" stop-color="' + l2 + '"/><stop offset="1" stop-color="' + a + '"/>' +
+    '</linearGradient></defs>' +
+    '<path d="M18 48V16L46 48V16" fill="none" stroke="url(#ng)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="18" cy="16" r="6.5" fill="' + l1 + '"/><circle cx="18" cy="48" r="6.5" fill="' + l2 + '"/>' +
+    '<circle cx="46" cy="48" r="6.5" fill="' + l3 + '"/><circle cx="46" cy="16" r="6.5" fill="' + a + '"/></svg>';
+}
 
 function log(m) { try { Zotero.debug("[Nodus] " + m); } catch (e) {} }
 
@@ -64,6 +70,12 @@ function importNodusModule(name) {
   if (Nodus.version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(Nodus.version)); } catch (e) {} }
   return ChromeUtils.importESModule(base);
 }
+// The accent colour chosen in Settings → General (Nodus violet by default).
+function accentHex() {
+  try { const m = /^#?([0-9a-f]{6})$/i.exec(String(Zotero.Prefs.get("nodus.accent") || "")); if (m) return "#" + m[1].toLowerCase(); } catch (e) {}
+  return "#7c3aed";
+}
+function accentRgba(alpha) { const n = parseInt(accentHex().slice(1), 16); return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")"; }
 async function startup({ id, version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
@@ -156,7 +168,7 @@ function injectSidebar(window) {
   let hovering = false;
   const paintSplitter = () => {
     const dark = !!(darkQuery && darkQuery.matches);
-    splitter.style.background = hovering ? "rgba(124,58,237,0.65)" : (dark ? "#1c1c22" : "#ffffff");
+    splitter.style.background = hovering ? accentRgba(0.65) : (dark ? "#1c1c22" : "#ffffff");
     splitter.style.boxShadow = hovering ? "none" : (dark ? "inset 1px 0 0 rgba(255,255,255,0.10)" : "inset 1px 0 0 rgba(0,0,0,0.10)");
   };
   paintSplitter();
@@ -269,7 +281,7 @@ function makeReaderButton(doc) {
   btn.className = "toolbar-button";
   // No inline background/padding: an inline background would beat :hover.
   btn.tabIndex = -1;
-  btn.innerHTML = MARK_SVG;
+  btn.innerHTML = markSvg();
   btn.addEventListener("click", () => toggleSidebar(Zotero.getMainWindow(), true));
   return btn;
 }
@@ -288,7 +300,7 @@ function makeReadButton(doc) {
   btn.tabIndex = -1;
   btn.innerHTML = READ_ICON;
   // Lilac like the Nodus mark beside it; the hover square stays Zotero's.
-  btn.style.color = "#7c3aed";
+  btn.style.color = accentHex();
   btn.addEventListener("click", () => {
     try { openListenBalloon(Zotero.getMainWindow()); } catch (e) { Zotero.logError(e); }
   });
@@ -448,12 +460,12 @@ function buildTranslateUI(doc, area, text, L) {
   area.style.display = "flex"; area.textContent = "";
   const input = doc.createElement("input");
   input.placeholder = L.searchLang;
-  input.style.cssText = "width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid rgba(124,58,237,.3);border-radius:6px;font-size:11px;outline:none;";
+  input.style.cssText = "width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid " + accentRgba(.3) + ";border-radius:6px;font-size:11px;outline:none;";
   const list = doc.createElement("div");
   list.setAttribute("role", "listbox");
   list.style.cssText = "width:100%;box-sizing:border-box;max-height:132px;overflow-y:auto;border:1px solid rgba(0,0,0,.12);border-radius:6px;";
   const result = doc.createElement("div");
-  result.style.cssText = "display:none;box-sizing:border-box;width:100%;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:190px;overflow-y:auto;padding:6px 8px;border-radius:6px;background:rgba(124,58,237,.07);color:#1f2430;";
+  result.style.cssText = "display:none;box-sizing:border-box;width:100%;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:190px;overflow-y:auto;padding:6px 8px;border-radius:6px;background:" + accentRgba(.07) + ";color:#1f2430;";
   const render = (filter) => {
     list.textContent = "";
     const q = (filter || "").toLowerCase();
@@ -463,7 +475,7 @@ function buildTranslateUI(doc, area, text, L) {
       it.type = "button"; it.setAttribute("role", "option");
       it.textContent = name;
       it.style.cssText = "box-sizing:border-box;width:100%;padding:5px 9px;cursor:pointer;font-size:11px;color:#1f2430;background:transparent;border:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
-      it.addEventListener("mouseenter", () => { it.style.background = "rgba(124,58,237,.1)"; });
+      it.addEventListener("mouseenter", () => { it.style.background = accentRgba(.1); });
       it.addEventListener("mouseleave", () => { it.style.background = ""; });
       it.addEventListener("click", () => {
         input.style.display = "none"; list.style.display = "none";
@@ -494,8 +506,8 @@ function registerSelectionPopup() {
       const wrap = doc.createElement("div");
       wrap.style.cssText = "display:flex;flex-direction:column;gap:6px;padding:5px 4px;width:238px;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;";
       const head = doc.createElement("div");
-      head.style.cssText = "display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#7c3aed;";
-      head.innerHTML = MARK_SVG + "<span>Nodus</span>";
+      head.style.cssText = "display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:" + accentHex() + ";";
+      head.innerHTML = markSvg() + "<span>Nodus</span>";
       wrap.appendChild(head);
 
       const row = doc.createElement("div");
@@ -508,7 +520,7 @@ function registerSelectionPopup() {
         b.type = "button";
         b.title = label;
         b.setAttribute("aria-label", label);
-        b.style.cssText = "flex:1 1 44px;min-width:0;max-width:100%;height:32px;box-sizing:border-box;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;padding:5px;border:1px solid rgba(124,58,237,.35);border-radius:6px;background:#fff;color:#7c3aed;cursor:pointer;";
+        b.style.cssText = "flex:1 1 44px;min-width:0;max-width:100%;height:32px;box-sizing:border-box;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;padding:5px;border:1px solid " + accentRgba(.35) + ";border-radius:6px;background:#fff;color:" + accentHex() + ";cursor:pointer;";
         b.innerHTML = iconSvg;
         return b;
       };

@@ -17,6 +17,12 @@
 (function () {
   "use strict";
 
+  // Accent colour of the plugin ("r,g,b"), set by the sidebar from Settings → General.
+  let ACCENT = "124,58,237";
+  function setAccent(rgb) { if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(String(rgb))) ACCENT = String(rgb); }
+  const accentA = (alpha) => "rgba(" + ACCENT + "," + alpha + ")";
+  const accentHex = () => "#" + ACCENT.split(",").map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+
   const BLOCK_TAGS = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "BLOCKQUOTE", "DD", "DT", "FIGCAPTION", "PRE", "TD", "TH", "CAPTION"]);
   const CONTAINER_TAGS = new Set(["DIV", "SECTION", "ARTICLE", "MAIN", "BODY", "HEADER", "FOOTER"]);
   const WRAPPER_TAGS = new Set(["BODY", "REPLACED-BODY", "SECTION", "ARTICLE", "MAIN"]);
@@ -258,7 +264,7 @@
       btn.innerHTML = SPEAKER;
       const active = p.index === activeParagraph;
       btn.style.cssText = "position:fixed;pointer-events:auto;cursor:pointer;width:22px;height:22px;padding:0;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;"
-        + "color:#7c3aed;background:" + (active ? "rgba(124,58,237,0.28)" : "rgba(124,58,237,0.10)") + ";left:" + left + "px;top:" + top + "px;";
+        + "color:" + accentHex() + ";background:" + (active ? accentA(0.28) : accentA(0.10)) + ";left:" + left + "px;top:" + top + "px;";
       btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); onClick(p.index); });
       root.appendChild(btn);
     }
@@ -326,7 +332,7 @@
       else { const el = range.startContainer.parentElement; if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
     } catch (e) { try { const el = range.startContainer.parentElement; if (el) el.scrollIntoView({ block: "center" }); } catch (x) {} }
     if (!(seconds > 0)) return;
-    const fill = color || "rgba(124,58,237,0.32)";
+    const fill = color || accentA(0.32);
     if (supportsHighlights(win)) {
       let st = doc.getElementById("nodus-cite-style");
       if (!st) { st = doc.createElement("style"); st.id = "nodus-cite-style"; (doc.head || doc.documentElement).appendChild(st); }
@@ -352,6 +358,7 @@
   }
 
   window.NodusDomReader = {
+    setAccent,
     // pure (tested)
     buildDomPlan, rootParagraphs, findPassage,
     // reader

@@ -1,10 +1,12 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-02T20:43:35.900Z
+# taken	2026-12-02T23:13:57.008Z
 tag	published	asset	downloads
-zotero-v5.20.0.7	2026-12-02T18:34:06Z	nodus-zotero.xpi	7
-zotero-v5.20.0.7	2026-12-02T18:34:06Z	updates.json	1
-zotero-v5.20.0.6	2026-12-02T18:13:14Z	nodus-zotero.xpi	2
-zotero-v5.20.0.6	2026-12-02T18:13:14Z	updates.json	2
+zotero-v5.20.0.8	2026-12-02T20:50:14Z	nodus-zotero.xpi	5
+zotero-v5.20.0.8	2026-12-02T20:50:14Z	updates.json	2
+zotero-v5.20.0.7	2026-12-02T18:34:06Z	nodus-zotero.xpi	8
+zotero-v5.20.0.7	2026-12-02T18:34:06Z	updates.json	2
+zotero-v5.20.0.6	2026-12-02T18:13:14Z	nodus-zotero.xpi	3
+zotero-v5.20.0.6	2026-12-02T18:13:14Z	updates.json	3
 zotero-v5.20.0.5	2026-12-02T13:48:39Z	nodus-zotero.xpi	6
 zotero-v5.20.0.5	2026-12-02T13:48:39Z	updates.json	2
 zotero-v5.20.0.4	2026-12-02T13:23:01Z	nodus-zotero.xpi	3
@@ -37,7 +39,7 @@ v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.dmg	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.dmg.blockmap	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.zip	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.zip.blockmap	1
-v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe	16
+v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe	18
 v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe.blockmap	7
 v5.20.0	2026-12-01T22:52:24Z	Nodus-x86_64.AppImage	2
 v5.20.0	2026-12-01T22:52:24Z	Nodus-x86_64.AppImage.zsync	4
@@ -76,7 +78,7 @@ v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-x64.dmg	5
 v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-x64.dmg.blockmap	3
 v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-x64.zip	3
 v5.19.1	2026-11-23T23:11:32Z	Nodus-mac-x64.zip.blockmap	3
-v5.19.1	2026-11-23T23:11:32Z	Nodus-win-x64.exe	46
+v5.19.1	2026-11-23T23:11:32Z	Nodus-win-x64.exe	47
 v5.19.1	2026-11-23T23:11:32Z	Nodus-win-x64.exe.blockmap	20
 v5.19.1	2026-11-23T23:11:32Z	Nodus-x86_64.AppImage	6
 v5.19.1	2026-11-23T23:11:32Z	Nodus-x86_64.AppImage.zsync	42

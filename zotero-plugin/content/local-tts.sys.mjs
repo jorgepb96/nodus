@@ -638,6 +638,25 @@ const HF = {
     return this.status();
   },
   signOut() { this.clearSession(); emit({ kind: "hf" }); return this.status(); },
+  // Sign out and delete everything kept for Hugging Face: the session (access and refresh
+  // tokens, account name) in Zotero's login manager, any sign-in in progress, the downloads
+  // that were using the token and, if asked, the gated models and voices downloaded with
+  // it. Checks the login store is empty before reporting success.
+  async purge({ removeModels } = {}) {
+    if (this.pending) { try { this.pending.reject(new Error("HF_OAUTH_CANCELLED")); } catch (e) {} this.pending = null; }
+    const gated = S().models.filter((m) => m.gated);
+    for (const m of gated) { const job = state.downloads.get(m.id); if (job) job.controller.abort(); }
+    this.clearSession();
+    if (removeModels) {
+      for (const m of gated) { if (host.modelId === m.id) await host.stop(); await IOUtils.remove(P.models(m.id), { recursive: true, ignoreAbsent: true }).catch(() => {}); }
+      await IOUtils.remove(P.voices("pocket"), { recursive: true, ignoreAbsent: true }).catch(() => {});
+    }
+    let left = 0;
+    try { left = Services.logins.findLogins("chrome://nodus", null, HF_SESSION_REALM).length; } catch (e) {}
+    emit({ kind: "hf" }); emit({ kind: "model", id: "*", phase: "removed" });
+    if (left) throw new Error("HF_PURGE_INCOMPLETE");
+    return this.status();
+  },
   // A fresh access token, refreshed when it expired.
   async token() {
     const session = this.readSession();
@@ -660,10 +679,15 @@ const HF = {
     Endpoint.prototype = {
       supportedMethods: ["GET"],
       permitBookmarklet: false,
+      // The browser brings the user back here after Hugging Face, and Zotero's server
+      // refuses browser requests unless the endpoint opts in. Safe: GET only, it acts only
+      // while a sign-in started in Zotero is pending, and the PKCE state must match.
+      allowRequestsFromUnsafeWebContent: true,
       init: async function (request) {
         const params = request && (request.searchParams || (request.query ? new URLSearchParams(request.query) : null));
         const query = params ? params.toString() : "";
-        if (self.pending) self.pending.resolve(self.redirectUri() + (query ? "?" + query : ""));
+        if (!self.pending) return [400, "text/plain; charset=utf-8", "No sign-in is in progress in Nodus for Zotero."];
+        self.pending.resolve(self.redirectUri() + (query ? "?" + query : ""));
         const page = "<!doctype html><meta charset='utf-8'><title>Nodus for Zotero</title><body style='font:15px -apple-system,Segoe UI,sans-serif;display:grid;place-items:center;height:90vh;color:#1f2430'><div style='text-align:center'><div style='font-size:40px'>✓</div><p><b>Nodus for Zotero</b></p><p>You can close this tab and go back to Zotero.</p></div>";
         return [200, "text/html; charset=utf-8", page];
       },
@@ -712,7 +736,7 @@ export const LocalTTS = {
     return { models: await dirSize(PathUtils.join(P.root(), "models")), runtimes: (await dirSize(PathUtils.join(P.root(), "runtime"))) + (await dirSize(P.interpreter())), voices: await dirSize(PathUtils.join(P.root(), "voices")) };
   },
   engineState() { return { ...state.engine }; },
-  hf: { status: () => HF.status(), signIn: (openUrl) => HF.signIn(openUrl), signOut: () => HF.signOut() },
+  hf: { status: () => HF.status(), signIn: (openUrl) => HF.signIn(openUrl), signOut: () => HF.signOut(), purge: (opts) => HF.purge(opts) },
 
   // The player's stream function: the same events as Nodus's /api/z/tts/stream (start,
   // fragment with the WAV, done, error), so playback, cache and highlights work unchanged.

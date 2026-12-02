@@ -761,3 +761,9 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-ls-line:not(:has(button)) { grid-template-columns: 1fr auto; }
 .nd-settings .nd-ls-btn { width: 118px; justify-content: center; text-align: center; box-sizing: border-box; }
 .nd-hfhelp-box { max-width: 380px; }
+
+.nd-hf-btns { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.nd-settings .nd-hf-btns .nd-hf-btn { width: 118px; justify-content: center; text-align: center; box-sizing: border-box; }
+.nd-hfpurge-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.45; }
+.nd-hfpurge-check input { margin-top: 2px; accent-color: var(--nd-accent); }
+.nd-hfpurge-note { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }

@@ -75,6 +75,10 @@ const I18N = {
     "lv.engine": "Narration engine", "lv.engineLocal": "Voices run on this computer with the models below. Nodus Research is not needed.", "lv.engineNodus": "Voices come from Nodus Research, which must be open.",
     "lv.hf": "Hugging Face", "lv.hfHelp": "What is this?", "lv.hfSignedOut": "Sign in to download restricted models.", "lv.hfSignedIn": "Signed in as {account}.", "lv.hfSignedInNoName": "Signed in.",
     "lv.signIn": "Sign in", "lv.signOut": "Sign out", "lv.signingIn": "Waiting for the browser…",
+    "lv.hfPurge": "Delete data", "hfp.title": "Sign out and delete Hugging Face data",
+    "hfp.intro": "Nodus for Zotero will sign out and delete what it keeps for your Hugging Face account on this computer: the session (access and refresh tokens) and the account name, stored in Zotero's login manager.",
+    "hfp.models": "Also delete the restricted models and voices downloaded with this account", "hfp.revoke": "To also withdraw the access you granted, remove Nodus for Zotero from your connected applications on Hugging Face.",
+    "hfp.openHf": "Open connected applications", "hfp.confirm": "Sign out and delete", "hfp.done": "Signed out. Hugging Face data deleted from this computer.", "hfp.failed": "Some Hugging Face data could not be deleted. Try again.",
     "lv.installed": "Installed", "lv.notInstalled": "Not installed", "lv.ready": "Ready to use", "lv.partial": "Download paused", "lv.unsupported": "Not available on this computer",
     "lv.downloading": "Downloading · {pct}% · {done} of {total}", "lv.engineInstall": "Installing the voice engine · {phase}",
     "lv.phase.checking": "checking", "lv.phase.python": "downloading Python", "lv.phase.environment": "creating its environment", "lv.phase.dependencies": "installing its libraries", "lv.phase.verifying": "verifying", "lv.phase.ready": "ready",
@@ -342,6 +346,10 @@ const I18N = {
     "lv.engine": "Motor de narración", "lv.engineLocal": "Las voces funcionan en este ordenador con los modelos de abajo. No hace falta Nodus Research.", "lv.engineNodus": "Las voces vienen de Nodus Research, que debe estar abierto.",
     "lv.hf": "Hugging Face", "lv.hfHelp": "¿Qué es esto?", "lv.hfSignedOut": "Inicia sesión para descargar modelos restringidos.", "lv.hfSignedIn": "Sesión iniciada como {account}.", "lv.hfSignedInNoName": "Sesión iniciada.",
     "lv.signIn": "Iniciar sesión", "lv.signOut": "Cerrar sesión", "lv.signingIn": "Esperando al navegador…",
+    "lv.hfPurge": "Borrar datos", "hfp.title": "Cerrar sesión y borrar los datos de Hugging Face",
+    "hfp.intro": "Nodus for Zotero cerrará la sesión y borrará lo que guarda de tu cuenta de Hugging Face en este ordenador: la sesión (tokens de acceso y de renovación) y el nombre de la cuenta, guardados en el gestor de contraseñas de Zotero.",
+    "hfp.models": "Borrar también los modelos y voces restringidos descargados con esta cuenta", "hfp.revoke": "Para retirar además el acceso que concediste, quita Nodus for Zotero de tus aplicaciones conectadas en Hugging Face.",
+    "hfp.openHf": "Abrir aplicaciones conectadas", "hfp.confirm": "Cerrar sesión y borrar", "hfp.done": "Sesión cerrada. Datos de Hugging Face borrados de este ordenador.", "hfp.failed": "No se pudieron borrar todos los datos de Hugging Face. Vuelve a intentarlo.",
     "lv.installed": "Instalado", "lv.notInstalled": "No instalado", "lv.ready": "Listo para usar", "lv.partial": "Descarga en pausa", "lv.unsupported": "No disponible en este ordenador",
     "lv.downloading": "Descargando · {pct}% · {done} de {total}", "lv.engineInstall": "Instalando el motor de voz · {phase}",
     "lv.phase.checking": "comprobando", "lv.phase.python": "descargando Python", "lv.phase.environment": "creando su entorno", "lv.phase.dependencies": "instalando sus bibliotecas", "lv.phase.verifying": "verificando", "lv.phase.ready": "listo",
@@ -4505,6 +4513,7 @@ async function renderLocalVoices() {
   const hfStatus = $("#nd-hf-status"), hfBtn = $("#nd-hf-btn");
   if (hfStatus && !hfBtn.dataset.busy) hfStatus.textContent = hf.signedIn ? (hf.account ? tf("lv.hfSignedIn", { account: hf.account }) : t("lv.hfSignedInNoName")) : t("lv.hfSignedOut");
   if (hfBtn && !hfBtn.dataset.busy) hfBtn.textContent = t(hf.signedIn ? "lv.signOut" : "lv.signIn");
+  const purgeBtn = $("#nd-hf-purge"); if (purgeBtn) purgeBtn.hidden = !hf.signedIn;
   // Models
   const models = await LTTS.models();
   list.innerHTML = "";
@@ -4619,6 +4628,41 @@ function showHfHelp() {
   modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
   $("#nodus-app").appendChild(modal);
 }
+// Sign out and delete the Hugging Face data, after an explicit confirmation.
+function showHfPurge() {
+  const old = $("#nd-hf-purgemodal"); if (old) old.remove();
+  const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-hf-purgemodal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
+  const box = el("div", "nd-modal-box nd-setup-box nd-hfhelp-box");
+  const head = el("div", "nd-setup-head");
+  const badge = el("span", "nd-setup-badge"); badge.innerHTML = ico("lock", 18); head.appendChild(badge);
+  const heading = el("div", "nd-setup-heading"); heading.appendChild(el("div", "nd-modal-title", t("hfp.title"))); heading.appendChild(el("div", "nd-setup-intro", t("hfp.intro"))); head.appendChild(heading);
+  const close = () => modal.remove();
+  const x = el("button", "nd-iconbtn nd-setup-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("about.close"); x.onclick = close; head.appendChild(x);
+  box.appendChild(head);
+  const label = el("label", "nd-hfpurge-check");
+  const box2 = el("input"); box2.type = "checkbox"; label.appendChild(box2); label.appendChild(el("span", null, t("hfp.models")));
+  box.appendChild(label);
+  const note = el("div", "nd-hfpurge-note", t("hfp.revoke")); box.appendChild(note);
+  const foot = el("div", "nd-modal-actions");
+  const hfLink = el("button", "nd-btn-ghost", t("hfp.openHf") + " ↗"); hfLink.type = "button"; hfLink.onclick = () => openExternal("https://huggingface.co/settings/connected-applications");
+  const cancel = el("button", "nd-btn-ghost", t("modal.cancel")); cancel.type = "button"; cancel.onclick = close;
+  const ok = el("button", "nd-danger", t("hfp.confirm")); ok.type = "button";
+  ok.onclick = async () => {
+    ok.disabled = true; cancel.disabled = true;
+    try { await LTTS.hf.purge({ removeModels: box2.checked }); showToast(t("hfp.done")); }
+    catch (e) { showToast(t("hfp.failed")); }
+    close();
+    state.voiceCatalog = null; await loadVoiceCatalog(true).catch(() => {}); renderVoiceSettings(false).catch(() => {}); updateListenButtons();
+    scheduleLocalVoices();
+  };
+  foot.appendChild(hfLink); foot.appendChild(cancel); foot.appendChild(ok);
+  box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+  $("#nodus-app").appendChild(modal);
+  try { cancel.focus(); } catch (e) {}
+}
 async function hfSignIn() {
   const b = $("#nd-hf-btn"), st = $("#nd-hf-status");
   if (b) { b.dataset.busy = "1"; b.disabled = true; }
@@ -4633,6 +4677,7 @@ function wireLocalVoices() {
   const help = $("#nd-hf-help"); if (help) { help.innerHTML = ico("help", 14); help.addEventListener("click", showHfHelp); }
   const hfBtn = $("#nd-hf-btn");
   if (hfBtn) hfBtn.addEventListener("click", () => { if (LTTS.hf.status().signedIn) { LTTS.hf.signOut(); scheduleLocalVoices(); } else hfSignIn(); });
+  const purgeBtn = $("#nd-hf-purge"); if (purgeBtn) purgeBtn.addEventListener("click", showHfPurge);
   $$("#nd-voice-engine .nd-seg-btn").forEach((b) => b.addEventListener("click", async () => {
     NS.setVoiceEngine(b.dataset.engine);
     if (voicePlayer) voicePlayer.stop();

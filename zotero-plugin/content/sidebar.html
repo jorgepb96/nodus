@@ -11,7 +11,7 @@
       <span id="nd-logo" aria-hidden="true"></span>
       <span id="nd-title">Nodus for Zotero</span>
       <span id="nd-mode-pill" class="nd-mode-pill" title=""></span>
-      <span id="nd-conn" class="nd-conn" title=""></span>
+      <button id="nd-conn" class="nd-conn" type="button" data-i18n-title="conn.retry" title="Test the connection again" hidden></button>
       <button id="nd-about-btn" class="nd-iconbtn nd-about-btn" type="button" data-i18n-title="about.open" title="About Nodus for Zotero" aria-haspopup="dialog"></button>
       <button id="nd-close" class="nd-iconbtn nd-close" title="Close" aria-label="Close" data-i18n-title="close">✕</button>
     </header>
@@ -83,6 +83,8 @@
         <button id="nd-index-btn" class="nd-btn-ghost" data-i18n="evidence.prepare" data-i18n-title="evidence.prepareTitle" title="Prepare this source scope">Prepare</button>
         <button id="nd-visual-btn" class="nd-btn-ghost" data-i18n="evidence.vision" data-i18n-title="evidence.visionTitle" title="Analyze current page image">Vision</button>
       </div>
+      <!-- Mini-player of an answer being read: a drawer hanging from the line under the source row. -->
+      <div id="nd-mini-dock" class="nd-mini-dock" aria-hidden="true"><div class="nd-mini-drawer"></div></div>
       <div id="nd-embed-progress" class="nd-embed-progress" hidden><div id="nd-embed-progress-bar" class="nd-embed-progress-bar"></div></div>
       <div id="nd-selection" hidden></div>
       <div id="nd-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
@@ -130,8 +132,11 @@
               <div id="nd-lp-status" class="nd-lp-status-main" aria-live="polite"></div>
               <div class="nd-lp-bar"><span id="nd-lp-fill"></span></div>
             </div>
-            <button id="nd-lp-mark" class="nd-lp-act" type="button" data-ico="highlighter" data-i18n-title="rp.mark" title="Highlight this sentence in the PDF"></button>
             <button id="nd-lp-stop" class="nd-lp-act nd-lp-act--stop" type="button" data-ico="square" data-i18n-title="rp.stop" title="Stop"></button>
+          </div>
+          <div class="nd-lp-markbox">
+            <button id="nd-lp-mark" class="nd-lp-markbtn" type="button" data-i18n-title="rp.mark" title="Highlight this sentence in the PDF"><span class="nd-lp-markbtn-ico" data-ico="highlighter" aria-hidden="true"></span><span data-i18n="rp.markShort">Highlight this sentence</span></button>
+            <div id="nd-lp-colors" class="nd-swatches" role="radiogroup"></div>
           </div>
         </div>
 
@@ -143,13 +148,17 @@
               <div id="nd-lp-model"></div>
             </div>
             <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.langs">Voice languages</div>
+              <div id="nd-lp-langs"></div>
+            </div>
+            <div class="nd-set-row">
               <div class="nd-set-label" data-i18n="voice.voice">Voice</div>
               <div id="nd-lp-voice"></div>
             </div>
             <div class="nd-set-row">
               <label class="nd-set-label nd-set-label--split" for="nd-lp-rate"><span data-i18n="rp.speed">Speed</span><output id="nd-lp-rate-out" class="nd-rate-out">1.25×</output></label>
               <input id="nd-lp-rate" class="nd-range" type="range" min="0.5" max="4" step="0.05" value="1.25" />
-              <div class="nd-lp-scale" aria-hidden="true"><span>0.50×</span><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+              <div class="nd-lp-scale nd-scale" aria-hidden="true"><span data-v="0.5">0.50×</span><span data-v="1">1×</span><span data-v="2">2×</span><span data-v="3">3×</span><span data-v="4">4×</span></div>
             </div>
           </div>
         </section>
@@ -310,6 +319,10 @@
               <div id="nd-voice-model"></div>
             </div>
             <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.langs">Voice languages</div>
+              <div id="nd-voice-langs"></div>
+            </div>
+            <div class="nd-set-row">
               <div class="nd-set-label" data-i18n="voice.voice">Voice</div>
               <div id="nd-voice-voice"></div>
               <div class="nd-set-inline"><button id="nd-voice-test" class="nd-btn-ghost nd-listen nd-voice-test" type="button">Try this voice</button></div>
@@ -404,6 +417,7 @@
   <script src="chrome://nodus/content/highlighter.js"></script>
   <script src="chrome://nodus/content/voice.js"></script>
   <script src="chrome://nodus/content/paper-reader.js"></script>
+  <script src="chrome://nodus/content/dom-reader.js"></script>
   <script src="chrome://nodus/content/sidebar.js"></script>
 </body>
 </html>

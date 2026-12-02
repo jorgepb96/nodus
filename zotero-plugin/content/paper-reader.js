@@ -95,12 +95,38 @@
 
   // Keep body paragraphs: drop small text, running heads/page numbers in the
   // top/bottom bands, bare numbers; stop at the references heading.
+  // Running heads and footers repeat from page to page ("26 STÉPHANE MICHONNEAU",
+  // "RUINAS DE GUERRA … 27"): the same short text, digits aside, in the top or
+  // bottom zone of two or more pages.
+  function headKey(text) { return String(text || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\b[ivxlc]+\b/g, " ").replace(/\d+/g, " ").replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim(); }
+  function inHeadZone(p, vb) {
+    const height = (vb[3] - vb[1]) || 792;
+    return p.bottom > vb[1] + height * 0.85 || p.top < vb[1] + height * 0.12;
+  }
+  function repeatedHeads(perPage) {
+    const seen = new Map();
+    for (const { page, paras } of perPage) {
+      const vb = page.viewBox || [0, 0, 612, 792];
+      for (const p of paras) {
+        const text = p.text.trim();
+        if (text.length > 140 || !inHeadZone(p, vb)) continue;
+        const key = headKey(text); if (key.length < 3) continue;
+        if (!seen.has(key)) seen.set(key, new Set());
+        seen.get(key).add(page.pageIndex);
+      }
+    }
+    const out = new Set();
+    for (const [key, set] of seen) if (set.size >= 2) out.add(key);
+    return out;
+  }
   function bodyParagraphs(pages, body) {
     const kept = [];
-    for (const page of pages) {
+    const perPage = pages.map((page) => ({ page, paras: pageParagraphs(page, body) }));
+    const heads = perPage.length > 1 ? repeatedHeads(perPage) : new Set();
+    for (const { page, paras } of perPage) {
       const vb = page.viewBox || [0, 0, 612, 792];
       const height = (vb[3] - vb[1]) || 792;
-      for (const p of pageParagraphs(page, body)) {
+      for (const p of paras) {
         const text = p.text.trim();
         if (isReferencesHeading(text)) return kept;
         if (/^[\divxlcIVXLC.\s–-]+$/.test(text)) continue;
@@ -121,6 +147,11 @@
         const prev = kept[kept.length - 1];
         const continues = prev && prev.pageIndex !== p.pageIndex && !/[.!?:»”"')\]]$/.test(prev.text) && /^[a-záéíóúüñàèìòùçäöß(«“"]/.test(text);
         if ((inTopBand || inBottomBand) && !continues && text.length < 160 && (otherSize || text.length < 70)) continue;
+        // A head or footer repeated on other pages, or a short line in the top zone
+        // that starts or ends with the page number.
+        if (!continues && inHeadZone(p, vb) && text.length <= 140 && heads.has(headKey(text))) continue;
+        const topZone = p.bottom > vb[1] + height * 0.85;
+        if (!continues && topZone && text.length < 100 && /^\d{1,4}\s+\S|\S\s+\d{1,4}$/.test(text) && !/[.!?:]$/.test(text)) continue;
         kept.push(p);
       }
     }
@@ -417,7 +448,7 @@
 
   window.NodusPaperReader = {
     // pure (tested)
-    bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition, joinContinuations, twoColumnPage,
+    bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition, joinContinuations, twoColumnPage, headKey,
     // reader
     readerDoc, highlight, drawParagraphButtons, clearAll, setToolbarState, readerNotice,
   };

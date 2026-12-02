@@ -206,6 +206,11 @@
       if (opts.onEnd) { try { opts.onEnd(reason, lastError); } catch (e) {} }
     }
 
+    function applyRate(audio, rate) {
+      try { audio.defaultPlaybackRate = rate; } catch (e) {}
+      try { audio.playbackRate = rate; } catch (e) {}
+    }
+
     function playFragment(r, fragment, loader) {
       return new Promise((resolve) => {
         if (r.stopped) { resolve(); return; }
@@ -214,7 +219,9 @@
         const url = URL.createObjectURL(new Blob([fragment.bytes], { type: "audio/wav" }));
         const audio = new Audio(url);
         try { audio.preservesPitch = true; audio.mozPreservesPitch = true; } catch (e) {}
-        audio.playbackRate = Number(r.opts.rate) > 0 ? Number(r.opts.rate) : 1;
+        const rate0 = Number(r.opts.rate) > 0 ? Number(r.opts.rate) : 1;
+        // Loading resets playbackRate to defaultPlaybackRate: set both.
+        audio.defaultPlaybackRate = rate0; audio.playbackRate = rate0;
         r.audio = audio; r.url = url;
         const total = r.items.length > 1 ? 0 : loader.total;
         const progress = () => emit({ played: playedFraction(r.doneS, audio.currentTime || 0, r.knownS, r.knownCount, total) });
@@ -227,7 +234,13 @@
           resolve();
         };
         r.finishCurrent = finish;
-        audio.ontimeupdate = progress;
+        // Some engines only take a new rate at the next timeupdate of a playing
+        // element: re-apply it there when it was changed meanwhile.
+        audio.ontimeupdate = () => {
+          const want = Number(r.opts.rate) > 0 ? Number(r.opts.rate) : 1;
+          if (Math.abs((audio.playbackRate || 0) - want) > 0.001) applyRate(audio, want);
+          progress();
+        };
         audio.onended = finish;
         audio.onerror = finish; // an undecodable fragment is skipped, never stalls the rest
         emit({ phase: "playing" });
@@ -266,12 +279,40 @@
       playItems, stop, pause, resume,
       get state() { return state; },
       isActive(key) { return !!run && (key == null || run.key === key); },
-      setRate(rate) { if (run) { run.opts.rate = rate; if (run.audio) run.audio.playbackRate = rate; } },
+      // The new speed applies at once to the fragment playing, not from the next one.
+      setRate(rate) { if (run) { run.opts.rate = rate; if (run.audio) applyRate(run.audio, rate); } },
       onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     };
   }
 
+  // Voices a model can speak with: its engine, its languages (when the model lists
+  // them) and the languages the user picked. Picked languages the model does not
+  // offer are ignored; none left means no language filter.
+  function voiceLanguagesFor(cat, modelId) {
+    if (!cat || !Array.isArray(cat.models) || !cat.models.length) return [];
+    const model = cat.models.find((m) => m.id === modelId) || cat.models[0];
+    const own = Array.isArray(model.languages) ? model.languages : [];
+    const langs = [];
+    for (const v of cat.voices || []) {
+      if (!Array.isArray(v.engines) || !v.engines.includes(model.engine)) continue;
+      if (own.length && !own.includes(v.language)) continue;
+      if (v.language && !langs.includes(v.language)) langs.push(v.language);
+    }
+    return langs;
+  }
+  function voicesFor(cat, modelId, langs) {
+    if (!cat || !Array.isArray(cat.models) || !cat.models.length) return [];
+    const model = cat.models.find((m) => m.id === modelId) || cat.models[0];
+    const own = Array.isArray(model.languages) ? model.languages : [];
+    const offered = voiceLanguagesFor(cat, model.id);
+    const picked = (Array.isArray(langs) ? langs : []).filter((l) => offered.includes(l));
+    return (cat.voices || []).filter((v) => Array.isArray(v.engines) && v.engines.includes(model.engine)
+      && (!own.length || own.includes(v.language))
+      && (!picked.length || picked.includes(v.language)));
+  }
+
   window.NodusVoice = {
+    voicesFor, voiceLanguagesFor,
     CACHE_MAX_AGE_MS, CACHE_MAX_BYTES,
     ndjsonSplit, base64ToBytes, cacheKeySource, hashKey, planPrune, playedFraction,
     cacheDir, cacheGet, cachePut, cacheStats, cachePrune, cachePurge,

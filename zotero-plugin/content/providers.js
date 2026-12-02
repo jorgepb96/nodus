@@ -93,6 +93,15 @@
   //   'low'|'medium'|'high' — reasoning effort
   const REASONING_LEVELS = ["default", "off", "low", "medium", "high"];
   const THINK_BUDGET = { low: 1024, medium: 4096, high: 8192 };
+  // OpenRouter (and OpenAI-style reasoning) spends a share of max_tokens on
+  // thinking (high ≈ 80%): with 8192 the answer got ~1600 tokens and was cut.
+  // The request asks for the answer budget plus room for that share.
+  const EFFORT_SHARE = { low: 0.2, medium: 0.5, high: 0.8 };
+  function outputBudget(maxTokens, reasoning) {
+    const base = clampMaxTokens(maxTokens);
+    const share = EFFORT_SHARE[reasoning];
+    return share ? clampMaxTokens(Math.ceil(base / (1 - share))) : base;
+  }
 
   // Body fragment for OpenAI-compatible chat. OpenRouter exposes a unified
   // `reasoning` object (verified against gemini/deepseek/mimo); other
@@ -233,7 +242,7 @@
     const body = { model, stream: true, messages: system ? [{ role: "system", content: system }, ...visualMessages] : visualMessages };
     // Only cap when the user configured a limit: omitting it lets the model use
     // its own (usually larger) default instead of an arbitrary ceiling.
-    if (maxTokens) body.max_tokens = clampMaxTokens(maxTokens);
+    if (maxTokens) body.max_tokens = outputBudget(maxTokens, reasoning);
     Object.assign(body, reasoningBody(provider, reasoning));
     const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
     if (!res.ok || !res.body) throw new Error(p.label + " chat HTTP " + res.status + (res.ok ? "" : " " + (await res.text()).slice(0, 200)));
@@ -297,6 +306,6 @@
   window.NodusProviders = {
     PROVIDERS, byId, chatBase, localServerBase, listModels, chatStream, embed,
     buildAnthropicBody, withOpenAiImages, withAnthropicImages, imageParts,
-    clampMaxTokens, DEFAULT_MAX_TOKENS, reasoningBody, REASONING_LEVELS, isProbablyTruncated,
+    clampMaxTokens, DEFAULT_MAX_TOKENS, reasoningBody, REASONING_LEVELS, isProbablyTruncated, outputBudget,
   };
 })();

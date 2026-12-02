@@ -1,0 +1,265 @@
+/* Nodus for Zotero — read EPUB and HTML snapshots aloud.
+ *
+ * window.NodusDomReader. The PDF reader works on pdf.js characters
+ * (paper-reader.js); EPUB and snapshot views are DOM documents, so this module
+ * builds the same kind of reading plan from their text:
+ *  - paragraphs are the text of each block element (p, li, headings…), in order;
+ *  - sentences come from NodusPaperReader.splitSentences, mapped back to DOM
+ *    ranges (start/end text node and offset);
+ *  - notes, page breaks and asides are skipped; reading stops at a references or
+ *    bibliography heading.
+ * In the reader it highlights the sentence and its paragraph (CSS Custom
+ * Highlights when the engine has them, otherwise a fixed overlay), keeps the
+ * sentence in view through the view's own navigation, draws a speaker next to
+ * visible paragraphs, and turns a sentence into a Zotero highlight with the
+ * view's getAnnotationFromRange. Nothing is inserted into the book's DOM.
+ */
+(function () {
+  "use strict";
+
+  const BLOCK_TAGS = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "BLOCKQUOTE", "DD", "DT", "FIGCAPTION", "PRE", "TD", "TH", "CAPTION"]);
+  const CONTAINER_TAGS = new Set(["DIV", "SECTION", "ARTICLE", "MAIN", "BODY", "HEADER", "FOOTER"]);
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "NAV", "ASIDE", "SUP", "RT", "RP", "TEMPLATE", "SVG", "MATH", "BUTTON", "SELECT", "TEXTAREA"]);
+  const SKIP_TYPES = /\b(footnote|endnote|endnotes|rearnote|rearnotes|noteref|pagebreak|annoref|toc|landmarks|page-list)\b/i;
+  const SKIP_ROLES = /\bdoc-(footnote|endnote|endnotes|noteref|pagebreak|toc|pagelist)\b/i;
+
+  function isSkipped(el, extra) {
+    for (let e = el; e && e.nodeType === 1; e = e.parentNode) {
+      if (extra && e.matches) { try { if (e.matches(extra)) return true; } catch (x) {} }
+      if (SKIP_TAGS.has(String(e.tagName || "").toUpperCase())) return true;
+      const type = (e.getAttribute && (e.getAttribute("epub:type") || e.getAttributeNS && e.getAttributeNS("http://www.idpf.org/2007/ops", "type"))) || "";
+      const role = (e.getAttribute && e.getAttribute("role")) || "";
+      if (type && SKIP_TYPES.test(type)) return true;
+      if (role && SKIP_ROLES.test(role)) return true;
+      if (e.hidden || (e.getAttribute && e.getAttribute("aria-hidden") === "true")) return true;
+      if (e.classList && (e.classList.contains("nodus-read-layer") || e.classList.contains("footnote") || e.classList.contains("footnotes"))) return true;
+    }
+    return false;
+  }
+  // The block a text node belongs to: the nearest paragraph-like element, else its
+  // nearest container (a div of loose text is one paragraph).
+  function blockOf(node) {
+    let fallback = null;
+    for (let e = node.parentNode; e && e.nodeType === 1; e = e.parentNode) {
+      const tag = String(e.tagName || "").toUpperCase();
+      if (BLOCK_TAGS.has(tag)) return e;
+      if (!fallback && CONTAINER_TAGS.has(tag)) fallback = e;
+      if (e.classList && e.classList.contains("section-container")) break;
+    }
+    return fallback || node.parentNode;
+  }
+
+  // Paragraphs of one root: [{ block, text, map }] where map[i] = [textNode, offset]
+  // for each character of text (spaces collapsed, text trimmed).
+  function rootParagraphs(root, extraSkip) {
+    const doc = root.ownerDocument;
+    const out = [];
+    const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
+    let cur = null;
+    const flush = () => {
+      if (!cur) return;
+      // Trim the end.
+      while (cur.text.length && /\s/.test(cur.text[cur.text.length - 1])) { cur.text = cur.text.slice(0, -1); cur.map.pop(); }
+      if (cur.text.replace(/[\s​]/g, "").length) out.push(cur);
+      cur = null;
+    };
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const value = n.nodeValue || "";
+      if (!value.trim() && (!cur || /\s$/.test(cur.text) || !cur.text)) continue;
+      if (isSkipped(n.parentNode, extraSkip)) continue;
+      const block = blockOf(n);
+      if (!cur || cur.block !== block) { flush(); cur = { block, text: "", map: [] }; }
+      for (let i = 0; i < value.length; i++) {
+        const ch = value[i];
+        if (/\s/.test(ch)) {
+          if (!cur.text.length || /\s$/.test(cur.text)) continue;
+          cur.text += " "; cur.map.push([n, i]);
+        } else {
+          // A skipped element (a citation chip, a note mark) leaves "word ." behind.
+          if (/[.,;:!?)\]»”]/.test(ch) && / $/.test(cur.text)) { cur.text = cur.text.slice(0, -1); cur.map.pop(); }
+          cur.text += ch; cur.map.push([n, i]);
+        }
+      }
+    }
+    flush();
+    return out;
+  }
+
+  // The reading plan: same shape as paper-reader.js (paragraphs with sentence
+  // ranges), with DOM positions instead of pdf.js character spans.
+  function buildDomPlan(roots, helpers, opts) {
+    const extraSkip = opts && opts.skip ? String(opts.skip) : "";
+    const R = helpers || globalThis.NodusPaperReader || {};
+    const split = R.splitSentences || ((t) => [{ start: 0, end: t.length, text: t }]);
+    const isRefs = R.isReferencesHeading || (() => false);
+    const paragraphs = [], sentences = [];
+    outer:
+    for (let r = 0; r < roots.length; r++) {
+      for (const p of rootParagraphs(roots[r], extraSkip)) {
+        const tag = String(p.block.tagName || "").toUpperCase();
+        if (/^H[1-6]$/.test(tag) && isRefs(p.text)) break outer;
+        const index = paragraphs.length;
+        const para = { index, text: p.text, block: p.block, root: r, firstSentence: sentences.length, lastSentence: -1 };
+        for (const s of split(p.text)) {
+          const a = p.map[s.start], b = p.map[Math.max(s.start, s.end - 1)];
+          if (!a || !b) continue;
+          sentences.push({ text: s.text, paragraph: index, range: { sn: a[0], so: a[1], en: b[0], eo: b[1] + 1 } });
+        }
+        para.lastSentence = sentences.length - 1;
+        if (para.lastSentence >= para.firstSentence) paragraphs.push(para);
+      }
+    }
+    // Re-index after dropping empty paragraphs.
+    paragraphs.forEach((p, i) => { if (p.index !== i) { for (let s = p.firstSentence; s <= p.lastSentence; s++) sentences[s].paragraph = i; p.index = i; } });
+    return { paragraphs, sentences };
+  }
+
+  // ───────────────────────────── reader side
+  function domView(reader) {
+    try {
+      const ir = reader._internalReader;
+      const pv = ir && ir._primaryView;
+      if (!pv || !pv._iframeDocument || pv._pdfPages) return null;
+      const doc = pv._iframeDocument;
+      // EPUB: every section (mounted or not); snapshot: the body.
+      const roots = Array.isArray(pv._sectionRenderers) || (pv._sectionRenderers && pv._sectionRenderers.length != null)
+        ? Array.from(pv._sectionRenderers).map((r) => r && r.container).filter(Boolean)
+        : [doc.body];
+      return { ir, pv, doc, roots, kind: pv._sectionRenderers ? "epub" : "html" };
+    } catch (e) { return null; }
+  }
+  function makeRange(doc, s) {
+    const range = doc.createRange();
+    range.setStart(s.range.sn, s.range.so);
+    range.setEnd(s.range.en, Math.min(s.range.eo, (s.range.en.nodeValue || "").length));
+    return range;
+  }
+  function paragraphRange(doc, plan, pi) {
+    const p = plan.paragraphs[pi]; if (!p) return null;
+    const a = plan.sentences[p.firstSentence], b = plan.sentences[p.lastSentence];
+    const range = doc.createRange();
+    range.setStart(a.range.sn, a.range.so);
+    range.setEnd(b.range.en, Math.min(b.range.eo, (b.range.en.nodeValue || "").length));
+    return range;
+  }
+  function viewport(doc) { const w = doc.defaultView; return { w: w.innerWidth, h: w.innerHeight }; }
+  function isVisible(rect, vp) { return rect && rect.width + rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < vp.h && rect.left < vp.w; }
+
+  // First paragraph on screen (reading starts there), else the first one.
+  function firstVisibleParagraph(session) {
+    const vp = viewport(session.doc);
+    for (const p of session.plan.paragraphs) {
+      try { if (p.block.isConnected && isVisible(p.block.getBoundingClientRect(), vp)) return p.index; } catch (e) {}
+    }
+    return 0;
+  }
+
+  const LAYER = "nodus-read-layer";
+  function layer(doc) {
+    let el = doc.getElementById(LAYER);
+    if (!el) {
+      el = doc.createElement("div"); el.id = LAYER; el.className = LAYER;
+      el.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483000;";
+      (doc.body || doc.documentElement).appendChild(el);
+    }
+    return el;
+  }
+  function supportsHighlights(win) { try { return !!(win.CSS && win.CSS.highlights && typeof win.Highlight === "function"); } catch (e) { return false; } }
+  function ensureHighlightStyle(doc, colors) {
+    let st = doc.getElementById("nodus-read-style");
+    if (!st) { st = doc.createElement("style"); st.id = "nodus-read-style"; (doc.head || doc.documentElement).appendChild(st); }
+    const css = "::highlight(nodus-read-para){background-color:" + colors.paragraph + "}::highlight(nodus-read-sent){background-color:" + colors.sentence + "}";
+    if (st.textContent !== css) st.textContent = css;
+  }
+  // Sentence and paragraph highlight.
+  function highlight(session, idx, colors) {
+    const { doc, plan } = session;
+    const s = plan.sentences[idx]; if (!s) return;
+    const win = doc.defaultView;
+    let sent, para;
+    try { sent = makeRange(doc, s); para = paragraphRange(doc, plan, s.paragraph); } catch (e) { return; }
+    if (supportsHighlights(win)) {
+      ensureHighlightStyle(doc, colors);
+      try {
+        win.CSS.highlights.set("nodus-read-para", new win.Highlight(para));
+        win.CSS.highlights.set("nodus-read-sent", new win.Highlight(sent));
+        return;
+      } catch (e) { /* fall back to the overlay */ }
+    }
+    const root = layer(doc);
+    root.querySelectorAll(".nodus-read-hl").forEach((n) => n.remove());
+    const paint = (range, color) => {
+      for (const r of Array.from(range.getClientRects())) {
+        const box = doc.createElement("div"); box.className = "nodus-read-hl";
+        box.style.cssText = "position:fixed;pointer-events:none;border-radius:2px;mix-blend-mode:" + (colors.blend || "multiply") + ";background:" + color + ";left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;";
+        root.appendChild(box);
+      }
+    };
+    paint(para, colors.paragraph); paint(sent, colors.sentence);
+  }
+  // Keep the sentence in view, through the view's own navigation (EPUB pages,
+  // scrolled flow) when it has one; only scrolls when it is out of view.
+  function reveal(session, idx) {
+    const { doc, plan, pv } = session;
+    const s = plan.sentences[idx]; if (!s) return;
+    let range; try { range = makeRange(doc, s); } catch (e) { return; }
+    try {
+      const mounted = s.range.sn.isConnected;
+      if (mounted && isVisible(range.getBoundingClientRect(), viewport(doc))) return;
+    } catch (e) {}
+    try {
+      const Cu = Components.utils, g = Cu.getGlobalForObject(pv);
+      if (pv.flow && typeof pv.flow.scrollIntoView === "function") { pv.flow.scrollIntoView(range, Cu.cloneInto({ block: "center", behavior: "smooth" }, g)); return; }
+    } catch (e) {}
+    try { const el = s.range.sn.parentElement; if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  }
+  const SPEAKER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+  // A lilac speaker beside each paragraph on screen (redrawn as the view moves).
+  function drawParagraphButtons(session, label, onClick, activeParagraph) {
+    const { doc, plan } = session;
+    const root = layer(doc);
+    root.querySelectorAll(".nodus-read-btn").forEach((n) => n.remove());
+    const vp = viewport(doc);
+    const placed = [];
+    for (const p of plan.paragraphs) {
+      let rect; try { if (!p.block.isConnected) continue; rect = p.block.getBoundingClientRect(); } catch (e) { continue; }
+      if (!isVisible(rect, vp)) continue;
+      let top = Math.max(2, rect.top);
+      while (placed.some((t) => Math.abs(t - top) < 26)) top += 26;
+      placed.push(top);
+      const left = rect.left > 34 ? rect.left - 30 : Math.min(vp.w - 26, rect.right + 6);
+      const btn = doc.createElement("button");
+      btn.type = "button"; btn.className = "nodus-read-btn"; btn.title = label; btn.setAttribute("aria-label", label);
+      btn.innerHTML = SPEAKER;
+      const active = p.index === activeParagraph;
+      btn.style.cssText = "position:fixed;pointer-events:auto;cursor:pointer;width:22px;height:22px;padding:0;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;"
+        + "color:#7c3aed;background:" + (active ? "rgba(124,58,237,0.28)" : "rgba(124,58,237,0.10)") + ";left:" + left + "px;top:" + top + "px;";
+      btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); onClick(p.index); });
+      root.appendChild(btn);
+    }
+  }
+  function clear(session) {
+    const doc = session && session.doc; if (!doc) return;
+    try { const win = doc.defaultView; if (supportsHighlights(win)) { win.CSS.highlights.delete("nodus-read-para"); win.CSS.highlights.delete("nodus-read-sent"); } } catch (e) {}
+    try { const el = doc.getElementById(LAYER); if (el) el.remove(); } catch (e) {}
+  }
+  // A real Zotero highlight on the sentence, built by the view itself.
+  function mark(session, idx, color) {
+    const { doc, plan, pv, ir } = session;
+    const s = plan.sentences[idx]; if (!s) return 0;
+    try {
+      const annotation = pv.getAnnotationFromRange(makeRange(doc, s), "highlight", color);
+      if (!annotation) return 0;
+      const Cu = Components.utils, g = Cu.getGlobalForObject(ir._annotationManager);
+      ir._annotationManager.addAnnotation(Cu.cloneInto(JSON.parse(JSON.stringify(annotation)), g));
+      return 1;
+    } catch (e) { try { Zotero.logError(e); } catch (x) {} return 0; }
+  }
+
+  window.NodusDomReader = {
+    // pure (tested)
+    buildDomPlan, rootParagraphs,
+    // reader
+    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark,
+  };
+})();

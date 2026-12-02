@@ -14,6 +14,7 @@ const NU = window.NodusUtil;
 const NH = window.NodusHighlighter;
 const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
+const NDR = window.NodusDomReader; // EPUB and HTML snapshots
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;
@@ -65,6 +66,13 @@ const I18N = {
     "ctxdd.none": "No document text", "ctxdd.noneShort": "No text", "ctxdd.noneDesc": "Only your question and the item's details (title, authors, abstract).",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
+    "mini.title": "Reading the answer", "mini.sentence": "Sentence {n} of {total}", "mini.stop": "Stop and close",
+    "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
+    "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
+    "voice.langs": "Voice languages", "voice.allLangs": "All languages", "voice.langsShown": "{n} voices", "voice.langsShownOne": "1 voice", "voice.langsClear": "All languages",
+    "conn.retry": "Test the connection again", "conn.checking": "Checking…",
+    "ctxdd.nocontext": "No context", "ctxdd.nocontextShort": "No context", "ctxdd.nocontextDesc": "A plain assistant: nothing from Zotero or Nodus is sent, only the conversation.",
+    "ctxdd.nocontextStatus": "No context: only the conversation is sent.",
     "voice.title": "Read aloud (Nodus voices)", "voice.model": "Voice model", "voice.language": "Language", "voice.voice": "Voice", "voice.speed": "Speed",
     "voice.auto": "Automatic (from the text)", "voice.search": "Search…", "voice.noMatch": "Nothing matches.", "voice.test": "Try this voice",
     "voice.sample": "Hello. This is the voice that will read your answers and papers in Zotero.",
@@ -106,7 +114,8 @@ const I18N = {
     "setup.back.t": "Come back and try again", "setup.back.d": "The voices appear here as soon as Nodus has one ready.",
     "setup.done": "Nodus voices are ready.",
     "voice.readPaper": "Read this document aloud with Nodus", "voice.stopPaper": "Stop reading", "voice.readFromHere": "Read from this paragraph",
-    "voice.preparingPaper": "Preparing the text of the document…", "voice.noPaperText": "No body text to read was found in this PDF.",
+    "voice.preparingPaper": "Preparing the text of the document…", "voice.noPaperText": "No text to read was found in this document.",
+    "rp.readyHere": "Press play to read from here.", "rp.readingNoPage": "Reading · sentence {n} of {total}", "rp.pausedNoPage": "Paused",
     "voice.failed": "Could not read aloud: {error}", "voice.female": "female voice", "voice.male": "male voice",
     "cites.toggle": "Show or hide citations in answers", "cites.shown": "Citations shown", "cites.hidden": "Citations hidden (answers still keep them)",
     "source.currentShort": "Current document", "source.selectionShort": "Selected items", "source.collectionShort": "Collection", "source.libraryShort": "Indexed library",
@@ -144,6 +153,8 @@ const I18N = {
     "evidence.activatedModel": "{model} is now active.", "evidence.cancelModel": "Cancel preparation",
     "evidence.chooseModel": "Local semantic model", "evidence.applyModel": "Prepare and activate",
     "evidence.modelDownload": "Preparing the local semantic model · {pct}%",
+    "evidence.modelLoading": "Loading {model} on this device · {pct}%", "evidence.autoModelCached": "Loading {model} on this device…",
+    "evidence.alreadyActive": "{model} is the active model. Choose another model to switch.", "evidence.switchKeepsChat": "You can keep using the chat while the new model is prepared.",
     "evidence.embeddingBg": "Embedding in background · {pct}%",
     "evidence.embedding": "Embedding {done}/{total} · {source}",
     "evidence.embeddingDoc": "Document {n}/{count} · passages {done}/{total} · {source}", "evidence.completeText": "Complete text · {passages} citable passages",
@@ -250,7 +261,7 @@ const I18N = {
     "hl.noText": "Couldn't read the document text.", "hl.noPassages": "The model didn't return any passages to highlight.",
     "hl.result": "🖍️ Highlighted {n} passages — {high} very important (red), {medium} important (yellow).",
     "hl.missed": "{n} couldn't be located in the PDF and were skipped.",
-    "hl.revert": "Undo highlights", "hl.reverted": "Highlights removed.",
+    "hl.revert": "Undo highlights", "hl.reverted": "Highlights removed.", "hl.redo": "Redo highlights", "hl.redone": "Highlights restored.",
     "model.search": "Search models…", "model.pinHint": "— pin models in Providers —", "model.noMatch": "No models match.",
     "prov.delKey": "Remove API key", "prov.delKeyConfirm": "Remove the saved {provider} API key? This can't be undone.",
     "providers.linkedMsg": "Providers are only used in Standalone mode. In Link mode, models come from Nodus — add or pin models in the Nodus app.",
@@ -296,6 +307,13 @@ const I18N = {
     "ctxdd.none": "Sin texto del documento", "ctxdd.noneShort": "Sin texto", "ctxdd.noneDesc": "Solo tu pregunta y los datos del elemento (título, autores, resumen).",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
+    "mini.title": "Leyendo la respuesta", "mini.sentence": "Frase {n} de {total}", "mini.stop": "Detener y cerrar",
+    "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
+    "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
+    "voice.langs": "Idiomas de las voces", "voice.allLangs": "Todos los idiomas", "voice.langsShown": "{n} voces", "voice.langsShownOne": "1 voz", "voice.langsClear": "Todos los idiomas",
+    "conn.retry": "Volver a probar la conexión", "conn.checking": "Comprobando…",
+    "ctxdd.nocontext": "Sin contexto", "ctxdd.nocontextShort": "Sin contexto", "ctxdd.nocontextDesc": "Asistente básico: no se envía nada de Zotero ni de Nodus, solo la conversación.",
+    "ctxdd.nocontextStatus": "Sin contexto: solo se envía la conversación.",
     "voice.title": "Lectura en voz alta (voces de Nodus)", "voice.model": "Modelo de voz", "voice.language": "Idioma", "voice.voice": "Voz", "voice.speed": "Velocidad",
     "voice.auto": "Automático (según el texto)", "voice.search": "Buscar…", "voice.noMatch": "Nada coincide.", "voice.test": "Probar esta voz",
     "voice.sample": "Hola. Esta es la voz que leerá tus respuestas y artículos en Zotero.",
@@ -337,7 +355,8 @@ const I18N = {
     "setup.back.t": "Vuelve aquí y reinténtalo", "setup.back.d": "Las voces aparecen aquí en cuanto Nodus tenga una lista.",
     "setup.done": "Las voces de Nodus están listas.",
     "voice.readPaper": "Leer este documento en voz alta con Nodus", "voice.stopPaper": "Detener la lectura", "voice.readFromHere": "Leer desde este párrafo",
-    "voice.preparingPaper": "Preparando el texto del documento…", "voice.noPaperText": "No se encontró texto principal que leer en este PDF.",
+    "voice.preparingPaper": "Preparando el texto del documento…", "voice.noPaperText": "No se encontró texto que leer en este documento.",
+    "rp.readyHere": "Pulsa reproducir para leer desde aquí.", "rp.readingNoPage": "Leyendo · frase {n} de {total}", "rp.pausedNoPage": "En pausa",
     "voice.failed": "No se pudo leer en voz alta: {error}", "voice.female": "voz femenina", "voice.male": "voz masculina",
     "cites.toggle": "Mostrar u ocultar las referencias en las respuestas", "cites.shown": "Referencias visibles", "cites.hidden": "Referencias ocultas (las respuestas las siguen llevando)",
     "source.currentShort": "Documento actual", "source.selectionShort": "Ítems seleccionados", "source.collectionShort": "Colección", "source.libraryShort": "Biblioteca indexada",
@@ -375,6 +394,8 @@ const I18N = {
     "evidence.activatedModel": "{model} ya está activo.", "evidence.cancelModel": "Cancelar preparación",
     "evidence.chooseModel": "Modelo semántico local", "evidence.applyModel": "Preparar y activar",
     "evidence.modelDownload": "Preparando el modelo semántico local · {pct}%",
+    "evidence.modelLoading": "Cargando {model} en este dispositivo · {pct}%", "evidence.autoModelCached": "Cargando {model} en este dispositivo…",
+    "evidence.alreadyActive": "{model} es el modelo activo. Elige otro modelo para cambiar.", "evidence.switchKeepsChat": "Puedes seguir usando el chat mientras se prepara el nuevo modelo.",
     "evidence.embeddingBg": "Calculando embeddings en segundo plano · {pct}%",
     "evidence.embedding": "Embeddings {done}/{total} · {source}",
     "evidence.embeddingDoc": "Documento {n}/{count} · pasajes {done}/{total} · {source}", "evidence.completeText": "Texto completo · {passages} pasajes citables",
@@ -481,7 +502,7 @@ const I18N = {
     "hl.noText": "No se pudo leer el texto del documento.", "hl.noPassages": "El modelo no devolvió pasajes para subrayar.",
     "hl.result": "🖍️ Subrayados {n} pasajes — {high} muy importantes (rojo), {medium} importantes (amarillo).",
     "hl.missed": "{n} no se pudieron localizar en el PDF y se omitieron.",
-    "hl.revert": "Deshacer subrayados", "hl.reverted": "Subrayados eliminados.",
+    "hl.revert": "Deshacer subrayados", "hl.reverted": "Subrayados eliminados.", "hl.redo": "Rehacer subrayados", "hl.redone": "Subrayados restaurados.",
     "model.search": "Buscar modelos…", "model.pinHint": "— fija modelos en Proveedores —", "model.noMatch": "Ningún modelo coincide.",
     "prov.delKey": "Eliminar API key", "prov.delKeyConfirm": "¿Eliminar la API key guardada de {provider}? No se puede deshacer.",
     "providers.linkedMsg": "Los proveedores solo se usan en modo Autónomo. En modo Link, los modelos vienen de Nodus — añade o fija modelos en la app de Nodus.",
@@ -675,7 +696,9 @@ function renderConn() {
   // The "Link mode" pill already conveys the mode, so we don't repeat "Connected".
   // The badge only appears as a red warning when linked but the server is unreachable.
   if (state.mode === "standalone" || state.connected) { chip.className = "nd-conn"; chip.textContent = ""; chip.hidden = true; }
+  else if (connectInFlight) { chip.className = "nd-conn nd-conn--off nd-conn--checking"; chip.textContent = t("conn.checking"); chip.hidden = false; }
   else { chip.className = "nd-conn nd-conn--off"; chip.textContent = t("conn.off"); chip.hidden = false; }
+  chip.title = t("conn.retry"); chip.setAttribute("aria-label", chip.textContent + (chip.hidden ? "" : " · " + t("conn.retry")));
   const detail = $("#nd-conn-detail");
   if (detail) detail.textContent = state.connected ? t("conn.detailOn") + " " + (state.config ? state.config.port : "") : t("conn.detailOff");
   updateSendEnabled();
@@ -686,7 +709,8 @@ function updateSendEnabled() {
   $("#nd-send").hidden = state.busy;
   $("#nd-stop").hidden = !state.busy;
 }
-function stopStreaming() { const controller = state.embeddingSwitch || state.abort; if (controller) { try { controller.abort(); } catch (e) {} } }
+// Stop stops the answer, never a model preparation (that has its own Cancel).
+function stopStreaming() { const controller = state.abort; if (controller) { try { controller.abort(); } catch (e) {} } }
 function closeSidebar() {
   try {
     const p = window.parent; if (!p || !p.document) return;
@@ -1132,7 +1156,7 @@ async function ensureEmbeddings(indexes, signal, opts) {
   const stopProgress = NL.onProgress((progress) => {
     if (!progress || progress.status !== "progress") return;
     const pct = Math.max(0, Math.min(100, Math.round(Number(progress.progress) || 0)));
-    onStatus(tf("evidence.modelDownload", { pct }));
+    onStatus(modelProgressText(model, progress));
   });
   try {
     const missingByIndex = indexes.map((index) => (index.chunks || []).filter((c) =>
@@ -1211,8 +1235,19 @@ async function cancelBackgroundEmbeddings(wait) {
 // Fire-and-forget: computes embeddings without blocking the composer, driving
 // the thin progress bar under the evidence bar instead of the shared status
 // line (which stays free for whatever the user is doing meanwhile).
+// Progress line while the encoder loads. A model that loaded once on this device
+// comes from the local cache: say "Loading", so it never looks like a new download.
+function modelProgressText(model, progress) {
+  const pct = Math.round(Number(progress && progress.progress) || 0);
+  return NS.isEmbeddingCached && NS.isEmbeddingCached(model.fingerprint)
+    ? tf("evidence.modelLoading", { model: model.label, pct })
+    : tf("evidence.modelDownload", { pct });
+}
 function embedIndexesBackground(indexes) {
   if (!NL || !indexes || !indexes.length) return;
+  // While another model is being prepared, the active index must not be saved
+  // over the staged copies; the next message embeds what it needs.
+  if (state.embeddingSwitch) return;
   // Nothing left to do — don't flash an empty progress bar.
   const model = NL.MODEL;
   const remaining = indexes.reduce((n, index) => n + (index.chunks || []).filter((c) =>
@@ -1257,7 +1292,7 @@ function automaticPreparationStatus(text, tone) {
   if (!state.embeddingSwitch && select && select.value === NL.MODEL.key) embeddingSettingsStatus(text, tone);
 }
 function automaticPreparationEnabled() {
-  return !!(NL && typeof NL.warmup === "function" && NS.getContext().useFulltext && !automaticPreparation.closed);
+  return !!(NL && typeof NL.warmup === "function" && NS.getContext().useFulltext && !NS.getContext().noContext && !automaticPreparation.closed);
 }
 function scheduleAutomaticPreparation(delay = 600) {
   if (!automaticPreparationEnabled()) return;
@@ -1292,13 +1327,14 @@ async function runAutomaticPreparation() {
   };
   const onStatus = text => automaticPreparationStatus(text, "busy");
   const stopProgress = NL.onProgress(progress => {
-    if (progress && progress.status === "progress") onStatus(tf("evidence.modelDownload", { pct: Math.round(Number(progress.progress) || 0) }));
+    if (progress && progress.status === "progress") onStatus(modelProgressText(model, progress));
   });
   const job = (async () => {
     if (automaticPreparation.readyModel !== model.fingerprint) {
       automaticPreparation.phase = "warmup";
-      onStatus(tf("evidence.autoModel", { model: model.label }));
+      onStatus(tf(NS.isEmbeddingCached && NS.isEmbeddingCached(model.fingerprint) ? "evidence.autoModelCached" : "evidence.autoModel", { model: model.label }));
       await NL.warmup({ signal: controller.signal });
+      if (NS.markEmbeddingCached) NS.markEmbeddingCached(model.fingerprint);
       if (controller.signal.aborted || model.fingerprint !== NL.MODEL.fingerprint) throw new DOMException("Aborted", "AbortError");
       automaticPreparation.readyModel = model.fingerprint;
       automaticPreparationStatus(tf("evidence.modelReady", { model: model.label }), "ok");
@@ -1977,7 +2013,7 @@ function attachMessageActions(wrap, role, index, rawText) {
   const copy = el("button", "nd-msg-act"); copy.innerHTML = ico("copy", 14); copy.title = t("msg.copy");
   copy.addEventListener("click", () => { if (copyToClipboard(rawText)) { copy.innerHTML = ico("check", 14); setTimeout(() => { copy.innerHTML = ico("copy", 14); }, 1200); } });
   row.appendChild(copy);
-  if (role !== "user") row.appendChild(makeListenButton((state.conv ? state.conv.id : "chat") + ":" + index, () => rawText, "markdown"));
+  if (role !== "user") row.appendChild(makeListenButton((state.conv ? state.conv.id : "chat") + ":" + index, () => rawText, "markdown", "", () => wrap.querySelector(".nd-body")));
   if (role === "user") {
     const edit = el("button", "nd-msg-act"); edit.innerHTML = ico("pencil", 14); edit.title = t("msg.edit");
     edit.addEventListener("click", () => editUserMessage(index));
@@ -2107,18 +2143,22 @@ function renderStreamingRich(bodyEl, text) {
   if (!pending) { pending = { raw, handle: null, raf: false }; streamRenders.set(bodyEl, pending); }
   pending.raw = raw;
   if (pending.handle != null) return;
+  // requestAnimationFrame does not run while Zotero is not repainting the
+  // sidebar, which held every streamed token back until the answer ended. A
+  // timer races it, so text shows at most ~60 ms after it arrives.
+  let timer = null, frame = null;
   const flush = () => {
+    if (pending.handle == null) return;
     pending.handle = null;
+    if (frame != null && window.cancelAnimationFrame) { try { window.cancelAnimationFrame(frame); } catch (e) {} }
+    if (timer != null) clearTimeout(timer);
     if (streamRenders.get(bodyEl) !== pending) return;
     renderRich(bodyEl, pending.raw, makeStreamingCite);
   };
-  if (window.requestAnimationFrame) {
-    pending.raf = true;
-    pending.handle = window.requestAnimationFrame(flush);
-  } else {
-    pending.raf = false;
-    pending.handle = setTimeout(flush, 16);
-  }
+  pending.raf = false; // the timer is the handle; a late frame finds the render done or cancelled
+  timer = setTimeout(flush, 60);
+  if (window.requestAnimationFrame) frame = window.requestAnimationFrame(flush);
+  pending.handle = timer;
 }
 function currentPdfCitationLabels() {
   const labels = new Set();
@@ -2482,10 +2522,28 @@ function renderHighlightResult(bodyEl, res) {
   const keys = applied.map((a) => a.key).filter(Boolean);
   if (!keys.length) return;
   state.lastHighlightKeys = keys;
-  const row = el("div", "nd-msg-actions nd-msg-actions--persist");
-  const undo = el("button", "nd-msg-act nd-hl-undo"); undo.innerHTML = ico("undo", 14); undo.appendChild(document.createTextNode(" " + t("hl.revert")));
-  undo.addEventListener("click", () => { try { NH.revert(keys, res.reader); } catch (e) {} showToast(t("hl.reverted")); undo.remove(); });
-  row.appendChild(undo);
+  // Undo and Redo, centred. Redo is greyed out until Undo is used; each one
+  // enables the other, so the highlights can be removed and restored again.
+  const annotations = applied.map((a) => a.annotation).filter(Boolean);
+  let live = keys;
+  const row = el("div", "nd-msg-actions nd-msg-actions--persist nd-hl-actions");
+  const mkBtn = (icon, label) => { const b = el("button", "nd-msg-act nd-hl-undo"); b.type = "button"; b.innerHTML = ico(icon, 14); b.appendChild(document.createTextNode(" " + label)); return b; };
+  const undo = mkBtn("undo", t("hl.revert"));
+  const redo = mkBtn("redo", t("hl.redo")); redo.classList.add("nd-hl-redo"); redo.disabled = true;
+  undo.addEventListener("click", () => {
+    try { NH.revert(live, res.reader); } catch (e) {}
+    showToast(t("hl.reverted"));
+    undo.disabled = true; redo.disabled = !(annotations.length && NH.reapply);
+  });
+  redo.addEventListener("click", () => {
+    let again = [];
+    try { again = NH.reapply(annotations, res.reader); } catch (e) {}
+    if (!again.length) return;
+    live = again; state.lastHighlightKeys = again;
+    showToast(t("hl.redone"));
+    redo.disabled = true; undo.disabled = false;
+  });
+  row.appendChild(undo); row.appendChild(redo);
   bodyEl.parentNode.appendChild(row);
 }
 
@@ -2541,7 +2599,7 @@ async function generateAssistant() {
     await pauseAutomaticPreparation(false);
     await cancelBackgroundEmbeddings(true);
     let docInfo = { text: "", hits: [], method: "off", truncated: false };
-    if (NS.getContext().useFulltext) {
+    if (NS.getContext().useFulltext && !NS.getContext().noContext) {
       const lastUser = [...conversation.messages].reverse().find((m) => m.role === "user");
       try {
         docInfo = await prepareEvidence(lastUser ? lastUser.content : "", controller.signal);
@@ -2631,8 +2689,19 @@ async function generateAssistant() {
   }
 }
 
+// No context: the conversation only, with a plain-assistant instruction.
+const NO_CONTEXT_SYSTEM = "NO CONTEXT MODE (chosen by the user): no document, selection, library item or Nodus data is attached to this conversation. Answer from your general knowledge, say when you are not sure, and never invent sources, quotations, page numbers or citation tokens.";
 async function sendConnected(bodyEl, signal, docInfo, conversation) {
   const ctx = NS.getContext();
+  if (ctx.noContext) {
+    const payload = {
+      model: state.model,
+      messages: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
+      context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: state.sourceScope, sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: [NO_CONTEXT_SYSTEM, currentModeLayer(conversation), VISUALS_SYSTEM].filter(Boolean).join("\n\n"), extraContext: "", reasoning: state.reasoning, maxTokens: state.maxTokens },
+    };
+    if (state.visuals.length) payload.images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
+    return streamConnected(payload, bodyEl, signal);
+  }
   const liveItems = state.sourceScope === "selection" ? getSelectedItemInfos() : state.items;
   const extraContext = NU ? NU.buildItemsSummary(liveItems) : "";
   const sourceKeys = await scopedSourceKeys();
@@ -2651,13 +2720,18 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
   const payload = {
     model: state.model,
     messages: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
-    context: { zoteroKey: liveItem ? liveItem.key : "", attachmentKey: liveItem ? liveItem.attachmentKey : "", libraryId: liveItem ? liveItem.libraryId : "", sourceScope: state.sourceScope, sourceKeys, doi: liveItem ? liveItem.doi : "", title: liveItem ? liveItem.title : "", selection: state.selection || "", useIdeas: ctx.useIdeas, useCorpus: ctx.useCorpus, agentInstructions: [currentModeLayer(conversation), VISUALS_SYSTEM, state.agentEnabled && NA ? NA.SYSTEM : ""].filter(Boolean).join("\n\n"), extraContext, reasoning: state.reasoning },
+    context: { zoteroKey: liveItem ? liveItem.key : "", attachmentKey: liveItem ? liveItem.attachmentKey : "", libraryId: liveItem ? liveItem.libraryId : "", sourceScope: state.sourceScope, sourceKeys, doi: liveItem ? liveItem.doi : "", title: liveItem ? liveItem.title : "", selection: state.selection || "", useIdeas: ctx.useIdeas, useCorpus: ctx.useCorpus, agentInstructions: [currentModeLayer(conversation), VISUALS_SYSTEM, state.agentEnabled && NA ? NA.SYSTEM : ""].filter(Boolean).join("\n\n"), extraContext, reasoning: state.reasoning, maxTokens: state.maxTokens },
   };
   if (docInfo && docInfo.text) payload.context.evidenceText = docInfo.text;
   if (state.visuals.length) payload.images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
+  return streamConnected(payload, bodyEl, signal);
+}
+// The provider stopped at its output limit (Nodus's message, in Spanish or English).
+function isOutputCut(error) { return /se cortó al alcanzar el límite|cut off at the .*limit|output limit|max(imum)? output tokens/i.test(String(error || "")); }
+async function streamConnected(payload, bodyEl, signal, retried) {
   const res = await api("/api/z/chat/stream", { method: "POST", body: JSON.stringify(payload), signal });
   if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
-  let acc = ""; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+  let acc = ""; let cut = ""; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     buf += dec.decode(value, { stream: true }); let idx;
@@ -2671,16 +2745,31 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
         for (const kind of ["pages", "ideas", "gaps", "zotero"]) {
           if (Array.isArray(citations[kind])) citations[kind].forEach((id) => state.citationAllow[kind].add(String(id)));
         }
-        renderStreamingRich(bodyEl, acc);
+        // Keep the typing dots until the first words (a thinking model can take a while).
+        if (acc) renderStreamingRich(bodyEl, acc);
       }
-      else if (o.type === "error") { acc += "\n[error] " + o.error; renderStreamingRich(bodyEl, acc); }
+      else if (o.type === "error") {
+        const thinking = payload.context && payload.context.reasoning && payload.context.reasoning !== "off";
+        if (!retried && thinking && isOutputCut(o.error)) { cut = String(o.error); continue; }
+        acc += "\n[error] " + o.error; renderStreamingRich(bodyEl, acc);
+      }
     }
+  }
+  // A thinking model spent its output budget thinking and the answer was cut:
+  // ask again once without thinking, which leaves the whole budget for the text.
+  if (cut && !(signal && signal.aborted)) {
+    bodyEl.innerHTML = TYPING_HTML;
+    const again = JSON.parse(JSON.stringify(payload));
+    again.context.reasoning = "off";
+    if (payload.images) again.images = payload.images;
+    return streamConnected(again, bodyEl, signal, true);
   }
   state.visuals = [];
   return acc;
 }
 
 async function sendStandalone(bodyEl, signal, docInfo, conversation) {
+  if (NS.getContext().noContext) return sendStandaloneNoContext(bodyEl, signal, conversation);
   const parts = [];
   if (state.item && state.item.title) parts.push("Open document: " + state.item.title);
   const itemsSummary = NU ? NU.buildItemsSummary(state.items) : "";
@@ -2714,6 +2803,24 @@ async function sendStandalone(bodyEl, signal, docInfo, conversation) {
   if (NP.isProbablyTruncated && NP.isProbablyTruncated(acc, meta && meta.finishReason)) {
     throw new Error("The provider returned an incomplete response after retrying.");
   }
+  state.visuals = [];
+  return acc;
+}
+
+async function sendStandaloneNoContext(bodyEl, signal, conversation) {
+  const lastUser = [...conversation.messages].reverse().find((m) => m.role === "user");
+  const lang = NU && NU.detectLanguage ? NU.detectLanguage(lastUser && lastUser.content, state.lang) : (state.lang === "es" ? "Spanish" : "English");
+  let system = "You are a helpful research assistant embedded in Zotero. " + NO_CONTEXT_SYSTEM + "\n\nOUTPUT LANGUAGE (highest priority): answer entirely in " + lang + ".";
+  const modeLayer = currentModeLayer(conversation);
+  if (modeLayer) system += "\n\n" + modeLayer;
+  system += "\n\n" + VISUALS_SYSTEM;
+  const key = await NS.getKey(state.model.provider);
+  const localBase = NS.getLocalBase(state.model.provider);
+  let acc = "";
+  const messages = conversation.messages.map((m) => ({ role: m.role, content: m.content }));
+  const images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
+  await NP.chatStream(state.model, { system, key, localBase, maxTokens: state.maxTokens, reasoning: state.reasoning, messages, images },
+    (delta) => { acc += delta; renderStreamingRich(bodyEl, acc); }, signal);
   state.visuals = [];
   return acc;
 }
@@ -3034,6 +3141,7 @@ function applyIcons() {
   $$(".nd-lp-doc-ico, .nd-lp-blocked-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
   $$(".nd-lp-tb").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 17); });
   $$(".nd-lp-act").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), e.getAttribute("data-ico") === "square" ? 14 : 15); });
+  $$(".nd-lp-markbtn-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.
@@ -3087,7 +3195,7 @@ function effectiveVoice() {
   const cat = state.voiceCatalog; const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : { rate: 1, language: "auto" };
   if (!cat || !cat.available) return { modelId: "", voiceId: "", language: prefs.language || "auto", rate: prefs.rate || 1 };
   const model = cat.models.find((m) => m.id === prefs.modelId) || cat.models.find((m) => m.id === cat.defaults.modelId) || cat.models[0];
-  const usable = cat.voices.filter((v) => v.engines.includes(model.engine));
+  const usable = NVoice && NVoice.voicesFor ? NVoice.voicesFor(cat, model.id, prefs.voiceLangs) : cat.voices.filter((v) => v.engines.includes(model.engine));
   const voice = usable.find((v) => v.id === prefs.voiceId) || usable.find((v) => v.id === cat.defaults.voices[model.engine]) || usable[0];
   const language = prefs.language && (prefs.language === "auto" || cat.languages.some((l) => l.code === prefs.language)) ? prefs.language : "auto";
   return { modelId: model.id, voiceId: voice ? voice.id : "", language, rate: prefs.rate || 1, engine: model.engine };
@@ -3100,6 +3208,7 @@ function voiceRequest(text, kind) {
 async function toggleListen(key, text, kind) {
   if (!voicePlayer) return;
   if (voicePlayer.isActive(key)) { voicePlayer.stop(); return; }
+  stopAnswerReading();
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
@@ -3108,6 +3217,141 @@ async function toggleListen(key, text, kind) {
     onEnd: (reason, error) => { if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") })); },
   });
 }
+// ── Reading a chat answer: sentence by sentence, highlighted in the bubble, with
+// a floating mini-player (paragraph/sentence back and forward, play/pause, stop).
+var answerReading = null; // { key, body, doc, pv, plan, current, token, text }
+const ANSWER_SKIP = ".nd-cite, .nd-msg-actions, pre, code, svg, img, figure, .nd-chart, .nd-figure, .nd-typing, .nd-doc-note, button";
+function answerColors() {
+  const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : {};
+  let dark = false; try { dark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) {}
+  return NPR.readingColors(dark ? "dark" : "light", prefs.highlight || "");
+}
+async function toggleAnswerReading(key, body, fallbackText) {
+  if (!voicePlayer) return;
+  if (answerReading && answerReading.key === key) { stopAnswerReading(); return; }
+  if (voicePlayer.isActive(key)) { voicePlayer.stop(); return; }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
+  const plan = NDR.buildDomPlan([body], Object.assign({}, NPR, { isReferencesHeading: () => false }), { skip: ANSWER_SKIP });
+  if (!plan.sentences.length) return toggleListen(key, fallbackText, "markdown");
+  startAnswerReading({ key, body, doc: document, pv: {}, plan, current: -1, token: 0 }, 0);
+}
+function startAnswerReading(session, first) {
+  if (paperSession) stopPaperReading();
+  if (answerReading && answerReading !== session) stopAnswerReading();
+  answerReading = session;
+  const token = ++session.token;
+  const plan = session.plan;
+  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
+  showMiniPlayer();
+  voicePlayer.playItems(session.key, items, {
+    rate: effectiveVoice().rate, prefetch: 3,
+    onItemStart: (i, item) => {
+      if (answerReading !== session || session.token !== token) return;
+      session.current = item.sentence;
+      try { NDR.highlight(session, item.sentence, answerColors()); NDR.reveal(session, item.sentence); } catch (e) {}
+      refreshMiniPlayer();
+    },
+    onEnd: (reason, error) => {
+      if (answerReading !== session || session.token !== token) return; // replaced by a jump
+      if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") }));
+      stopAnswerReading();
+    },
+  });
+  refreshMiniPlayer();
+}
+function stopAnswerReading() {
+  const s = answerReading; answerReading = null;
+  if (!s) return;
+  if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
+  try { NDR.clear(s); } catch (e) {}
+  hideMiniPlayer();
+  updateListenButtons();
+}
+// Like the reader: "previous paragraph" first goes back to the start of the current one.
+function answerJump(kind) {
+  const s = answerReading; if (!s) return;
+  const plan = s.plan;
+  const curIdx = s.current >= 0 ? s.current : 0;
+  const cur = plan.sentences[curIdx];
+  const at = plan.paragraphs.findIndex((p) => p.index === cur.paragraph);
+  const para = plan.paragraphs[at];
+  let target = curIdx;
+  if (kind === "prevSent") target = curIdx - 1;
+  else if (kind === "nextSent") target = curIdx + 1;
+  else if (kind === "nextPara") target = at + 1 < plan.paragraphs.length ? plan.paragraphs[at + 1].firstSentence : plan.sentences.length;
+  else if (kind === "prevPara") target = curIdx > para.firstSentence ? para.firstSentence : at > 0 ? plan.paragraphs[at - 1].firstSentence : 0;
+  if (target >= plan.sentences.length) { stopAnswerReading(); return; }
+  startAnswerReading(s, Math.max(0, target));
+}
+function answerPlayPause() {
+  const s = answerReading; if (!s || !voicePlayer) return;
+  if (!voicePlayer.isActive(s.key)) { startAnswerReading(s, Math.max(0, s.current)); return; }
+  if (voicePlayer.state.paused) voicePlayer.resume(); else voicePlayer.pause();
+  refreshMiniPlayer();
+}
+// The mini-player is a drawer hanging from the line under the source row: it slides down
+// when an answer starts playing and back up when it ends or Stop is pressed.
+function placeMiniPlayer() {}
+function showMiniPlayer() {
+  const dock = $("#nd-mini-dock"), drawer = dock && dock.querySelector(".nd-mini-drawer");
+  if (!dock || !drawer) return;
+  let mini = $("#nd-miniplayer");
+  if (!mini) {
+    mini = el("div", "nd-mini"); mini.id = "nd-miniplayer"; mini.setAttribute("role", "region"); mini.setAttribute("aria-label", t("mini.title"));
+    const head = el("div", "nd-mini-head");
+    const logo = el("span", "nd-mini-logo"); logo.innerHTML = ico("waveform", 13); head.appendChild(logo);
+    head.appendChild(el("span", "nd-mini-title", t("mini.title")));
+    const pos = el("span", "nd-mini-pos"); pos.id = "nd-mini-pos"; head.appendChild(pos);
+    mini.appendChild(head);
+    const row = el("div", "nd-mini-row");
+    const btn = (icon, key, fn, cls) => {
+      const b = el("button", "nd-mini-btn" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, cls === "nd-mini-play" ? 17 : 15);
+      b.title = t(key); b.setAttribute("aria-label", t(key)); b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+      row.appendChild(b); return b;
+    };
+    btn("chevrons-left", "rp.prevPara", () => answerJump("prevPara"));
+    btn("chevron-left", "rp.prevSent", () => answerJump("prevSent"));
+    const play = btn("pause", "rp.pause", answerPlayPause, "nd-mini-play"); play.id = "nd-mini-play"; play.dataset.icon = "pause";
+    btn("chevron-right", "rp.nextSent", () => answerJump("nextSent"));
+    btn("chevrons-right", "rp.nextPara", () => answerJump("nextPara"));
+    btn("square", "mini.stop", stopAnswerReading, "nd-mini-stop");
+    mini.appendChild(row);
+    mini.addEventListener("keydown", (e) => {
+      if (e.key === " ") { e.preventDefault(); answerPlayPause(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); answerJump(e.shiftKey ? "prevPara" : "prevSent"); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); answerJump(e.shiftKey ? "nextPara" : "nextSent"); }
+      else if (e.key === "Escape") { e.preventDefault(); stopAnswerReading(); }
+    });
+    drawer.appendChild(mini);
+  }
+  clearTimeout(dock._hideTimer);
+  dock.setAttribute("aria-hidden", "false");
+  // Next frame, so the closed state is painted first and the slide plays.
+  const open = () => dock.classList.add("nd-mini-dock--open");
+  if (window.requestAnimationFrame) window.requestAnimationFrame(() => setTimeout(open, 0)); else setTimeout(open, 16);
+}
+function hideMiniPlayer() {
+  const dock = $("#nd-mini-dock"); if (!dock) return;
+  dock.classList.remove("nd-mini-dock--open");
+  dock.setAttribute("aria-hidden", "true");
+  // Empty it once the slide up has finished.
+  clearTimeout(dock._hideTimer);
+  dock._hideTimer = setTimeout(() => { if (!dock.classList.contains("nd-mini-dock--open")) { const m = $("#nd-miniplayer"); if (m) m.remove(); } }, 420);
+}
+function refreshMiniPlayer() {
+  const s = answerReading; const play = $("#nd-mini-play"); if (!s || !play) return;
+  const st = voicePlayer ? voicePlayer.state : {};
+  const active = voicePlayer && voicePlayer.isActive(s.key);
+  const icon = active && !st.paused ? "pause" : "play";
+  if (play.dataset.icon !== icon) { play.innerHTML = ico(icon, 17); play.dataset.icon = icon; }
+  const label = t(active ? (st.paused ? "rp.resume" : "rp.pause") : "rp.resume"); play.title = label; play.setAttribute("aria-label", label);
+  const pos = $("#nd-mini-pos");
+  if (pos) pos.textContent = s.current >= 0 ? tf("mini.sentence", { n: s.current + 1, total: s.plan.sentences.length }) : t("voice.preparing");
+}
+if (voicePlayer) voicePlayer.onChange(() => refreshMiniPlayer());
+
 function ringSvg(phase, fraction) {
   if (phase === "starting") return '<svg class="nd-ring nd-ring--spin" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.2"/><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="14 43" stroke-linecap="round"/></svg>';
   const c = 2 * Math.PI * 9; const f = Math.max(0.02, Math.min(1, Number(fraction) || 0));
@@ -3135,10 +3379,14 @@ function paintListenButton(btn) {
   btn.title = label; btn.setAttribute("aria-label", label);
 }
 function updateListenButtons() { $$("[data-listen-key]").forEach(paintListenButton); }
-function makeListenButton(key, getText, kind, extraClass) {
+function makeListenButton(key, getText, kind, extraClass, getBody) {
   const btn = el("button", "nd-msg-act nd-listen" + (extraClass ? " " + extraClass : "")); btn.type = "button";
   btn.dataset.listenKey = key;
-  btn.addEventListener("click", () => { toggleListen(key, getText(), kind).catch((e) => { try { Zotero.logError(e); } catch (x) {} }); });
+  btn.addEventListener("click", () => {
+    const body = getBody && NDR ? getBody() : null;
+    const run = body ? toggleAnswerReading(key, body, getText()) : toggleListen(key, getText(), kind);
+    run.catch((e) => { try { Zotero.logError(e); } catch (x) {} });
+  });
   paintListenButton(btn);
   return btn;
 }
@@ -3153,27 +3401,34 @@ var paperSession = null;
 // Repaint the sentence being read (a colour change in Settings applies at once).
 function refreshPaperHighlight() {
   const s = paperSession;
-  if (s && s.current >= 0) { try { NPR.highlight(s.doc, s.pages, s.plan, s.current, paperColors(s)); } catch (e) {} }
+  if (s && s.current >= 0) { try { if (s.kind === "dom") NDR.highlight(s, s.current, paperColors(s)); else NPR.highlight(s.doc, s.pages, s.plan, s.current, paperColors(s)); } catch (e) {} }
 }
 // Follows the reader theme (read each time, so a theme change applies at the next
 // sentence) unless Settings sets a custom colour.
 function paperColors(session) {
   const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : {};
-  return NPR.readingColors(NPR.readerScheme(session && session.rp && session.rp.pv), prefs.highlight || "");
+  return NPR.readingColors(NPR.readerScheme(session && (session.kind === "dom" ? session.pv : session.rp && session.rp.pv)), prefs.highlight || "");
 }
 function stopPaperReading() {
   const s = paperSession; paperSession = null;
   if (!s) return;
   clearInterval(s.timer);
   if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
-  try { NPR.clearAll(s.doc); } catch (e) {}
+  try { if (s.kind === "dom") NDR.clear(s); else NPR.clearAll(s.doc); } catch (e) {}
   try { NPR.setToolbarState(s.reader, false, t("voice.readPaper")); } catch (e) {}
   refreshReaderPanel();
 }
 async function paperPlan(reader) {
   if (paperSession && paperSession.reader === reader && paperSession.plan) return paperSession;
   const rp = NH.getReaderPdf(reader);
-  if (!rp) return null;
+  if (!rp) {
+    // EPUB or HTML snapshot: the same reading, from the view's DOM.
+    const dv = NDR && NDR.domView(reader);
+    if (!dv) return null;
+    NPR.setToolbarState(reader, true, t("voice.preparingPaper"));
+    const plan = NDR.buildDomPlan(dv.roots, NPR);
+    return { reader, kind: "dom", ir: dv.ir, pv: dv.pv, doc: dv.doc, plan, key: "paper:" + (reader.itemID || "") + ":" + Date.now(), current: -1, token: 0 };
+  }
   NPR.setToolbarState(reader, true, t("voice.preparingPaper"));
   const pages = await NH.collectPageData(rp);
   const plan = NPR.buildReadingPlan(Object.keys(pages).map((k) => Object.assign({ pageIndex: Number(k) }, { chars: pages[k].chars, viewBox: pages[k].viewBox, pageIndex: pages[k].pageIndex != null ? pages[k].pageIndex : Number(k) })));
@@ -3183,11 +3438,12 @@ async function paperPlan(reader) {
 async function togglePaperReading(fromParagraph, fromSentence) {
   const reader = activeReader();
   if (paperSession && fromParagraph == null && fromSentence == null && (!reader || paperSession.reader === reader)) { stopPaperReading(); return; }
-  if (!reader || !NH || !NPR) { showToast(t("hl.noReader")); return; }
+  if (!reader || !NPR) { showToast(t("hl.noReader")); return; }
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { showVoiceSetup(blocker); return; }
   if (paperSession && paperSession.reader !== reader) stopPaperReading();
+  if (answerReading) stopAnswerReading();
   let session;
   paperPreparing = !(paperSession && paperSession.reader === reader && paperSession.plan); refreshReaderPanel();
   try { session = await paperPlan(reader); } catch (e) { try { Zotero.logError(e); } catch (x) {} session = null; }
@@ -3195,7 +3451,9 @@ async function togglePaperReading(fromParagraph, fromSentence) {
   if (!session || !session.plan.sentences.length) { NPR.setToolbarState(reader, false, t("voice.readPaper")); NPR.readerNotice(reader, t("voice.noPaperText")); return; }
   paperSession = session;
   const plan = session.plan;
-  const startParagraph = fromParagraph != null ? fromParagraph : NPR.firstParagraphFrom(plan, NV && NV.currentPageIndex ? NV.currentPageIndex(reader) : 0);
+  const startParagraph = fromParagraph != null ? fromParagraph
+    : session.kind === "dom" ? NDR.firstVisibleParagraph(session)
+    : NPR.firstParagraphFrom(plan, NV && NV.currentPageIndex ? NV.currentPageIndex(reader) : 0);
   const para = plan.paragraphs.find((p) => p.index === startParagraph) || plan.paragraphs[0];
   const first = fromSentence != null ? Math.max(0, Math.min(plan.sentences.length - 1, fromSentence)) : para.firstSentence;
   const token = ++session.token;
@@ -3205,6 +3463,11 @@ async function togglePaperReading(fromParagraph, fromSentence) {
     if (paperSession !== session) return;
     try {
       const cur = plan.sentences[session.current];
+      if (session.kind === "dom") {
+        NDR.drawParagraphButtons(session, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
+        if (cur) NDR.highlight(session, session.current, paperColors(session));
+        return;
+      }
       NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
       if (cur && !session.doc.querySelector(".nodus-read-sent")) NPR.highlight(session.doc, session.pages, plan, session.current, paperColors(session));
     } catch (e) {}
@@ -3223,6 +3486,12 @@ async function togglePaperReading(fromParagraph, fromSentence) {
     onItemStart: (i, item) => {
       if (paperSession !== session || session.token !== token) return;
       session.current = item.sentence;
+      if (session.kind === "dom") {
+        NDR.highlight(session, item.sentence, paperColors(session));
+        NDR.reveal(session, item.sentence);
+        redraw();
+        return;
+      }
       NPR.highlight(session.doc, session.pages, plan, item.sentence, paperColors(session));
       redraw();
       // Keep the sentence on screen (only scrolls when it is out of view).
@@ -3494,7 +3763,27 @@ const READER_PANEL_CSS = `
 .nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
 .nd-rp-range{width:100%;accent-color:#7c3aed !important;margin:2px 0 0}
-.nd-rp-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.nd-rp button svg{pointer-events:none}
+.nd-rp .nd-mpick-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12px;box-sizing:border-box}
+.nd-rp .nd-mpick-item:hover{background:var(--a-soft)}
+.nd-rp .nd-mpick-check{appearance:none;-moz-appearance:none;flex:0 0 auto;width:15px;height:15px;margin:0;border:1.5px solid var(--border);border-radius:4px;background:var(--bg);display:inline-grid;place-content:center;cursor:pointer}
+.nd-rp .nd-mpick-check:checked{background:var(--a);border-color:var(--a)}
+.nd-rp .nd-mpick-check:checked::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.nd-rp .nd-mpick-name{flex:1 1 auto;min-width:0}
+.nd-rp .nd-mpick-count{flex:0 0 auto;font-size:10.5px;color:var(--muted)}
+.nd-rp .nd-mpick-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--border)}
+.nd-rp .nd-mpick-clear{border:0;background:transparent;color:var(--a);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
+.nd-rp .nd-mpick-note{font-size:10.5px;color:var(--muted)}
+.nd-rp-scale{position:relative;height:14px;font-size:10px;color:var(--muted)}
+.nd-rp-scale>span{position:absolute;top:0;white-space:nowrap}
+.nd-rp-markrow{display:flex;flex-direction:column;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
+.nd-rp-markbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--a-line);border-radius:9px;background:var(--bg);color:var(--a);font-size:12px;font-weight:700;cursor:pointer}
+.nd-rp-markbtn:hover:not(:disabled){background:var(--a-soft)}
+.nd-rp-markbtn:disabled{opacity:.45;cursor:default}
+.nd-rp-markbtn>*{pointer-events:none}
+.nd-rp .nd-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.nd-rp .nd-swatch{width:20px;height:20px;padding:0;border:1px solid rgba(0,0,0,.12);border-radius:6px;cursor:pointer}
+.nd-rp .nd-swatch[aria-checked="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--a)}
 .nd-rp-hint{font-size:11px;line-height:1.4;color:var(--muted);padding-top:2px;border-top:1px solid var(--border);padding-top:8px}
 .nd-rp .nd-pick{position:relative}
 .nd-rp .nd-pick-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:12px;cursor:pointer;text-align:left}
@@ -3568,10 +3857,17 @@ async function toggleReaderPanel() {
   status.appendChild(mk("div", "nd-rp-status-main")).id = "nodus-rp-status";
   const bar = mk("div", "nd-rp-bar"); const fill = mk("span"); fill.id = "nodus-rp-fill"; bar.appendChild(fill); status.appendChild(bar);
   statusRow.appendChild(status);
-  const mark = mk("button", "nd-rp-stop nd-rp-mark"); mark.type = "button"; mark.id = "nodus-rp-mark"; mark.innerHTML = ico("highlighter", 15); mark.title = t("rp.mark"); mark.setAttribute("aria-label", t("rp.mark"));
   const stop = mk("button", "nd-rp-stop"); stop.type = "button"; stop.id = "nodus-rp-stop"; stop.innerHTML = ico("square", 14); stop.title = t("rp.stop"); stop.setAttribute("aria-label", t("rp.stop"));
-  statusRow.appendChild(mark); statusRow.appendChild(stop);
+  statusRow.appendChild(stop);
   panel.appendChild(statusRow);
+  // Highlight the sentence being read, in one of Zotero's colours.
+  const markRow = mk("div", "nd-rp-markrow");
+  const mark = mk("button", "nd-rp-markbtn"); mark.type = "button"; mark.id = "nodus-rp-mark"; mark.title = t("rp.mark"); mark.setAttribute("aria-label", t("rp.mark"));
+  mark.innerHTML = ico("highlighter", 15); mark.appendChild(mk("span", null, t("rp.markShort")));
+  markRow.appendChild(mark);
+  const colors = mk("div", "nd-swatches"); colors.id = "nodus-rp-colors"; colors.setAttribute("role", "radiogroup"); markRow.appendChild(colors);
+  panel.appendChild(markRow);
+  renderMarkColors(colors);
   // Options (model, voice, speed), folded like Zotero's options button but in place.
   const optToggle = mk("button", "nd-rp-opt"); optToggle.type = "button"; optToggle.setAttribute("aria-expanded", "true");
   optToggle.innerHTML = '<span class="nd-rp-opt-ico">' + ico("sliders", 14) + '</span><span class="nd-rp-opt-label"></span><span class="nd-rp-opt-chev">' + ico("chevron", 13) + "</span>";
@@ -3580,6 +3876,7 @@ async function toggleReaderPanel() {
   const options = mk("div", "nd-rp-options");
   const field = (labelNode, control) => { const f = mk("div", "nd-rp-field"); f.appendChild(labelNode); f.appendChild(control); options.appendChild(f); return f; };
   const modelHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.model")), modelHost);
+  const langHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.langs")), langHost);
   const voiceHost = mk("div"); field(mk("div", "nd-rp-label", t("voice.voice")), voiceHost);
   const speedLabel = mk("div", "nd-rp-label");
   speedLabel.appendChild(doc.createTextNode(t("rp.speed")));
@@ -3587,7 +3884,8 @@ async function toggleReaderPanel() {
   const range = mk("input", "nd-rp-range"); range.type = "range"; range.min = "0.5"; range.max = "4"; range.step = "0.05"; range.value = String(readerRate());
   range.setAttribute("aria-label", t("rp.speed"));
   const speedBox = mk("div"); speedBox.appendChild(range);
-  const scale = mk("div", "nd-rp-scale"); ["0.50×", "1×", "2×", "3×", "4×"].forEach((s) => scale.appendChild(mk("span", null, s))); speedBox.appendChild(scale);
+  const scale = mk("div", "nd-rp-scale nd-scale"); [["0.5", "0.50×"], ["1", "1×"], ["2", "2×"], ["3", "3×"], ["4", "4×"]].forEach(([v, s]) => { const e = mk("span", null, s); e.setAttribute("data-v", v); scale.appendChild(e); }); speedBox.appendChild(scale);
+  placeSpeedScale(scale);
   field(speedLabel, speedBox);
   panel.appendChild(options);
   let optionsOpen = true;
@@ -3606,8 +3904,8 @@ async function toggleReaderPanel() {
   showRate();
   play.onclick = () => playPausePaper(reader);
   stop.onclick = () => { stopPaperReading(); refreshReaderPanel(); };
-  modelHost.id = "nodus-rp-model"; voiceHost.id = "nodus-rp-voice";
-  renderListenPickers(modelHost, voiceHost);
+  modelHost.id = "nodus-rp-model"; voiceHost.id = "nodus-rp-voice"; langHost.id = "nodus-rp-langs";
+  renderListenPickers(modelHost, voiceHost, langHost);
   // Anchor under the toolbar button, right-aligned to it.
   const anchor = doc.getElementById("nodus-read-btn");
   const win = doc.defaultView;
@@ -3667,8 +3965,34 @@ function restartPaperHere() {
     if (cur) togglePaperReading(cur.paragraph).catch(() => {});
   }
 }
-// Model and voice pickers (the balloon's or the tab's); a change shows everywhere.
-function renderListenPickers(modelHost, voiceHost) {
+// Voice languages picked (checkboxes): only voices in them are listed. Changing
+// them keeps the current voice when it is still listed, otherwise takes the first.
+function setVoiceLanguages(langs) {
+  const before = effectiveVoice().voiceId;
+  NS.setVoicePrefs({ voiceLangs: langs });
+  const after = effectiveVoice();
+  if (after.voiceId !== NS.getVoicePrefs().voiceId) NS.setVoicePrefs({ voiceId: after.voiceId });
+  syncListenPickers(); renderVoiceSettings(false).catch(() => {});
+  if (after.voiceId !== before) restartPaperHere();
+}
+function renderVoiceLanguages(host) {
+  const cat = state.voiceCatalog; if (!host || !cat || !cat.available || !NVoice || !NVoice.voiceLanguagesFor) return;
+  // The one being ticked stays open (it already shows the new choice).
+  const open = host.querySelector(".nd-pick-menu");
+  if (open && !open.hidden) return;
+  const v = effectiveVoice();
+  const offered = NVoice.voiceLanguagesFor(cat, v.modelId);
+  const picked = (NS.getVoicePrefs().voiceLangs || []).filter((l) => offered.includes(l));
+  const count = (code) => NVoice.voicesFor(cat, v.modelId, [code]).length;
+  makeMultiPicker(host, {
+    items: offered.map((code) => ({ value: code, label: languageName(code), count: count(code) })).sort((a, b) => a.label.localeCompare(b.label)),
+    values: picked,
+    allLabel: t("voice.allLangs"),
+    onChange: setVoiceLanguages,
+  });
+}
+// Model, languages and voice pickers (the balloon's, the tab's or Settings'); a change shows everywhere.
+function renderListenPickers(modelHost, voiceHost, langHost) {
   const cat = state.voiceCatalog; const v = effectiveVoice();
   if (!cat || !cat.available || !modelHost || !voiceHost) return;
   const changed = () => { syncListenPickers(); renderVoiceSettings(false).catch(() => {}); restartPaperHere(); };
@@ -3677,7 +4001,8 @@ function renderListenPickers(modelHost, voiceHost) {
     value: v.modelId,
     onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); changed(); },
   });
-  const voices = cat.voices.filter((x) => x.engines.includes(v.engine)).sort((a, b) => a.name.localeCompare(b.name));
+  if (langHost) renderVoiceLanguages(langHost);
+  const voices = (NVoice && NVoice.voicesFor ? NVoice.voicesFor(cat, v.modelId, NS.getVoicePrefs().voiceLangs) : cat.voices.filter((x) => x.engines.includes(v.engine))).slice().sort((a, b) => a.name.localeCompare(b.name));
   makePicker(voiceHost, {
     items: voices.map(voicePickItem),
     value: v.voiceId,
@@ -3685,10 +4010,10 @@ function renderListenPickers(modelHost, voiceHost) {
   });
 }
 function syncListenPickers() {
-  renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"));
+  renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"), $("#nd-lp-langs"));
   const reader = (paperSession && paperSession.reader) || activeReader();
   const doc = reader && readerPanelDoc(reader);
-  if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"));
+  if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"), doc.getElementById("nodus-rp-langs"));
 }
 // What the player shows: play/pause, status line, progress, which buttons work.
 function listenState(reader) {
@@ -3698,16 +4023,17 @@ function listenState(reader) {
   const plan = paperSession && paperSession.plan;
   const cur = plan && plan.sentences[paperSession.current];
   let page = 1;
-  if (cur && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
-  else if (reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
+  const domDoc = !!(paperSession ? paperSession.kind === "dom" : reader && !(NH && NH.getReaderPdf(reader)));
+  if (cur && cur.spans && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
+  else if (!domDoc && reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
   return {
     active, paused, preparing: paperPreparing,
     label: active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play"),
     status: paperPreparing ? t("rp.preparing")
       : active && st.phase === "starting" ? t("rp.generating")
-      : active && paused ? tf("rp.paused", { page })
-      : active && cur ? tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length })
-      : tf("rp.ready", { page }),
+      : active && paused ? (domDoc ? t("rp.pausedNoPage") : tf("rp.paused", { page }))
+      : active && cur ? (domDoc ? tf("rp.readingNoPage", { n: paperSession.current + 1, total: plan.sentences.length }) : tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length }))
+      : domDoc ? t("rp.readyHere") : tf("rp.ready", { page }),
     fill: plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0,
     canNavigate: !paperPreparing && !!(paperSession && paperSession.current >= 0),
     canMark: !!(cur && active), canStop: !!paperSession,
@@ -3725,7 +4051,7 @@ async function renderListenTab() {
   if (blocked) blocked.hidden = !blocker;
   if (main) main.hidden = !!blocker;
   if (blocker) { const msg = $("#nd-lp-blocked-msg"); if (msg) msg.textContent = t(blocker); }
-  else renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"));
+  else renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"), $("#nd-lp-langs"));
   const group = $("#nd-lp-transport"); if (group) group.setAttribute("aria-label", t("rp.title"));
   refreshListenTab();
   // The document in the reader can change while the tab is open.
@@ -3745,7 +4071,10 @@ function refreshListenTab() {
   }
   const s = listenState(reader);
   play.disabled = s.preparing || !reader;
-  play.innerHTML = s.active && !s.paused ? ico("pause", 20) : ico("play", 20);
+  // Redraw the icon only when it changes: replacing it on every progress event
+  // could swallow a click that started on the old icon.
+  const playIcon = s.active && !s.paused ? "pause" : "play";
+  if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 20); play.dataset.icon = playIcon; }
   play.title = s.label; play.setAttribute("aria-label", s.label);
   $$(".nd-lp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
   const mark = $("#nd-lp-mark"); if (mark) mark.disabled = !s.canMark;
@@ -3763,12 +4092,20 @@ function wireListenTab() {
   on("#nd-lp-prev-sent", () => jump("prevSent"));
   on("#nd-lp-next-sent", () => jump("nextSent"));
   on("#nd-lp-next-para", () => jump("nextPara"));
-  on("#nd-lp-play", () => { const reader = activeReader(); if (!reader) { showToast(t("hl.noReader")); return; } playPausePaper(reader); });
+  // A reading in progress pauses or resumes wherever it runs (another reader tab
+  // may be selected); otherwise it starts in the active reader.
+  on("#nd-lp-play", () => {
+    if (paperSession && voicePlayer && voicePlayer.isActive(paperSession.key)) { playPausePaper(paperSession.reader); return; }
+    const reader = activeReader(); if (!reader) { showToast(t("hl.noReader")); return; }
+    playPausePaper(reader);
+  });
   on("#nd-lp-stop", () => { stopPaperReading(); refreshReaderPanel(); });
   on("#nd-lp-mark", () => markCurrentSentence());
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
+  placeSpeedScale($("#nd-lp-panel-scale") || document.querySelector("#nd-panel-listen .nd-scale"));
+  renderMarkColors($("#nd-lp-colors"));
   // Same keys as the balloon while the focus is in the tab (not in a field or a menu).
   const panel = $("#nd-panel-listen");
   if (panel) panel.addEventListener("keydown", (e) => {
@@ -3799,9 +4136,48 @@ async function paperJump(kind) {
 function markCurrentSentence() {
   const s = paperSession;
   const cur = s && s.plan && s.plan.sentences[s.current];
+  if (cur && s.kind === "dom") {
+    if (NDR.mark(s, s.current, NS.getMarkColor ? NS.getMarkColor() : "#ffd400")) NPR.readerNotice(s.reader, t("rp.marked"));
+    return;
+  }
   if (!cur || !NH || !NH.annotateSpans) return;
-  const keys = NH.annotateSpans(s.reader, s.pages, cur.spans, cur.text, (state.hlColors && state.hlColors.medium) || "#ffd400");
+  const keys = NH.annotateSpans(s.reader, s.pages, cur.spans, cur.text, NS.getMarkColor ? NS.getMarkColor() : "#ffd400");
   if (keys.length) { NPR.readerNotice(s.reader, t("rp.marked")); }
+}
+// Colour swatches for "highlight this sentence" (Zotero's eight colours). Built in
+// the host's document: the Listen tab or the reader's balloon.
+const COLOR_NAMES = { "#ffd400": "yellow", "#ff6666": "red", "#5fb236": "green", "#2ea8e5": "blue", "#a28ae5": "purple", "#e56eee": "magenta", "#f19837": "orange", "#aaaaaa": "gray" };
+function renderMarkColors(host) {
+  if (!host || !NS.ZOTERO_COLORS) return;
+  const d = host.ownerDocument || document;
+  const current = NS.getMarkColor();
+  host.innerHTML = "";
+  host.setAttribute("aria-label", t("rp.markColor"));
+  for (const c of NS.ZOTERO_COLORS) {
+    const b = d.createElement("button"); b.type = "button"; b.className = "nd-swatch";
+    b.style.background = c; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", c === current ? "true" : "false");
+    const name = t("color." + (COLOR_NAMES[c] || "yellow")); b.title = name; b.setAttribute("aria-label", name);
+    b.addEventListener("click", (e) => { e.stopPropagation(); NS.setMarkColor(c); syncMarkColors(); });
+    host.appendChild(b);
+  }
+}
+function syncMarkColors() {
+  renderMarkColors($("#nd-lp-colors"));
+  const reader = (paperSession && paperSession.reader) || activeReader();
+  const doc = reader && readerPanelDoc(reader);
+  if (doc) renderMarkColors(doc.getElementById("nodus-rp-colors"));
+}
+// Speed marks at their real value on a 0.5–4 slider (thumb ≈ 16 px wide).
+function placeSpeedScale(scale) {
+  if (!scale) return;
+  const spans = Array.from(scale.children);
+  spans.forEach((s, i) => {
+    const v = Number(s.getAttribute("data-v")); if (!Number.isFinite(v)) return;
+    const f = (v - 0.5) / 3.5;
+    if (i === 0) { s.style.left = "0"; s.style.transform = "none"; }
+    else if (i === spans.length - 1) { s.style.left = "auto"; s.style.right = "0"; s.style.transform = "none"; }
+    else { s.style.left = "calc(8px + (100% - 16px) * " + f.toFixed(4) + ")"; s.style.transform = "translateX(-50%)"; }
+  });
 }
 // Play/pause icon, status line and progress of the balloon (if open).
 function refreshReaderPanel() {
@@ -3811,7 +4187,8 @@ function refreshReaderPanel() {
   const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
   const s = listenState(reader);
   play.disabled = s.preparing;
-  play.innerHTML = s.active && !s.paused ? ico("pause", 18) : ico("play", 18);
+  const playIcon = s.active && !s.paused ? "pause" : "play";
+  if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 18); play.dataset.icon = playIcon; }
   play.title = s.label; play.setAttribute("aria-label", s.label);
   const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !s.canStop;
   const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !s.canMark;
@@ -3878,6 +4255,53 @@ function makePicker(host, { items, value, onChange, placeholder }) {
   pop.addEventListener("click", (e) => e.stopPropagation());
   host.appendChild(btn); host.appendChild(pop);
 }
+// Multi-select with checkboxes, same look as makePicker; the menu stays open while
+// you tick. No box ticked means "all". Builds in the host's own document.
+function makeMultiPicker(host, { items, values, onChange, allLabel }) {
+  const d = host.ownerDocument || document;
+  const mk = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  host.innerHTML = "";
+  host.classList.add("nd-pick", "nd-mpick");
+  let chosen = (values || []).slice();
+  const btn = mk("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const label = mk("span", "nd-pick-label"); btn.appendChild(label);
+  const chev = mk("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
+  const showLabel = () => {
+    const names = items.filter((i) => chosen.includes(i.value)).map((i) => i.label);
+    label.textContent = !names.length ? allLabel : names.length <= 2 ? names.join(", ") : names.slice(0, 2).join(", ") + " +" + (names.length - 2);
+  };
+  const pop = mk("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox"); pop.setAttribute("aria-multiselectable", "true");
+  const list = mk("div", "nd-pick-list"); pop.appendChild(list);
+  for (const it of items) {
+    const row = mk("label", "nd-mpick-item");
+    const box = mk("input", "nd-mpick-check"); box.type = "checkbox"; box.value = it.value; box.checked = chosen.includes(it.value);
+    row.appendChild(box);
+    row.appendChild(mk("span", "nd-mpick-name", it.label));
+    if (it.count != null) row.appendChild(mk("span", "nd-mpick-count", tf(it.count === 1 ? "voice.langsShownOne" : "voice.langsShown", { n: it.count })));
+    box.addEventListener("change", () => {
+      chosen = Array.from(list.querySelectorAll(".nd-mpick-check")).filter((b) => b.checked).map((b) => b.value);
+      showLabel(); onChange(chosen.slice());
+    });
+    list.appendChild(row);
+  }
+  const foot = mk("div", "nd-mpick-foot");
+  foot.appendChild(mk("span", "nd-mpick-note", ""));
+  const clear = mk("button", "nd-mpick-clear", t("voice.langsClear")); clear.type = "button";
+  clear.addEventListener("click", () => { list.querySelectorAll(".nd-mpick-check").forEach((b) => { b.checked = false; }); chosen = []; showLabel(); onChange([]); });
+  foot.appendChild(clear); pop.appendChild(foot);
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) { close(); return; }
+    Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const first = list.querySelector(".nd-mpick-check"); if (first) first.focus();
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); } });
+  showLabel();
+  host.appendChild(btn); host.appendChild(pop);
+}
 document.addEventListener("click", () => { $$(".nd-pick-menu").forEach((m) => { if (!m.hidden) { m.hidden = true; const b = m.parentNode && m.parentNode.querySelector(".nd-pick-btn"); if (b) b.setAttribute("aria-expanded", "false"); } }); });
 
 const GENDER_WORDS = { female: "female woman mujer femenina femenino voz femenina", male: "male man hombre masculina masculino voz masculina" };
@@ -3921,9 +4345,10 @@ async function renderVoiceSettings(reload) {
     value: v.language,
     onChange: (language) => { NS.setVoicePrefs({ language }); renderVoiceSettings(false); },
   });
+  renderVoiceLanguages($("#nd-voice-langs"));
   const engine = v.engine;
-  const voices = cat.voices.filter((x) => x.engines.includes(engine));
-  // Voices in the chosen language first; every usable voice stays reachable.
+  const voices = NVoice && NVoice.voicesFor ? NVoice.voicesFor(cat, v.modelId, prefs.voiceLangs).slice() : cat.voices.filter((x) => x.engines.includes(engine));
+  // Voices in the chosen language first; every listed voice stays reachable.
   const lang = v.language !== "auto" ? v.language : null;
   voices.sort((a, b) => (lang ? (a.language === lang ? 0 : 1) - (b.language === lang ? 0 : 1) : 0) || a.name.localeCompare(b.name));
   makePicker($("#nd-voice-voice"), {
@@ -4053,8 +4478,10 @@ const CONTEXT_OPTIONS = [
   { value: "full", icon: "file" },
   { value: "retrieval", icon: "search" },
   { value: "none", icon: "message" },
+  { value: "nocontext", icon: "bot" },
 ];
 function currentContextChoice() {
+  if (NS.getContext().noContext) return "nocontext";
   const full = $("#nd-ctx-fulltext"), strategy = $("#nd-ctx-strategy");
   if (full && !full.checked) return "none";
   const v = strategy ? strategy.value : state.contextStrategy;
@@ -4088,6 +4515,15 @@ function chooseContext(value) {
   closeContextMenu(true);
   const full = $("#nd-ctx-fulltext"), strategy = $("#nd-ctx-strategy");
   if (!full || !strategy || value === currentContextChoice()) return;
+  // No context: a plain assistant. Nothing from Zotero or Nodus is sent.
+  if (value === "nocontext") {
+    NS.setContext({ ...NS.getContext(), noContext: true });
+    pauseAutomaticPreparation(true).catch(() => {});
+    renderContextPicker();
+    setIndexStatus(t("ctxdd.nocontextStatus"), "");
+    return;
+  }
+  if (NS.getContext().noContext) NS.setContext({ ...NS.getContext(), noContext: false });
   if (value === "none") full.checked = false;
   else { full.checked = true; strategy.value = value; }
   saveContext();
@@ -4154,6 +4590,15 @@ function wireCitationToggle() {
 function renderEmbeddingActiveModel() {
   const active = $("#nd-embedding-active");
   if (active && NL) active.textContent = tf("evidence.activeModel", { model: NL.MODEL.label });
+  updateEmbeddingApply();
+}
+// "Prepare and activate" is for switching: disabled while the chosen model is
+// already the active one.
+function updateEmbeddingApply() {
+  const apply = $("#nd-embedding-apply"), select = $("#nd-embedding-model");
+  if (!apply || !select || !NL) return;
+  apply.disabled = !!state.embeddingSwitch || select.value === NL.MODEL.key;
+  apply.title = apply.disabled && !state.embeddingSwitch ? tf("evidence.alreadyActive", { model: NL.MODEL.label }) : "";
 }
 function embeddingSettingsStatus(text, tone) {
   const box = $("#nd-embedding-status");
@@ -4165,14 +4610,18 @@ async function changeEmbeddingModel() {
   const key = $("#nd-embedding-model").value;
   const model = NL.MODELS.find(m => m.key === key);
   if (!model) return;
-  state.busy = true; updateSendEnabled();
+  // The active model needs no preparation (pressing it again re-embedded every
+  // cached document and looked like it had to be activated again).
+  if (key === NL.MODEL.key) { embeddingSettingsStatus(tf("evidence.alreadyActive", { model: model.label }), "ok"); return; }
+  // The chat stays usable (no Stop button, no lock): only this card's Cancel
+  // button stops the preparation.
   const controller = new AbortController(); state.embeddingSwitch = controller;
   const apply = $("#nd-embedding-apply"), select = $("#nd-embedding-model"), cancel = $("#nd-embedding-cancel");
   apply.disabled = true; select.disabled = true; cancel.hidden = false;
   const onStatus = text => embeddingSettingsStatus(text, "busy");
-  onStatus(tf("evidence.preparingModel", { model: model.label }));
+  onStatus(tf("evidence.preparingModel", { model: model.label }) + " " + t("evidence.switchKeepsChat"));
   const stopProgress = NL.onProgress(progress => {
-    if (progress && progress.status === "progress") onStatus(tf("evidence.modelDownload", { pct: Math.round(Number(progress.progress) || 0) }));
+    if (progress && progress.status === "progress") onStatus(modelProgressText(model, progress));
   });
   try {
     await pauseAutomaticPreparation(true);
@@ -4195,6 +4644,10 @@ async function changeEmbeddingModel() {
     // Validate even if all cached documents already have compatible vectors.
     if (!prepared) await NL.embedQueries(["model readiness"], { model, signal: controller.signal });
     if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
+    if (NS.markEmbeddingCached) NS.markEmbeddingCached(model.fingerprint);
+    // Switching restarts the encoder: let an answer in progress finish first.
+    while (state.busy && !controller.signal.aborted) await new Promise((r) => setTimeout(r, 300));
+    if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
     NL.select(key); NS.setEmbeddingModel(key);
     automaticPreparation.retryAt = 0; automaticPreparation.failures = 0;
     state.indexes = []; state.evidence = new Map();
@@ -4208,8 +4661,9 @@ async function changeEmbeddingModel() {
     // Keep the requested selection visible for retry; show the active model
     // separately instead of silently snapping the dropdown back after failure.
   } finally {
-    stopProgress(); NL.reset(); state.embeddingSwitch = null; state.busy = false; updateSendEnabled();
-    apply.disabled = false; select.disabled = false; cancel.hidden = true;
+    // Free the staging encoder, unless an answer is using the worker right now.
+    stopProgress(); if (!state.busy) NL.reset(); state.embeddingSwitch = null;
+    select.disabled = false; cancel.hidden = true;
     renderEmbeddingActiveModel();
     scheduleAutomaticPreparation();
   }
@@ -4539,6 +4993,7 @@ function wireComposerResizer() {
     input.style.height = next + "px";
     bar.setAttribute("aria-valuenow", String(next));
     const menu = $("#nd-prompt-menu"); if (menu && !menu.hidden) placePromptMenu();
+    placeMiniPlayer();
   };
   let drag = null;
   bar.addEventListener("pointerdown", (e) => {
@@ -4787,11 +5242,20 @@ function wire() {
   wireVoice();
   wireListenTab();
   wireAbout();
+  // "Not connected" tests the connection again on click.
+  $("#nd-conn").addEventListener("click", () => {
+    const chip = $("#nd-conn");
+    if (state.mode !== "connected" || state.connected) return;
+    chip.className = "nd-conn nd-conn--off nd-conn--checking"; chip.textContent = t("conn.checking");
+    state.connAttempts = 0;
+    if (connectInFlight) return;
+    connect().catch(() => {}).then(() => { scheduleConnectionCheck(); renderConn(); });
+  });
   wireSettingsSearch();
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}
   wireScrollAnchor();
-  window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); });
+  window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); placeMiniPlayer(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';
   $$(".nd-tab").forEach((b) => {
     b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
@@ -5034,6 +5498,7 @@ async function boot() {
     }
     $("#nd-embedding-model").value = NL.MODEL.key;
     $("#nd-embedding-apply").addEventListener("click", changeEmbeddingModel);
+    $("#nd-embedding-model").addEventListener("change", updateEmbeddingApply);
     $("#nd-embedding-cancel").addEventListener("click", () => { if (state.embeddingSwitch) state.embeddingSwitch.abort(); });
     renderEmbeddingActiveModel();
   }

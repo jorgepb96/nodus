@@ -31,7 +31,8 @@
     const highlight = /^#[0-9a-f]{6}$/i.test(String(v.highlight || "")) ? String(v.highlight) : "";
     // Speed: 0.50–4.00 in 0.05 steps, 1.25 by default.
     const okRate = Number.isFinite(rate) && rate >= 0.5 && rate <= 4 ? Math.round(rate * 20) / 20 : 1.25;
-    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight };
+    const voiceLangs = Array.isArray(v.voiceLangs) ? v.voiceLangs.map((l) => String(l || "").trim()).filter((l) => /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
+    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs };
   }
   function setVoicePrefs(v) { SJSON("voicePrefs", Object.assign(getVoicePrefs(), v || {})); }
   // Show the purple citation chips in answers (display only; answers keep them).
@@ -43,6 +44,10 @@
   function getReasoning() { const v = P("reasoning", "default"); return REASONING.includes(v) ? v : "default"; }
   function setReasoning(v) { S("reasoning", REASONING.includes(v) ? v : "default"); }
   // Auto-highlight colors: high = MUY IMPORTANTE, medium = IMPORTANTE.
+  // Zotero's annotation colours; the listen mode highlights in one of them.
+  const ZOTERO_COLORS = ["#ffd400", "#ff6666", "#5fb236", "#2ea8e5", "#a28ae5", "#e56eee", "#f19837", "#aaaaaa"];
+  function getMarkColor() { const c = String(P("listenMarkColor", "#ffd400") || "").toLowerCase(); return ZOTERO_COLORS.includes(c) ? c : "#ffd400"; }
+  function setMarkColor(c) { const v = String(c || "").toLowerCase(); S("listenMarkColor", ZOTERO_COLORS.includes(v) ? v : "#ffd400"); }
   function getHlColors() { const c = PJSON("hlColors", null); return { high: (c && c.high) || "#ff6666", medium: (c && c.medium) || "#ffd400" }; }
   function setHlColors(c) { SJSON("hlColors", { high: (c && c.high) || "#ff6666", medium: (c && c.medium) || "#ffd400" }); }
   function getContext() {
@@ -55,6 +60,7 @@
       useIdeas: P("ctx.ideas", "1") !== "0",
       useCorpus: P("ctx.corpus", "1") !== "0",
       useFulltext: P("ctx.fulltext", "1") !== "0",
+      noContext: P("ctx.none", "0") === "1",
       strategy: ["auto", "retrieval", "full"].includes(strategy) ? strategy : "auto",
       ocr: ["off", "ondemand", "always"].includes(ocr) ? ocr : "off",
       repair: ["auto", "off", "always"].includes(repair) ? repair : "auto",
@@ -64,6 +70,7 @@
   }
   function setContext(c) {
     S("ctx.ideas", c.useIdeas ? "1" : "0"); S("ctx.corpus", c.useCorpus ? "1" : "0"); S("ctx.fulltext", c.useFulltext ? "1" : "0");
+    S("ctx.none", c.noContext ? "1" : "0");
     S("ctx.strategy", ["auto", "retrieval", "full"].includes(c.strategy) ? c.strategy : "auto");
     S("ctx.ocr", ["off", "ondemand", "always"].includes(c.ocr) ? c.ocr : "off");
     S("ctx.repair", ["auto", "off", "always"].includes(c.repair) ? c.repair : "auto");
@@ -742,7 +749,15 @@
   window.NodusStore = {
     getEmbeddingModel: () => P("embeddingModel", ""),
     setEmbeddingModel: (key) => S("embeddingModel", key),
+    // Models that finished loading once here (their files are in the local cache):
+    // later loads say "Loading", not "Downloading".
+    isEmbeddingCached: (fingerprint) => { try { return (JSON.parse(P("embeddingCached", "[]")) || []).includes(String(fingerprint)); } catch (e) { return false; } },
+    markEmbeddingCached: (fingerprint) => {
+      let list = []; try { list = JSON.parse(P("embeddingCached", "[]")) || []; } catch (e) {}
+      if (!list.includes(String(fingerprint))) { list.push(String(fingerprint)); S("embeddingCached", JSON.stringify(list.slice(-12))); }
+    },
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
+    ZOTERO_COLORS, getMarkColor, setMarkColor,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,

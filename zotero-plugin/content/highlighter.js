@@ -258,7 +258,7 @@
       const annotation = { type: "highlight", color, sortIndex: si, pageLabel: String(hit.pg.pageIndex + 1), position, text: String(p.text).slice(0, 500), tags: [], comment: "" };
       try {
         const r = am.addAnnotation(Cu.cloneInto(annotation, g));
-        applied.push({ key: r ? (r.id || r.key) : null, level: p.level, pageIndex: hit.pg.pageIndex, text: p.text });
+        applied.push({ key: r ? (r.id || r.key) : null, level: p.level, pageIndex: hit.pg.pageIndex, text: p.text, annotation: JSON.parse(JSON.stringify(annotation)) });
       } catch (e) { missed.push(p.text); }
     }
     return { applied, missed, reader: rp.reader };
@@ -387,10 +387,24 @@
     } catch (e) { try { Zotero.logError(e); } catch (x) {} return 0; }
   }
 
+  // Create highlights again from their saved data (Redo after Undo). Returns the new keys.
+  function reapply(annotations, reader) {
+    const rp = getReaderPdf(reader);
+    if (!rp || !annotations || !annotations.length) return [];
+    const Cu = Components.utils;
+    const am = rp.ir._annotationManager;
+    const g = Cu.getGlobalForObject(am);
+    const keys = [];
+    for (const a of annotations) {
+      try { const r = am.addAnnotation(Cu.cloneInto(JSON.parse(JSON.stringify(a)), g)); if (r) keys.push(r.id || r.key); } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+    }
+    return keys;
+  }
+
   window.NodusHighlighter = {
     // pure (tested)
     norm4, rangeRects, sortIndexStr, normChar, normalizeText, buildPageNorm, findQuote, locateSpans, parsePassages, DEFAULT_COLORS,
     // reader
-    getReaderPdf, collectPageData, buildPages, highlightPassages, revert, flashPassage, annotateSpans,
+    getReaderPdf, collectPageData, buildPages, highlightPassages, revert, reapply, flashPassage, annotateSpans,
   };
 })();

@@ -2571,7 +2571,7 @@ test('listen tab: the balloon controls in the sidebar, kept in sync with it', ()
   assert.match(panel, /id="nd-lp-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05"/);
   // One source of truth for both: play/pause, speed, pickers and the status.
   assert.match(js, /play\.onclick = \(\) => playPausePaper\(reader\);/);
-  assert.match(js, /on\("#nd-lp-play", \(\) => \{[\s\S]{0,160}playPausePaper\(reader\);/);
+  assert.match(js, /on\("#nd-lp-play", \(\) => \{\s*if \(paperSession && voicePlayer && voicePlayer\.isActive\(paperSession\.key\)\) \{ playPausePaper\(paperSession\.reader\); return; \}[\s\S]{0,160}playPausePaper\(reader\);/, 'a reading in progress pauses wherever it runs');
   assert.match(js, /function setReaderSpeed\(value\)[\s\S]{0,200}voicePlayer\.setRate\(readerSpeed\)[\s\S]{0,40}refreshReaderPanel\(\);/);
   assert.match(js, /function refreshReaderPanel\(\) \{\s*refreshListenTab\(\);/, 'every player change repaints the tab');
   assert.match(js, /function syncListenPickers\(\)[\s\S]{0,400}nodus-rp-model/, 'a voice chosen in one place shows in the other');
@@ -2795,6 +2795,75 @@ test('about: header name, info button and the About modal with author, apps and 
   assert.match(css, /\.nd-about-box \{[^}]*overflow: hidden;[^}]*flex-direction: column; \}/, 'header and footer stay put');
   assert.match(css, /\.nd-about-scroll \{ flex: 1 1 auto; min-height: 0; overflow: auto; \}/);
   assert.match(css, /\.nd-about-links \{ display: grid; grid-template-columns: 1fr;/, 'GitHub and ORCID buttons the same size');
+});
+
+test('listen: voices by model and languages, pause that always works, speed at once, highlight colours', () => {
+  const { NodusVoice: V } = loadModule('voice.js');
+  const cat = {
+    models: [{ id: 'pocket', engine: 'pocket', languages: ['es', 'en'] }, { id: 'kokoro', engine: 'kokoro', languages: ['es', 'en', 'fr'] }],
+    voices: [
+      { id: 'p-es', name: 'Lola', language: 'es', engines: ['pocket'] },
+      { id: 'p-en', name: 'Ann', language: 'en', engines: ['pocket'] },
+      { id: 'p-fr', name: 'Zoé', language: 'fr', engines: ['pocket'] },
+      { id: 'clone', name: 'Mine', language: 'es', engines: ['ming', 'pocket'] },
+      { id: 'k-fr', name: 'Marie', language: 'fr', engines: ['kokoro'] },
+    ],
+  };
+  const ids = (list) => [...list.map((v) => v.id)];
+  assert.deepEqual(ids(V.voicesFor(cat, 'pocket', [])), ['p-es', 'p-en', 'clone'], 'only the chosen model, in its languages');
+  assert.deepEqual(ids(V.voicesFor(cat, 'pocket', ['es'])), ['p-es', 'clone'], 'only the picked languages');
+  assert.deepEqual(ids(V.voicesFor(cat, 'pocket', ['es', 'en'])), ['p-es', 'p-en', 'clone']);
+  assert.deepEqual(ids(V.voicesFor(cat, 'pocket', ['fr'])), ['p-es', 'p-en', 'clone'], 'a language the model does not offer is ignored');
+  assert.deepEqual(ids(V.voicesFor(cat, 'kokoro', ['fr'])), ['k-fr']);
+  assert.deepEqual([...V.voiceLanguagesFor(cat, 'pocket')], ['es', 'en']);
+  // Speed: applied to the fragment playing, and re-applied if the engine dropped it.
+  const voice = readSource('zotero-plugin/content/voice.js');
+  assert.match(voice, /setRate\(rate\) \{ if \(run\) \{ run\.opts\.rate = rate; if \(run\.audio\) applyRate\(run\.audio, rate\); \} \}/);
+  assert.match(voice, /audio\.defaultPlaybackRate = rate0; audio\.playbackRate = rate0;/);
+  assert.match(voice, /if \(Math\.abs\(\(audio\.playbackRate \|\| 0\) - want\) > 0\.001\) applyRate\(audio, want\);/);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  // Pause: the icon is redrawn only when it changes and never takes the click.
+  assert.match(js, /if \(play\.dataset\.icon !== playIcon\) \{ play\.innerHTML = ico\(playIcon, 20\); play\.dataset\.icon = playIcon; \}/);
+  assert.match(js, /if \(play\.dataset\.icon !== playIcon\) \{ play\.innerHTML = ico\(playIcon, 18\); play\.dataset\.icon = playIcon; \}/);
+  assert.match(css, /\.nd-lp-play svg, \.nd-lp-tb svg, \.nd-lp-act svg \{ pointer-events: none; \}/);
+  assert.match(js, /\.nd-rp button svg\{pointer-events:none\}/);
+  // Languages filter in the Listen tab, the balloon and Settings.
+  assert.match(html, /id="nd-lp-langs"/); assert.match(html, /id="nd-voice-langs"/);
+  assert.match(js, /langHost\.id = "nodus-rp-langs";/);
+  assert.match(js, /function makeMultiPicker\(host, \{ items, values, onChange, allLabel \}\)/);
+  assert.match(js, /box\.type = "checkbox";/);
+  // Speed marks at their real value.
+  assert.match(js, /const f = \(v - 0\.5\) \/ 3\.5;/);
+  assert.match(html, /<span data-v="1">1×<\/span>/);
+  // Highlight block with Zotero's colours; stop alone in the status row.
+  assert.match(html, /<button id="nd-lp-stop"[^>]*><\/button>\s*<\/div>\s*<div class="nd-lp-markbox">\s*<button id="nd-lp-mark" class="nd-lp-markbtn"/);
+  assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text, NS\.getMarkColor \? NS\.getMarkColor\(\) : "#ffd400"\)/);
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(store, /ZOTERO_COLORS = \["#ffd400", "#ff6666", "#5fb236", "#2ea8e5", "#a28ae5", "#e56eee", "#f19837", "#aaaaaa"\]/);
+  assert.match(store, /getMarkColor\(\) \{[^}]*: "#ffd400"; \}/, 'yellow by default');
+});
+
+test('chat: no-context mode, a wider edit modal, modals above the settings search, a retry on Not connected', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(js, /\{ value: "nocontext", icon: "bot" \}/);
+  assert.match(js, /if \(NS\.getContext\(\)\.noContext\) return "nocontext";/);
+  assert.match(store, /noContext: P\("ctx\.none", "0"\) === "1",/);
+  assert.match(js, /if \(NS\.getContext\(\)\.useFulltext && !NS\.getContext\(\)\.noContext\) \{/, 'no evidence is prepared');
+  assert.match(js, /sourceKeys: \[\], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: \[NO_CONTEXT_SYSTEM/, 'Linked mode sends nothing from Zotero or Nodus');
+  assert.match(js, /if \(NS\.getContext\(\)\.noContext\) return sendStandaloneNoContext\(bodyEl, signal, conversation\);/);
+  assert.match(js, /&& !NS\.getContext\(\)\.noContext && !automaticPreparation\.closed/, 'no background preparation');
+  for (const k of ['ctxdd.nocontext', 'ctxdd.nocontextShort', 'ctxdd.nocontextDesc', 'conn.retry', 'conn.checking', 'voice.langs', 'rp.markShort']) {
+    assert.equal((js.match(new RegExp(`"${k.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, k);
+  }
+  assert.match(css, /#nd-prompt-modal \.nd-modal-box \{ width: 100%; max-width: 520px;/);
+  assert.match(css, /\.nd-modal \{[^}]*z-index: 100;/, 'modals sit above the sticky settings search (z-index 30)');
+  assert.match(html, /<button id="nd-conn" class="nd-conn" type="button" data-i18n-title="conn.retry"/);
+  assert.match(js, /\$\("#nd-conn"\)\.addEventListener\("click", \(\) => \{[\s\S]{0,300}connect\(\)\.catch\(\(\) => \{\}\)\.then\(\(\) => \{ scheduleConnectionCheck\(\); renderConn\(\); \}\);/);
 });
 
 // ─────────────────────────────────────────── #9 packaging
@@ -3075,7 +3144,9 @@ test('local model activation: a busy chat explains why preparation cannot start'
   assert.match(sidebar.doc.querySelector('#nd-embedding-status').textContent, /Wait for the current operation/);
 });
 
-test('local model activation: Prepare also validates the already-active model', async () => {
+test('local model activation: the already-active model is not prepared again', async () => {
+  // Pressing it re-embedded every cached document and looked like the model had
+  // to be activated again; now it only says the model is already active.
   let calls = 0, saved;
   const embeddings = selectableEmbeddingStub(async () => { calls++; return []; });
   const sidebar = conversationSidebar({ embeddings });
@@ -3083,8 +3154,8 @@ test('local model activation: Prepare also validates the already-active model', 
   sidebar.store.setEmbeddingModel = key => { saved = key; };
   sidebar.doc.querySelector('#nd-embedding-model').value = 'e5-small';
   await sidebar.run('changeEmbeddingModel()');
-  assert.equal(calls, 1);
-  assert.equal(saved, 'e5-small');
+  assert.equal(calls, 0);
+  assert.equal(saved, undefined);
 });
 
 function automaticSidebar() {

@@ -34,10 +34,6 @@
     const voiceLangs = Array.isArray(v.voiceLangs) ? v.voiceLangs.map((l) => String(l || "").trim()).filter((l) => /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
     return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs };
   }
-  // Narration engine: "local" (standalone voices on this computer), "nodus" (Nodus
-  // Research) or "auto" (Nodus in Linked mode, local otherwise).
-  function getVoiceEngine() { const v = String(P("voiceEngine", "auto")); return ["local", "nodus", "auto"].includes(v) ? v : "auto"; }
-  function setVoiceEngine(v) { S("voiceEngine", ["local", "nodus", "auto"].includes(v) ? v : "auto"); }
   function setVoicePrefs(v) { SJSON("voicePrefs", Object.assign(getVoicePrefs(), v || {})); }
   // Show the purple citation chips in answers (display only; answers keep them).
   function getShowCitations() { return P("showCitations", true) !== false; }
@@ -526,13 +522,21 @@
     }
     return copy;
   }
+  // The same per-version module URL as bootstrap.js (sidebar.html?v=<version>).
+  function importNodusModule(name) {
+    const base = "chrome://nodus/content/" + name;
+    let version = typeof NODUS_VERSION === "string" ? NODUS_VERSION : "";
+    try { if (!version && typeof location !== "undefined") version = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+    if (version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)); } catch (e) {} }
+    return ChromeUtils.importESModule(base);
+  }
   async function evidenceDb() {
     if (evidenceDbClosed) throw new Error("evidence-db-closed");
     if (evidenceDbPromise) return evidenceDbPromise;
     evidenceDbPromise = (async () => {
       await IOUtils.makeDirectory(evidenceDir(), { ignoreExisting: true });
       if (evidenceDbClosed) throw new Error("evidence-db-closed");
-      evidenceDatabases = ChromeUtils.importESModule("chrome://nodus/content/evidence-db.sys.mjs").EvidenceDatabases;
+      evidenceDatabases = importNodusModule("evidence-db.sys.mjs").EvidenceDatabases;
       const db = evidenceDatabases.open(evidenceDbPath());
       evidenceDbConnection = db;
       await db.queryAsync(
@@ -772,7 +776,7 @@
       if (!list.includes(String(fingerprint))) { list.push(String(fingerprint)); S("embeddingCached", JSON.stringify(list.slice(-12))); }
     },
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
-    ZOTERO_COLORS, getMarkColor, setMarkColor, getVoiceEngine, setVoiceEngine,
+    ZOTERO_COLORS, getMarkColor, setMarkColor,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,

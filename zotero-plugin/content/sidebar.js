@@ -16,7 +16,14 @@ const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
 const NDR = window.NodusDomReader; // EPUB and HTML snapshots
 // Standalone voices: a session-long module (survives this page), see local-tts.sys.mjs.
-const LTTS = (() => { try { return ChromeUtils.importESModule("chrome://nodus/content/local-tts.sys.mjs").LocalTTS; } catch (e) { return null; } })();
+// Imported at this plugin version's URL, like bootstrap.js: a module cached from the
+// previous version (until Zotero restarts) is never used after an update.
+const LTTS = (() => {
+  const base = "chrome://nodus/content/local-tts.sys.mjs";
+  const version = (() => { try { return new URLSearchParams(location.search).get("v") || ""; } catch (e) { return ""; } })();
+  if (version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)).LocalTTS; } catch (e) {} }
+  try { return ChromeUtils.importESModule(base).LocalTTS; } catch (e) { return null; }
+})();
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;
@@ -72,7 +79,7 @@ const I18N = {
     "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
     "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
     "lv.title": "Local voice models", "lv.desc": "Download and manage voices that run on this computer, without Nodus Research.",
-    "lv.engine": "Narration engine", "lv.engineLocal": "Voices run on this computer with the models below. Nodus Research is not needed.", "lv.engineNodus": "Voices come from Nodus Research, which must be open.",
+    "lv.engineLocal": "Standalone mode: answers and documents are read with the models below, on this computer. Nodus Research is not needed.", "lv.engineNodus": "Linked mode: voices come from Nodus Research, which must be open. The models below are used in Standalone mode.",
     "lv.hf": "Hugging Face", "lv.hfHelp": "What is this?", "lv.hfSignedOut": "Sign in to download restricted models.", "lv.hfSignedIn": "Signed in as {account}.", "lv.hfSignedInNoName": "Signed in.",
     "lv.signIn": "Sign in", "lv.signOut": "Sign out", "lv.signingIn": "Waiting for the browser…",
     "lv.hfPurge": "Delete data", "hfp.title": "Sign out and delete Hugging Face data",
@@ -343,7 +350,7 @@ const I18N = {
     "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
     "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
     "lv.title": "Modelos de voz locales", "lv.desc": "Descarga y gestiona voces que funcionan en este ordenador, sin Nodus Research.",
-    "lv.engine": "Motor de narración", "lv.engineLocal": "Las voces funcionan en este ordenador con los modelos de abajo. No hace falta Nodus Research.", "lv.engineNodus": "Las voces vienen de Nodus Research, que debe estar abierto.",
+    "lv.engineLocal": "Modo autónomo: las respuestas y los documentos se leen con los modelos de abajo, en este ordenador. No hace falta Nodus Research.", "lv.engineNodus": "Modo vinculado: las voces vienen de Nodus Research, que debe estar abierto. Los modelos de abajo se usan en modo autónomo.",
     "lv.hf": "Hugging Face", "lv.hfHelp": "¿Qué es esto?", "lv.hfSignedOut": "Inicia sesión para descargar modelos restringidos.", "lv.hfSignedIn": "Sesión iniciada como {account}.", "lv.hfSignedInNoName": "Sesión iniciada.",
     "lv.signIn": "Iniciar sesión", "lv.signOut": "Cerrar sesión", "lv.signingIn": "Esperando al navegador…",
     "lv.hfPurge": "Borrar datos", "hfp.title": "Cerrar sesión y borrar los datos de Hugging Face",
@@ -3250,17 +3257,15 @@ function applyIcons() {
 // installed in Nodus. Standalone mode has no voices: the button explains why.
 state.voiceCatalog = null;
 var voiceCatalogPromise = null;
-// Which engine narrates: the standalone voices or Nodus Research.
+// Which engine narrates is the plugin's mode, with no setting of its own: Standalone reads
+// with the local models, Linked with Nodus Research.
 function voiceEngine() {
-  const pref = NS.getVoiceEngine ? NS.getVoiceEngine() : "auto";
-  if (pref === "local" && LTTS) return "local";
-  if (pref === "nodus") return "nodus";
   return state.mode === "connected" || !LTTS ? "nodus" : "local";
 }
-// With the engine on "follow the plugin" (the default), a mode change switches the voices:
-// stop what is playing from the old engine and reload the catalogue and both voice cards.
+// A mode change switches the voices: stop what the old engine was playing and reload the
+// catalogue and both voice cards.
 function voiceFollowMode(engineBefore) {
-  renderEngineSwitch();
+  renderVoiceSource();
   if (voiceEngine() !== engineBefore) {
     if (voicePlayer) voicePlayer.stop();
     state.voiceCatalog = null;
@@ -4520,14 +4525,13 @@ function lvError(code) {
 let lvRenderTimer = null;
 function scheduleLocalVoices() { if (lvRenderTimer) return; lvRenderTimer = setTimeout(() => { lvRenderTimer = null; renderLocalVoices().catch(logLocalVoices); }, 250); }
 function logLocalVoices(e) { try { Zotero.logError(e); } catch (x) {} }
-function renderEngineSwitch() {
-  const engine = voiceEngine();
-  $$("#nd-voice-engine .nd-seg-btn").forEach((b) => { const on = b.dataset.engine === engine; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("aria-checked", on ? "true" : "false"); b.setAttribute("role", "radio"); });
-  const hint = $("#nd-voice-engine-hint"); if (hint) hint.textContent = t(engine === "local" ? "lv.engineLocal" : "lv.engineNodus");
+// Where the voices come from in the current mode (no switch: the mode decides).
+function renderVoiceSource() {
+  const hint = $("#nd-voice-source"); if (hint) hint.textContent = t(voiceEngine() === "local" ? "lv.engineLocal" : "lv.engineNodus");
 }
 async function renderLocalVoices() {
   const list = $("#nd-local-models"); if (!list) return;
-  renderEngineSwitch();
+  renderVoiceSource();
   const card = $("#nd-local-voices");
   if (!LTTS) { if (card) card.hidden = true; return; }
   // Hugging Face
@@ -4709,15 +4713,6 @@ function wireLocalVoices() {
   const hfBtn = $("#nd-hf-btn");
   if (hfBtn) hfBtn.addEventListener("click", () => { if (LTTS.hf.status().signedIn) { LTTS.hf.signOut(); scheduleLocalVoices(); } else hfSignIn(); });
   const purgeBtn = $("#nd-hf-purge"); if (purgeBtn) purgeBtn.addEventListener("click", showHfPurge);
-  $$("#nd-voice-engine .nd-seg-btn").forEach((b) => b.addEventListener("click", async () => {
-    NS.setVoiceEngine(b.dataset.engine);
-    if (voicePlayer) voicePlayer.stop();
-    state.voiceCatalog = null;
-    renderEngineSwitch();
-    await loadVoiceCatalog(true).catch(() => {});
-    renderVoiceSettings(true).catch(() => {});
-    updateListenButtons();
-  }));
   const clear = $("#nd-ls-clear"); if (clear) clear.addEventListener("click", async () => { try { await NVoice.cachePurge(); showToast(t("voice.purged")); } catch (e) {} scheduleLocalVoices(); refreshVoiceCacheLine(); });
   const remove = $("#nd-ls-remove"); if (remove) remove.addEventListener("click", async () => {
     if (!(await showConfirm(t("lv.removeAllConfirm"), t("modal.delete")))) return;

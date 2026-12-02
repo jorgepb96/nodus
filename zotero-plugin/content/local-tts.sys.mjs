@@ -35,7 +35,8 @@ let shared = null;
 function S() {
   if (!shared) {
     const scope = {};
-    Services.scriptloader.loadSubScript("chrome://nodus/content/runtime/tts-shared.js", scope);
+    // Never the script cache: after an update it could still hold the previous catalogue.
+    Services.scriptloader.loadSubScriptWithOptions("chrome://nodus/content/runtime/tts-shared.js", { target: scope, ignoreCache: true });
     shared = scope.NodusTtsShared;
   }
   return shared;

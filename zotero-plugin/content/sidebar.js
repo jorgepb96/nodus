@@ -181,12 +181,12 @@ const I18N = {
     "close": "Close", "chat.prompts": "Prompt templates", "chat.stop": "Stop",
     "prompt.search": "Search prompts…", "prompt.noMatch": "No prompts match.", "providers.filter": "Filter models…",
     "prompt.addNew": "Add a prompt", "prompt.newTitle": "New prompt", "prompt.titlePh": "Title", "prompt.textPh": "Prompt text…",
-    "prompt.del": "Delete prompt", "prompt.untitled": "Untitled", "prompt.needBoth": "Add a title and prompt text.", "prompt.saved": "Prompt saved.",
+    "prompt.del": "Delete prompt", "prompt.edit": "Edit prompt", "prompt.editTitle": "Edit prompt", "prompt.updated": "Prompt updated.", "prompt.untitled": "Untitled", "prompt.needBoth": "Add a title and prompt text.", "prompt.saved": "Prompt saved.",
     "prompt.delConfirm": "Delete this prompt? This cannot be undone.",
     "mode.tabPrompts": "Templates", "mode.tabModes": "Modes", "mode.search": "Search modes…", "mode.noMatch": "No modes match.",
     "mode.addNew": "New mode", "mode.newTitle": "New mode", "mode.titlePh": "Name of the mode",
     "mode.textPh": "Instructions: how the assistant should answer in this mode (role, tone, structure)…",
-    "mode.needBoth": "Add a name and the instructions.", "mode.saved": "Mode saved.", "mode.del": "Delete mode", "mode.delConfirm": "Delete this mode? This cannot be undone.",
+    "mode.needBoth": "Add a name and the instructions.", "mode.saved": "Mode saved.", "mode.del": "Delete mode", "mode.edit": "Edit mode", "mode.editTitle": "Edit mode", "mode.updated": "Mode updated.", "mode.delConfirm": "Delete this mode? This cannot be undone.",
     "mode.custom": "yours", "mode.chosen": "Mode: {name}", "mode.chipTitle": "Answer mode of this chat. Click to change it.", "mode.reset": "Back to Research assistant",
     "mode.hint": "How the assistant answers in this chat and the next ones. Sources and citations work the same in every mode.",
     "mode.research": "Research assistant", "mode.researchDesc": "Answers grounded in your sources, with citations. The default.",
@@ -400,12 +400,12 @@ const I18N = {
     "close": "Cerrar", "chat.prompts": "Plantillas de prompt", "chat.stop": "Detener",
     "prompt.search": "Buscar prompts…", "prompt.noMatch": "Ningún prompt coincide.", "providers.filter": "Filtrar modelos…",
     "prompt.addNew": "Añadir un prompt", "prompt.newTitle": "Nuevo prompt", "prompt.titlePh": "Título", "prompt.textPh": "Texto del prompt…",
-    "prompt.del": "Eliminar prompt", "prompt.untitled": "Sin título", "prompt.needBoth": "Añade un título y el texto del prompt.", "prompt.saved": "Prompt guardado.",
+    "prompt.del": "Eliminar prompt", "prompt.edit": "Editar prompt", "prompt.editTitle": "Editar prompt", "prompt.updated": "Prompt actualizado.", "prompt.untitled": "Sin título", "prompt.needBoth": "Añade un título y el texto del prompt.", "prompt.saved": "Prompt guardado.",
     "prompt.delConfirm": "¿Eliminar este prompt? No se puede deshacer.",
     "mode.tabPrompts": "Plantillas", "mode.tabModes": "Modos", "mode.search": "Buscar modos…", "mode.noMatch": "Ningún modo coincide.",
     "mode.addNew": "Nuevo modo", "mode.newTitle": "Nuevo modo", "mode.titlePh": "Nombre del modo",
     "mode.textPh": "Instrucciones: cómo debe responder el asistente en este modo (papel, tono, estructura)…",
-    "mode.needBoth": "Añade un nombre y las instrucciones.", "mode.saved": "Modo guardado.", "mode.del": "Eliminar modo", "mode.delConfirm": "¿Eliminar este modo? No se puede deshacer.",
+    "mode.needBoth": "Añade un nombre y las instrucciones.", "mode.saved": "Modo guardado.", "mode.del": "Eliminar modo", "mode.edit": "Editar modo", "mode.editTitle": "Editar modo", "mode.updated": "Modo actualizado.", "mode.delConfirm": "¿Eliminar este modo? No se puede deshacer.",
     "mode.custom": "tuyo", "mode.chosen": "Modo: {name}", "mode.chipTitle": "Modo de respuesta de este chat. Pulsa para cambiarlo.", "mode.reset": "Volver a Asistente de investigación",
     "mode.hint": "Cómo responde el asistente en este chat y en los siguientes. Las fuentes y las citas funcionan igual en todos los modos.",
     "mode.research": "Asistente de investigación", "mode.researchDesc": "Respuestas basadas en tus fuentes, con citas. El predeterminado.",
@@ -3885,7 +3885,7 @@ function wireSourcePicker() {
       if (next) next.focus();
     } else if (e.key === "Tab") closeSourceMenu(false);
   });
-  document.addEventListener("click", (e) => { const dd = $("#nd-source-dd"); if (dd && !dd.contains(e.target)) closeSourceMenu(false); });
+  document.addEventListener("mousedown", (e) => { const dd = $("#nd-source-dd"); if (dd && !dd.contains(e.target)) closeSourceMenu(false); }, true);
   renderSourcePicker();
 }
 // ── What chat sends: a popover over Settings' own controls (#nd-ctx-fulltext and
@@ -3968,7 +3968,7 @@ function wireContextPicker() {
       if (next) next.focus();
     } else if (e.key === "Tab") closeContextMenu(false);
   });
-  document.addEventListener("click", (e) => { const dd = $("#nd-ctx-dd"); if (dd && !dd.contains(e.target)) closeContextMenu(false); });
+  document.addEventListener("mousedown", (e) => { const dd = $("#nd-ctx-dd"); if (dd && !dd.contains(e.target)) closeContextMenu(false); }, true);
   renderContextPicker();
 }
 // Citation chips: hidden only visually (a class on the thread), so answers,
@@ -4158,9 +4158,9 @@ function renderModesList(list, query) {
   }
   const shown = match(builtIn).concat(match(custom));
   for (const m of shown) {
-    const row = el("div", "nd-mode-row");
     const sel = m.id === active;
-    const it = el("button", "nd-src-item" + (sel ? " nd-src-item--sel" : "")); it.type = "button";
+    const row = el("div", "nd-pick-row" + (sel ? " nd-pick-row--sel" : ""));
+    const it = el("button", "nd-pick-row-main"); it.type = "button";
     it.setAttribute("role", "menuitemradio"); it.setAttribute("aria-checked", sel ? "true" : "false"); it.setAttribute("data-mode", m.id);
     const i = el("span", "nd-src-item-ico"); i.innerHTML = modeIcon(m, 16); it.appendChild(i);
     const txt = el("span", "nd-src-item-txt");
@@ -4169,26 +4169,46 @@ function renderModesList(list, query) {
     txt.appendChild(title);
     txt.appendChild(el("span", "nd-src-item-desc", m.desc));
     it.appendChild(txt);
-    const check = el("span", "nd-src-item-check"); if (sel) check.innerHTML = ico("check", 14); it.appendChild(check);
     it.onclick = () => chooseMode(m.id);
     row.appendChild(it);
     if (m.custom) {
-      const del = el("button", "nd-menu-del"); del.type = "button"; del.innerHTML = ico("trash", 13); del.title = t("mode.del"); del.setAttribute("aria-label", t("mode.del"));
-      del.onclick = async (e) => {
-        e.stopPropagation();
+      row.appendChild(rowActions("mode", () => {
+        const saved = (NS.getCustomModes ? NS.getCustomModes() : []).find((x) => x.id === m.id);
+        if (saved) openPromptModal("mode", { id: saved.id, title: saved.title, text: saved.instructions });
+      }, async () => {
         if (!(await showConfirm(t("mode.delConfirm"), t("modal.delete")))) return;
         NS.removeCustomMode(m.id);
         if (state.chatMode === m.id) { state.chatMode = "research"; if (NS.setChatMode) NS.setChatMode("research"); }
         if (state.conv && state.conv.chatMode === m.id) state.conv.chatMode = "research";
         renderModeChip(); renderPromptMenu();
-      };
-      row.appendChild(del);
+      }));
     }
+    const check = el("span", "nd-src-item-check"); if (sel) check.innerHTML = ico("check", 14);
+    check.onclick = () => chooseMode(m.id);
+    row.appendChild(check);
     list.appendChild(row);
   }
   if (filtering && !shown.length) list.appendChild(el("div", "nd-dd-empty", t("mode.noMatch")));
 }
 let promptMenuTab = "prompts";
+function closeAllPopovers() {
+  const menu = $("#nd-prompt-menu"); if (menu && !menu.hidden) togglePromptMenu(false);
+  try { closeSourceMenu(false); closeContextMenu(false); closeModelMenu(); } catch (e) {}
+  try { if (typeof closeThinkMenu === "function") closeThinkMenu(); } catch (e) {}
+}
+// Edit and delete buttons for a template or mode the user wrote.
+function rowActions(kind, onEdit, onDelete) {
+  const acts = el("span", "nd-row-acts");
+  const mk = (icon, key, fn, cls) => {
+    const b = el("button", "nd-row-act" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, 13);
+    b.title = t(key); b.setAttribute("aria-label", t(key));
+    b.onclick = (e) => { e.stopPropagation(); fn(); };
+    acts.appendChild(b);
+  };
+  mk("pencil", kind + ".edit", onEdit);
+  mk("trash", kind + ".del", onDelete, "nd-row-act--del");
+  return acts;
+}
 
 // Rebuilds the prompt-template dropdown. Clicking an item INSERTS the prompt into
 // the composer (does not send), per the requested UX. The Modes tab picks how
@@ -4241,40 +4261,51 @@ function renderPromptMenu() {
   // user-defined prompts (right below Add), each with a delete button
   const custom = match(NS.getCustomPrompts ? NS.getCustomPrompts() : [], (cp) => (cp.title || "") + " " + (cp.prompt || ""));
   for (const cp of custom) {
-    const item = el("div", "nd-menu-item nd-menu-item--custom");
-    const txt = el("button", "nd-menu-txt"); txt.type = "button"; txt.setAttribute("role", "menuitem");
-    txt.appendChild(el("div", "nd-menu-title", cp.title || t("prompt.untitled")));
-    txt.appendChild(el("div", "nd-menu-sub", cp.prompt));
+    const row = el("div", "nd-pick-row nd-pick-row--prompt");
+    const txt = el("button", "nd-pick-row-main"); txt.type = "button"; txt.setAttribute("role", "menuitem");
+    const box = el("span", "nd-src-item-txt");
+    const title = el("span", "nd-src-item-title", cp.title || t("prompt.untitled"));
+    title.appendChild(el("span", "nd-mode-tag", t("mode.custom")));
+    box.appendChild(title);
+    box.appendChild(el("span", "nd-src-item-desc", cp.prompt));
+    txt.appendChild(box);
     txt.setAttribute("data-prompt", "custom");
     txt.onclick = () => { insertPrompt(cp.prompt); togglePromptMenu(false); };
-    item.appendChild(txt);
-    const del = el("button", "nd-menu-del"); del.innerHTML = ico("trash", 13); del.title = t("prompt.del");
-    del.onclick = async (e) => { e.stopPropagation(); if (!(await showConfirm(t("prompt.delConfirm"), t("modal.delete")))) return; NS.removeCustomPrompt(cp.id); renderPromptMenu(); };
-    item.appendChild(del);
-    list.appendChild(item);
+    row.appendChild(txt);
+    row.appendChild(rowActions("prompt", () => openPromptModal("prompt", { id: cp.id, title: cp.title, text: cp.prompt }), async () => {
+      if (!(await showConfirm(t("prompt.delConfirm"), t("modal.delete")))) return;
+      NS.removeCustomPrompt(cp.id); renderPromptMenu();
+    }));
+    list.appendChild(row);
   }
   // built-in templates
   const builtins = match(promptDefs(), ([lk, pk]) => t(lk) + " " + t(pk));
   for (const [lk, pk] of builtins) {
-    const item = el("button", "nd-menu-item"); item.type = "button"; item.setAttribute("role", "menuitem"); item.setAttribute("data-prompt", lk);
-    item.appendChild(el("div", "nd-menu-title", t(lk)));
-    item.appendChild(el("div", "nd-menu-sub", t(pk)));
+    const row = el("div", "nd-pick-row nd-pick-row--prompt");
+    const item = el("button", "nd-pick-row-main"); item.type = "button"; item.setAttribute("role", "menuitem"); item.setAttribute("data-prompt", lk);
+    const box = el("span", "nd-src-item-txt");
+    box.appendChild(el("span", "nd-src-item-title", t(lk)));
+    box.appendChild(el("span", "nd-src-item-desc", t(pk)));
+    item.appendChild(box);
     item.onclick = () => { insertPrompt(t(pk)); togglePromptMenu(false); };
-    list.appendChild(item);
+    row.appendChild(item);
+    list.appendChild(row);
   }
   if (filtering && !custom.length && !builtins.length) list.appendChild(el("div", "nd-dd-empty", t("prompt.noMatch")));
 }
 let promptModalKind = "prompt";
-function openPromptModal(kind) {
+let promptModalEditing = null; // id of the template or mode being edited, or null for a new one
+function openPromptModal(kind, existing) {
   togglePromptMenu(false);
   promptModalKind = kind === "mode" ? "mode" : "prompt";
+  promptModalEditing = existing && existing.id ? existing.id : null;
   const k = promptModalKind === "mode" ? "mode" : "prompt";
-  $("#nd-prompt-modal-title").textContent = t(k + ".newTitle");
+  $("#nd-prompt-modal-title").textContent = t(k + (promptModalEditing ? ".editTitle" : ".newTitle"));
   $("#nd-prompt-title").placeholder = t(k + ".titlePh");
   $("#nd-prompt-text").placeholder = t(k + ".textPh");
   $("#nd-prompt-text").rows = promptModalKind === "mode" ? 6 : 4;
   promptPreviousFocus = document.activeElement;
-  $("#nd-prompt-title").value = ""; $("#nd-prompt-text").value = "";
+  $("#nd-prompt-title").value = existing ? existing.title || "" : ""; $("#nd-prompt-text").value = existing ? existing.text || "" : "";
   const dialog = $("#nd-prompt-modal"); dialog.hidden = false; dialog.onkeydown = (event) => trapDialogKey(event, dialog, closePromptModal); $("#nd-prompt-title").focus();
 }
 function closePromptModal() { const dialog = $("#nd-prompt-modal"); dialog.hidden = true; dialog.onkeydown = null; try { if (promptPreviousFocus && promptPreviousFocus.focus) promptPreviousFocus.focus(); } catch (e) {} promptPreviousFocus = null; }
@@ -4283,6 +4314,14 @@ function savePrompt() {
   const text = $("#nd-prompt-text").value.trim();
   if (promptModalKind === "mode") {
     if (!title || !text) { showToast(t("mode.needBoth")); return; }
+    if (promptModalEditing) {
+      NS.updateCustomMode(promptModalEditing, title, text);
+      closePromptModal();
+      promptMenuTab = "modes";
+      renderModeChip(); renderPromptMenu();
+      showToast(t("mode.updated"));
+      return;
+    }
     const mode = NS.addCustomMode(title, text);
     closePromptModal();
     promptMenuTab = "modes";
@@ -4291,6 +4330,11 @@ function savePrompt() {
     return;
   }
   if (!title || !text) { showToast(t("prompt.needBoth")); return; }
+  if (promptModalEditing) {
+    NS.updateCustomPrompt(promptModalEditing, title, text);
+    closePromptModal(); renderPromptMenu(); showToast(t("prompt.updated"));
+    return;
+  }
   NS.addCustomPrompt(title, text);
   closePromptModal();
   renderPromptMenu(); // rebuild so the new prompt shows next time the ✦ menu opens
@@ -4609,11 +4653,15 @@ function wire() {
   $("#nd-prompt-modal").addEventListener("click", (e) => { if (e.target === $("#nd-prompt-modal")) closePromptModal(); });
   $("#nd-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.altKey) { e.preventDefault(); const v = $("#nd-input").value; $("#nd-input").value = ""; send(v); } });
   // dismiss the prompt menu on outside click
-  document.addEventListener("click", (e) => { const menu = $("#nd-prompt-menu"); if (!menu || menu.hidden) return; if (!menu.contains(e.target) && !(e.target.closest && e.target.closest("#nd-prompt-btn, #nd-mode-chip"))) togglePromptMenu(false); });
+  // Popovers close on a press anywhere outside them (captured, so a control that
+  // stops its own click cannot keep them open), and when the focus leaves the
+  // sidebar (a click in the reader, the library or another window).
+  document.addEventListener("mousedown", (e) => { const menu = $("#nd-prompt-menu"); if (!menu || menu.hidden) return; if (!menu.contains(e.target) && !(e.target.closest && e.target.closest("#nd-prompt-btn, #nd-mode-chip"))) togglePromptMenu(false); }, true);
+  window.addEventListener("blur", closeAllPopovers);
   $("#nd-model-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleModelMenu(); });
   $("#nd-model-search").addEventListener("input", renderModelDropdown);
   $("#nd-model-search").addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", (e) => { const dd = $("#nd-model-dd"); if (dd && !dd.contains(e.target)) closeModelMenu(); });
+  document.addEventListener("mousedown", (e) => { const dd = $("#nd-model-dd"); if (dd && !dd.contains(e.target)) closeModelMenu(); }, true);
   $("#nd-lang").addEventListener("change", (e) => { state.lang = e.target.value === "es" ? "es" : "en"; NS.setLang(state.lang); applyI18n(); renderMode(); });
   $("#nd-cite-seconds").addEventListener("change", (e) => {
     const n = Math.round(Number(e.target.value));
@@ -4622,7 +4670,7 @@ function wire() {
   });
   $("#nd-maxtokens").addEventListener("change", (e) => { const n = parseInt(e.target.value, 10); state.maxTokens = Number.isFinite(n) && n > 0 ? n : 8192; NS.setMaxTokens(state.maxTokens); e.target.value = state.maxTokens; });
   $("#nd-reasoning-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleThinkMenu(); });
-  document.addEventListener("click", (e) => { const dd = $("#nd-think-dd"); if (dd && !dd.contains(e.target)) closeThinkMenu(); });
+  document.addEventListener("mousedown", (e) => { const dd = $("#nd-think-dd"); if (dd && !dd.contains(e.target)) closeThinkMenu(); }, true);
   $("#nd-new").addEventListener("click", async () => { await refreshItem(false); startNewConversation(); });
   $("#nd-save-note").addEventListener("click", async () => {
     if (!(await showConfirm(t("confirm.saveNote"), t("modal.save"), { danger: false }))) return;

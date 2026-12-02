@@ -343,9 +343,11 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-evidencebar { display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--nd-border); font-size:11px; }
 /* Source scope: a button that opens a styled popover (the <select> is hidden). */
 /* Both dropdowns shrink with the sidebar: the label ellipsises, never overlaps. */
-.nd-src-dd { position: relative; flex: 0 1 auto; min-width: 0; max-width: 170px; display: flex; }
-.nd-src-dd .nd-src-btn { max-width: 100%; min-width: 0; }
-.nd-ctx-dd { max-width: 118px; flex-shrink: 0; }
+/* Both dropdowns have one fixed width, whatever is chosen (they shrink together,
+   never apart, in a narrow sidebar); the label ellipsises, the chevron stays right. */
+.nd-src-dd { position: relative; flex: 0 1 136px; width: 136px; min-width: 0; display: flex; }
+.nd-src-dd .nd-src-btn { width: 100%; max-width: 100%; min-width: 0; }
+.nd-src-dd .nd-src-btn-label { flex: 1 1 auto; text-align: left; }
 .nd-src-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 170px; padding: 3px 6px 3px 7px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11px; cursor: pointer; }
 .nd-src-btn:hover, .nd-src-btn[aria-expanded="true"] { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
 .nd-src-btn-ico { display: inline-flex; color: var(--nd-accent); flex: 0 0 auto; }
@@ -558,9 +560,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-menu-tab--active { color: var(--nd-accent); background: var(--nd-accent-soft); }
 .nd-menu-tab-ico { display: inline-flex; }
 .nd-mode-list-hint { padding: 4px 8px 6px; font-size: 10.5px; line-height: 1.4; color: var(--nd-muted); }
-.nd-mode-row { display: flex; align-items: center; gap: 4px; }
-.nd-mode-row > .nd-src-item { flex: 1 1 auto; min-width: 0; }
-.nd-mode-row .nd-src-item-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .nd-mode-tag { margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--nd-card); border: 1px solid var(--nd-border); color: var(--nd-muted); font-size: 9.5px; font-weight: 600; vertical-align: 1px; }
 /* The active mode, shown above the message box when it is not the default. */
 .nd-mode-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; margin: 0 0 -4px; }
@@ -571,3 +570,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-mode-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nd-mode-reset { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
 .nd-mode-reset:hover { background: var(--nd-accent-soft); color: var(--nd-accent); }
+
+/* One row design for templates and modes: the whole row is the card (hover and
+   selection fill it edge to edge, actions included), every description takes
+   two lines so all rows have the same height, the check sits at the far right. */
+.nd-pick-row { display: flex; align-items: center; gap: 2px; padding-right: 6px; border-radius: 8px; }
+.nd-pick-row + .nd-pick-row { margin-top: 2px; }
+.nd-pick-row:hover, .nd-pick-row:focus-within { background: var(--nd-accent-soft); }
+.nd-pick-row--sel { background: var(--nd-accent-soft); }
+.nd-pick-row-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 7px 4px 7px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.nd-pick-row-main:focus-visible { outline: 2px solid var(--nd-accent-line); outline-offset: -2px; }
+.nd-pick-row--sel .nd-src-item-ico { background: var(--nd-accent); border-color: var(--nd-accent); color: #fff; }
+.nd-pick-row .nd-src-item-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: calc(2 * 1.35em); overflow-wrap: anywhere; }
+.nd-pick-row--prompt .nd-pick-row-main { padding-left: 10px; }
+.nd-pick-row > .nd-src-item-check { cursor: pointer; }
+.nd-row-acts { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 1px; }
+.nd-row-act { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
+.nd-row-act:hover { background: var(--nd-bg); color: var(--nd-accent); }
+.nd-row-act--del:hover { color: #dc2626; }

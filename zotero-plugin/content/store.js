@@ -167,6 +167,9 @@
     setCustomPrompts(a); return a;
   }
   function removeCustomPrompt(id) { setCustomPrompts(getCustomPrompts().filter((p) => p.id !== id)); }
+  function updateCustomPrompt(id, title, prompt) {
+    setCustomPrompts(getCustomPrompts().map((p) => (p.id === id ? { ...p, title: String(title || "").trim(), prompt: String(prompt || "").trim() } : p)));
+  }
 
   // ---- chat modes (role/style layer; the mode of new chats is the last chosen) ----
   function getCustomModes() { const a = PJSON("customModes", []); return Array.isArray(a) ? a.filter((m) => m && m.id) : []; }
@@ -177,6 +180,9 @@
     a.push(mode); setCustomModes(a); return mode;
   }
   function removeCustomMode(id) { setCustomModes(getCustomModes().filter((m) => m.id !== id)); }
+  function updateCustomMode(id, title, instructions) {
+    setCustomModes(getCustomModes().map((m) => (m.id === id ? { ...m, title: String(title || "").trim().slice(0, 80), instructions: String(instructions || "").trim().slice(0, 4000) } : m)));
+  }
   function getChatMode() { return String(P("chatMode", "research") || "research").slice(0, 80); }
   function setChatMode(id) { S("chatMode", String(id || "research").slice(0, 80)); }
 
@@ -739,8 +745,8 @@
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
-    getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt,
-    getCustomModes, setCustomModes, addCustomMode, removeCustomMode, getChatMode, setChatMode,
+    getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
+    getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

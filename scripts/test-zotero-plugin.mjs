@@ -2635,7 +2635,7 @@ test('chat context dropdown: auto, full text, passages or none, the same setting
   }
   assert.match(js, /wireContextPicker\(\);/);
   assert.equal((js.match(/menu\.hidden = false; btn\.setAttribute\("aria-expanded", "true"\);\s*fitMenu\(menu\);/g) || []).length, 2, 'both menus stay inside the sidebar');
-  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-src-dd \.nd-src-btn \{ max-width: 100%; min-width: 0; \}/, 'the buttons shrink instead of overlapping');
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-src-dd \{ position: relative; flex: 0 1 136px; width: 136px;/, 'one fixed width for both, whatever is chosen');
 });
 
 test('chat modes: a role layer after the fixed rules, chosen per chat, in both modes', () => {
@@ -2667,6 +2667,35 @@ test('chat modes: a role layer after the fixed rules, chosen per chat, in both m
     assert.equal((js.match(new RegExp(`"mode\\.${id}":`, 'g')) || []).length, 2, id);
     assert.equal((js.match(new RegExp(`"mode\\.${id}Desc":`, 'g')) || []).length, 2, id + 'Desc');
   }
+});
+
+test('templates and modes: user-made ones can be edited; one even row design', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(js, /mk\("pencil", kind \+ "\.edit", onEdit\);\s*mk\("trash", kind \+ "\.del", onDelete, "nd-row-act--del"\);/);
+  assert.match(js, /openPromptModal\("prompt", \{ id: cp\.id, title: cp\.title, text: cp\.prompt \}\)/);
+  assert.match(js, /openPromptModal\("mode", \{ id: saved\.id, title: saved\.title, text: saved\.instructions \}\)/);
+  assert.match(js, /if \(promptModalEditing\) \{\s*NS\.updateCustomMode\(promptModalEditing, title, text\);/);
+  assert.match(js, /if \(promptModalEditing\) \{\s*NS\.updateCustomPrompt\(promptModalEditing, title, text\);/);
+  assert.match(store, /function updateCustomPrompt\(id, title, prompt\)/);
+  assert.match(store, /function updateCustomMode\(id, title, instructions\)/);
+  for (const k of ['prompt.edit', 'prompt.editTitle', 'prompt.updated', 'mode.edit', 'mode.editTitle', 'mode.updated']) {
+    assert.equal((js.match(new RegExp(`"${k.replace('.', '\\.')}":`, 'g')) || []).length, 2, k);
+  }
+  // The row is the card: background on the row, two-line descriptions everywhere.
+  assert.match(css, /\.nd-pick-row--sel \{ background: var\(--nd-accent-soft\); \}/);
+  assert.match(css, /\.nd-pick-row \.nd-src-item-desc \{[^}]*-webkit-line-clamp: 2;[^}]*min-height: calc\(2 \* 1\.35em\);/);
+  assert.ok(!/class="nd-menu-item nd-menu-item--custom"|"nd-menu-item nd-menu-item--custom"/.test(js), 'the old uneven custom row is gone');
+});
+
+test('popovers: close on a press outside or when the focus leaves the sidebar', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-model-dd', 'nd-think-dd']) {
+    const line = js.split('\n').find((l) => l.includes('const dd = $("#' + id + '")') && l.includes('addEventListener'));
+    assert.ok(line && line.includes('addEventListener("mousedown"') && line.trim().endsWith('}, true);'), id);
+  }
+  assert.match(js, /document\.addEventListener\("mousedown", \(e\) => \{ const menu = \$\("#nd-prompt-menu"\);[^\n]*\}, true\);\s*window\.addEventListener\("blur", closeAllPopovers\);/);
 });
 
 // ─────────────────────────────────────────── #9 packaging

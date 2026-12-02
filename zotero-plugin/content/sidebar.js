@@ -4016,14 +4016,17 @@ function syncListenPickers() {
   if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"), doc.getElementById("nodus-rp-langs"));
 }
 // What the player shows: play/pause, status line, progress, which buttons work.
-function listenState(reader) {
+// ownOnly: the state of `reader` itself (a balloon shows its own document, idle when
+// the reading in progress belongs to another reader).
+function listenState(reader, ownOnly) {
   const st = voicePlayer ? voicePlayer.state : {};
-  const active = !!(paperSession && voicePlayer && voicePlayer.isActive(paperSession.key));
+  const session = paperSession && (!ownOnly || !reader || paperSession.reader === reader) ? paperSession : null;
+  const active = !!(session && voicePlayer && voicePlayer.isActive(session.key));
   const paused = !!(active && st.paused);
-  const plan = paperSession && paperSession.plan;
-  const cur = plan && plan.sentences[paperSession.current];
+  const plan = session && session.plan;
+  const cur = plan && plan.sentences[session.current];
   let page = 1;
-  const domDoc = !!(paperSession ? paperSession.kind === "dom" : reader && !(NH && NH.getReaderPdf(reader)));
+  const domDoc = !!(session ? session.kind === "dom" : reader && !(NH && NH.getReaderPdf(reader)));
   if (cur && cur.spans && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
   else if (!domDoc && reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
   return {
@@ -4032,11 +4035,11 @@ function listenState(reader) {
     status: paperPreparing ? t("rp.preparing")
       : active && st.phase === "starting" ? t("rp.generating")
       : active && paused ? (domDoc ? t("rp.pausedNoPage") : tf("rp.paused", { page }))
-      : active && cur ? (domDoc ? tf("rp.readingNoPage", { n: paperSession.current + 1, total: plan.sentences.length }) : tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length }))
+      : active && cur ? (domDoc ? tf("rp.readingNoPage", { n: session.current + 1, total: plan.sentences.length }) : tf("rp.reading", { page, n: session.current + 1, total: plan.sentences.length }))
       : domDoc ? t("rp.readyHere") : tf("rp.ready", { page }),
-    fill: plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0,
-    canNavigate: !paperPreparing && !!(paperSession && paperSession.current >= 0),
-    canMark: !!(cur && active), canStop: !!paperSession,
+    fill: plan && session.current >= 0 ? Math.round(((session.current + 1) / plan.sentences.length) * 100) : 0,
+    canNavigate: !paperPreparing && !!(session && session.current >= 0),
+    canMark: !!(cur && active), canStop: !!session,
   };
 }
 
@@ -4180,12 +4183,19 @@ function placeSpeedScale(scale) {
   });
 }
 // Play/pause icon, status line and progress of the balloon (if open).
+// Every open balloon is refreshed with its own reader's state. Refreshing only the
+// reading session's reader left a balloon opened in another document (an EPUB
+// while a PDF reading was paused) with an empty play button and no status.
 function refreshReaderPanel() {
   refreshListenTab();
-  const reader = (paperSession && paperSession.reader) || activeReader();
+  const readers = [];
+  for (const r of [activeReader(), paperSession && paperSession.reader]) if (r && !readers.includes(r)) readers.push(r);
+  for (const r of readers) { try { refreshReaderBalloon(r); } catch (e) { try { Zotero.logError(e); } catch (x) {} } }
+}
+function refreshReaderBalloon(reader) {
   const doc = reader && readerPanelDoc(reader);
   const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
-  const s = listenState(reader);
+  const s = listenState(reader, true);
   play.disabled = s.preparing;
   const playIcon = s.active && !s.paused ? "pause" : "play";
   if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 18); play.dataset.icon = playIcon; }

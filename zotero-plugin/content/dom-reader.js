@@ -19,14 +19,19 @@
 
   const BLOCK_TAGS = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "LI", "BLOCKQUOTE", "DD", "DT", "FIGCAPTION", "PRE", "TD", "TH", "CAPTION"]);
   const CONTAINER_TAGS = new Set(["DIV", "SECTION", "ARTICLE", "MAIN", "BODY", "HEADER", "FOOTER"]);
+  const WRAPPER_TAGS = new Set(["BODY", "REPLACED-BODY", "SECTION", "ARTICLE", "MAIN"]);
+  const INLINE_TAGS = new Set(["A", "ABBR", "B", "BDI", "BDO", "CITE", "CODE", "DATA", "DFN", "EM", "I", "KBD", "MARK", "Q", "S", "SAMP", "SMALL", "STRONG", "SUB", "SUP", "TIME", "U", "VAR", "WBR", "BR", "IMG", "FONT"]);
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "NAV", "ASIDE", "SUP", "RT", "RP", "TEMPLATE", "SVG", "MATH", "BUTTON", "SELECT", "TEXTAREA"]);
   const SKIP_TYPES = /\b(footnote|endnote|endnotes|rearnote|rearnotes|noteref|pagebreak|annoref|toc|landmarks|page-list)\b/i;
   const SKIP_ROLES = /\bdoc-(footnote|endnote|endnotes|noteref|pagebreak|toc|pagelist)\b/i;
 
+  // The element's own name: EPUB sections are XHTML, where tagName can carry a prefix
+  // or keep its case; localName is the plain element name.
+  const nameOf = (e) => String((e && (e.localName || e.tagName)) || "").replace(/^.*:/, "").toUpperCase();
   function isSkipped(el, extra) {
     for (let e = el; e && e.nodeType === 1; e = e.parentNode) {
       if (extra && e.matches) { try { if (e.matches(extra)) return true; } catch (x) {} }
-      if (SKIP_TAGS.has(String(e.tagName || "").toUpperCase())) return true;
+      if (SKIP_TAGS.has(nameOf(e))) return true;
       const type = (e.getAttribute && (e.getAttribute("epub:type") || e.getAttributeNS && e.getAttributeNS("http://www.idpf.org/2007/ops", "type"))) || "";
       const role = (e.getAttribute && e.getAttribute("role")) || "";
       if (type && SKIP_TYPES.test(type)) return true;
@@ -38,13 +43,32 @@
   }
   // The block a text node belongs to: the nearest paragraph-like element, else its
   // nearest container (a div of loose text is one paragraph).
+  // On screen, the browser knows what is a block: a heading styled as a <span> or a
+  // paragraph in a custom element still has display:block. Cached per element.
+  let displayCache = new WeakMap();
+  function displayOf(e) {
+    if (displayCache.has(e)) return displayCache.get(e);
+    let d = "";
+    try { if (e.isConnected) d = String(e.ownerDocument.defaultView.getComputedStyle(e).display || ""); } catch (x) {}
+    displayCache.set(e, d);
+    return d;
+  }
   function blockOf(node) {
     let fallback = null;
     for (let e = node.parentNode; e && e.nodeType === 1; e = e.parentNode) {
-      const tag = String(e.tagName || "").toUpperCase();
-      if (BLOCK_TAGS.has(tag)) return e;
-      if (!fallback && CONTAINER_TAGS.has(tag)) fallback = e;
       if (e.classList && e.classList.contains("section-container")) break;
+      const tag = nameOf(e);
+      if (BLOCK_TAGS.has(tag)) return e;
+      const d = displayOf(e);
+      if (d && !/^(inline|contents|ruby|none)/.test(d)) return e;
+      // Off screen there are no computed styles: a direct child of the chapter's body
+      // (or of a plain wrapper) is a paragraph, unless it is inline formatting.
+      if (!d && !INLINE_TAGS.has(tag)) {
+        const parent = e.parentNode;
+        const pname = parent && parent.nodeType === 1 ? nameOf(parent) : "";
+        if (parent && (WRAPPER_TAGS.has(pname) || (parent.classList && parent.classList.contains("section-container")))) return e;
+      }
+      if (!fallback && CONTAINER_TAGS.has(tag)) fallback = e;
     }
     return fallback || node.parentNode;
   }
@@ -90,13 +114,14 @@
   function buildDomPlan(roots, helpers, opts) {
     const extraSkip = opts && opts.skip ? String(opts.skip) : "";
     const R = helpers || globalThis.NodusPaperReader || {};
+    displayCache = new WeakMap();
     const split = R.splitSentences || ((t) => [{ start: 0, end: t.length, text: t }]);
     const isRefs = R.isReferencesHeading || (() => false);
     const paragraphs = [], sentences = [];
     outer:
     for (let r = 0; r < roots.length; r++) {
       for (const p of rootParagraphs(roots[r], extraSkip)) {
-        const tag = String(p.block.tagName || "").toUpperCase();
+        const tag = nameOf(p.block);
         if (/^H[1-6]$/.test(tag) && isRefs(p.text)) break outer;
         const index = paragraphs.length;
         const para = { index, text: p.text, block: p.block, root: r, firstSentence: sentences.length, lastSentence: -1 };

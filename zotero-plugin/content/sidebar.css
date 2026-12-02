@@ -499,3 +499,38 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-rate-out { font-variant-numeric: tabular-nums; color: var(--nd-accent); font-weight: 700; }
 .nd-range { width: 100%; accent-color: var(--nd-accent); margin: 2px 0 0; }
 .nd-range-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--nd-muted); }
+
+/* Listen tab: the listen balloon's controls, in the sidebar's own look. */
+.nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
+.nd-lp-doc { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
+.nd-lp-doc-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lp-doc-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nd-lp-doc-label { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--nd-muted); }
+.nd-lp-doc-title { font-size: 12.5px; font-weight: 600; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nd-lp-doc-title--none { font-weight: 400; color: var(--nd-muted); }
+.nd-lp-main { display: flex; flex-direction: column; gap: 12px; }
+.nd-lp-main[hidden] { display: none; }
+.nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
+.nd-lp-transport { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.nd-lp-tb { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--nd-fg); cursor: pointer; }
+.nd-lp-tb:hover:not(:disabled) { background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lp-tb:disabled { opacity: .35; cursor: default; }
+.nd-lp-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0 6px; border: 0; border-radius: 50%; background: var(--nd-accent); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(124,58,237,.35); }
+.nd-lp-play:hover:not(:disabled) { filter: brightness(1.08); }
+.nd-lp-play:disabled { opacity: .6; cursor: wait; }
+.nd-lp-status-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; background: var(--nd-card); border: 1px solid var(--nd-border); }
+.nd-lp-status { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.nd-lp-status-main { font-size: 12px; line-height: 1.35; }
+.nd-lp-bar { height: 4px; border-radius: 999px; background: var(--nd-accent-soft); overflow: hidden; }
+.nd-lp-bar > span { display: block; height: 100%; width: 0; background: var(--nd-accent); border-radius: 999px; transition: width .3s; }
+.nd-lp-act { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--nd-border); border-radius: 8px; background: var(--nd-bg); color: var(--nd-muted); cursor: pointer; }
+.nd-lp-act:hover:not(:disabled) { color: var(--nd-accent); border-color: var(--nd-accent-line); }
+.nd-lp-act--stop:hover:not(:disabled) { color: #dc2626; border-color: rgba(239,68,68,.4); }
+.nd-lp-act:disabled { opacity: .4; cursor: default; }
+.nd-lp-card .nd-set-body > .nd-set-row:first-child { border-top: 0; padding-top: 2px; }
+.nd-lp-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--nd-muted); }
+.nd-lp-hint { margin: 0; padding: 0 2px; font-size: 11px; line-height: 1.45; color: var(--nd-muted); }
+.nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); text-align: center; }
+.nd-lp-blocked[hidden] { display: none; }
+.nd-lp-blocked-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--nd-accent-soft); color: var(--nd-accent); }
+.nd-lp-blocked-msg { margin: 0; font-size: 12px; line-height: 1.45; }

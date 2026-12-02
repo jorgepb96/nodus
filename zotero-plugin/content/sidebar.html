@@ -18,6 +18,7 @@
     <div id="nd-body">
     <nav id="nd-tabs" role="tablist" aria-label="Nodus">
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
+      <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
       <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.providers">Providers</span></button>
       <button id="nd-tab-settings" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-settings" tabindex="-1" data-tab="settings" data-i18n-title="tab.settings" title="Settings"><span class="nd-tab-ico" data-ico="gear" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.settings">Settings</span></button>
     </nav>
@@ -88,6 +89,64 @@
     </section>
 
     <!-- PROVIDERS -->
+    <!-- LISTEN: the listen balloon's controls, in the sidebar -->
+    <section id="nd-panel-listen" class="nd-panel nd-listen-panel" role="tabpanel" aria-labelledby="nd-tab-listen" aria-hidden="true" data-panel="listen" hidden>
+      <div class="nd-lp-doc">
+        <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
+        <div class="nd-lp-doc-txt">
+          <div class="nd-lp-doc-label" data-i18n="lp.reading">In the reader</div>
+          <div id="nd-lp-doc-title" class="nd-lp-doc-title"></div>
+        </div>
+      </div>
+
+      <div id="nd-lp-blocked" class="nd-lp-blocked" hidden>
+        <span class="nd-lp-blocked-ico" data-ico="volume" aria-hidden="true"></span>
+        <p id="nd-lp-blocked-msg" class="nd-lp-blocked-msg"></p>
+        <button id="nd-lp-setup" class="nd-btn-primary" type="button" data-i18n="lp.setup">How to set it up</button>
+      </div>
+
+      <div id="nd-lp-main" class="nd-lp-main">
+        <div class="nd-lp-player">
+          <div class="nd-lp-transport" id="nd-lp-transport" role="group">
+            <button id="nd-lp-prev-para" class="nd-lp-tb" type="button" data-ico="chevrons-left" data-i18n-title="rp.prevPara" title="Previous paragraph"></button>
+            <button id="nd-lp-prev-sent" class="nd-lp-tb" type="button" data-ico="chevron-left" data-i18n-title="rp.prevSent" title="Previous sentence"></button>
+            <button id="nd-lp-play" class="nd-lp-play" type="button" data-i18n-title="rp.play" title="Read from this page"></button>
+            <button id="nd-lp-next-sent" class="nd-lp-tb" type="button" data-ico="chevron-right" data-i18n-title="rp.nextSent" title="Next sentence"></button>
+            <button id="nd-lp-next-para" class="nd-lp-tb" type="button" data-ico="chevrons-right" data-i18n-title="rp.nextPara" title="Next paragraph"></button>
+          </div>
+          <div class="nd-lp-status-row">
+            <div class="nd-lp-status">
+              <div id="nd-lp-status" class="nd-lp-status-main" aria-live="polite"></div>
+              <div class="nd-lp-bar"><span id="nd-lp-fill"></span></div>
+            </div>
+            <button id="nd-lp-mark" class="nd-lp-act" type="button" data-ico="highlighter" data-i18n-title="rp.mark" title="Highlight this sentence in the PDF"></button>
+            <button id="nd-lp-stop" class="nd-lp-act nd-lp-act--stop" type="button" data-ico="square" data-i18n-title="rp.stop" title="Stop"></button>
+          </div>
+        </div>
+
+        <section class="nd-set nd-lp-card">
+          <header class="nd-set-head"><span class="nd-set-ico" data-ico="sliders" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="rp.options">Options</h3><p class="nd-set-desc" data-i18n="lp.optionsDesc">Voice and speed for this reading. Changing the voice continues from the current paragraph.</p></div></header>
+          <div class="nd-set-body">
+            <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.model">Voice model</div>
+              <div id="nd-lp-model"></div>
+            </div>
+            <div class="nd-set-row">
+              <div class="nd-set-label" data-i18n="voice.voice">Voice</div>
+              <div id="nd-lp-voice"></div>
+            </div>
+            <div class="nd-set-row">
+              <label class="nd-set-label nd-set-label--split" for="nd-lp-rate"><span data-i18n="rp.speed">Speed</span><output id="nd-lp-rate-out" class="nd-rate-out">1.25×</output></label>
+              <input id="nd-lp-rate" class="nd-range" type="range" min="0.5" max="4" step="0.05" value="1.25" />
+              <div class="nd-lp-scale" aria-hidden="true"><span>0.50×</span><span>1×</span><span>2×</span><span>3×</span><span>4×</span></div>
+            </div>
+          </div>
+        </section>
+
+        <p class="nd-lp-hint"><span data-i18n="rp.hint">While it reads, click the lilac speaker next to a paragraph to continue from there.</span> <span data-i18n="rp.keys">Space plays or pauses.</span></p>
+      </div>
+    </section>
+
     <section id="nd-panel-providers" class="nd-panel" role="tabpanel" aria-labelledby="nd-tab-providers" aria-hidden="true" data-panel="providers" hidden>
       <p class="nd-muted" data-i18n="providers.intro">Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.</p>
       <div id="nd-providers"></div>

@@ -37,7 +37,9 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen",
+    "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
+    "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
     "chat.new": "New conversation", "chat.history": "Item conversations",
     "settings.mode": "Mode", "mode.connected": "Linked with Nodus", "mode.standalone": "Standalone", "mode.linkTag": "Link mode",
@@ -237,7 +239,9 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar",
+    "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
+    "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
     "chat.new": "Nueva conversación", "chat.history": "Conversaciones del ítem",
     "settings.mode": "Modo", "mode.connected": "Vinculado con Nodus", "mode.standalone": "Autónomo", "mode.linkTag": "Modo Link",
@@ -2939,6 +2943,9 @@ function applyIcons() {
   set("#nd-model-btn .nd-dd-chev", "chevron", 14);
   $$(".nd-set-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
   $$(".nd-tab-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
+  $$(".nd-lp-doc-ico, .nd-lp-blocked-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
+  $$(".nd-lp-tb").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 17); });
+  $$(".nd-lp-act").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), e.getAttribute("data-ico") === "square" ? 14 : 15); });
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.
@@ -3338,6 +3345,7 @@ async function toggleReaderPanel() {
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { showVoiceSetup(blocker); return; }
+  readerTooltips(reader);
   if (!doc.getElementById("nodus-rp-style")) {
     const st = doc.createElement("style"); st.id = "nodus-rp-style"; st.textContent = READER_PANEL_CSS; (doc.head || doc.documentElement).appendChild(st);
   }
@@ -3397,39 +3405,13 @@ async function toggleReaderPanel() {
   nextSent.onclick = () => jump("nextSent"); nextPara.onclick = () => jump("nextPara");
   mark.onclick = () => markCurrentSentence();
   const showRate = () => { rateOut.textContent = Number(readerRate()).toFixed(2) + "×"; };
-  range.addEventListener("input", () => { readerSpeed = Math.round(Number(range.value) * 20) / 20; showRate(); if (voicePlayer) voicePlayer.setRate(readerSpeed); });
+  range.id = "nodus-rp-range"; rateOut.id = "nodus-rp-rate";
+  range.addEventListener("input", () => setReaderSpeed(range.value));
   showRate();
-  play.onclick = () => {
-    const active = paperSession && paperSession.reader === reader && voicePlayer.isActive(paperSession.key);
-    if (active && voicePlayer.state.paused) voicePlayer.resume();
-    else if (active) voicePlayer.pause();
-    else togglePaperReading().catch(() => {});
-    refreshReaderPanel();
-  };
+  play.onclick = () => playPausePaper(reader);
   stop.onclick = () => { stopPaperReading(); refreshReaderPanel(); };
-  // Model and voice: changing either while reading restarts at the current paragraph.
-  const restartHere = () => {
-    if (paperSession && paperSession.reader === reader && voicePlayer.isActive(paperSession.key)) {
-      const cur = paperSession.plan.sentences[paperSession.current];
-      if (cur) togglePaperReading(cur.paragraph).catch(() => {});
-    }
-  };
-  const renderPickers = () => {
-    const cat = state.voiceCatalog; const v = effectiveVoice();
-    if (!cat || !cat.available) return;
-    makePicker(modelHost, {
-      items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
-      value: v.modelId,
-      onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); renderPickers(); renderVoiceSettings(false).catch(() => {}); restartHere(); },
-    });
-    const voices = cat.voices.filter((x) => x.engines.includes(v.engine)).sort((a, b) => a.name.localeCompare(b.name));
-    makePicker(voiceHost, {
-      items: voices.map(voicePickItem),
-      value: v.voiceId,
-      onChange: (voiceId) => { NS.setVoicePrefs({ voiceId }); renderPickers(); renderVoiceSettings(false).catch(() => {}); restartHere(); },
-    });
-  };
-  renderPickers();
+  modelHost.id = "nodus-rp-model"; voiceHost.id = "nodus-rp-voice";
+  renderListenPickers(modelHost, voiceHost);
   // Anchor under the toolbar button, right-aligned to it.
   const anchor = doc.getElementById("nodus-read-btn");
   const win = doc.defaultView;
@@ -3467,6 +3449,140 @@ async function toggleReaderPanel() {
   refreshReaderPanel();
   try { play.focus(); } catch (e) {}
 }
+// ── Shared by the listen balloon and the Listen tab ──
+// Play, pause or resume the paper in this reader.
+function playPausePaper(reader) {
+  const active = paperSession && paperSession.reader === reader && voicePlayer.isActive(paperSession.key);
+  if (active && voicePlayer.state.paused) voicePlayer.resume();
+  else if (active) voicePlayer.pause();
+  else togglePaperReading().catch(() => {});
+  refreshReaderPanel();
+}
+// The reading speed of this session (both sliders show it).
+function setReaderSpeed(value) {
+  readerSpeed = Math.min(4, Math.max(0.5, Math.round(Number(value) * 20) / 20 || 1.25));
+  if (voicePlayer) voicePlayer.setRate(readerSpeed);
+  refreshReaderPanel();
+}
+// Model and voice: changing either while reading restarts at the current paragraph.
+function restartPaperHere() {
+  if (paperSession && voicePlayer.isActive(paperSession.key)) {
+    const cur = paperSession.plan.sentences[paperSession.current];
+    if (cur) togglePaperReading(cur.paragraph).catch(() => {});
+  }
+}
+// Model and voice pickers (the balloon's or the tab's); a change shows everywhere.
+function renderListenPickers(modelHost, voiceHost) {
+  const cat = state.voiceCatalog; const v = effectiveVoice();
+  if (!cat || !cat.available || !modelHost || !voiceHost) return;
+  const changed = () => { syncListenPickers(); renderVoiceSettings(false).catch(() => {}); restartPaperHere(); };
+  makePicker(modelHost, {
+    items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
+    value: v.modelId,
+    onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); changed(); },
+  });
+  const voices = cat.voices.filter((x) => x.engines.includes(v.engine)).sort((a, b) => a.name.localeCompare(b.name));
+  makePicker(voiceHost, {
+    items: voices.map(voicePickItem),
+    value: v.voiceId,
+    onChange: (voiceId) => { NS.setVoicePrefs({ voiceId }); changed(); },
+  });
+}
+function syncListenPickers() {
+  renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"));
+  const reader = (paperSession && paperSession.reader) || activeReader();
+  const doc = reader && readerPanelDoc(reader);
+  if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"));
+}
+// What the player shows: play/pause, status line, progress, which buttons work.
+function listenState(reader) {
+  const st = voicePlayer ? voicePlayer.state : {};
+  const active = !!(paperSession && voicePlayer && voicePlayer.isActive(paperSession.key));
+  const paused = !!(active && st.paused);
+  const plan = paperSession && paperSession.plan;
+  const cur = plan && plan.sentences[paperSession.current];
+  let page = 1;
+  if (cur && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
+  else if (reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
+  return {
+    active, paused, preparing: paperPreparing,
+    label: active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play"),
+    status: paperPreparing ? t("rp.preparing")
+      : active && st.phase === "starting" ? t("rp.generating")
+      : active && paused ? tf("rp.paused", { page })
+      : active && cur ? tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length })
+      : tf("rp.ready", { page }),
+    fill: plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0,
+    canNavigate: !paperPreparing && !!(paperSession && paperSession.current >= 0),
+    canMark: !!(cur && active), canStop: !!paperSession,
+  };
+}
+
+// ── Listen tab: the balloon's controls in the sidebar ──
+function listenTabOpen() { const panel = $("#nd-panel-listen"); return !!(panel && !panel.hidden); }
+let listenTabTimer = null;
+async function renderListenTab() {
+  if (!listenTabOpen()) return;
+  let blocker = voiceBlocker();
+  if (!blocker || blocker === "voice.noModel" || blocker === "voice.platform") { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  const blocked = $("#nd-lp-blocked"), main = $("#nd-lp-main");
+  if (blocked) blocked.hidden = !blocker;
+  if (main) main.hidden = !!blocker;
+  if (blocker) { const msg = $("#nd-lp-blocked-msg"); if (msg) msg.textContent = t(blocker); }
+  else renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"));
+  const group = $("#nd-lp-transport"); if (group) group.setAttribute("aria-label", t("rp.title"));
+  refreshListenTab();
+  // The document in the reader can change while the tab is open.
+  if (!listenTabTimer) listenTabTimer = setInterval(() => { if (listenTabOpen()) refreshListenTab(); else { clearInterval(listenTabTimer); listenTabTimer = null; } }, 1500);
+}
+function refreshListenTab() {
+  const play = $("#nd-lp-play"); if (!play || !listenTabOpen()) return;
+  const reader = (paperSession && paperSession.reader) || activeReader();
+  const title = $("#nd-lp-doc-title");
+  if (title) {
+    let name = "";
+    if (reader && reader.itemID) {
+      try { const att = Zotero.Items.get(reader.itemID); const it = att && att.parentItem ? att.parentItem : att; name = it ? (it.getDisplayTitle ? it.getDisplayTitle() : it.getField("title")) : ""; } catch (e) {}
+    }
+    title.textContent = name || t("lp.noDoc");
+    title.classList.toggle("nd-lp-doc-title--none", !name);
+  }
+  const s = listenState(reader);
+  play.disabled = s.preparing || !reader;
+  play.innerHTML = s.active && !s.paused ? ico("pause", 20) : ico("play", 20);
+  play.title = s.label; play.setAttribute("aria-label", s.label);
+  $$(".nd-lp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
+  const mark = $("#nd-lp-mark"); if (mark) mark.disabled = !s.canMark;
+  const stop = $("#nd-lp-stop"); if (stop) stop.disabled = !s.canStop;
+  const status = $("#nd-lp-status"); if (status) status.textContent = reader ? s.status : t("lp.waiting");
+  const fill = $("#nd-lp-fill"); if (fill) fill.style.width = s.fill + "%";
+  const range = $("#nd-lp-rate"), out = $("#nd-lp-rate-out");
+  if (range && document.activeElement !== range) range.value = String(readerRate());
+  if (out) out.textContent = Number(readerRate()).toFixed(2) + "×";
+}
+function wireListenTab() {
+  const jump = (kind) => { paperJump(kind).catch(() => {}); };
+  const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+  on("#nd-lp-prev-para", () => jump("prevPara"));
+  on("#nd-lp-prev-sent", () => jump("prevSent"));
+  on("#nd-lp-next-sent", () => jump("nextSent"));
+  on("#nd-lp-next-para", () => jump("nextPara"));
+  on("#nd-lp-play", () => { const reader = activeReader(); if (!reader) { showToast(t("hl.noReader")); return; } playPausePaper(reader); });
+  on("#nd-lp-stop", () => { stopPaperReading(); refreshReaderPanel(); });
+  on("#nd-lp-mark", () => markCurrentSentence());
+  on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
+  const range = $("#nd-lp-rate");
+  if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
+  // Same keys as the balloon while the focus is in the tab (not in a field or a menu).
+  const panel = $("#nd-panel-listen");
+  if (panel) panel.addEventListener("keydown", (e) => {
+    if (e.target.closest(".nd-pick-menu") || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === " " && !e.target.closest(".nd-pick-btn")) { e.preventDefault(); const p = $("#nd-lp-play"); if (p && !p.disabled) p.click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); jump(e.shiftKey ? "prevPara" : "prevSent"); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); jump(e.shiftKey ? "nextPara" : "nextSent"); }
+  });
+}
+
 // Sentence / paragraph navigation. Like Zotero: "previous paragraph" first goes
 // back to the start of the current one, then to the one before.
 async function paperJump(kind) {
@@ -3493,32 +3609,22 @@ function markCurrentSentence() {
 }
 // Play/pause icon, status line and progress of the balloon (if open).
 function refreshReaderPanel() {
+  refreshListenTab();
   const reader = (paperSession && paperSession.reader) || activeReader();
   const doc = reader && readerPanelDoc(reader);
   const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
-  const st = voicePlayer ? voicePlayer.state : {};
-  const active = !!(paperSession && voicePlayer && voicePlayer.isActive(paperSession.key));
-  const paused = active && st.paused;
-  const plan = paperSession && paperSession.plan;
-  const cur = plan && plan.sentences[paperSession.current];
-  const page = cur && cur.spans[0] ? cur.spans[0].pageIndex + 1 : (NV && NV.currentPageIndex ? NV.currentPageIndex(reader) + 1 : 1);
-  play.disabled = paperPreparing;
-  play.innerHTML = active && !paused ? ico("pause", 18) : ico("play", 18);
-  const label = active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play");
-  play.title = label; play.setAttribute("aria-label", label);
-  const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !paperSession;
-  const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !(cur && active);
-  doc.querySelectorAll("#nodus-rp .nd-rp-tb").forEach((b) => { b.disabled = paperPreparing || !(paperSession && paperSession.current >= 0); });
-  const status = doc.getElementById("nodus-rp-status");
-  if (status) {
-    status.textContent = paperPreparing ? t("rp.preparing")
-      : active && st.phase === "starting" ? t("rp.generating")
-      : active && paused ? tf("rp.paused", { page })
-      : active && cur ? tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length })
-      : tf("rp.ready", { page });
-  }
-  const fill = doc.getElementById("nodus-rp-fill");
-  if (fill) fill.style.width = (plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0) + "%";
+  const s = listenState(reader);
+  play.disabled = s.preparing;
+  play.innerHTML = s.active && !s.paused ? ico("pause", 18) : ico("play", 18);
+  play.title = s.label; play.setAttribute("aria-label", s.label);
+  const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !s.canStop;
+  const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !s.canMark;
+  doc.querySelectorAll("#nodus-rp .nd-rp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
+  const status = doc.getElementById("nodus-rp-status"); if (status) status.textContent = s.status;
+  const fill = doc.getElementById("nodus-rp-fill"); if (fill) fill.style.width = s.fill + "%";
+  const range = doc.getElementById("nodus-rp-range"), out = doc.getElementById("nodus-rp-rate");
+  if (range && doc.activeElement !== range) range.value = String(readerRate());
+  if (out) out.textContent = Number(readerRate()).toFixed(2) + "×";
 }
 if (voicePlayer) voicePlayer.onChange(() => refreshReaderPanel());
 // Called by the reader toolbar button (bootstrap.js) directly, not by message: a
@@ -4044,6 +4150,72 @@ function showSelection() {
   box.appendChild(clr); box.appendChild(el("div", null, "“" + state.selection.slice(0, 400) + (state.selection.length > 400 ? "…" : "") + "”"));
 }
 let toastTimer = null;
+// ─────────────────────────────────────────── tooltips
+// Zotero draws native `title` tooltips tiny. Our own: the title moves to
+// data-nd-tip while the pointer is on the element (so the native one never shows)
+// and comes back when it leaves, so code that reads or sets `title` is unaffected.
+// Inline styles, so it also works in the reader's document (the listen balloon
+// and the Nodus toolbar buttons), where sidebar.css is not loaded.
+const TIP_CSS = "position:fixed;z-index:2147483000;left:0;top:0;max-width:260px;padding:6px 9px;border-radius:7px;"
+  + "background:#1f2430;color:#fff;border:1px solid rgba(255,255,255,.08);font:500 12px/1.4 -apple-system,'Segoe UI',system-ui,sans-serif;"
+  + "box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;white-space:normal;overflow-wrap:break-word;opacity:0;visibility:hidden;transition:opacity .12s ease;";
+const TIP_DELAY = 350;
+function installTooltips(doc, scope) {
+  const win = doc && doc.defaultView;
+  if (!win || typeof doc.addEventListener !== "function" || doc.__ndTips) return;
+  try { doc.__ndTips = true; } catch (e) { return; }
+  let tip = null, cur = null, timer = 0;
+  const ensure = () => {
+    if (tip && tip.isConnected) return tip;
+    tip = doc.createElement("div"); tip.className = "nd-tip"; tip.setAttribute("role", "tooltip"); tip.style.cssText = TIP_CSS;
+    (doc.body || doc.documentElement).appendChild(tip);
+    return tip;
+  };
+  const restore = () => {
+    if (!cur) return;
+    const saved = cur.getAttribute("data-nd-tip");
+    if (saved != null && !cur.hasAttribute("title")) cur.setAttribute("title", saved);
+    cur.removeAttribute("data-nd-tip");
+  };
+  const visible = () => !!(tip && tip.style.visibility === "visible");
+  const hide = () => {
+    win.clearTimeout(timer);
+    if (tip) { tip.style.opacity = "0"; tip.style.visibility = "hidden"; }
+    restore(); cur = null;
+  };
+  const place = (target, text) => {
+    const t = ensure();
+    t.textContent = text; t.style.visibility = "hidden"; t.style.left = "0px"; t.style.top = "0px";
+    const r = target.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    const left = Math.max(6, Math.min(win.innerWidth - w - 6, r.left + r.width / 2 - w / 2));
+    let top = r.bottom + 7;
+    if (top + h > win.innerHeight - 6) top = r.top - h - 7;
+    t.style.left = Math.round(left) + "px"; t.style.top = Math.round(Math.max(6, top)) + "px";
+    t.style.visibility = "visible"; t.style.opacity = "1";
+  };
+  doc.addEventListener("mouseover", (e) => {
+    const target = e.target && e.target.closest ? e.target.closest("[title], [data-nd-tip]") : null;
+    if (target && target === cur) return;
+    const wasVisible = visible();
+    hide();
+    if (!target || (scope && !target.closest(scope))) return;
+    const text = (target.getAttribute("title") || target.getAttribute("data-nd-tip") || "").trim();
+    if (!text) return;
+    cur = target;
+    target.setAttribute("data-nd-tip", text); target.removeAttribute("title");
+    if (!target.getAttribute("aria-label") && !target.textContent.trim()) target.setAttribute("aria-label", text);
+    // Moving from one tooltip to the next shows it at once, like native ones.
+    timer = win.setTimeout(() => { if (cur === target && target.isConnected) place(target, text); }, wasVisible ? 0 : TIP_DELAY);
+  }, true);
+  doc.addEventListener("mouseout", (e) => { if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); }, true);
+  for (const type of ["mousedown", "keydown", "wheel", "scroll"]) doc.addEventListener(type, hide, true);
+  win.addEventListener("blur", hide);
+}
+// The reader's document: only our own controls get the styled tooltip.
+function readerTooltips(reader) {
+  try { installTooltips(reader._iframeWindow.document, "#nodus-rp, #nodus-reader-group, #nodus-reader-btn, #nodus-read-btn"); } catch (e) {}
+}
+
 function showToast(msg) {
   let box = document.getElementById("nd-toast");
   if (!box) { box = el("div", "nd-toast"); box.id = "nd-toast"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); document.getElementById("nodus-app").appendChild(box); }
@@ -4065,6 +4237,7 @@ function switchTab(name) {
     p.hidden = !selected;
   });
   if (name === "providers") renderProviders();
+  if (name === "listen") renderListenTab().catch(() => {});
   if (name === "settings") renderVoiceSettings(true).catch(() => {});
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
@@ -4087,6 +4260,9 @@ function wire() {
   wireSourcePicker();
   wireCitationToggle();
   wireVoice();
+  wireListenTab();
+  installTooltips(document);
+  try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}
   wireScrollAnchor();
   window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';

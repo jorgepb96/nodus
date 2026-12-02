@@ -2558,6 +2558,40 @@ test('paper reader: one speaker per paragraph, lined up by column, never on top 
   assert.match(src, /Math\.abs\(s\.top - pos\.top\) \* pxPerPct < SPEAKER_GAP\) \{ pos\.top = s\.top \+ SPEAKER_GAP \/ pxPerPct;/, 'close speakers are pushed apart');
 });
 
+test('listen tab: the balloon controls in the sidebar, kept in sync with it', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /data-tab="listen" data-i18n-title="tab\.listen"[^>]*><span class="nd-tab-ico" data-ico="volume"/);
+  const panel = html.slice(html.indexOf('<section id="nd-panel-listen"'), html.indexOf('<section id="nd-panel-providers"'));
+  for (const id of ['nd-lp-doc-title', 'nd-lp-prev-para', 'nd-lp-prev-sent', 'nd-lp-play', 'nd-lp-next-sent', 'nd-lp-next-para', 'nd-lp-status', 'nd-lp-fill', 'nd-lp-mark', 'nd-lp-stop', 'nd-lp-model', 'nd-lp-voice', 'nd-lp-rate', 'nd-lp-rate-out', 'nd-lp-blocked', 'nd-lp-setup']) {
+    assert.ok(panel.includes(`id="${id}"`), id);
+  }
+  assert.match(panel, /id="nd-lp-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05"/);
+  // One source of truth for both: play/pause, speed, pickers and the status.
+  assert.match(js, /play\.onclick = \(\) => playPausePaper\(reader\);/);
+  assert.match(js, /on\("#nd-lp-play", \(\) => \{[\s\S]{0,160}playPausePaper\(reader\);/);
+  assert.match(js, /function setReaderSpeed\(value\)[\s\S]{0,200}voicePlayer\.setRate\(readerSpeed\)[\s\S]{0,40}refreshReaderPanel\(\);/);
+  assert.match(js, /function refreshReaderPanel\(\) \{\s*refreshListenTab\(\);/, 'every player change repaints the tab');
+  assert.match(js, /function syncListenPickers\(\)[\s\S]{0,400}nodus-rp-model/, 'a voice chosen in one place shows in the other');
+  assert.match(js, /if \(name === "listen"\) renderListenTab\(\)/);
+  assert.match(js, /if \(blocker\) \{ const msg = \$\("#nd-lp-blocked-msg"\); if \(msg\) msg\.textContent = t\(blocker\); \}/, 'without Nodus voices it says why');
+  assert.match(css, /\.nd-lp-play \{[^}]*border-radius: 50%; background: var\(--nd-accent\)/);
+  for (const key of ['tab.listen', 'lp.reading', 'lp.noDoc', 'lp.waiting', 'lp.setup', 'lp.optionsDesc']) {
+    assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  }
+});
+
+test('tooltips: styled ones replace the tiny native ones without losing the title', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /function installTooltips\(doc, scope\)/);
+  assert.match(js, /target\.setAttribute\("data-nd-tip", text\); target\.removeAttribute\("title"\);/, 'the native tooltip never shows');
+  assert.match(js, /if \(saved != null && !cur\.hasAttribute\("title"\)\) cur\.setAttribute\("title", saved\);/, 'the title comes back on leave');
+  assert.match(js, /installTooltips\(document\);/);
+  assert.match(js, /readerTooltips\(reader\);\s*if \(!doc\.getElementById\("nodus-rp-style"\)\)/, 'the listen balloon gets them too');
+  assert.match(js, /scope && !target\.closest\(scope\)/, 'in the reader only our own controls');
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

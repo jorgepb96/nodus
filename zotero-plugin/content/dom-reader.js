@@ -281,10 +281,80 @@
     } catch (e) { try { Zotero.logError(e); } catch (x) {} return 0; }
   }
 
+  // ───────────────────────────── citations: find a passage and flash it
+  // Letters and digits only, lowercase, without accents: the cited text comes from
+  // Zotero's extracted text, whose spaces, quotes and hyphens differ from the DOM.
+  function foldChar(ch) { return String(ch).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); }
+  // The DOM range of `quote` in the view's text (whole book for EPUB), or null.
+  function findPassage(roots, quote) {
+    let target = "";
+    for (const ch of String(quote || "")) target += foldChar(ch);
+    if (target.length < 8) return null;
+    for (const root of roots) {
+      let norm = "";
+      const map = [];
+      for (const p of rootParagraphs(root)) {
+        for (let i = 0; i < p.text.length; i++) {
+          const f = foldChar(p.text[i]);
+          for (let k = 0; k < f.length; k++) { norm += f[k]; map.push(p.map[i]); }
+        }
+      }
+      // The start of the passage, else a piece from its middle (its edges may be cut).
+      const probes = [[0, Math.min(90, target.length)], [Math.floor(target.length / 3), Math.min(70, target.length - Math.floor(target.length / 3))]];
+      for (const [from, len] of probes) {
+        if (len < 12) continue;
+        const at = norm.indexOf(target.slice(from, from + len));
+        if (at < 0) continue;
+        const start = Math.max(0, at - from);
+        const end = Math.min(map.length - 1, start + target.length - 1);
+        const a = map[start], b = map[end];
+        if (!a || !b) continue;
+        const range = root.ownerDocument.createRange();
+        range.setStart(a[0], a[1]);
+        range.setEnd(b[0], Math.min(b[1] + 1, (b[0].nodeValue || "").length));
+        return range;
+      }
+    }
+    return null;
+  }
+  // Show the range (the view's own navigation) and highlight it for `seconds`.
+  function showRange(view, range, seconds, color) {
+    const doc = view.doc, win = doc.defaultView;
+    try {
+      const Cu = Components.utils, g = Cu.getGlobalForObject(view.pv);
+      if (view.pv.flow && typeof view.pv.flow.scrollIntoView === "function") view.pv.flow.scrollIntoView(range, Cu.cloneInto({ block: "center", behavior: "smooth" }, g));
+      else { const el = range.startContainer.parentElement; if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    } catch (e) { try { const el = range.startContainer.parentElement; if (el) el.scrollIntoView({ block: "center" }); } catch (x) {} }
+    if (!(seconds > 0)) return;
+    const fill = color || "rgba(124,58,237,0.32)";
+    if (supportsHighlights(win)) {
+      let st = doc.getElementById("nodus-cite-style");
+      if (!st) { st = doc.createElement("style"); st.id = "nodus-cite-style"; (doc.head || doc.documentElement).appendChild(st); }
+      st.textContent = "::highlight(nodus-cite-flash){background-color:" + fill + "}";
+      try {
+        win.CSS.highlights.set("nodus-cite-flash", new win.Highlight(range));
+        clearTimeout(doc.__ndCiteTimer);
+        doc.__ndCiteTimer = setTimeout(() => { try { win.CSS.highlights.delete("nodus-cite-flash"); } catch (e) {} }, seconds * 1000);
+        return;
+      } catch (e) {}
+    }
+    // Overlay fallback, painted once the scroll has settled.
+    setTimeout(() => {
+      const root = layer(doc);
+      root.querySelectorAll(".nodus-cite-hl").forEach((n) => n.remove());
+      for (const r of Array.from(range.getClientRects())) {
+        const box = doc.createElement("div"); box.className = "nodus-cite-hl";
+        box.style.cssText = "position:fixed;pointer-events:none;border-radius:2px;mix-blend-mode:multiply;background:" + fill + ";left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;";
+        root.appendChild(box);
+      }
+      setTimeout(() => root.querySelectorAll(".nodus-cite-hl").forEach((n) => n.remove()), seconds * 1000);
+    }, 450);
+  }
+
   window.NodusDomReader = {
     // pure (tested)
-    buildDomPlan, rootParagraphs,
+    buildDomPlan, rootParagraphs, findPassage,
     // reader
-    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark,
+    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark, showRange,
   };
 })();

@@ -243,6 +243,7 @@ const I18N = {
     "agent.fail": "Couldn't complete", "agent.needSel": "Select text in the reader first, then ask again.",
     "agent.targetChanged": "The active Zotero item changed. Review the action again before allowing it.",
     "evidence.noLocator": "This source is citable, but Zotero does not expose an exact EPUB/HTML passage locator for it.",
+    "evidence.passageNotFound": "The document is open, but this passage could not be found in it.",
     "citation.page": "p. {page}", "citation.source": "source", "citation.evidence": "evidence", "citation.idea": "idea", "citation.gap": "gap",
     "citation.unavailable": "Evidence unavailable", "citation.pending": "Validating citation…", "agent.standaloneTarget": "standalone",
     "chat.saveNote": "Save chat as note", "note.saved": "Chat saved as a Zotero note ✓", "note.empty": "Nothing to save yet — start a conversation first.",
@@ -484,6 +485,7 @@ const I18N = {
     "agent.fail": "No se pudo completar", "agent.needSel": "Selecciona texto en el lector primero y vuelve a pedirlo.",
     "agent.targetChanged": "Cambió el ítem activo de Zotero. Revisa de nuevo la acción antes de permitirla.",
     "evidence.noLocator": "Esta fuente se puede citar, pero Zotero no expone un localizador exacto del pasaje EPUB/HTML.",
+    "evidence.passageNotFound": "El documento está abierto, pero no se encontró este pasaje en él.",
     "citation.page": "p. {page}", "citation.source": "fuente", "citation.evidence": "evidencia", "citation.idea": "idea", "citation.gap": "laguna",
     "citation.unavailable": "Evidencia no disponible", "citation.pending": "Validando cita…", "agent.standaloneTarget": "independiente",
     "chat.saveNote": "Guardar chat como nota", "note.saved": "Chat guardado como nota de Zotero ✓", "note.empty": "Aún no hay nada que guardar — empieza una conversación.",
@@ -2217,7 +2219,6 @@ function makeCite(kind, id, label) {
     if (!hit) chip.classList.add("nd-cite--invalid");
     chip.onclick = () => hit && goToEvidence(hit);
     chip.title = hit ? hit.text : t("citation.unavailable");
-    if (hit && !isPdf) { chip.disabled = true; chip.title = t("evidence.noLocator") + " " + (hit.text || ""); }
   }
   else if (kind === "p") { chip.textContent = tf("citation.page", { page: id }); chip.onclick = () => goToPage(id); }
   else if (kind === "idea") { chip.textContent = "▸ " + (label || state.ideaLabels[id] || t("citation.idea")); chip.onclick = () => openInNodus("idea", id); }
@@ -2244,11 +2245,42 @@ async function flashEvidence(reader, hit) {
   }
   try { reader.navigate({ pageIndex: Number(hit.pageIndex) || 0 }); return true; } catch (e) { return false; }
 }
+// EPUB and HTML snapshots: find the cited passage in the view's text, show it and
+// flash it like a PDF citation. A reader that just opened is waited for.
+async function flashDomEvidence(reader, hit) {
+  if (!NDR || !reader) return false;
+  let view = null;
+  for (let i = 0; i < 50; i++) {
+    view = NDR.domView(reader);
+    if (view && view.roots.length && view.roots.some((r) => r && r.textContent && r.textContent.trim())) break;
+    view = null;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  if (!view) return false;
+  const range = NDR.findPassage(view.roots, hit.text || "");
+  if (!range) return false;
+  NDR.showRange(view, range, state.citeSeconds);
+  return true;
+}
 async function goToEvidence(hit) {
   if (!hit) return;
   const reader = activeReader();
   const cur = getCurrentItem();
   const isPdf = String(hit.contentType || "").toLowerCase() === "application/pdf";
+  if (!isPdf) {
+    const same = reader && cur.attachment && Number(cur.attachment.libraryID) === Number(hit.libraryID) && cur.attachment.key === hit.attachmentKey;
+    if (same && await flashDomEvidence(reader, hit)) return;
+    let att = null;
+    try { att = Zotero.Items.getByLibraryAndKey(Number(hit.libraryID), String(hit.attachmentKey || "")); } catch (e) {}
+    if (att && Zotero.Reader && Zotero.Reader.open) {
+      try {
+        const opened = await Zotero.Reader.open(att.id);
+        try { if (opened && opened._initPromise) await opened._initPromise; } catch (e) {}
+        if (opened && await flashDomEvidence(opened, hit)) return;
+        if (opened) { showToast(t("evidence.passageNotFound")); return; }
+      } catch (e) {}
+    }
+  }
   if (isPdf && reader && cur.attachment && Number(cur.attachment.libraryID) === Number(hit.libraryID) && cur.attachment.key === hit.attachmentKey) {
     if (await flashEvidence(reader, hit)) return;
   }

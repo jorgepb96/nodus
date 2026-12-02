@@ -2771,6 +2771,25 @@ test('source scopes: the trash is never a source; Nodus scopes passages and idea
   assert.match(server, /if \(useIdeas && sourceKeys\.size > 1 && !\(work && workInScope\)\) \{[\s\S]{0,400}getIdeasByWork\(scopedWork\.nodus_id, 10, 0\)/);
 });
 
+test('about: header name, info button and the About modal with author, apps and donations', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>\s*<span id="nd-mode-pill"[^>]*><\/span>\s*<button id="nd-about-btn"/, 'the info button sits next to the mode pill');
+  assert.match(js, /github: \{ label: "jorgepb96", url: "https:\/\/github\.com\/jorgepb96" \}/);
+  assert.match(js, /orcid: \{ label: "0000-0002-1150-1930", url: "https:\/\/orcid\.org\/0000-0002-1150-1930" \}/);
+  assert.match(js, /kofi: "https:\/\/ko-fi\.com\/nodus_app",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);
+  const apps = [...js.slice(js.indexOf('const ABOUT = {'), js.indexOf('const ORCID_MARK')).matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", icon: "([a-z-]+)"/g)];
+  assert.deepEqual(apps.map((m) => m[2]), ['Nodus Research', 'Nodus Imago', 'Nodus Reader', 'Nodus Drift', 'Nodus Presenter']);
+  const icons = readSource('zotero-plugin/content/icons.js');
+  for (const [, id, , icon] of apps) {
+    assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), 'icon ' + icon);
+    assert.equal((js.match(new RegExp(`"app\\.${id}":`, 'g')) || []).length, 2, 'description in both languages: ' + id);
+  }
+  for (const icon of ['info', 'github', 'external', 'heart', 'coffee']) assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), icon);
+  assert.match(js, /b\.onclick = \(\) => openExternal\(a\.url\);/, 'each app opens its page');
+  assert.match(js, /wireAbout\(\);/);
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

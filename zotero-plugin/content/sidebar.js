@@ -42,6 +42,17 @@ const I18N = {
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
     "chat.new": "New conversation", "chat.history": "Item conversations",
+    "about.open": "About Nodus for Zotero", "about.close": "Close", "about.tagline": "A research assistant inside Zotero's reader and library: chat with your sources, cite exact pages, highlight and listen.",
+    "about.byKicker": "Author", "about.by": "Nodus for Zotero is a plugin developed by {name}.", "about.github": "GitHub", "about.orcid": "ORCID",
+    "about.familyKicker": "The Nodus family", "about.family": "Nodus for Zotero is part of the Nodus ecosystem of apps for research.",
+    "about.free": "Every app is <b>free and open source</b>. No accounts; your work stays on your devices.",
+    "about.donateKicker": "Support the project", "about.donate": "Donations are optional. If Nodus helps your work or you think it adds value, you can support its development.",
+    "about.kofi": "Ko-fi", "about.paypal": "PayPal", "about.website": "nodusresearch.com", "about.openApp": "Open {name} on nodusresearch.com",
+    "app.research": "A workspace that brings sources, notes, data, ideas and learning materials together, with a vault shaped for each project.",
+    "app.imago": "Catalogue, search and compare photographs, engravings and other images, and read them as historical sources.",
+    "app.reader": "Read EPUB and PDF with highlights and notes, and listen to your library with AI voices that run on your device.",
+    "app.drift": "Ambient sounds for focus, rest and sleep: mixes of up to six sounds, fully offline and private.",
+    "app.presenter": "Run Nodus Research presentations from your phone: slides, speaker notes, pointer, spotlight, drawing and zoom.",
     "settings.mode": "Mode", "mode.connected": "Linked with Nodus", "mode.standalone": "Standalone", "mode.linkTag": "Link mode",
     "mode.hint.connected": "Uses your running Nodus app: library context, ideas, page citations.",
     "mode.hint.standalone": "Works without Nodus, using your own provider API keys. Nodus-only features are off.",
@@ -262,6 +273,17 @@ const I18N = {
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
     "chat.new": "Nueva conversación", "chat.history": "Conversaciones del ítem",
+    "about.open": "Acerca de Nodus for Zotero", "about.close": "Cerrar", "about.tagline": "Un asistente de investigación dentro del lector y la biblioteca de Zotero: conversa con tus fuentes, cita páginas exactas, subraya y escucha.",
+    "about.byKicker": "Autor", "about.by": "Nodus for Zotero es un plugin desarrollado por {name}.", "about.github": "GitHub", "about.orcid": "ORCID",
+    "about.familyKicker": "La familia Nodus", "about.family": "Nodus for Zotero forma parte del ecosistema de apps de Nodus para la investigación.",
+    "about.free": "Todas las apps son <b>gratuitas y de código abierto</b>. Sin cuentas; tu trabajo se queda en tus dispositivos.",
+    "about.donateKicker": "Apoya el proyecto", "about.donate": "Las donaciones son opcionales. Si Nodus te ayuda en tu trabajo o crees que aporta valor, puedes apoyar su desarrollo.",
+    "about.kofi": "Ko-fi", "about.paypal": "PayPal", "about.website": "nodusresearch.com", "about.openApp": "Abrir {name} en nodusresearch.com",
+    "app.research": "Un espacio de trabajo que reúne fuentes, notas, datos, ideas y materiales de estudio, con una bóveda a la medida de cada proyecto.",
+    "app.imago": "Cataloga, busca y compara fotografías, grabados y otras imágenes, y léelas como fuentes históricas.",
+    "app.reader": "Lee EPUB y PDF con subrayados y notas, y escucha tu biblioteca con voces de IA que funcionan en tu dispositivo.",
+    "app.drift": "Sonidos ambientales para concentrarte, descansar y dormir: mezclas de hasta seis sonidos, sin conexión y privadas.",
+    "app.presenter": "Dirige presentaciones de Nodus Research desde el móvil: diapositivas, notas del orador, puntero, foco, dibujo y zoom.",
     "settings.mode": "Modo", "mode.connected": "Vinculado con Nodus", "mode.standalone": "Autónomo", "mode.linkTag": "Modo Link",
     "mode.hint.connected": "Usa tu app de Nodus en marcha: contexto de biblioteca, ideas, citas de página.",
     "mode.hint.standalone": "Funciona sin Nodus, con tus propias API keys. Las funciones exclusivas de Nodus quedan desactivadas.",
@@ -3249,6 +3271,113 @@ function voiceSetupSteps(blocker) {
   if (blocker === "voice.noModel") return [Object.assign(step("voice"), { actions: [narration] }), step("back")];
   return [];
 }
+// ── About Nodus for Zotero ──
+const ABOUT = {
+  author: "Jorge Pérez Burgueño",
+  github: { label: "jorgepb96", url: "https://github.com/jorgepb96" },
+  orcid: { label: "0000-0002-1150-1930", url: "https://orcid.org/0000-0002-1150-1930" },
+  kofi: "https://ko-fi.com/nodus_app",
+  paypal: "https://paypal.me/Jorgepb96",
+  site: "https://nodusresearch.com/",
+  apps: [
+    { id: "research", name: "Nodus Research", icon: "network", color: "linear-gradient(135deg,#8b5cf6,#6d28d9)", platforms: "macOS · Windows · Linux", url: "https://nodusresearch.com/nodus/" },
+    { id: "imago", name: "Nodus Imago", icon: "image", color: "linear-gradient(135deg,#c084fc,#9333ea)", platforms: "macOS · Windows · Linux", url: "https://nodusresearch.com/imago/" },
+    { id: "reader", name: "Nodus Reader", icon: "book", color: "linear-gradient(135deg,#38bdf8,#2563eb)", platforms: "iPhone · iPad", url: "https://nodusresearch.com/reader/" },
+    { id: "drift", name: "Nodus Drift", icon: "waveform", color: "linear-gradient(135deg,#34d399,#0d9488)", platforms: "iPhone · iPad", url: "https://nodusresearch.com/drift/" },
+    { id: "presenter", name: "Nodus Presenter", icon: "presentation", color: "linear-gradient(135deg,#fb923c,#e11d48)", platforms: "iPhone · iPad", url: "https://nodusresearch.com/presenter/" },
+  ],
+};
+const ORCID_MARK = '<svg class="nd-orcid" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#a6ce39"/><text x="12" y="16.2" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#fff">iD</text></svg>';
+function pluginVersion() {
+  try { return new URLSearchParams(window.location.search).get("v") || ""; } catch (e) { return ""; }
+}
+function closeAbout() {
+  const m = $("#nd-about"); if (!m) return;
+  m.remove();
+  const b = $("#nd-about-btn"); if (b) { b.setAttribute("aria-expanded", "false"); try { b.focus(); } catch (e) {} }
+}
+function showAbout() {
+  closeAbout();
+  const modal = el("div", "nd-modal nd-about"); modal.id = "nd-about";
+  modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-about-name");
+  const box = el("div", "nd-modal-box nd-about-box");
+  // Hero: mark, name, version, one line.
+  const hero = el("div", "nd-about-hero");
+  const x = el("button", "nd-iconbtn nd-about-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("about.close"); x.setAttribute("aria-label", t("about.close")); x.onclick = closeAbout;
+  hero.appendChild(x);
+  const mark = el("span", "nd-about-mark"); mark.innerHTML = ($("#nd-logo") && $("#nd-logo").innerHTML) || ""; hero.appendChild(mark);
+  const name = el("h2", "nd-about-name", "Nodus for Zotero"); name.id = "nd-about-name"; hero.appendChild(name);
+  const ver = pluginVersion(); if (ver) hero.appendChild(el("span", "nd-about-ver", "v" + ver));
+  hero.appendChild(el("p", "nd-about-tag", t("about.tagline")));
+  box.appendChild(hero);
+  const section = (kicker) => { const s = el("section", "nd-about-sec"); s.appendChild(el("div", "nd-about-kicker", t(kicker))); box.appendChild(s); return s; };
+  const linkBtn = (iconHtml, label, sub, url) => {
+    const b = el("button", "nd-about-link"); b.type = "button";
+    const i = el("span", "nd-about-link-ico"); i.innerHTML = iconHtml; b.appendChild(i);
+    b.appendChild(el("span", null, label));
+    if (sub) b.appendChild(el("span", "nd-about-link-sub", sub));
+    b.title = url; b.onclick = () => openExternal(url);
+    return b;
+  };
+  // Author.
+  const by = section("about.byKicker");
+  const p = el("p", "nd-about-text");
+  const [before, after] = t("about.by").split("{name}");
+  p.appendChild(document.createTextNode(before || "")); p.appendChild(el("b", null, ABOUT.author)); p.appendChild(document.createTextNode(after || ""));
+  by.appendChild(p);
+  const links = el("div", "nd-about-links");
+  links.appendChild(linkBtn(ico("github", 15), t("about.github"), ABOUT.github.label, ABOUT.github.url));
+  links.appendChild(linkBtn(ORCID_MARK, t("about.orcid"), ABOUT.orcid.label, ABOUT.orcid.url));
+  by.appendChild(links);
+  // The family of apps.
+  const fam = section("about.familyKicker");
+  fam.appendChild(el("p", "nd-about-text", t("about.family")));
+  const list = el("ul", "nd-apps");
+  for (const a of ABOUT.apps) {
+    const li = el("li");
+    const b = el("button", "nd-app"); b.type = "button"; b.dataset.app = a.id;
+    b.title = tf("about.openApp", { name: a.name }); b.setAttribute("aria-label", tf("about.openApp", { name: a.name }));
+    const i = el("span", "nd-app-ico"); i.style.background = a.color; i.innerHTML = ico(a.icon, 17); b.appendChild(i);
+    const txt = el("span", "nd-app-txt");
+    const head = el("span", "nd-app-head");
+    head.appendChild(el("span", "nd-app-name", a.name));
+    head.appendChild(el("span", "nd-app-plat", a.platforms));
+    txt.appendChild(head);
+    txt.appendChild(el("span", "nd-app-desc", t("app." + a.id)));
+    b.appendChild(txt);
+    const go = el("span", "nd-app-go"); go.innerHTML = ico("external", 13); b.appendChild(go);
+    b.onclick = () => openExternal(a.url);
+    li.appendChild(b); list.appendChild(li);
+  }
+  fam.appendChild(list);
+  const free = el("div", "nd-about-free"); free.innerHTML = ico("heart", 12) + "<span>" + t("about.free") + "</span>"; fam.appendChild(free);
+  // Donations (optional).
+  const don = section("about.donateKicker"); don.classList.add("nd-about-donate");
+  don.appendChild(el("p", "nd-about-text", t("about.donate")));
+  const grid = el("div", "nd-donate");
+  const dbtn = (cls, icon, label, url) => { const b = el("button", "nd-donate-btn " + cls); b.type = "button"; b.innerHTML = ico(icon, 15); b.appendChild(el("span", null, label)); b.title = url; b.onclick = () => openExternal(url); return b; };
+  grid.appendChild(dbtn("nd-donate-btn--kofi", "coffee", t("about.kofi"), ABOUT.kofi));
+  grid.appendChild(dbtn("nd-donate-btn--paypal", "heart", t("about.paypal"), ABOUT.paypal));
+  don.appendChild(grid);
+  // Footer.
+  const foot = el("div", "nd-about-foot");
+  foot.appendChild(linkBtn(ico("external", 13), t("about.website"), "", ABOUT.site));
+  const close = el("button", "nd-btn-primary", t("about.close")); close.type = "button"; close.onclick = closeAbout; foot.appendChild(close);
+  box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeAbout(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeAbout(); } else trapDialogKey(e, box, closeAbout); });
+  $("#nodus-app").appendChild(modal);
+  const b = $("#nd-about-btn"); if (b) b.setAttribute("aria-expanded", "true");
+  try { close.focus(); } catch (e) {}
+}
+function wireAbout() {
+  const b = $("#nd-about-btn"); if (!b) return;
+  b.innerHTML = ico("info", 14);
+  b.setAttribute("aria-label", t("about.open"));
+  b.addEventListener("click", (e) => { e.stopPropagation(); showAbout(); });
+}
+
 function closeVoiceSetup() { const m = $("#nd-voice-setup"); if (m) m.remove(); }
 function showVoiceSetup(blocker) {
   closeVoiceSetup();
@@ -4658,6 +4787,7 @@ function wire() {
   wireCitationToggle();
   wireVoice();
   wireListenTab();
+  wireAbout();
   wireSettingsSearch();
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}

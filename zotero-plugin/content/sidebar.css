@@ -342,7 +342,10 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
    and Prepare/Vision with its right edge (both inside the panel's 12px gutter). */
 .nd-evidencebar { display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--nd-border); font-size:11px; }
 /* Source scope: a button that opens a styled popover (the <select> is hidden). */
-.nd-src-dd { position: relative; flex: 0 1 auto; min-width: 0; }
+/* Both dropdowns shrink with the sidebar: the label ellipsises, never overlaps. */
+.nd-src-dd { position: relative; flex: 0 1 auto; min-width: 0; max-width: 170px; display: flex; }
+.nd-src-dd .nd-src-btn { max-width: 100%; min-width: 0; }
+.nd-ctx-dd { max-width: 118px; flex-shrink: 0; }
 .nd-src-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 170px; padding: 3px 6px 3px 7px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11px; cursor: pointer; }
 .nd-src-btn:hover, .nd-src-btn[aria-expanded="true"] { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
 .nd-src-btn-ico { display: inline-flex; color: var(--nd-accent); flex: 0 0 auto; }
@@ -359,7 +362,8 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-item-title { font-size: 12px; font-weight: 600; }
 .nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
 .nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent); align-self: center; }
-.nd-evidencebar #nd-index-status { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--nd-muted); }
+/* The status gets the room left over (its full text is in its tooltip). */
+.nd-evidencebar #nd-index-status { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--nd-muted); }
 .nd-index-status--busy { color:var(--nd-accent) !important; }
 .nd-index-status--ok { color:#16803c !important; }
 .nd-index-status--warn { color:#b45309 !important; }

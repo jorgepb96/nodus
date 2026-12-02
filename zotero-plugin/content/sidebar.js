@@ -47,6 +47,11 @@ const I18N = {
     "mode.hint.standalone": "Works without Nodus, using your own provider API keys. Nodus-only features are off.",
     "settings.context": "Context", "settings.useIdeas": "Use Nodus ideas when available",
     "settings.useFulltext": "Send document text", "settings.useCorpus": "Search my Nodus library for related passages",
+    "ctxdd.title": "What chat sends from the documents (also in Settings → Document context)", "ctxdd.label": "Document text",
+    "ctxdd.auto": "Auto", "ctxdd.autoShort": "Auto", "ctxdd.autoDesc": "The whole text when the document is short; the passages that matter when it is long.",
+    "ctxdd.full": "Full text", "ctxdd.fullShort": "Full text", "ctxdd.fullDesc": "The whole text of the document, as far as the model allows.",
+    "ctxdd.retrieval": "Relevant passages (embeddings)", "ctxdd.retrievalShort": "Passages", "ctxdd.retrievalDesc": "Only the passages that match the question, found by the local semantic search.",
+    "ctxdd.none": "No document text", "ctxdd.noneShort": "No text", "ctxdd.noneDesc": "Only your question and the item's details (title, authors, abstract).",
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
     "voice.title": "Read aloud (Nodus voices)", "voice.model": "Voice model", "voice.language": "Language", "voice.voice": "Voice", "voice.speed": "Speed",
@@ -250,6 +255,11 @@ const I18N = {
     "mode.hint.standalone": "Funciona sin Nodus, con tus propias API keys. Las funciones exclusivas de Nodus quedan desactivadas.",
     "settings.context": "Contexto", "settings.useIdeas": "Usar ideas de Nodus cuando existan",
     "settings.useFulltext": "Enviar texto del documento", "settings.useCorpus": "Buscar pasajes relacionados en mi biblioteca Nodus",
+    "ctxdd.title": "Qué envía el chat de los documentos (también en Ajustes → Contexto del documento)", "ctxdd.label": "Texto del documento",
+    "ctxdd.auto": "Auto", "ctxdd.autoShort": "Auto", "ctxdd.autoDesc": "El texto completo si el documento es corto; los pasajes que importan si es largo.",
+    "ctxdd.full": "Texto completo", "ctxdd.fullShort": "Texto completo", "ctxdd.fullDesc": "Todo el texto del documento, hasta donde permita el modelo.",
+    "ctxdd.retrieval": "Pasajes relevantes (embeddings)", "ctxdd.retrievalShort": "Pasajes", "ctxdd.retrievalDesc": "Solo los pasajes que responden a la pregunta, según la búsqueda semántica local.",
+    "ctxdd.none": "Sin texto del documento", "ctxdd.noneShort": "Sin texto", "ctxdd.noneDesc": "Solo tu pregunta y los datos del elemento (título, autores, resumen).",
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
     "voice.title": "Lectura en voz alta (voces de Nodus)", "voice.model": "Modelo de voz", "voice.language": "Idioma", "voice.voice": "Voz", "voice.speed": "Velocidad",
@@ -913,7 +923,7 @@ async function getDocumentText() {
 function setIndexStatus(text, tone) {
   const box = $("#nd-index-status");
   if (!box) return;
-  box.textContent = text;
+  box.textContent = text; box.title = text;
   box.className = tone ? "nd-index-status nd-index-status--" + tone : "nd-index-status";
 }
 function formatBytes(value) {
@@ -3825,8 +3835,10 @@ function chooseSource(value) {
 }
 function openSourceMenu() {
   const menu = $("#nd-source-menu"), btn = $("#nd-source-btn"); if (!menu || !btn) return;
+  closeContextMenu(false);
   renderSourcePicker();
   menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+  fitMenu(menu);
   const sel = menu.querySelector(".nd-src-item--sel") || menu.querySelector(".nd-src-item");
   if (sel) sel.focus();
 }
@@ -3849,6 +3861,89 @@ function wireSourcePicker() {
   });
   document.addEventListener("click", (e) => { const dd = $("#nd-source-dd"); if (dd && !dd.contains(e.target)) closeSourceMenu(false); });
   renderSourcePicker();
+}
+// ── What chat sends: a popover over Settings' own controls (#nd-ctx-fulltext and
+// #nd-ctx-strategy stay the single source of truth; saveContext stores them).
+const CONTEXT_OPTIONS = [
+  { value: "auto", icon: "sparkles" },
+  { value: "full", icon: "file" },
+  { value: "retrieval", icon: "search" },
+  { value: "none", icon: "message" },
+];
+function currentContextChoice() {
+  const full = $("#nd-ctx-fulltext"), strategy = $("#nd-ctx-strategy");
+  if (full && !full.checked) return "none";
+  const v = strategy ? strategy.value : state.contextStrategy;
+  return CONTEXT_OPTIONS.some((o) => o.value === v) ? v : "auto";
+}
+function renderContextPicker() {
+  const label = $("#nd-ctx-btn-label"); if (!label) return;
+  const value = currentContextChoice();
+  const opt = CONTEXT_OPTIONS.find((o) => o.value === value);
+  label.textContent = t("ctxdd." + value + "Short");
+  const ic = $("#nd-ctx-btn .nd-src-btn-ico"); if (ic) ic.innerHTML = ico(opt.icon, 14);
+  const chev = $("#nd-ctx-btn .nd-src-btn-chev"); if (chev) chev.innerHTML = ico("chevron", 13);
+  const btn = $("#nd-ctx-btn"); if (btn) btn.setAttribute("aria-label", t("ctxdd.label") + ": " + t("ctxdd." + value));
+  const menu = $("#nd-ctx-menu"); if (!menu) return;
+  menu.innerHTML = ""; menu.setAttribute("aria-label", t("ctxdd.label"));
+  for (const o of CONTEXT_OPTIONS) {
+    const sel = o.value === value;
+    const it = el("button", "nd-src-item" + (sel ? " nd-src-item--sel" : "")); it.type = "button";
+    it.setAttribute("role", "option"); it.setAttribute("aria-selected", sel ? "true" : "false"); it.dataset.value = o.value;
+    const i = el("span", "nd-src-item-ico"); i.innerHTML = ico(o.icon, 16); it.appendChild(i);
+    const txt = el("span", "nd-src-item-txt");
+    txt.appendChild(el("span", "nd-src-item-title", t("ctxdd." + o.value)));
+    txt.appendChild(el("span", "nd-src-item-desc", t("ctxdd." + o.value + "Desc")));
+    it.appendChild(txt);
+    const check = el("span", "nd-src-item-check"); if (sel) check.innerHTML = ico("check", 14); it.appendChild(check);
+    it.addEventListener("click", () => chooseContext(o.value));
+    menu.appendChild(it);
+  }
+}
+function chooseContext(value) {
+  closeContextMenu(true);
+  const full = $("#nd-ctx-fulltext"), strategy = $("#nd-ctx-strategy");
+  if (!full || !strategy || value === currentContextChoice()) return;
+  if (value === "none") full.checked = false;
+  else { full.checked = true; strategy.value = value; }
+  saveContext();
+}
+// A menu opened from a button in the middle of the bar slides left so it never
+// leaves the sidebar.
+function fitMenu(menu) {
+  menu.style.left = "";
+  const r = menu.getBoundingClientRect();
+  const over = r.right - (window.innerWidth - 8);
+  if (over > 0) menu.style.left = Math.round(-over) + "px";
+}
+function openContextMenu() {
+  const menu = $("#nd-ctx-menu"), btn = $("#nd-ctx-btn"); if (!menu || !btn) return;
+  closeSourceMenu(false);
+  renderContextPicker();
+  menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+  fitMenu(menu);
+  const sel = menu.querySelector(".nd-src-item--sel") || menu.querySelector(".nd-src-item");
+  if (sel) sel.focus();
+}
+function closeContextMenu(refocus) {
+  const menu = $("#nd-ctx-menu"), btn = $("#nd-ctx-btn"); if (!menu || menu.hidden) return;
+  menu.hidden = true; if (btn) { btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); }
+}
+function wireContextPicker() {
+  const btn = $("#nd-ctx-btn"), menu = $("#nd-ctx-menu"); if (!btn || !menu) return;
+  btn.addEventListener("click", (e) => { e.stopPropagation(); if (menu.hidden) openContextMenu(); else closeContextMenu(false); });
+  menu.addEventListener("keydown", (e) => {
+    const items = Array.from(menu.querySelectorAll(".nd-src-item"));
+    const at = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); closeContextMenu(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = items[(Math.max(0, at) + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length];
+      if (next) next.focus();
+    } else if (e.key === "Tab") closeContextMenu(false);
+  });
+  document.addEventListener("click", (e) => { const dd = $("#nd-ctx-dd"); if (dd && !dd.contains(e.target)) closeContextMenu(false); });
+  renderContextPicker();
 }
 // Citation chips: hidden only visually (a class on the thread), so answers,
 // copies, notes and history keep every citation.
@@ -4350,6 +4445,7 @@ function handleTabKey(event) {
 function wire() {
   wireComposerResizer();
   wireSourcePicker();
+  wireContextPicker();
   wireCitationToggle();
   wireVoice();
   wireListenTab();
@@ -4512,6 +4608,7 @@ function saveContext() {
     strategy: state.contextStrategy,
     ocr: $("#nd-ctx-ocr").value,
   });
+  renderContextPicker();
   if (!NS.getContext().useFulltext) pauseAutomaticPreparation(true).catch(() => {});
   else scheduleAutomaticPreparation();
 }
@@ -4605,6 +4702,7 @@ async function boot() {
   $("#nd-ctx-fulltext").checked = ctx.useFulltext; $("#nd-ctx-ideas").checked = ctx.useIdeas; $("#nd-ctx-corpus").checked = ctx.useCorpus;
   $("#nd-ctx-strategy").value = ctx.strategy;
   $("#nd-ctx-ocr").value = ctx.ocr;
+  renderContextPicker();
   $("#nd-source-scope").value = state.sourceScope;
   renderSourcePicker();
   $("#nd-history-enabled").checked = state.historyEnabled;

@@ -2621,6 +2621,23 @@ test('settings search: by word family, keywords in both languages and one typo',
   assert.match(js, /wireSettingsSearch\(\);/);
 });
 
+test('chat context dropdown: auto, full text, passages or none, the same setting as Settings', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const bar = html.slice(html.indexOf('id="nd-evidencebar"'), html.indexOf('id="nd-embed-progress"'));
+  assert.ok(bar.indexOf('id="nd-source-dd"') < bar.indexOf('id="nd-ctx-dd"'), 'next to the sources dropdown');
+  assert.match(bar, /id="nd-ctx-btn" class="nd-src-btn"[^>]*aria-haspopup="listbox"/);
+  assert.match(js, /if \(full && !full\.checked\) return "none";/, '"No text" is the Settings checkbox off');
+  assert.match(js, /if \(value === "none"\) full\.checked = false;\s*else \{ full\.checked = true; strategy\.value = value; \}\s*saveContext\(\);/, 'a choice is stored like the Settings controls');
+  assert.match(js, /ocr: \$\("#nd-ctx-ocr"\)\.value,\s*\}\);\s*renderContextPicker\(\);/, 'a change in Settings shows in the chat');
+  for (const v of ['auto', 'full', 'retrieval', 'none']) {
+    for (const suffix of ['', 'Short', 'Desc']) assert.equal((js.match(new RegExp(`"ctxdd\\.${v}${suffix}":`, 'g')) || []).length, 2, v + suffix);
+  }
+  assert.match(js, /wireContextPicker\(\);/);
+  assert.equal((js.match(/menu\.hidden = false; btn\.setAttribute\("aria-expanded", "true"\);\s*fitMenu\(menu\);/g) || []).length, 2, 'both menus stay inside the sidebar');
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-src-dd \.nd-src-btn \{ max-width: 100%; min-width: 0; \}/, 'the buttons shrink instead of overlapping');
+});
+
 // ─────────────────────────────────────────── #9 packaging
 test('#9: build-zotero-xpi produces a valid xpi + updates.json', () => {
   const r = buildXpi();

@@ -20,6 +20,14 @@ export const HF_OAUTH_USERINFO = 'https://huggingface.co/oauth/userinfo';
 
 export interface HuggingFaceOAuthRequest { verifier: string; state: string; challenge: string }
 
+/**
+ * Which public client signs in. Nodus Research uses its own (the defaults); Nodus for Zotero
+ * passes its client metadata document and a redirect to Zotero's local server, so the same
+ * helpers serve both without either client knowing the other.
+ */
+export interface HuggingFaceOAuthClient { clientId: string; redirectUri: string }
+const NODUS_CLIENT: HuggingFaceOAuthClient = { clientId: HF_OAUTH_CLIENT_ID, redirectUri: HF_OAUTH_REDIRECT_URI };
+
 export interface HuggingFaceSession {
   accessToken: string;
   refreshToken?: string;
@@ -28,10 +36,10 @@ export interface HuggingFaceSession {
   account?: string;
 }
 
-export function authorizeUrl(request: Pick<HuggingFaceOAuthRequest, 'state' | 'challenge'>): string {
+export function authorizeUrl(request: Pick<HuggingFaceOAuthRequest, 'state' | 'challenge'>, client: HuggingFaceOAuthClient = NODUS_CLIENT): string {
   const url = new URL(HF_OAUTH_AUTHORIZE);
-  url.searchParams.set('client_id', HF_OAUTH_CLIENT_ID);
-  url.searchParams.set('redirect_uri', HF_OAUTH_REDIRECT_URI);
+  url.searchParams.set('client_id', client.clientId);
+  url.searchParams.set('redirect_uri', client.redirectUri);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('scope', HF_OAUTH_SCOPE);
   url.searchParams.set('state', request.state);
@@ -61,12 +69,12 @@ export function tokenRequestBody(fields: Record<string, string>): string {
   return Object.keys(fields).sort().map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(fields[key])}`).join('&');
 }
 
-export function exchangeFields(code: string, verifier: string): Record<string, string> {
-  return { grant_type: 'authorization_code', code, redirect_uri: HF_OAUTH_REDIRECT_URI, client_id: HF_OAUTH_CLIENT_ID, code_verifier: verifier };
+export function exchangeFields(code: string, verifier: string, client: HuggingFaceOAuthClient = NODUS_CLIENT): Record<string, string> {
+  return { grant_type: 'authorization_code', code, redirect_uri: client.redirectUri, client_id: client.clientId, code_verifier: verifier };
 }
 
-export function refreshFields(refreshToken: string): Record<string, string> {
-  return { grant_type: 'refresh_token', refresh_token: refreshToken, client_id: HF_OAUTH_CLIENT_ID };
+export function refreshFields(refreshToken: string, client: HuggingFaceOAuthClient = NODUS_CLIENT): Record<string, string> {
+  return { grant_type: 'refresh_token', refresh_token: refreshToken, client_id: client.clientId };
 }
 
 /** Decodes a token endpoint answer; a refresh keeps the previous refresh token and account when not reissued. */

@@ -119,6 +119,7 @@ export function buildXpi() {
       entryPoints: [ttsSharedEntry],
       outfile: path.join(runtimeDir, 'tts-shared.js'),
       bundle: true,
+      globalName: 'NodusTtsShared',
       minify: false,
       sourcemap: false,
       platform: 'browser',

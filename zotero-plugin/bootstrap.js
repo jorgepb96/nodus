@@ -70,6 +70,12 @@ async function startup({ id, version, rootURI, resourceURI }) {
   chromeHandle = aomStartup.registerChrome(manifestURI, [["content", "nodus", rootURI + "content/"]]);
   Nodus.databases = ChromeUtils.importESModule("chrome://nodus/content/evidence-db.sys.mjs").EvidenceDatabases;
   Nodus.databases.start();
+  // Standalone voices (Kokoro, Phonon, Pocket) run in this session-long module, so a
+  // download or a narration survives the sidebar; shutdown stops the sidecar.
+  try {
+    Nodus.localTTS = ChromeUtils.importESModule("chrome://nodus/content/local-tts.sys.mjs").LocalTTS;
+    Nodus.localTTS.start(version);
+  } catch (e) { Zotero.logError(e); }
 
   await disableBackgroundUpdates();
 
@@ -92,6 +98,7 @@ async function shutdown(data, reason) {
   // Main windows may already be gone. The module still owns their connections,
   // and Zotero awaits this promise before finishing application shutdown.
   if (Nodus.databases) await Nodus.databases.shutdown();
+  if (Nodus.localTTS) { try { await Nodus.localTTS.shutdown(); } catch (e) {} Nodus.localTTS = null; }
   try { eachMainWindow((w) => { removeLibraryButton(w); removeSidebar(w); }); } catch (e) {}
   if (Nodus.readerToolbarListener) {
     try { Zotero.Reader.unregisterEventListener("renderToolbar", Nodus.readerToolbarListener); } catch (e) {}

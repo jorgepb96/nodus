@@ -19,15 +19,14 @@ import pythonManifest from '../runtime/zotero-mcp/manifest.json';
 export const STANDALONE_MODEL_IDS = ['kokoro-82m-int8', 'phonon-31m-en', 'phonon-40m-es', POCKET_MODEL_ID];
 const models = STANDALONE_MODEL_IDS.map((id) => TTS_MODELS.find((model) => model.id === id)).filter(Boolean);
 
-globalThis.NodusTtsShared = {
-  models,
-  kokoro: { voices: KOKORO_VOICES, defaultVoiceId: KOKORO_DEFAULT_VOICE_ID, voiceId: kokoroVoiceId },
-  phonon: { voices: PHONON_VOICES, revision: PHONON_VOICES_REVISION, voiceUrl: phononVoiceUrl },
-  pocket: {
-    modelId: POCKET_MODEL_ID, languages: POCKET_LANGUAGES, voices: POCKET_VOICES, defaultVoices: POCKET_DEFAULT_VOICES,
-    voiceAsset: pocketVoiceAsset, voiceId: pocketVoiceId, supportsPlatform: pocketSupportsPlatform, isLanguage: isPocketLanguage,
-  },
-  language: { resolve: resolveTtsLanguage, detect: detectTtsLanguage },
-  oauth,
-  python: { version: pythonManifest.python, build: pythonManifest.pythonBuild, platforms: pythonManifest.platforms },
+// Built with esbuild's globalName "NodusTtsShared": a top-level var, so it lands on the
+// window in a <script>, and on the target object of Services.scriptloader.loadSubScript.
+export const kokoro = { voices: KOKORO_VOICES, defaultVoiceId: KOKORO_DEFAULT_VOICE_ID, voiceId: kokoroVoiceId };
+export const phonon = { voices: PHONON_VOICES, revision: PHONON_VOICES_REVISION, voiceUrl: phononVoiceUrl };
+export const pocket = {
+  modelId: POCKET_MODEL_ID, languages: POCKET_LANGUAGES, voices: POCKET_VOICES, defaultVoices: POCKET_DEFAULT_VOICES,
+  voiceAsset: pocketVoiceAsset, voiceId: pocketVoiceId, supportsPlatform: pocketSupportsPlatform, isLanguage: isPocketLanguage,
 };
+export const language = { resolve: resolveTtsLanguage, detect: detectTtsLanguage };
+export { oauth, models };
+export const python = { version: pythonManifest.python, build: pythonManifest.pythonBuild, platforms: pythonManifest.platforms };

@@ -1970,6 +1970,7 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /#nd-composer \{ display: flex; gap: 6px; align-items: center;/, 'side buttons centred on the message box');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
   assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');

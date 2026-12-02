@@ -145,8 +145,8 @@ body {
 }
 #nd-selection .nd-sel-clear { float: right; cursor: pointer; color: var(--nd-muted); }
 
-#nd-composer { display: flex; gap: 6px; align-items: flex-end; flex: 0 0 auto; }
-#nd-composer > .nd-iconbtn, #nd-composer > .nd-sendbtn { margin-bottom: 2px; }
+/* The prompts and send buttons stay centred on the message box as it grows or shrinks. */
+#nd-composer { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
 #nd-input { flex: 1 1 auto; resize: none; min-height: 38px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--nd-border); background: var(--nd-bg); color: var(--nd-fg); font: inherit; box-sizing: border-box; }
 .nd-sendbtn { flex: 0 0 auto; width: 34px; height: 34px; border: none; border-radius: 50%; cursor: pointer; background: var(--nd-accent); color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
 .nd-sendbtn:disabled { opacity: 0.45; cursor: default; }

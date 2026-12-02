@@ -2141,18 +2141,22 @@ function renderStreamingRich(bodyEl, text) {
   if (!pending) { pending = { raw, handle: null, raf: false }; streamRenders.set(bodyEl, pending); }
   pending.raw = raw;
   if (pending.handle != null) return;
+  // requestAnimationFrame does not run while Zotero is not repainting the
+  // sidebar, which held every streamed token back until the answer ended. A
+  // timer races it, so text shows at most ~60 ms after it arrives.
+  let timer = null, frame = null;
   const flush = () => {
+    if (pending.handle == null) return;
     pending.handle = null;
+    if (frame != null && window.cancelAnimationFrame) { try { window.cancelAnimationFrame(frame); } catch (e) {} }
+    if (timer != null) clearTimeout(timer);
     if (streamRenders.get(bodyEl) !== pending) return;
     renderRich(bodyEl, pending.raw, makeStreamingCite);
   };
-  if (window.requestAnimationFrame) {
-    pending.raf = true;
-    pending.handle = window.requestAnimationFrame(flush);
-  } else {
-    pending.raf = false;
-    pending.handle = setTimeout(flush, 16);
-  }
+  pending.raf = false; // the timer is the handle; a late frame finds the render done or cancelled
+  timer = setTimeout(flush, 60);
+  if (window.requestAnimationFrame) frame = window.requestAnimationFrame(flush);
+  pending.handle = timer;
 }
 function currentPdfCitationLabels() {
   const labels = new Set();
@@ -2691,7 +2695,7 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
     const payload = {
       model: state.model,
       messages: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
-      context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: state.sourceScope, sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: [NO_CONTEXT_SYSTEM, currentModeLayer(conversation), VISUALS_SYSTEM].filter(Boolean).join("\n\n"), extraContext: "", reasoning: state.reasoning },
+      context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: state.sourceScope, sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: [NO_CONTEXT_SYSTEM, currentModeLayer(conversation), VISUALS_SYSTEM].filter(Boolean).join("\n\n"), extraContext: "", reasoning: state.reasoning, maxTokens: state.maxTokens },
     };
     if (state.visuals.length) payload.images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
     return streamConnected(payload, bodyEl, signal);
@@ -2714,16 +2718,18 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
   const payload = {
     model: state.model,
     messages: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
-    context: { zoteroKey: liveItem ? liveItem.key : "", attachmentKey: liveItem ? liveItem.attachmentKey : "", libraryId: liveItem ? liveItem.libraryId : "", sourceScope: state.sourceScope, sourceKeys, doi: liveItem ? liveItem.doi : "", title: liveItem ? liveItem.title : "", selection: state.selection || "", useIdeas: ctx.useIdeas, useCorpus: ctx.useCorpus, agentInstructions: [currentModeLayer(conversation), VISUALS_SYSTEM, state.agentEnabled && NA ? NA.SYSTEM : ""].filter(Boolean).join("\n\n"), extraContext, reasoning: state.reasoning },
+    context: { zoteroKey: liveItem ? liveItem.key : "", attachmentKey: liveItem ? liveItem.attachmentKey : "", libraryId: liveItem ? liveItem.libraryId : "", sourceScope: state.sourceScope, sourceKeys, doi: liveItem ? liveItem.doi : "", title: liveItem ? liveItem.title : "", selection: state.selection || "", useIdeas: ctx.useIdeas, useCorpus: ctx.useCorpus, agentInstructions: [currentModeLayer(conversation), VISUALS_SYSTEM, state.agentEnabled && NA ? NA.SYSTEM : ""].filter(Boolean).join("\n\n"), extraContext, reasoning: state.reasoning, maxTokens: state.maxTokens },
   };
   if (docInfo && docInfo.text) payload.context.evidenceText = docInfo.text;
   if (state.visuals.length) payload.images = state.visuals.slice(0, NV ? NV.MAX_IMAGES : 6);
   return streamConnected(payload, bodyEl, signal);
 }
-async function streamConnected(payload, bodyEl, signal) {
+// The provider stopped at its output limit (Nodus's message, in Spanish or English).
+function isOutputCut(error) { return /se cortó al alcanzar el límite|cut off at the .*limit|output limit|max(imum)? output tokens/i.test(String(error || "")); }
+async function streamConnected(payload, bodyEl, signal, retried) {
   const res = await api("/api/z/chat/stream", { method: "POST", body: JSON.stringify(payload), signal });
   if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
-  let acc = ""; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+  let acc = ""; let cut = ""; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     buf += dec.decode(value, { stream: true }); let idx;
@@ -2737,10 +2743,24 @@ async function streamConnected(payload, bodyEl, signal) {
         for (const kind of ["pages", "ideas", "gaps", "zotero"]) {
           if (Array.isArray(citations[kind])) citations[kind].forEach((id) => state.citationAllow[kind].add(String(id)));
         }
-        renderStreamingRich(bodyEl, acc);
+        // Keep the typing dots until the first words (a thinking model can take a while).
+        if (acc) renderStreamingRich(bodyEl, acc);
       }
-      else if (o.type === "error") { acc += "\n[error] " + o.error; renderStreamingRich(bodyEl, acc); }
+      else if (o.type === "error") {
+        const thinking = payload.context && payload.context.reasoning && payload.context.reasoning !== "off";
+        if (!retried && thinking && isOutputCut(o.error)) { cut = String(o.error); continue; }
+        acc += "\n[error] " + o.error; renderStreamingRich(bodyEl, acc);
+      }
     }
+  }
+  // A thinking model spent its output budget thinking and the answer was cut:
+  // ask again once without thinking, which leaves the whole budget for the text.
+  if (cut && !(signal && signal.aborted)) {
+    bodyEl.innerHTML = TYPING_HTML;
+    const again = JSON.parse(JSON.stringify(payload));
+    again.context.reasoning = "off";
+    if (payload.images) again.images = payload.images;
+    return streamConnected(again, bodyEl, signal, true);
   }
   state.visuals = [];
   return acc;

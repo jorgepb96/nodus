@@ -1045,6 +1045,7 @@ async function handleChatStream(req: IncomingMessage, res: ServerResponse): Prom
   )
     ? (reasoningRaw as ReasoningEffort)
     : 'off';
+  const maxTokens = chatOutputBudget(context.maxTokens, reasoning);
 
   res.writeHead(200, {
     'Content-Type': 'application/x-ndjson; charset=utf-8',
@@ -1075,7 +1076,7 @@ async function handleChatStream(req: IncomingMessage, res: ServerResponse): Prom
   res.on('close', () => controller.abort());
   try {
     await completeTextStream(
-      { system, user, reasoning, images },
+      { system, user, reasoning, images, maxTokens },
       (delta, kind) => {
         if (kind === 'reasoning') return;
         write({ type: 'delta', text: delta });
@@ -1088,6 +1089,16 @@ async function handleChatStream(req: IncomingMessage, res: ServerResponse): Prom
     write({ type: 'error', error: error instanceof Error ? error.message : String(error) });
   }
   try { res.end(); } catch { /* client gone */ }
+}
+
+// The plugin's answer budget (its "max tokens" setting, 8000 when absent), plus
+// room for the share of the output a thinking model spends reasoning: with a flat
+// 8000 a "high" effort left ~1600 tokens for the answer, which was cut.
+export function chatOutputBudget(requested: unknown, reasoning: ReasoningEffort): number {
+  const n = Number(requested);
+  const base = Number.isFinite(n) && n >= 256 ? Math.min(64_000, Math.floor(n)) : 8000;
+  const share = reasoning === 'high' ? 0.8 : reasoning === 'medium' ? 0.5 : reasoning === 'low' ? 0.2 : 0;
+  return Math.min(128_000, Math.ceil(base / (1 - share)));
 }
 
 async function handleVision(req: IncomingMessage, res: ServerResponse): Promise<void> {

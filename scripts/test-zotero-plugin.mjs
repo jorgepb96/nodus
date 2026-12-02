@@ -2934,18 +2934,20 @@ test('standalone TTS: secure downloads, installs and Hugging Face session', () =
   assert.match(boot, /await Nodus\.localTTS\.shutdown\(\)/);
 });
 
-test('standalone TTS: the narration engine follows the plugin mode unless changed; Settings card', () => {
+test('standalone TTS: the plugin mode decides the narration engine; Settings card', () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  assert.match(js, /return state\.mode === "connected" \|\| !LTTS \? "nodus" : "local";/, 'auto: Nodus in Linked mode, local otherwise');
+  assert.match(js, /function voiceEngine\(\) \{\s*return state\.mode === "connected" \|\| !LTTS \? "nodus" : "local";\s*\}/, 'Nodus in Linked mode, local in Standalone, nothing else');
   assert.match(js, /if \(voiceEngine\(\) === "local"\) return LTTS\.stream\(request, \{ signal, onEvent \}\);/);
   assert.match(js, /if \(voiceEngine\(\) === "local"\) \{\s*if \(state\.voiceCatalog && state\.voiceCatalog\.local && !force\)/);
   assert.match(js, /window\.addEventListener\("unload", \(\) => \{ try \{ off\(\); \} catch \(e\) \{\} \}, \{ once: true \}\);/, 'the page stops listening to the module when it goes');
-  assert.match(html, /id="nd-voice-engine" class="nd-seg"/);
+  assert.match(html, /<div id="nd-voice-source" class="nd-set-hint"><\/div>/, 'the card says where voices come from');
+  assert.ok(!/nd-voice-engine|data-engine=/.test(html), 'no narration engine switch: Standalone means everything standalone');
   for (const id of ['nd-hf-btn', 'nd-hf-purge', 'nd-hf-help', 'nd-local-models', 'nd-ls-clear', 'nd-ls-remove']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(css, /\.nd-settings \.nd-ls-btn \{ width: 118px;/, 'storage buttons the same size');
-  assert.match(readSource('zotero-plugin/content/store.js'), /function getVoiceEngine\(\) \{ const v = String\(P\("voiceEngine", "auto"\)\);/);
+  assert.ok(!/VoiceEngine|voiceEngine/.test(readSource('zotero-plugin/content/store.js')), 'no saved engine preference (a stale "nodus" kept Standalone on Nodus voices)');
+  assert.ok(!/VoiceEngine/.test(js), 'nothing reads or writes an engine preference');
   assert.match(readSource('zotero-plugin/content/voice.js'), /bytes: ev\.bytes \|\| base64ToBytes\(ev\.audio\)/);
 });
 
@@ -2973,8 +2975,8 @@ test('standalone TTS: asset paths with folders work under Gecko and the model li
 test('standalone TTS: voice settings follow a mode change; Settings speed marks sit under their values', () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
-  assert.match(js, /const engineBefore = voiceEngine\(\);\s*state\.mode = [^\n]+\n\s*renderMode\(\);\s*voiceFollowMode\(engineBefore\);/);
-  assert.match(js, /function voiceFollowMode\(engineBefore\) \{\s*renderEngineSwitch\(\);[\s\S]{0,200}state\.voiceCatalog = null;[\s\S]{0,120}renderVoiceSettings\(true\)[\s\S]{0,60}renderLocalVoices\(\)/);
+  assert.match(js, /const engineBefore = voiceEngine\(\);\s*state\.mode = [^\n]+\n[\s\S]{0,300}?renderMode\(\);\s*voiceFollowMode\(engineBefore\);/);
+  assert.match(js, /function voiceFollowMode\(engineBefore\) \{\s*renderVoiceSource\(\);[\s\S]{0,200}state\.voiceCatalog = null;[\s\S]{0,120}renderVoiceSettings\(true\)[\s\S]{0,60}renderLocalVoices\(\)/);
   assert.match(html, /<div id="nd-voice-rate-scale" class="nd-lp-scale nd-scale" aria-hidden="true"><span data-v="0\.5">0\.50×<\/span><span data-v="1">1×<\/span>/);
   assert.match(js, /placeSpeedScale\(\$\("#nd-voice-rate-scale"\)\);/);
   assert.ok(!html.includes('nd-range-scale'), 'no evenly spaced marks left (1× sat at 1.375)');

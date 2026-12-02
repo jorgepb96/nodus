@@ -14,6 +14,7 @@ const NU = window.NodusUtil;
 const NH = window.NodusHighlighter;
 const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
+const NDR = window.NodusDomReader; // EPUB and HTML snapshots
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
 const NV = window.NodusMultimodal;
@@ -112,7 +113,8 @@ const I18N = {
     "setup.back.t": "Come back and try again", "setup.back.d": "The voices appear here as soon as Nodus has one ready.",
     "setup.done": "Nodus voices are ready.",
     "voice.readPaper": "Read this document aloud with Nodus", "voice.stopPaper": "Stop reading", "voice.readFromHere": "Read from this paragraph",
-    "voice.preparingPaper": "Preparing the text of the document…", "voice.noPaperText": "No body text to read was found in this PDF.",
+    "voice.preparingPaper": "Preparing the text of the document…", "voice.noPaperText": "No text to read was found in this document.",
+    "rp.readyHere": "Press play to read from here.", "rp.readingNoPage": "Reading · sentence {n} of {total}", "rp.pausedNoPage": "Paused",
     "voice.failed": "Could not read aloud: {error}", "voice.female": "female voice", "voice.male": "male voice",
     "cites.toggle": "Show or hide citations in answers", "cites.shown": "Citations shown", "cites.hidden": "Citations hidden (answers still keep them)",
     "source.currentShort": "Current document", "source.selectionShort": "Selected items", "source.collectionShort": "Collection", "source.libraryShort": "Indexed library",
@@ -351,7 +353,8 @@ const I18N = {
     "setup.back.t": "Vuelve aquí y reinténtalo", "setup.back.d": "Las voces aparecen aquí en cuanto Nodus tenga una lista.",
     "setup.done": "Las voces de Nodus están listas.",
     "voice.readPaper": "Leer este documento en voz alta con Nodus", "voice.stopPaper": "Detener la lectura", "voice.readFromHere": "Leer desde este párrafo",
-    "voice.preparingPaper": "Preparando el texto del documento…", "voice.noPaperText": "No se encontró texto principal que leer en este PDF.",
+    "voice.preparingPaper": "Preparando el texto del documento…", "voice.noPaperText": "No se encontró texto que leer en este documento.",
+    "rp.readyHere": "Pulsa reproducir para leer desde aquí.", "rp.readingNoPage": "Leyendo · frase {n} de {total}", "rp.pausedNoPage": "En pausa",
     "voice.failed": "No se pudo leer en voz alta: {error}", "voice.female": "voz femenina", "voice.male": "voz masculina",
     "cites.toggle": "Mostrar u ocultar las referencias en las respuestas", "cites.shown": "Referencias visibles", "cites.hidden": "Referencias ocultas (las respuestas las siguen llevando)",
     "source.currentShort": "Documento actual", "source.selectionShort": "Ítems seleccionados", "source.collectionShort": "Colección", "source.libraryShort": "Biblioteca indexada",
@@ -3236,27 +3239,34 @@ var paperSession = null;
 // Repaint the sentence being read (a colour change in Settings applies at once).
 function refreshPaperHighlight() {
   const s = paperSession;
-  if (s && s.current >= 0) { try { NPR.highlight(s.doc, s.pages, s.plan, s.current, paperColors(s)); } catch (e) {} }
+  if (s && s.current >= 0) { try { if (s.kind === "dom") NDR.highlight(s, s.current, paperColors(s)); else NPR.highlight(s.doc, s.pages, s.plan, s.current, paperColors(s)); } catch (e) {} }
 }
 // Follows the reader theme (read each time, so a theme change applies at the next
 // sentence) unless Settings sets a custom colour.
 function paperColors(session) {
   const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : {};
-  return NPR.readingColors(NPR.readerScheme(session && session.rp && session.rp.pv), prefs.highlight || "");
+  return NPR.readingColors(NPR.readerScheme(session && (session.kind === "dom" ? session.pv : session.rp && session.rp.pv)), prefs.highlight || "");
 }
 function stopPaperReading() {
   const s = paperSession; paperSession = null;
   if (!s) return;
   clearInterval(s.timer);
   if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
-  try { NPR.clearAll(s.doc); } catch (e) {}
+  try { if (s.kind === "dom") NDR.clear(s); else NPR.clearAll(s.doc); } catch (e) {}
   try { NPR.setToolbarState(s.reader, false, t("voice.readPaper")); } catch (e) {}
   refreshReaderPanel();
 }
 async function paperPlan(reader) {
   if (paperSession && paperSession.reader === reader && paperSession.plan) return paperSession;
   const rp = NH.getReaderPdf(reader);
-  if (!rp) return null;
+  if (!rp) {
+    // EPUB or HTML snapshot: the same reading, from the view's DOM.
+    const dv = NDR && NDR.domView(reader);
+    if (!dv) return null;
+    NPR.setToolbarState(reader, true, t("voice.preparingPaper"));
+    const plan = NDR.buildDomPlan(dv.roots, NPR);
+    return { reader, kind: "dom", ir: dv.ir, pv: dv.pv, doc: dv.doc, plan, key: "paper:" + (reader.itemID || "") + ":" + Date.now(), current: -1, token: 0 };
+  }
   NPR.setToolbarState(reader, true, t("voice.preparingPaper"));
   const pages = await NH.collectPageData(rp);
   const plan = NPR.buildReadingPlan(Object.keys(pages).map((k) => Object.assign({ pageIndex: Number(k) }, { chars: pages[k].chars, viewBox: pages[k].viewBox, pageIndex: pages[k].pageIndex != null ? pages[k].pageIndex : Number(k) })));
@@ -3266,7 +3276,7 @@ async function paperPlan(reader) {
 async function togglePaperReading(fromParagraph, fromSentence) {
   const reader = activeReader();
   if (paperSession && fromParagraph == null && fromSentence == null && (!reader || paperSession.reader === reader)) { stopPaperReading(); return; }
-  if (!reader || !NH || !NPR) { showToast(t("hl.noReader")); return; }
+  if (!reader || !NPR) { showToast(t("hl.noReader")); return; }
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { showVoiceSetup(blocker); return; }
@@ -3278,7 +3288,9 @@ async function togglePaperReading(fromParagraph, fromSentence) {
   if (!session || !session.plan.sentences.length) { NPR.setToolbarState(reader, false, t("voice.readPaper")); NPR.readerNotice(reader, t("voice.noPaperText")); return; }
   paperSession = session;
   const plan = session.plan;
-  const startParagraph = fromParagraph != null ? fromParagraph : NPR.firstParagraphFrom(plan, NV && NV.currentPageIndex ? NV.currentPageIndex(reader) : 0);
+  const startParagraph = fromParagraph != null ? fromParagraph
+    : session.kind === "dom" ? NDR.firstVisibleParagraph(session)
+    : NPR.firstParagraphFrom(plan, NV && NV.currentPageIndex ? NV.currentPageIndex(reader) : 0);
   const para = plan.paragraphs.find((p) => p.index === startParagraph) || plan.paragraphs[0];
   const first = fromSentence != null ? Math.max(0, Math.min(plan.sentences.length - 1, fromSentence)) : para.firstSentence;
   const token = ++session.token;
@@ -3288,6 +3300,11 @@ async function togglePaperReading(fromParagraph, fromSentence) {
     if (paperSession !== session) return;
     try {
       const cur = plan.sentences[session.current];
+      if (session.kind === "dom") {
+        NDR.drawParagraphButtons(session, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
+        if (cur) NDR.highlight(session, session.current, paperColors(session));
+        return;
+      }
       NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
       if (cur && !session.doc.querySelector(".nodus-read-sent")) NPR.highlight(session.doc, session.pages, plan, session.current, paperColors(session));
     } catch (e) {}
@@ -3306,6 +3323,12 @@ async function togglePaperReading(fromParagraph, fromSentence) {
     onItemStart: (i, item) => {
       if (paperSession !== session || session.token !== token) return;
       session.current = item.sentence;
+      if (session.kind === "dom") {
+        NDR.highlight(session, item.sentence, paperColors(session));
+        NDR.reveal(session, item.sentence);
+        redraw();
+        return;
+      }
       NPR.highlight(session.doc, session.pages, plan, item.sentence, paperColors(session));
       redraw();
       // Keep the sentence on screen (only scrolls when it is out of view).
@@ -3837,16 +3860,17 @@ function listenState(reader) {
   const plan = paperSession && paperSession.plan;
   const cur = plan && plan.sentences[paperSession.current];
   let page = 1;
-  if (cur && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
-  else if (reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
+  const domDoc = !!(paperSession ? paperSession.kind === "dom" : reader && !(NH && NH.getReaderPdf(reader)));
+  if (cur && cur.spans && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
+  else if (!domDoc && reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
   return {
     active, paused, preparing: paperPreparing,
     label: active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play"),
     status: paperPreparing ? t("rp.preparing")
       : active && st.phase === "starting" ? t("rp.generating")
-      : active && paused ? tf("rp.paused", { page })
-      : active && cur ? tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length })
-      : tf("rp.ready", { page }),
+      : active && paused ? (domDoc ? t("rp.pausedNoPage") : tf("rp.paused", { page }))
+      : active && cur ? (domDoc ? tf("rp.readingNoPage", { n: paperSession.current + 1, total: plan.sentences.length }) : tf("rp.reading", { page, n: paperSession.current + 1, total: plan.sentences.length }))
+      : domDoc ? t("rp.readyHere") : tf("rp.ready", { page }),
     fill: plan && paperSession.current >= 0 ? Math.round(((paperSession.current + 1) / plan.sentences.length) * 100) : 0,
     canNavigate: !paperPreparing && !!(paperSession && paperSession.current >= 0),
     canMark: !!(cur && active), canStop: !!paperSession,
@@ -3949,6 +3973,10 @@ async function paperJump(kind) {
 function markCurrentSentence() {
   const s = paperSession;
   const cur = s && s.plan && s.plan.sentences[s.current];
+  if (cur && s.kind === "dom") {
+    if (NDR.mark(s, s.current, NS.getMarkColor ? NS.getMarkColor() : "#ffd400")) NPR.readerNotice(s.reader, t("rp.marked"));
+    return;
+  }
   if (!cur || !NH || !NH.annotateSpans) return;
   const keys = NH.annotateSpans(s.reader, s.pages, cur.spans, cur.text, NS.getMarkColor ? NS.getMarkColor() : "#ffd400");
   if (keys.length) { NPR.readerNotice(s.reader, t("rp.marked")); }

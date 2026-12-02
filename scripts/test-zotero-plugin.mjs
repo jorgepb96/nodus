@@ -2982,6 +2982,23 @@ test('standalone TTS: voice settings follow a mode change; Settings speed marks 
   assert.ok(!html.includes('nd-range-scale'), 'no evenly spaced marks left (1× sat at 1.375)');
 });
 
+test('standalone TTS: local voice model names follow the interface language', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  // The shared Nodus catalogue labels models in Spanish ("inglés", "6 capas"): the plugin names them.
+  const ids = ['kokoro-82m-int8', 'phonon-31m-en', 'phonon-40m-es', 'pocket-tts-6l'];
+  const name = (lang, id) => {
+    const all = [...js.matchAll(new RegExp('"lv\\.name\\.' + id.replace(/[.-]/g, '\\$&') + '": "([^"]+)"', 'g'))].map((m) => m[1]);
+    assert.equal(all.length, 2, id + ' named in English and Spanish');
+    return lang === 'en' ? all[0] : all[1];
+  };
+  for (const id of ids) assert.ok(!/inglés|español|multilingüe|capas|[áéíóúñ]/i.test(name('en', id)), id + ': ' + name('en', id));
+  assert.equal(name('en', 'pocket-tts-6l'), 'Pocket TTS · multilingual · 6 layers');
+  assert.equal(name('es', 'pocket-tts-6l'), 'Pocket TTS · multilingüe · 6 capas');
+  const local = js.slice(js.indexOf('async function renderLocalVoices()'), js.indexOf('const lvErrors = new Map();'));
+  assert.ok(local.includes('voiceModelName(m)') && !/\bm\.label\b/.test(local), 'the model cards never show the catalogue label');
+  assert.equal((js.match(/label: voiceModelName\(m\), sub:/g) || []).length, 2, 'both voice model pickers use the translated names');
+});
+
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');

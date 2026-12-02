@@ -79,7 +79,7 @@ const I18N = {
     "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
     "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
     "lv.title": "Local voice models", "lv.desc": "Download and manage voices that run on this computer, without Nodus Research.",
-    "lv.engineLocal": "Standalone mode: answers and documents are read with the models below, on this computer. Nodus Research is not needed.", "lv.engineNodus": "Linked mode: voices come from Nodus Research, which must be open. The models below are used in Standalone mode.",
+    "lv.name.kokoro-82m-int8": "Kokoro 82M · int8", "lv.name.phonon-31m-en": "Phonon S · 31M · English", "lv.name.phonon-40m-es": "Phonon · 40M · Spanish", "lv.name.pocket-tts-6l": "Pocket TTS · multilingual · 6 layers", "lv.engineLocal": "Standalone mode: answers and documents are read with the models below, on this computer. Nodus Research is not needed.", "lv.engineNodus": "Linked mode: voices come from Nodus Research, which must be open. The models below are used in Standalone mode.",
     "lv.hf": "Hugging Face", "lv.hfHelp": "What is this?", "lv.hfSignedOut": "Sign in to download restricted models.", "lv.hfSignedIn": "Signed in as {account}.", "lv.hfSignedInNoName": "Signed in.",
     "lv.signIn": "Sign in", "lv.signOut": "Sign out", "lv.signingIn": "Waiting for the browser…",
     "lv.hfPurge": "Delete data", "hfp.title": "Sign out and delete Hugging Face data",
@@ -350,7 +350,7 @@ const I18N = {
     "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
     "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
     "lv.title": "Modelos de voz locales", "lv.desc": "Descarga y gestiona voces que funcionan en este ordenador, sin Nodus Research.",
-    "lv.engineLocal": "Modo autónomo: las respuestas y los documentos se leen con los modelos de abajo, en este ordenador. No hace falta Nodus Research.", "lv.engineNodus": "Modo vinculado: las voces vienen de Nodus Research, que debe estar abierto. Los modelos de abajo se usan en modo autónomo.",
+    "lv.name.kokoro-82m-int8": "Kokoro 82M · int8", "lv.name.phonon-31m-en": "Phonon S · 31M · inglés", "lv.name.phonon-40m-es": "Phonon · 40M · español", "lv.name.pocket-tts-6l": "Pocket TTS · multilingüe · 6 capas", "lv.engineLocal": "Modo autónomo: las respuestas y los documentos se leen con los modelos de abajo, en este ordenador. No hace falta Nodus Research.", "lv.engineNodus": "Modo vinculado: las voces vienen de Nodus Research, que debe estar abierto. Los modelos de abajo se usan en modo autónomo.",
     "lv.hf": "Hugging Face", "lv.hfHelp": "¿Qué es esto?", "lv.hfSignedOut": "Inicia sesión para descargar modelos restringidos.", "lv.hfSignedIn": "Sesión iniciada como {account}.", "lv.hfSignedInNoName": "Sesión iniciada.",
     "lv.signIn": "Iniciar sesión", "lv.signOut": "Cerrar sesión", "lv.signingIn": "Esperando al navegador…",
     "lv.hfPurge": "Borrar datos", "hfp.title": "Cerrar sesión y borrar los datos de Hugging Face",
@@ -4139,7 +4139,7 @@ function renderListenPickers(modelHost, voiceHost, langHost) {
   if (!cat || !cat.available || !modelHost || !voiceHost) return;
   const changed = () => { syncListenPickers(); renderVoiceSettings(false).catch(() => {}); restartPaperHere(); };
   makePicker(modelHost, {
-    items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
+    items: cat.models.map((m) => ({ value: m.id, label: voiceModelName(m), sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
     value: v.modelId,
     onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); changed(); },
   });
@@ -4491,7 +4491,7 @@ async function renderVoiceSettings(reload) {
   if (blocker) { updateListenButtons(); return; }
   const cat = state.voiceCatalog; const v = effectiveVoice(); const prefs = NS.getVoicePrefs();
   makePicker($("#nd-voice-model"), {
-    items: cat.models.map((m) => ({ value: m.id, label: m.label, sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
+    items: cat.models.map((m) => ({ value: m.id, label: voiceModelName(m), sub: m.languages.map(languageName).join(", "), keywords: m.engine })),
     value: v.modelId,
     onChange: (modelId) => { NS.setVoicePrefs({ modelId, voiceId: "" }); renderVoiceSettings(false); },
   });
@@ -4517,6 +4517,12 @@ async function renderVoiceSettings(reload) {
   updateListenButtons();
 }
 // ── Local voice models (standalone TTS) ──
+// Voice model names in the interface language; the shared Nodus catalogue labels them in
+// Spanish ("inglés", "6 capas"). Unknown models keep their own label.
+function voiceModelName(m) {
+  const key = "lv.name." + (m && m.id);
+  return t(key) !== key ? t(key) : String((m && m.label) || (m && m.id) || "");
+}
 function lvError(code) {
   const raw = String(code || "");
   const key = "lv.err." + raw.split(":")[0].trim();
@@ -4556,11 +4562,11 @@ async function renderLocalVoices() {
     const top = el("div", "nd-lm-top");
     const ic = el("span", "nd-lm-ico"); ic.innerHTML = ico("waveform", 15); top.appendChild(ic);
     const txt = el("div", "nd-lm-txt");
-    txt.appendChild(el("span", "nd-lm-name", m.label));
+    txt.appendChild(el("span", "nd-lm-name", voiceModelName(m)));
     txt.appendChild(el("span", "nd-lm-langs", m.languages.map(languageName).join(" · ")));
     top.appendChild(txt);
     const acts = el("div", "nd-lm-acts");
-    const act = (icon, key, fn, cls) => { const b = el("button", "nd-lm-act" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, 14); b.title = t(key); b.setAttribute("aria-label", t(key) + " · " + m.label); b.addEventListener("click", fn); acts.appendChild(b); return b; };
+    const act = (icon, key, fn, cls) => { const b = el("button", "nd-lm-act" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, 14); b.title = t(key); b.setAttribute("aria-label", t(key) + " · " + voiceModelName(m)); b.addEventListener("click", fn); acts.appendChild(b); return b; };
     const busy = m.downloading || !!m.installPhase;
     if (busy) act("x", "lv.cancel", () => LTTS.cancel(m.id), "nd-lm-act--danger");
     else if (m.installed) {
@@ -4619,13 +4625,13 @@ async function downloadLocalModel(m) {
 async function verifyLocalModel(m) {
   try {
     const r = await LTTS.verify(m.id);
-    if (r.ok) showToast(tf("lv.verified", { model: m.label }));
-    else { showToast(tf("lv.repairing", { model: m.label })); downloadLocalModel(m); }
+    if (r.ok) showToast(tf("lv.verified", { model: voiceModelName(m) }));
+    else { showToast(tf("lv.repairing", { model: voiceModelName(m) })); downloadLocalModel(m); }
   } catch (e) { lvErrors.set(m.id, String((e && e.message) || e)); }
   scheduleLocalVoices();
 }
 async function deleteLocalModel(m) {
-  if (!(await showConfirm(tf("lv.deleteConfirm", { model: m.label }), t("modal.delete")))) return;
+  if (!(await showConfirm(tf("lv.deleteConfirm", { model: voiceModelName(m) }), t("modal.delete")))) return;
   lvErrors.delete(m.id);
   await LTTS.remove(m.id).catch(() => {});
   state.voiceCatalog = null; await loadVoiceCatalog(true); renderVoiceSettings(false).catch(() => {}); updateListenButtons();
@@ -4653,7 +4659,7 @@ function showHfHelp() {
   step(1, t("hfh.s1t"), t("hfh.s1d"), signedIn ? [] : [btn(t("lv.signIn"), () => { close(); hfSignIn(); }, true)]);
   LTTS.models().then((models) => {
     const gated = models.filter((m) => m.gated && m.supported);
-    step(2, t("hfh.s2t"), t("hfh.s2d") + (gated.some((m) => m.nonCommercial) ? " " + t("hfh.nc") : ""), gated.map((m) => btn(tf("hfh.open", { model: m.label }) + " ↗", () => openExternal(m.sourceUrl))));
+    step(2, t("hfh.s2t"), t("hfh.s2d") + (gated.some((m) => m.nonCommercial) ? " " + t("hfh.nc") : ""), gated.map((m) => btn(tf("hfh.open", { model: voiceModelName(m) }) + " ↗", () => openExternal(m.sourceUrl))));
     step(3, t("hfh.s3t"), t("hfh.s3d"), []);
   });
   box.appendChild(ol);

@@ -1,6 +1,8 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-02T09:14:56.153Z
+# taken	2026-12-02T09:34:18.885Z
 tag	published	asset	downloads
+zotero-v5.20.0.3	2026-12-02T09:15:32Z	nodus-zotero.xpi	3
+zotero-v5.20.0.3	2026-12-02T09:15:32Z	updates.json	2
 zotero-v5.20.0.2	2026-12-02T06:07:49Z	nodus-zotero.xpi	3
 zotero-v5.20.0.2	2026-12-02T06:07:49Z	updates.json	2
 zotero-v5.20.0.1	2026-12-01T23:03:44Z	nodus-zotero.xpi	10
@@ -21,25 +23,25 @@ v5.20.0	2026-12-01T22:52:24Z	Nodus-linux-x86_64.AppImage	4
 v5.20.0	2026-12-01T22:52:24Z	Nodus-linux-x86_64.rpm	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-arm64.dmg	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-arm64.dmg.blockmap	1
-v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-arm64.zip	3
+v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-arm64.zip	4
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-arm64.zip.blockmap	2
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.dmg	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.dmg.blockmap	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.zip	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-mac-x64.zip.blockmap	1
-v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe	9
-v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe.blockmap	4
+v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe	10
+v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe.blockmap	5
 v5.20.0	2026-12-01T22:52:24Z	Nodus-x86_64.AppImage	1
 v5.20.0	2026-12-01T22:52:24Z	Nodus-x86_64.AppImage.zsync	1
 v5.20.0	2026-12-01T22:52:24Z	latest-linux.yml	4
-v5.20.0	2026-12-01T22:52:24Z	latest-mac.yml	4
-v5.20.0	2026-12-01T22:52:24Z	latest.yml	6
+v5.20.0	2026-12-01T22:52:24Z	latest-mac.yml	8
+v5.20.0	2026-12-01T22:52:24Z	latest.yml	7
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-darwin-arm64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-darwin-x64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-linux-x64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-win32-x64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-zotero.xpi	4
-v5.20.0	2026-12-01T22:52:24Z	updates.json	16
+v5.20.0	2026-12-01T22:52:24Z	updates.json	3
 zotero-v5.19.1.2	2026-12-01T17:58:26Z	nodus-zotero.xpi	6
 zotero-v5.19.1.2	2026-12-01T17:58:26Z	updates.json	2
 zotero-v5.19.1.1	2026-12-01T17:38:29Z	nodus-zotero.xpi	4

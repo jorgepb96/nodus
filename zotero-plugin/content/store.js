@@ -34,6 +34,35 @@
     const voiceLangs = Array.isArray(v.voiceLangs) ? v.voiceLangs.map((l) => String(l || "").trim()).filter((l) => /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
     return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs };
   }
+  // Accent colour of the plugin: Nodus violet by default; presets plus the user's saved colours.
+  const DEFAULT_ACCENT = "#7c3aed";
+  const ACCENT_PRESETS = [
+    { id: "nodus", color: "#7c3aed" }, { id: "zotero", color: "#cc2936" }, { id: "blue", color: "#2563eb" },
+    { id: "teal", color: "#0d9488" }, { id: "green", color: "#16a34a" }, { id: "amber", color: "#d97706" },
+    { id: "pink", color: "#db2777" }, { id: "graphite", color: "#475569" },
+  ];
+  const MAX_CUSTOM_ACCENTS = 12;
+  function normalizeHex(value) { const m = /^#?([0-9a-f]{6})$/i.exec(String(value || "").trim()); return m ? "#" + m[1].toLowerCase() : ""; }
+  function getAccent() { return normalizeHex(P("accent", "")) || DEFAULT_ACCENT; }
+  function setAccent(color) { S("accent", normalizeHex(color) || DEFAULT_ACCENT); }
+  function getCustomAccents() {
+    const list = PJSON("accentCustom", []);
+    const out = [];
+    for (const c of Array.isArray(list) ? list : []) { const h = normalizeHex(c); if (h && !out.includes(h)) out.push(h); }
+    return out.slice(0, MAX_CUSTOM_ACCENTS);
+  }
+  // Newest first; a preset or an already saved colour is not added twice.
+  function addCustomAccent(color) {
+    const h = normalizeHex(color); if (!h) return getCustomAccents();
+    if (ACCENT_PRESETS.some((p) => p.color === h)) return getCustomAccents();
+    const list = [h].concat(getCustomAccents().filter((c) => c !== h)).slice(0, MAX_CUSTOM_ACCENTS);
+    SJSON("accentCustom", list); return list;
+  }
+  function removeCustomAccent(color) {
+    const h = normalizeHex(color);
+    const list = getCustomAccents().filter((c) => c !== h);
+    SJSON("accentCustom", list); return list;
+  }
   function setVoicePrefs(v) { SJSON("voicePrefs", Object.assign(getVoicePrefs(), v || {})); }
   // Show the purple citation chips in answers (display only; answers keep them).
   function getShowCitations() { return P("showCitations", true) !== false; }
@@ -782,6 +811,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
+    DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,
     getManual, setManual, loadConversations, saveConversations, deleteConversationHistory, conversationItem, compactAudit, compactConversations,

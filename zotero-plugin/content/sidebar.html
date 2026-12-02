@@ -137,6 +137,7 @@
           <div class="nd-lp-markbox">
             <button id="nd-lp-mark" class="nd-lp-markbtn" type="button" data-i18n-title="rp.mark" title="Highlight this sentence in the PDF"><span class="nd-lp-markbtn-ico" data-ico="highlighter" aria-hidden="true"></span><span data-i18n="rp.markShort">Highlight this sentence</span></button>
             <div id="nd-lp-colors" class="nd-swatches" role="radiogroup"></div>
+            <button id="nd-lp-locate" class="nd-lp-markbtn" type="button" data-i18n-title="rp.locate" title="Scroll the document back to the sentence being read"><span class="nd-lp-markbtn-ico" data-ico="locate" aria-hidden="true"></span><span data-i18n="rp.locateShort">Go to current position</span></button>
           </div>
         </div>
 
@@ -210,11 +211,21 @@
       </section>
 
       <section class="nd-set" data-set="general">
-        <header class="nd-set-head"><span class="nd-set-ico" data-ico="gear" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.general.t">General</h3><p class="nd-set-desc" data-i18n="set.general.d">Language of the panel and how to update the plugin.</p></div></header>
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="gear" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.general.t">General</h3><p class="nd-set-desc" data-i18n="set.general.d">Language, accent colour and how to update the plugin.</p></div></header>
         <div class="nd-set-body">
           <div class="nd-set-row">
             <label class="nd-set-label" for="nd-lang" data-i18n="settings.language">Language</label>
             <select id="nd-lang"><option value="en">English</option><option value="es">Español</option></select>
+          </div>
+          <div class="nd-set-row" id="nd-accent-row">
+            <div class="nd-set-label" data-i18n="accent.title">Accent colour</div>
+            <div id="nd-accent-swatches" class="nd-swatches nd-accent-swatches" role="radiogroup"></div>
+            <div class="nd-accent-tools">
+              <input type="color" id="nd-accent-picker" value="#7c3aed" data-i18n-title="accent.pick" title="Pick a colour" />
+              <button id="nd-accent-save" class="nd-btn-ghost" type="button" data-i18n="accent.save">Save colour</button>
+              <button id="nd-accent-reset" class="nd-btn-ghost" type="button" data-i18n="accent.reset">Restore default</button>
+            </div>
+            <div class="nd-set-hint" data-i18n="accent.hint">Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.</div>
           </div>
           <div class="nd-set-row">
             <div class="nd-set-label" data-i18n="update.title">Updates</div>

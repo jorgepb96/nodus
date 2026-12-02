@@ -76,7 +76,7 @@ const I18N = {
     "source.label": "Sources", "source.title": "Choose exactly which Zotero sources chat may use",
     "source.current": "Current document", "source.selection": "Selected items", "source.collection": "Current collection + subcollections", "source.library": "Indexed library",
     "mini.title": "Reading the answer", "mini.sentence": "Sentence {n} of {total}", "mini.stop": "Stop and close",
-    "rp.markShort": "Highlight this sentence", "rp.markColor": "Highlight colour",
+    "rp.markShort": "Highlight this sentence", "rp.locate": "Scroll the document back to the sentence being read", "rp.locateShort": "Go to current position", "rp.markColor": "Highlight colour",
     "color.yellow": "Yellow", "color.red": "Red", "color.green": "Green", "color.blue": "Blue", "color.purple": "Purple", "color.magenta": "Magenta", "color.orange": "Orange", "color.gray": "Grey",
     "lv.title": "Local voice models", "lv.desc": "Download and manage voices that run on this computer, without Nodus Research.",
     "lv.name.kokoro-82m-int8": "Kokoro 82M · int8", "lv.name.phonon-31m-en": "Phonon S · 31M · English", "lv.name.phonon-40m-es": "Phonon · 40M · Spanish", "lv.name.pocket-tts-6l": "Pocket TTS · multilingual · 6 layers", "lv.engineLocal": "Standalone mode: answers and documents are read with the models below, on this computer. Nodus Research is not needed.", "lv.engineNodus": "Linked mode: voices come from Nodus Research, which must be open. The models below are used in Standalone mode.",
@@ -126,7 +126,7 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language of the panel and how to update the plugin.",
+    "set.general.t": "General", "set.general.d": "Language, accent colour and how to update the plugin.", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.", "accent.pick": "Pick a colour", "accent.save": "Save colour", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -347,7 +347,7 @@ const I18N = {
     "source.label": "Fuentes", "source.title": "Elige exactamente qué fuentes de Zotero puede usar el chat",
     "source.current": "Documento actual", "source.selection": "Ítems seleccionados", "source.collection": "Colección actual + subcolecciones", "source.library": "Biblioteca indexada",
     "mini.title": "Leyendo la respuesta", "mini.sentence": "Frase {n} de {total}", "mini.stop": "Detener y cerrar",
-    "rp.markShort": "Subrayar esta frase", "rp.markColor": "Color del subrayado",
+    "rp.markShort": "Subrayar esta frase", "rp.locate": "Volver en el documento a la frase que se está leyendo", "rp.locateShort": "Ir al punto actual", "rp.markColor": "Color del subrayado",
     "color.yellow": "Amarillo", "color.red": "Rojo", "color.green": "Verde", "color.blue": "Azul", "color.purple": "Morado", "color.magenta": "Magenta", "color.orange": "Naranja", "color.gray": "Gris",
     "lv.title": "Modelos de voz locales", "lv.desc": "Descarga y gestiona voces que funcionan en este ordenador, sin Nodus Research.",
     "lv.name.kokoro-82m-int8": "Kokoro 82M · int8", "lv.name.phonon-31m-en": "Phonon S · 31M · inglés", "lv.name.phonon-40m-es": "Phonon · 40M · español", "lv.name.pocket-tts-6l": "Pocket TTS · multilingüe · 6 capas", "lv.engineLocal": "Modo autónomo: las respuestas y los documentos se leen con los modelos de abajo, en este ordenador. No hace falta Nodus Research.", "lv.engineNodus": "Modo vinculado: las voces vienen de Nodus Research, que debe estar abierto. Los modelos de abajo se usan en modo autónomo.",
@@ -397,7 +397,7 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma del panel y cómo actualizar el plugin.",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento y cómo actualizar el plugin.", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color y guárdalo para tenerlo en la lista.", "accent.pick": "Elegir un color", "accent.save": "Guardar color", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -3629,16 +3629,7 @@ async function togglePaperReading(fromParagraph, fromSentence) {
       }
       NPR.highlight(session.doc, session.pages, plan, item.sentence, paperColors(session));
       redraw();
-      // Keep the sentence on screen (only scrolls when it is out of view).
-      const span = plan.sentences[item.sentence].spans[0];
-      const page = span && session.pages[span.pageIndex];
-      if (page && session.rp.pv && typeof session.rp.pv.navigateToPosition === "function") {
-        try {
-          const Cu = Components.utils, g = Cu.getGlobalForObject(session.rp.pv);
-          const rects = NH.rangeRects(page.chars, span.start, span.end);
-          if (rects.length) session.rp.pv.navigateToPosition(Cu.cloneInto({ pageIndex: span.pageIndex, rects }, g), Cu.cloneInto({ ifNeeded: true, block: "center" }, g));
-        } catch (e) {}
-      }
+      revealReading(session, false); // only scrolls when it is out of view
     },
     onEnd: (reason, error) => {
       if (paperSession !== session || session.token !== token) return; // replaced by a jump
@@ -3865,7 +3856,7 @@ var paperPreparing = false;
 var readerSpeed = null; // this session's speed; starts at the Settings default
 function readerRate() { if (readerSpeed == null) readerSpeed = (NS.getVoicePrefs ? NS.getVoicePrefs().rate : 1.25) || 1.25; return readerSpeed; }
 const READER_PANEL_CSS = `
-.nd-rp{--a:#7c3aed;--a-soft:rgba(124,58,237,.12);--a-line:rgba(124,58,237,.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
+.nd-rp{--a:__A__;--a-rgb:__ARGB__;--a-on:__AON__;--a-soft:rgba(var(--a-rgb),.12);--a-line:rgba(var(--a-rgb),.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
   position:fixed;z-index:10000;width:304px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;border-radius:12px;background:var(--bg);color:var(--fg);
   border:1px solid var(--border);box-shadow:0 10px 32px rgba(0,0,0,.22);font:13px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:10px}
 @media (prefers-color-scheme: dark){.nd-rp{--bg:#1c1c22;--fg:#e7e6ee;--muted:#9aa0ac;--card:#26262e;--border:rgba(255,255,255,.14)}}
@@ -3890,7 +3881,7 @@ const READER_PANEL_CSS = `
 .nd-rp-opt[aria-expanded="true"] .nd-rp-opt-chev{transform:rotate(180deg)}
 .nd-rp-options{display:flex;flex-direction:column;gap:10px}
 .nd-rp-options[hidden]{display:none}
-.nd-rp-play{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--a);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(124,58,237,.35)}
+.nd-rp-play{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--a);color:var(--a-on);cursor:pointer;box-shadow:0 2px 8px rgba(var(--a-rgb),.35)}
 .nd-rp-play:hover{filter:brightness(1.08)}
 .nd-rp-play:disabled{opacity:.6;cursor:wait}
 .nd-rp-stop{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:var(--bg);cursor:pointer;color:var(--muted)}
@@ -3904,7 +3895,7 @@ const READER_PANEL_CSS = `
 .nd-rp-label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:600}
 .nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
-.nd-rp-range{width:100%;accent-color:#7c3aed !important;margin:2px 0 0}
+.nd-rp-range{width:100%;accent-color:var(--a) !important;margin:2px 0 0}
 .nd-rp button svg{pointer-events:none}
 .nd-rp .nd-mpick-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12px;box-sizing:border-box}
 .nd-rp .nd-mpick-item:hover{background:var(--a-soft)}
@@ -3974,7 +3965,7 @@ async function toggleReaderPanel() {
   if (blocker) { showVoiceSetup(blocker); return; }
   readerTooltips(reader);
   if (!doc.getElementById("nodus-rp-style")) {
-    const st = doc.createElement("style"); st.id = "nodus-rp-style"; st.textContent = READER_PANEL_CSS; (doc.head || doc.documentElement).appendChild(st);
+    const st = doc.createElement("style"); st.id = "nodus-rp-style"; st.textContent = readerPanelCss(); (doc.head || doc.documentElement).appendChild(st);
   }
   const mk = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const panel = mk("div", "nd-rp"); panel.id = "nodus-rp"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", t("rp.title"));
@@ -4008,6 +3999,9 @@ async function toggleReaderPanel() {
   mark.innerHTML = ico("highlighter", 15); mark.appendChild(mk("span", null, t("rp.markShort")));
   markRow.appendChild(mark);
   const colors = mk("div", "nd-swatches"); colors.id = "nodus-rp-colors"; colors.setAttribute("role", "radiogroup"); markRow.appendChild(colors);
+  const locate = mk("button", "nd-rp-markbtn"); locate.type = "button"; locate.id = "nodus-rp-locate"; locate.title = t("rp.locate"); locate.setAttribute("aria-label", t("rp.locate"));
+  locate.innerHTML = ico("locate", 15); locate.appendChild(mk("span", null, t("rp.locateShort")));
+  markRow.appendChild(locate);
   panel.appendChild(markRow);
   renderMarkColors(colors);
   // Options (model, voice, speed), folded like Zotero's options button but in place.
@@ -4040,6 +4034,7 @@ async function toggleReaderPanel() {
   prevPara.onclick = () => jump("prevPara"); prevSent.onclick = () => jump("prevSent");
   nextSent.onclick = () => jump("nextSent"); nextPara.onclick = () => jump("nextPara");
   mark.onclick = () => markCurrentSentence();
+  locate.onclick = () => goToReadingPoint();
   const showRate = () => { rateOut.textContent = Number(readerRate()).toFixed(2) + "×"; };
   range.id = "nodus-rp-range"; rateOut.id = "nodus-rp-rate";
   range.addEventListener("input", () => setReaderSpeed(range.value));
@@ -4223,6 +4218,7 @@ function refreshListenTab() {
   play.title = s.label; play.setAttribute("aria-label", s.label);
   $$(".nd-lp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
   const mark = $("#nd-lp-mark"); if (mark) mark.disabled = !s.canMark;
+  const locate = $("#nd-lp-locate"); if (locate) locate.disabled = !s.canNavigate;
   const stop = $("#nd-lp-stop"); if (stop) stop.disabled = !s.canStop;
   const status = $("#nd-lp-status"); if (status) status.textContent = reader ? s.status : t("lp.waiting");
   const fill = $("#nd-lp-fill"); if (fill) fill.style.width = s.fill + "%";
@@ -4246,6 +4242,7 @@ function wireListenTab() {
   });
   on("#nd-lp-stop", () => { stopPaperReading(); refreshReaderPanel(); });
   on("#nd-lp-mark", () => markCurrentSentence());
+  on("#nd-lp-locate", () => goToReadingPoint());
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
@@ -4279,6 +4276,30 @@ async function paperJump(kind) {
   return togglePaperReading(null, Math.max(0, target));
 }
 // A real Zotero highlight on the sentence being read (Auto-highlight "important" colour).
+// Bring the sentence being read into view: while reading only when it left the screen,
+// and centred on demand (Go to current position, after scrolling away by hand).
+function revealReading(session, center) {
+  if (!session || !session.plan || !(session.current >= 0)) return false;
+  if (session.kind === "dom") { NDR.reveal(session, session.current); return true; }
+  const sentence = session.plan.sentences[session.current];
+  const span = sentence && sentence.spans[0];
+  const page = span && session.pages[span.pageIndex];
+  const pv = session.rp && session.rp.pv;
+  if (!page || !pv || typeof pv.navigateToPosition !== "function") return false;
+  try {
+    const Cu = Components.utils, g = Cu.getGlobalForObject(pv);
+    const rects = NH.rangeRects(page.chars, span.start, span.end);
+    if (!rects.length) return false;
+    pv.navigateToPosition(Cu.cloneInto({ pageIndex: span.pageIndex, rects }, g), Cu.cloneInto({ ifNeeded: !center, block: "center" }, g));
+    return true;
+  } catch (e) { return false; }
+}
+// Go to current position: open the reader tab that is reading and centre its sentence.
+function goToReadingPoint() {
+  const s = paperSession; if (!s || !(s.current >= 0)) return;
+  try { const tabs = Zotero.getMainWindow().Zotero_Tabs; if (s.reader && s.reader.tabID && tabs.selectedID !== s.reader.tabID) tabs.select(s.reader.tabID); } catch (e) {}
+  revealReading(s, true);
+}
 function markCurrentSentence() {
   const s = paperSession;
   const cur = s && s.plan && s.plan.sentences[s.current];
@@ -4293,6 +4314,98 @@ function markCurrentSentence() {
 // Colour swatches for "highlight this sentence" (Zotero's eight colours). Built in
 // the host's document: the Listen tab or the reader's balloon.
 const COLOR_NAMES = { "#ffd400": "yellow", "#ff6666": "red", "#5fb236": "green", "#2ea8e5": "blue", "#a28ae5": "purple", "#e56eee": "magenta", "#f19837": "orange", "#aaaaaa": "gray" };
+// ── Accent colour (Settings → General) ──
+function accentRgb(hex) { const n = parseInt(String(hex).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+// Text on the accent: white unless the colour is light enough that dark text reads better (WCAG luminance).
+function onAccent(hex) {
+  const lin = accentRgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+  const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  return (1.05) / (L + 0.05) >= (L + 0.05) / 0.05 ? "#ffffff" : "#111827";
+}
+function mixWhite(hex, amount) { return "#" + accentRgb(hex).map((c) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0")).join(""); }
+// The Nodus mark's light stops: the exact violets for the default, tints of any other colour.
+function logoShades(hex) {
+  if (hex === (NS.DEFAULT_ACCENT || "#7c3aed")) return ["#ddd6fe", "#a78bfa", "#8b5cf6"];
+  return [mixWhite(hex, 0.78), mixWhite(hex, 0.45), mixWhite(hex, 0.18)];
+}
+// The same mark as bootstrap.js's markSvg, for reader buttons already on screen.
+function markSvg(hex) {
+  const [l1, l2, l3] = logoShades(hex);
+  return '<svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ng" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">'
+    + '<stop offset="0" stop-color="' + l1 + '"/><stop offset="0.45" stop-color="' + l2 + '"/><stop offset="1" stop-color="' + hex + '"/></linearGradient></defs>'
+    + '<path d="M18 48V16L46 48V16" fill="none" stroke="url(#ng)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle cx="18" cy="16" r="6.5" fill="' + l1 + '"/><circle cx="18" cy="48" r="6.5" fill="' + l2 + '"/><circle cx="46" cy="48" r="6.5" fill="' + l3 + '"/><circle cx="46" cy="16" r="6.5" fill="' + hex + '"/></svg>';
+}
+function readerPanelCss(hex) {
+  const a = NS.normalizeHex ? (NS.normalizeHex(hex || (NS.getAccent && NS.getAccent())) || "#7c3aed") : "#7c3aed";
+  return READER_PANEL_CSS.replace("__A__", a).replace("__ARGB__", accentRgb(a).join(",")).replace("__AON__", onAccent(a));
+}
+function applyAccent(color) {
+  const hex = (NS.normalizeHex && NS.normalizeHex(color)) || "#7c3aed";
+  const root = document.documentElement.style;
+  const [l1, l2, l3] = logoShades(hex);
+  root.setProperty("--nd-accent", hex);
+  root.setProperty("--nd-accent-rgb", accentRgb(hex).join(", "));
+  root.setProperty("--nd-on-accent", onAccent(hex));
+  root.setProperty("--nd-logo-1", l1); root.setProperty("--nd-logo-2", l2); root.setProperty("--nd-logo-3", l3);
+  const rgb = accentRgb(hex).join(",");
+  try { if (NPR && NPR.setAccent) NPR.setAccent(rgb); } catch (e) {}
+  try { if (window.NodusDomReader && window.NodusDomReader.setAccent) window.NodusDomReader.setAccent(rgb); } catch (e) {}
+  // Open readers: the listen balloon's style and the toolbar button.
+  try {
+    for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) {
+      const d = (() => { try { return r._iframeWindow.document; } catch (e) { return null; } })();
+      if (!d) continue;
+      const st = d.getElementById("nodus-rp-style"); if (st) st.textContent = readerPanelCss(hex);
+      const btn = d.getElementById("nodus-read-btn"); if (btn) btn.style.color = hex;
+      const mark = d.getElementById("nodus-reader-btn"); if (mark) mark.innerHTML = markSvg(hex);
+    }
+  } catch (e) {}
+}
+function renderAccentSettings() {
+  const host = $("#nd-accent-swatches"); if (!host || !NS.getAccent) return;
+  const current = NS.getAccent();
+  host.innerHTML = ""; host.setAttribute("aria-label", t("accent.title"));
+  const swatch = (color, name, removable) => {
+    const b = el("button", "nd-swatch nd-accent-swatch"); b.type = "button";
+    b.style.background = color; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", color === current ? "true" : "false");
+    b.title = name; b.setAttribute("aria-label", name);
+    b.addEventListener("click", () => chooseAccent(color));
+    if (removable) {
+      const x = el("span", "nd-accent-x", "×"); x.setAttribute("role", "button"); x.tabIndex = 0;
+      const label = tf("accent.remove", { color }); x.title = label; x.setAttribute("aria-label", label);
+      const remove = (e) => { e.preventDefault(); e.stopPropagation(); NS.removeCustomAccent(color); renderAccentSettings(); };
+      x.addEventListener("click", remove);
+      x.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") remove(e); });
+      b.appendChild(x);
+    }
+    host.appendChild(b);
+  };
+  for (const p of NS.ACCENT_PRESETS) swatch(p.color, t("accent.p." + p.id) + (p.color === NS.DEFAULT_ACCENT ? " " + t("accent.default") : ""), false);
+  for (const c of NS.getCustomAccents()) swatch(c, tf("accent.custom", { color: c }), true);
+  const picker = $("#nd-accent-picker"); if (picker && document.activeElement !== picker) picker.value = current;
+  const reset = $("#nd-accent-reset"); if (reset) reset.disabled = current === NS.DEFAULT_ACCENT;
+}
+function chooseAccent(color) {
+  NS.setAccent(color); applyAccent(NS.getAccent()); renderAccentSettings();
+}
+function wireAccent() {
+  if (!NS.getAccent) return;
+  applyAccent(NS.getAccent());
+  const picker = $("#nd-accent-picker");
+  if (picker) {
+    picker.addEventListener("input", () => applyAccent(picker.value)); // live preview while dragging
+    picker.addEventListener("change", () => chooseAccent(picker.value));
+  }
+  const save = $("#nd-accent-save");
+  if (save) save.addEventListener("click", () => {
+    const c = picker ? picker.value : NS.getAccent();
+    NS.addCustomAccent(c); chooseAccent(c); showToast(t("accent.saved"));
+  });
+  const reset = $("#nd-accent-reset");
+  if (reset) reset.addEventListener("click", () => chooseAccent(NS.DEFAULT_ACCENT));
+  renderAccentSettings();
+}
 function renderMarkColors(host) {
   if (!host || !NS.ZOTERO_COLORS) return;
   const d = host.ownerDocument || document;
@@ -4345,6 +4458,7 @@ function refreshReaderBalloon(reader) {
   play.title = s.label; play.setAttribute("aria-label", s.label);
   const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !s.canStop;
   const mark = doc.getElementById("nodus-rp-mark"); if (mark) mark.disabled = !s.canMark;
+  const locate = doc.getElementById("nodus-rp-locate"); if (locate) locate.disabled = !s.canNavigate;
   doc.querySelectorAll("#nodus-rp .nd-rp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
   const status = doc.getElementById("nodus-rp-status"); if (status) status.textContent = s.status;
   const fill = doc.getElementById("nodus-rp-fill"); if (fill) fill.style.width = s.fill + "%";
@@ -5420,7 +5534,7 @@ let toastTimer = null;
 const SETTINGS_KEYWORDS = {
   card: {
     connection: "nodus connect connection link linked standalone server port token key api mode offline online status vincular vinculado conectar conexion servidor puerto clave modo autonomo independiente estado desconectado",
-    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento",
+    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta",
     chat: "chat answer answers response reply length long short tokens citations references history conversations privacy agent tools respuesta respuestas largo corto longitud citas referencias historial conversaciones privacidad agente herramientas",
     context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
     semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
@@ -5618,6 +5732,7 @@ function wire() {
   wireListenTab();
   wireAbout();
   wireLocalVoices();
+  wireAccent();
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");
@@ -5632,7 +5747,7 @@ function wire() {
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}
   wireScrollAnchor();
   window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); placeMiniPlayer(); });
-  $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" fill="#ddd6fe"/><circle cx="18" cy="48" r="6.5" fill="#a78bfa"/><circle cx="46" cy="48" r="6.5" fill="#8b5cf6"/><circle cx="46" cy="16" r="6.5" fill="#7c3aed"/></svg>';
+  $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--nd-logo-1)"/><stop offset=".45" style="stop-color:var(--nd-logo-2)"/><stop offset="1" style="stop-color:var(--nd-accent)"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" style="fill:var(--nd-logo-1)"/><circle cx="18" cy="48" r="6.5" style="fill:var(--nd-logo-2)"/><circle cx="46" cy="48" r="6.5" style="fill:var(--nd-logo-3)"/><circle cx="46" cy="16" r="6.5" style="fill:var(--nd-accent)"/></svg>';
   $$(".nd-tab").forEach((b) => {
     b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
     b.addEventListener("keydown", handleTabKey);

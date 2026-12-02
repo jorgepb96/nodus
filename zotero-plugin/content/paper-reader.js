@@ -18,6 +18,12 @@
 (function () {
   "use strict";
 
+  // Accent colour of the plugin ("r,g,b"), set by the sidebar from Settings → General.
+  let ACCENT = "124,58,237";
+  function setAccent(rgb) { if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(String(rgb))) ACCENT = String(rgb); }
+  const accentA = (alpha) => "rgba(" + ACCENT + "," + alpha + ")";
+  const accentHex = () => "#" + ACCENT.split(",").map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+
   // ───────────────────────────── pure: plan ─────────────────────────────
   const REFERENCES_RE = /^\s*(?:\d+[.)]?\s*)?(references|reference list|bibliography|works cited|literature cited|referencias|referencias bibliográficas|bibliografía|bibliografia|obras citadas|fuentes y bibliografía|fuentes y bibliografia|références|bibliographie|literaturverzeichnis|literatur|riferimenti bibliografici|bibliografia citata|referências)\s*[.:]?\s*$/i;
   const round = (n) => Math.round(Number(n || 0) * 2) / 2;
@@ -323,9 +329,17 @@
       const n = parseInt(m[1], 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(",");
       return { sentence: "rgba(" + rgb + "," + (dark ? 0.5 : 0.38) + ")", paragraph: "rgba(" + rgb + "," + (dark ? 0.16 : 0.14) + ")", blend: dark ? "normal" : "multiply" };
     }
+    // Without a custom colour the highlight follows the accent: the exact Nodus lavenders
+    // for the default violet, the same treatment for any other accent.
+    if (ACCENT === "124,58,237") {
+      return dark
+        ? { sentence: "rgba(196,181,253,0.42)", paragraph: "rgba(196,181,253,0.13)", blend: "normal" }
+        : { sentence: "rgba(139,92,246,0.34)", paragraph: "rgba(167,139,250,0.16)", blend: "multiply" };
+    }
+    const light = ACCENT.split(",").map((c) => Math.round(Number(c) + (255 - Number(c)) * 0.55)).join(",");
     return dark
-      ? { sentence: "rgba(196,181,253,0.42)", paragraph: "rgba(196,181,253,0.13)", blend: "normal" }
-      : { sentence: "rgba(139,92,246,0.34)", paragraph: "rgba(167,139,250,0.16)", blend: "multiply" };
+      ? { sentence: "rgba(" + light + ",0.42)", paragraph: "rgba(" + light + ",0.13)", blend: "normal" }
+      : { sentence: "rgba(" + ACCENT + ",0.32)", paragraph: "rgba(" + ACCENT + ",0.13)", blend: "multiply" };
   }
   // Light or dark: the reader's own theme flag, else the page background.
   function readerScheme(pv) {
@@ -411,14 +425,15 @@
         }
         spots.push({ side: pos.side, top: pos.top });
         btn.style.cssText = "position:absolute;pointer-events:auto;cursor:pointer;width:22px;height:22px;padding:0;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;"
-          + "background:rgba(124,58,237,0.10);color:#7c3aed;transform:translate(" + pos.dx + "px,-2px);left:" + pos.left + "%;top:" + pos.top + "%;";
-        btn.addEventListener("mouseenter", () => { btn.style.background = "rgba(124,58,237,0.22)"; });
-        btn.addEventListener("mouseleave", () => { btn.style.background = p.index === btn._active ? "rgba(124,58,237,0.28)" : "rgba(124,58,237,0.10)"; });
+          + "background:" + accentA(0.10) + ";color:" + accentHex() + ";transform:translate(" + pos.dx + "px,-2px);left:" + pos.left + "%;top:" + pos.top + "%;";
+        btn.addEventListener("mouseenter", () => { btn.style.background = accentA(0.22); });
+        btn.addEventListener("mouseleave", () => { btn.style.background = p.index === btn._active ? accentA(0.28) : accentA(0.10); });
         btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); onClick(p.index); });
         layer.appendChild(btn);
       }
       btn._active = activeParagraph;
-      btn.style.background = p.index === activeParagraph ? "rgba(124,58,237,0.28)" : "rgba(124,58,237,0.10)";
+      btn.style.background = p.index === activeParagraph ? accentA(0.28) : accentA(0.10);
+      btn.style.color = accentHex();
     }
   }
   function clearAll(doc) { if (doc) for (const n of Array.from(doc.querySelectorAll("." + LAYER))) n.remove(); }
@@ -428,7 +443,7 @@
     const btn = doc && doc.getElementById("nodus-read-btn");
     if (!btn) return;
     btn.classList.toggle("active", !!active);
-    btn.style.color = "#7c3aed";
+    btn.style.color = accentHex();
     if (label) { btn.title = label; btn.setAttribute("aria-label", label); }
   }
   // Short notice inside the reader (the sidebar may be closed).
@@ -447,6 +462,7 @@
   }
 
   window.NodusPaperReader = {
+    setAccent,
     // pure (tested)
     bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition, joinContinuations, twoColumnPage, headKey,
     // reader

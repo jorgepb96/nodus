@@ -749,6 +749,13 @@
   window.NodusStore = {
     getEmbeddingModel: () => P("embeddingModel", ""),
     setEmbeddingModel: (key) => S("embeddingModel", key),
+    // Models that finished loading once here (their files are in the local cache):
+    // later loads say "Loading", not "Downloading".
+    isEmbeddingCached: (fingerprint) => { try { return (JSON.parse(P("embeddingCached", "[]")) || []).includes(String(fingerprint)); } catch (e) { return false; } },
+    markEmbeddingCached: (fingerprint) => {
+      let list = []; try { list = JSON.parse(P("embeddingCached", "[]")) || []; } catch (e) {}
+      if (!list.includes(String(fingerprint))) { list.push(String(fingerprint)); S("embeddingCached", JSON.stringify(list.slice(-12))); }
+    },
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     ZOTERO_COLORS, getMarkColor, setMarkColor,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,

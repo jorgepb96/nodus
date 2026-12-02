@@ -150,6 +150,8 @@ const I18N = {
     "evidence.activatedModel": "{model} is now active.", "evidence.cancelModel": "Cancel preparation",
     "evidence.chooseModel": "Local semantic model", "evidence.applyModel": "Prepare and activate",
     "evidence.modelDownload": "Preparing the local semantic model · {pct}%",
+    "evidence.modelLoading": "Loading {model} on this device · {pct}%", "evidence.autoModelCached": "Loading {model} on this device…",
+    "evidence.alreadyActive": "{model} is the active model. Choose another model to switch.", "evidence.switchKeepsChat": "You can keep using the chat while the new model is prepared.",
     "evidence.embeddingBg": "Embedding in background · {pct}%",
     "evidence.embedding": "Embedding {done}/{total} · {source}",
     "evidence.embeddingDoc": "Document {n}/{count} · passages {done}/{total} · {source}", "evidence.completeText": "Complete text · {passages} citable passages",
@@ -387,6 +389,8 @@ const I18N = {
     "evidence.activatedModel": "{model} ya está activo.", "evidence.cancelModel": "Cancelar preparación",
     "evidence.chooseModel": "Modelo semántico local", "evidence.applyModel": "Preparar y activar",
     "evidence.modelDownload": "Preparando el modelo semántico local · {pct}%",
+    "evidence.modelLoading": "Cargando {model} en este dispositivo · {pct}%", "evidence.autoModelCached": "Cargando {model} en este dispositivo…",
+    "evidence.alreadyActive": "{model} es el modelo activo. Elige otro modelo para cambiar.", "evidence.switchKeepsChat": "Puedes seguir usando el chat mientras se prepara el nuevo modelo.",
     "evidence.embeddingBg": "Calculando embeddings en segundo plano · {pct}%",
     "evidence.embedding": "Embeddings {done}/{total} · {source}",
     "evidence.embeddingDoc": "Documento {n}/{count} · pasajes {done}/{total} · {source}", "evidence.completeText": "Texto completo · {passages} pasajes citables",
@@ -700,7 +704,8 @@ function updateSendEnabled() {
   $("#nd-send").hidden = state.busy;
   $("#nd-stop").hidden = !state.busy;
 }
-function stopStreaming() { const controller = state.embeddingSwitch || state.abort; if (controller) { try { controller.abort(); } catch (e) {} } }
+// Stop stops the answer, never a model preparation (that has its own Cancel).
+function stopStreaming() { const controller = state.abort; if (controller) { try { controller.abort(); } catch (e) {} } }
 function closeSidebar() {
   try {
     const p = window.parent; if (!p || !p.document) return;
@@ -1146,7 +1151,7 @@ async function ensureEmbeddings(indexes, signal, opts) {
   const stopProgress = NL.onProgress((progress) => {
     if (!progress || progress.status !== "progress") return;
     const pct = Math.max(0, Math.min(100, Math.round(Number(progress.progress) || 0)));
-    onStatus(tf("evidence.modelDownload", { pct }));
+    onStatus(modelProgressText(model, progress));
   });
   try {
     const missingByIndex = indexes.map((index) => (index.chunks || []).filter((c) =>
@@ -1225,8 +1230,19 @@ async function cancelBackgroundEmbeddings(wait) {
 // Fire-and-forget: computes embeddings without blocking the composer, driving
 // the thin progress bar under the evidence bar instead of the shared status
 // line (which stays free for whatever the user is doing meanwhile).
+// Progress line while the encoder loads. A model that loaded once on this device
+// comes from the local cache: say "Loading", so it never looks like a new download.
+function modelProgressText(model, progress) {
+  const pct = Math.round(Number(progress && progress.progress) || 0);
+  return NS.isEmbeddingCached && NS.isEmbeddingCached(model.fingerprint)
+    ? tf("evidence.modelLoading", { model: model.label, pct })
+    : tf("evidence.modelDownload", { pct });
+}
 function embedIndexesBackground(indexes) {
   if (!NL || !indexes || !indexes.length) return;
+  // While another model is being prepared, the active index must not be saved
+  // over the staged copies; the next message embeds what it needs.
+  if (state.embeddingSwitch) return;
   // Nothing left to do — don't flash an empty progress bar.
   const model = NL.MODEL;
   const remaining = indexes.reduce((n, index) => n + (index.chunks || []).filter((c) =>
@@ -1306,13 +1322,14 @@ async function runAutomaticPreparation() {
   };
   const onStatus = text => automaticPreparationStatus(text, "busy");
   const stopProgress = NL.onProgress(progress => {
-    if (progress && progress.status === "progress") onStatus(tf("evidence.modelDownload", { pct: Math.round(Number(progress.progress) || 0) }));
+    if (progress && progress.status === "progress") onStatus(modelProgressText(model, progress));
   });
   const job = (async () => {
     if (automaticPreparation.readyModel !== model.fingerprint) {
       automaticPreparation.phase = "warmup";
-      onStatus(tf("evidence.autoModel", { model: model.label }));
+      onStatus(tf(NS.isEmbeddingCached && NS.isEmbeddingCached(model.fingerprint) ? "evidence.autoModelCached" : "evidence.autoModel", { model: model.label }));
       await NL.warmup({ signal: controller.signal });
+      if (NS.markEmbeddingCached) NS.markEmbeddingCached(model.fingerprint);
       if (controller.signal.aborted || model.fingerprint !== NL.MODEL.fingerprint) throw new DOMException("Aborted", "AbortError");
       automaticPreparation.readyModel = model.fingerprint;
       automaticPreparationStatus(tf("evidence.modelReady", { model: model.label }), "ok");
@@ -4364,6 +4381,15 @@ function wireCitationToggle() {
 function renderEmbeddingActiveModel() {
   const active = $("#nd-embedding-active");
   if (active && NL) active.textContent = tf("evidence.activeModel", { model: NL.MODEL.label });
+  updateEmbeddingApply();
+}
+// "Prepare and activate" is for switching: disabled while the chosen model is
+// already the active one.
+function updateEmbeddingApply() {
+  const apply = $("#nd-embedding-apply"), select = $("#nd-embedding-model");
+  if (!apply || !select || !NL) return;
+  apply.disabled = !!state.embeddingSwitch || select.value === NL.MODEL.key;
+  apply.title = apply.disabled && !state.embeddingSwitch ? tf("evidence.alreadyActive", { model: NL.MODEL.label }) : "";
 }
 function embeddingSettingsStatus(text, tone) {
   const box = $("#nd-embedding-status");
@@ -4375,14 +4401,18 @@ async function changeEmbeddingModel() {
   const key = $("#nd-embedding-model").value;
   const model = NL.MODELS.find(m => m.key === key);
   if (!model) return;
-  state.busy = true; updateSendEnabled();
+  // The active model needs no preparation (pressing it again re-embedded every
+  // cached document and looked like it had to be activated again).
+  if (key === NL.MODEL.key) { embeddingSettingsStatus(tf("evidence.alreadyActive", { model: model.label }), "ok"); return; }
+  // The chat stays usable (no Stop button, no lock): only this card's Cancel
+  // button stops the preparation.
   const controller = new AbortController(); state.embeddingSwitch = controller;
   const apply = $("#nd-embedding-apply"), select = $("#nd-embedding-model"), cancel = $("#nd-embedding-cancel");
   apply.disabled = true; select.disabled = true; cancel.hidden = false;
   const onStatus = text => embeddingSettingsStatus(text, "busy");
-  onStatus(tf("evidence.preparingModel", { model: model.label }));
+  onStatus(tf("evidence.preparingModel", { model: model.label }) + " " + t("evidence.switchKeepsChat"));
   const stopProgress = NL.onProgress(progress => {
-    if (progress && progress.status === "progress") onStatus(tf("evidence.modelDownload", { pct: Math.round(Number(progress.progress) || 0) }));
+    if (progress && progress.status === "progress") onStatus(modelProgressText(model, progress));
   });
   try {
     await pauseAutomaticPreparation(true);
@@ -4405,6 +4435,10 @@ async function changeEmbeddingModel() {
     // Validate even if all cached documents already have compatible vectors.
     if (!prepared) await NL.embedQueries(["model readiness"], { model, signal: controller.signal });
     if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
+    if (NS.markEmbeddingCached) NS.markEmbeddingCached(model.fingerprint);
+    // Switching restarts the encoder: let an answer in progress finish first.
+    while (state.busy && !controller.signal.aborted) await new Promise((r) => setTimeout(r, 300));
+    if (controller.signal.aborted) throw new DOMException("Aborted", "AbortError");
     NL.select(key); NS.setEmbeddingModel(key);
     automaticPreparation.retryAt = 0; automaticPreparation.failures = 0;
     state.indexes = []; state.evidence = new Map();
@@ -4418,8 +4452,9 @@ async function changeEmbeddingModel() {
     // Keep the requested selection visible for retry; show the active model
     // separately instead of silently snapping the dropdown back after failure.
   } finally {
-    stopProgress(); NL.reset(); state.embeddingSwitch = null; state.busy = false; updateSendEnabled();
-    apply.disabled = false; select.disabled = false; cancel.hidden = true;
+    // Free the staging encoder, unless an answer is using the worker right now.
+    stopProgress(); if (!state.busy) NL.reset(); state.embeddingSwitch = null;
+    select.disabled = false; cancel.hidden = true;
     renderEmbeddingActiveModel();
     scheduleAutomaticPreparation();
   }
@@ -5253,6 +5288,7 @@ async function boot() {
     }
     $("#nd-embedding-model").value = NL.MODEL.key;
     $("#nd-embedding-apply").addEventListener("click", changeEmbeddingModel);
+    $("#nd-embedding-model").addEventListener("change", updateEmbeddingApply);
     $("#nd-embedding-cancel").addEventListener("click", () => { if (state.embeddingSwitch) state.embeddingSwitch.abort(); });
     renderEmbeddingActiveModel();
   }

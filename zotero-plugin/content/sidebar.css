@@ -512,7 +512,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-set-label--split { display: flex; align-items: baseline; justify-content: space-between; }
 .nd-rate-out { font-variant-numeric: tabular-nums; color: var(--nd-accent); font-weight: 700; }
 .nd-range { width: 100%; accent-color: var(--nd-accent); margin: 2px 0 0; }
-.nd-range-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--nd-muted); }
 
 /* Listen tab: the listen balloon's controls, in the sidebar's own look. */
 .nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
@@ -749,6 +748,7 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-lm-state { display: inline-flex; align-items: center; gap: 5px; color: var(--nd-muted); min-width: 0; }
 .nd-lm-state--ok { color: #059669; }
 .nd-lm-state--busy { color: var(--nd-accent); }
+.nd-lm-state--err { color: #b45309; }
 .nd-lm-state--warn { color: #b45309; }
 .nd-lm-meta { display: inline-flex; align-items: center; gap: 5px; color: var(--nd-muted); white-space: nowrap; }
 .nd-lm-bar { height: 5px; border-radius: 999px; background: var(--nd-accent-soft); overflow: hidden; }

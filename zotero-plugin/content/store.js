@@ -293,6 +293,17 @@
         : [],
     };
   }
+  // An answer can cite dozens of passages ([[e:id]]); every cited one must survive the
+  // save or its chip turns into "Evidence unavailable" after a restart. Cited passages
+  // first (up to 200), then the best uncited ones up to 12 for the audit view.
+  function keptEvidence(message) {
+    const all = Array.isArray(message && message.evidence) ? message.evidence : [];
+    const cited = new Set();
+    for (const m of String(message && message.content || "").matchAll(/\[\[e:([^\]|\s]+)/g)) cited.add(m[1]);
+    const used = all.filter((hit) => hit && cited.has(String(hit.id))).slice(0, 200);
+    const rest = all.filter((hit) => hit && !cited.has(String(hit.id))).slice(0, Math.max(0, 12 - used.length));
+    return used.concat(rest);
+  }
   function compactConversations(list) {
     if (!Array.isArray(list)) return [];
     const now = Date.now();
@@ -317,7 +328,7 @@
         messages: (Array.isArray(conversation.messages) ? conversation.messages : []).slice(-60).map((message) => ({
           role: message && message.role === "assistant" ? "assistant" : "user",
           content: String(message && message.content || "").slice(0, 50000),
-          evidence: (Array.isArray(message && message.evidence) ? message.evidence : []).slice(0, 12).map((hit) => ({
+          evidence: keptEvidence(message).map((hit) => ({
             id: String(hit && hit.id || "").slice(0, 180),
             libraryID: Number(hit && hit.libraryID) || 0,
             groupID: hit && hit.groupID != null && Number.isFinite(Number(hit.groupID)) ? Number(hit.groupID) : null,

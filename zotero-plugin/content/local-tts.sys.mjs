@@ -79,6 +79,14 @@ export function unsupportedReason(model) {
 }
 
 // ───────────────────────────── small helpers
+// A catalogue file name can have folders ("languages/spanish/model.safetensors", Pocket TTS).
+// Gecko's PathUtils.join accepts one component per argument and throws on a "/", so the
+// relative name is split; ".." or an absolute name never leaves the base folder.
+function assetPath(base, file) {
+  const parts = String(file || "").split(/[\\/]+/).filter(Boolean);
+  if (!parts.length || parts.some((part) => part === "." || part === "..")) throw new Error("TTS_INTEGRITY_FAILED");
+  return PathUtils.join(base, ...parts);
+}
 function uid() { return Services.uuid.generateUUID().toString().replace(/[{}]/g, ""); }
 async function exists(path) { try { return await IOUtils.exists(path); } catch (e) { return false; } }
 async function fileSize(path) { try { return (await IOUtils.stat(path)).size; } catch (e) { return -1; } }
@@ -233,7 +241,7 @@ async function modelStatus(m) {
   };
 }
 async function hasPartial(m) {
-  for (const a of m.assets) if (await exists(PathUtils.join(P.models(m.id), a.file + ".part"))) return true;
+  for (const a of m.assets) if (await exists(assetPath(P.models(m.id), a.file + ".part"))) return true;
   return (await dirSize(P.models(m.id))) > 0;
 }
 
@@ -257,7 +265,7 @@ async function downloadModel(id) {
       await IOUtils.makeDirectory(dir, { createAncestors: true, ignoreExisting: true });
       let before = 0;
       for (const asset of m.assets) {
-        await downloadFile(asset, PathUtils.join(dir, asset.file), {
+        await downloadFile(asset, assetPath(dir, asset.file), {
           token, signal: job.controller.signal,
           onBytes: (bytes) => { job.done = before + Math.min(bytes, asset.bytes); notify(false); },
         });
@@ -290,7 +298,7 @@ async function verifyModel(id) {
   const dir = P.models(id);
   const bad = [];
   for (const a of m.assets) {
-    const file = PathUtils.join(dir, a.file);
+    const file = assetPath(dir, a.file);
     const ok = (await fileSize(file)) === a.bytes && (!a.sha256 || (await sha256File(file)) === a.sha256);
     if (!ok) { bad.push(a.file); await IOUtils.remove(file).catch(() => {}); }
   }
@@ -453,9 +461,9 @@ async function voiceRef(m, voiceId, language) {
   const name = voiceId.replace(/^pocket:/, "");
   const asset = S().pocket.voiceAsset(name, language);
   if (!asset) throw new Error("TTS_VOICE_NOT_FOUND");
-  const bundled = PathUtils.join(P.models(m.id), asset.file);
+  const bundled = assetPath(P.models(m.id), asset.file);
   if ((await fileSize(bundled)) === asset.bytes) return { kind: "embedding", name, path: bundled };
-  const file = PathUtils.join(P.voices("pocket"), asset.file);
+  const file = assetPath(P.voices("pocket"), asset.file);
   await downloadFile(asset, file, { token: await HF.token(), onBytes: () => {} });
   return { kind: "embedding", name, path: file };
 }
@@ -729,7 +737,21 @@ export const LocalTTS = {
     };
   },
   // Every standalone model with its state, for Settings.
-  async models() { return Promise.all(S().models.map((m) => modelStatus(m))); },
+  // One model whose state cannot be read never empties the list: it is shown with the error.
+  async models() {
+    return Promise.all(S().models.map(async (m) => {
+      try { return await modelStatus(m); }
+      catch (error) {
+        logLine("model status " + m.id + ": " + ((error && error.message) || error));
+        return {
+          id: m.id, label: m.label, engine: m.engine, languages: [...m.languages], gated: !!m.gated, nonCommercial: !!m.nonCommercial,
+          description: m.description || "", sourceUrl: m.sourceUrl || "", licenseLabel: m.licenseLabel || "", licenseUrl: m.licenseUrl || "",
+          supported: false, reason: "error", installed: false, partial: false, engineReady: false, downloading: false, phase: "", installPhase: "",
+          downloadedBytes: 0, totalBytes: modelBytes(m), progress: 0, installProgress: 0, diskBytes: 0, error: String((error && error.message) || error),
+        };
+      }
+    }));
+  },
   download: downloadModel,
   cancel: cancelModel,
   verify: verifyModel,

@@ -740,6 +740,22 @@ test('store: conversation audits are compacted without persisting embeddings', (
   assert.ok(!JSON.stringify(compact).includes('embedding'));
 });
 
+test('store: every passage an answer cites survives the save (no "Evidence unavailable" after a restart)', () => {
+  const { NodusStore: S } = loadModule('store.js');
+  const evidence = Array.from({ length: 70 }, (_, i) => ({ id: 'ev_' + i, libraryID: 1, itemKey: 'I', attachmentKey: 'A', text: 'passage ' + i }));
+  const cited = [3, 15, 40, 55, 69];
+  const content = cited.map((i) => 'Claim ' + i + ' [[e:ev_' + i + ']].').join(' ');
+  const [conversation] = S.compactConversations([{ id: 'c', messages: [{ role: 'assistant', content, evidence }] }]);
+  const kept = conversation.messages[0].evidence.map((hit) => hit.id);
+  for (const i of cited) assert.ok(kept.includes('ev_' + i), 'cited ev_' + i + ' kept');
+  assert.equal(kept.length, 12, 'cited passages first, then the best uncited ones up to 12');
+  const many = Array.from({ length: 61 }, (_, i) => '[[e:ev_' + i + ']]').join(' ');
+  const [wide] = S.compactConversations([{ id: 'w', messages: [{ role: 'assistant', content: many, evidence }] }]);
+  assert.equal(wide.messages[0].evidence.length, 61, 'a full-text answer citing 61 passages keeps all 61');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /for \(const \[id, hit\] of NE\.evidenceMap\(m\.evidence\)\) seen\.set\(id, hit\);/, 'a reopened thread resolves chips against earlier answers too');
+});
+
 test('store: local history defaults on and respects an explicit opt-out', () => {
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
@@ -2931,6 +2947,37 @@ test('standalone TTS: the narration engine follows the plugin mode unless change
   assert.match(css, /\.nd-settings \.nd-ls-btn \{ width: 118px;/, 'storage buttons the same size');
   assert.match(readSource('zotero-plugin/content/store.js'), /function getVoiceEngine\(\) \{ const v = String\(P\("voiceEngine", "auto"\)\);/);
   assert.match(readSource('zotero-plugin/content/voice.js'), /bytes: ev\.bytes \|\| base64ToBytes\(ev\.audio\)/);
+});
+
+test('standalone TTS: asset paths with folders work under Gecko and the model list survives a bad model', async () => {
+  const m = readSource('zotero-plugin/content/local-tts.sys.mjs');
+  // Gecko's PathUtils.join appends one component per argument and throws on a separator.
+  const PathUtils = { join: (base, ...parts) => { for (const p of parts) if (/[\\/]/.test(p) || !p) throw new Error('NS_ERROR_FILE_UNRECOGNIZED_PATH'); return [base, ...parts].join('/'); } };
+  const src = m.slice(m.indexOf('function assetPath('), m.indexOf('\n}\n', m.indexOf('function assetPath(')) + 2);
+  const assetPath = vm.runInNewContext('(' + src + ')', { PathUtils });
+  const { buildSync } = await import('esbuild');
+  const r = buildSync({ entryPoints: [path.join(repoRoot, 'scripts', 'zotero-tts-shared.mjs')], bundle: true, write: false, format: 'iife', globalName: 'NodusTtsShared', platform: 'browser', loader: { '.json': 'json' }, logLevel: 'silent' });
+  const scope = { URL, URLSearchParams }; vm.createContext(scope); vm.runInContext(r.outputFiles[0].text, scope);
+  const assets = scope.NodusTtsShared.models.flatMap((model) => model.assets);
+  assert.ok(assets.some((a) => a.file.includes('/')), 'Pocket TTS has files in folders');
+  for (const a of assets) { assetPath('/models/x', a.file); assetPath('/models/x', a.file + '.part'); }
+  assert.equal(assetPath('/m', 'languages/spanish/model.safetensors'), '/m/languages/spanish/model.safetensors');
+  assert.throws(() => assetPath('/m', '../escape'), /TTS_INTEGRITY_FAILED/);
+  assert.ok(!/PathUtils\.join\([^)]*\b(a|asset)\.file/.test(m), 'every catalogue file goes through assetPath');
+  assert.match(m, /async models\(\) \{\s*return Promise\.all\(S\(\)\.models\.map\(async \(m\) => \{\s*try \{ return await modelStatus\(m\); \}/);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /try \{ models = await LTTS\.models\(\); \}\s*catch \(e\) \{/, 'Settings says what failed instead of an empty card');
+  assert.ok(!/renderLocalVoices\(\)\.catch\(\(\) => \{\}\)/.test(js), 'render errors are logged, not swallowed');
+});
+
+test('standalone TTS: voice settings follow a mode change; Settings speed marks sit under their values', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(js, /const engineBefore = voiceEngine\(\);\s*state\.mode = [^\n]+\n\s*renderMode\(\);\s*voiceFollowMode\(engineBefore\);/);
+  assert.match(js, /function voiceFollowMode\(engineBefore\) \{\s*renderEngineSwitch\(\);[\s\S]{0,200}state\.voiceCatalog = null;[\s\S]{0,120}renderVoiceSettings\(true\)[\s\S]{0,60}renderLocalVoices\(\)/);
+  assert.match(html, /<div id="nd-voice-rate-scale" class="nd-lp-scale nd-scale" aria-hidden="true"><span data-v="0\.5">0\.50×<\/span><span data-v="1">1×<\/span>/);
+  assert.match(js, /placeSpeedScale\(\$\("#nd-voice-rate-scale"\)\);/);
+  assert.ok(!html.includes('nd-range-scale'), 'no evenly spaced marks left (1× sat at 1.375)');
 });
 
 // ─────────────────────────────────────────── #9 packaging

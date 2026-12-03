@@ -1,6 +1,10 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-03T11:09:08.135Z
+# taken	2026-12-03T11:44:18.145Z
 tag	published	asset	downloads
+zotero-v5.20.0.14	2026-12-03T11:30:19Z	nodus-zotero.xpi	2
+zotero-v5.20.0.14	2026-12-03T11:30:19Z	updates.json	1
+zotero-v5.20.0.13	2026-12-03T11:18:36Z	nodus-zotero.xpi	5
+zotero-v5.20.0.13	2026-12-03T11:18:36Z	updates.json	2
 zotero-v5.20.0.12	2026-12-03T00:55:32Z	nodus-zotero.xpi	14
 zotero-v5.20.0.12	2026-12-03T00:55:32Z	updates.json	2
 zotero-v5.20.0.11	2026-12-03T00:45:47Z	nodus-zotero.xpi	4
@@ -52,14 +56,14 @@ v5.20.0	2026-12-01T22:52:24Z	Nodus-win-x64.exe.blockmap	9
 v5.20.0	2026-12-01T22:52:24Z	Nodus-x86_64.AppImage	2
 v5.20.0	2026-12-01T22:52:24Z	Nodus-x86_64.AppImage.zsync	4
 v5.20.0	2026-12-01T22:52:24Z	latest-linux.yml	14
-v5.20.0	2026-12-01T22:52:24Z	latest-mac.yml	26
+v5.20.0	2026-12-01T22:52:24Z	latest-mac.yml	27
 v5.20.0	2026-12-01T22:52:24Z	latest.yml	21
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-darwin-arm64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-darwin-x64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-linux-x64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-support-app-win32-x64.json	1
 v5.20.0	2026-12-01T22:52:24Z	nodus-zotero.xpi	6
-v5.20.0	2026-12-01T22:52:24Z	updates.json	32
+v5.20.0	2026-12-01T22:52:24Z	updates.json	3
 zotero-v5.19.1.2	2026-12-01T17:58:26Z	nodus-zotero.xpi	6
 zotero-v5.19.1.2	2026-12-01T17:58:26Z	updates.json	2
 zotero-v5.19.1.1	2026-12-01T17:38:29Z	nodus-zotero.xpi	4
@@ -672,7 +676,7 @@ v5.9.1	2026-10-13T02:24:37Z	updates.json	110
 v5.9.0	2026-10-12T22:01:44Z	Nodus-linux-amd64.deb	1
 v5.9.0	2026-10-12T22:01:44Z	Nodus-linux-x86_64.AppImage	1
 v5.9.0	2026-10-12T22:01:44Z	Nodus-linux-x86_64.rpm	2
-v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-arm64.dmg	2
+v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-arm64.dmg	6
 v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-arm64.dmg.blockmap	1
 v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-arm64.zip	6
 v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-arm64.zip.blockmap	3
@@ -1014,7 +1018,7 @@ v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.dmg	12
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.dmg.blockmap	5
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.zip	18
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.zip.blockmap	15
-v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.dmg	5
+v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.dmg	8
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.dmg.blockmap	5
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.zip	4
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.zip.blockmap	5

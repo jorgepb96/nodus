@@ -100,6 +100,10 @@ body {
   border: 1px solid var(--nd-border); line-height: 1.4;
 }
 #nd-item .nd-item-title { font-weight: 600; }
+/* The whole card opens Document details; only real cards get the pointer, not
+   the empty "no document" line. */
+#nd-item.nd-item--clickable { cursor: pointer; }
+#nd-item.nd-item--clickable:hover { border-color: var(--nd-accent-line); }
 /* Title on the left; status + actions sit in the card's bottom-right corner,
    level with the title's last line, so they never add a row. */
 .nd-item-head { display: flex; align-items: flex-end; gap: 10px; }
@@ -153,7 +157,9 @@ body {
 .nd-dd-item { display: flex; width:100%; align-items: baseline; gap: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; border:0; background:transparent; color:inherit; text-align:left; }
 .nd-dd-item:hover { background: var(--nd-accent-soft); }
 .nd-dd-item--sel { background: var(--nd-accent-soft); }
+.nd-dd-main { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .nd-dd-model { color: var(--nd-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-dd-price { font-size: 10px; line-height: 1.3; color: var(--nd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-dd-prov { color: var(--nd-muted); font-size: 10px; margin-left: auto; flex: 0 0 auto; }
 .nd-dd-empty { padding: 10px; color: var(--nd-muted); font-size: 11px; text-align: center; }
 
@@ -283,7 +289,9 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 .nd-model-row:hover { background: var(--nd-accent-soft); }
 .nd-star { cursor: pointer; color: var(--nd-border); font-size: 14px; border:0; background:transparent; padding:2px; }
 .nd-star--on { color: #f59e0b; }
-.nd-model-id { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-model-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.nd-model-id { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-model-price { font-size: 10px; color: var(--nd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-btn-ghost { padding: 5px 12px; border: 1px solid var(--nd-accent-line); border-radius: 6px; background: transparent; color: var(--nd-accent-text); cursor: pointer; font-weight: 600; }
 .nd-danger { padding: 6px 12px; border: 1px solid #ef4444; border-radius: 6px; background: transparent; color: #ef4444; cursor: pointer; font-weight: 600; }
 .nd-danger:hover { background: rgba(239,68,68,0.12); }
@@ -338,6 +346,19 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 textarea.nd-meta-input { resize: vertical; min-height: 48px; }
 .nd-meta-empty { padding-top: 6px; font-size: 11px; color: var(--nd-muted); }
 .nd-meta-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--nd-border); }
+.nd-meta-actions button[hidden] { display: none; }
+.nd-meta-edit { display: inline-flex; align-items: center; gap: 6px; }
+.nd-meta-edit-ico { display: inline-flex; }
+.nd-meta-edit-ico:empty { display: none; }
+/* Read-only view: the title and each value are plain text with a quick copy. */
+.nd-meta-title-row { display: flex; align-items: flex-start; gap: 5px; }
+.nd-meta-title-read { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.nd-meta-copy { flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--nd-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: .55; }
+.nd-meta-copy:hover, .nd-meta-copy:focus-visible { opacity: 1; color: var(--nd-accent-text); background: var(--nd-accent-soft); outline: none; }
+.nd-meta-copy--done { opacity: 1; color: #059669; }
+.nd-meta-value { display: flex; align-items: flex-start; gap: 5px; }
+.nd-meta-value > .nd-meta-input { flex: 1 1 auto; }
+.nd-meta-text { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .nd-meta-status { flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 1.35; color: #dc2626; overflow-wrap: anywhere; }
 /* Same box metrics as .nd-btn-ghost so paired modal buttons match in shape/size. */
 .nd-btn-primary { padding: 5px 12px; border: 1px solid var(--nd-accent); border-radius: 6px; background: var(--nd-accent); color: var(--nd-on-accent); cursor: pointer; font-weight: 600; }
@@ -543,6 +564,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-pick { position: relative; }
 .nd-pick-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
 .nd-pick-btn:hover, .nd-pick-btn[aria-expanded="true"] { border-color: var(--nd-accent-line); }
+.nd-pick-btn:disabled { opacity: .55; cursor: default; }
+.nd-pick-btn:disabled:hover { border-color: var(--nd-border); }
 .nd-pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nd-pick-chev { display: inline-flex; color: var(--nd-muted); flex: 0 0 auto; }
 .nd-pick-menu { position: absolute; z-index: 45; top: calc(100% + 4px); left: 0; right: 0; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; }
@@ -553,6 +576,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-pick-item-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .nd-pick-item-title { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-pick-item-sub { font-size: 10.5px; color: var(--nd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-pick-price { font: inherit; color: var(--nd-fg); opacity: .85; }
+.nd-pick-price[hidden] { display: none; }
+.nd-pt-model-price { margin-top: -2px; }
 .nd-voice-controls select { width: 100%; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12px; }
 
 /* Voice setup guide: numbered steps with direct actions. */
@@ -994,6 +1020,8 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-pt-viewer[hidden] { display: none; }
 .nd-pt-v-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px; color: #f3f4f6; border-bottom: 1px solid rgba(255,255,255,0.10); }
 .nd-pt-v-title { max-width: 100%; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.nd-pt-v-meta { max-width: 100%; font-size: 10.5px; color: rgba(243, 244, 246, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.nd-pt-v-meta[hidden] { display: none; }
 .nd-pt-v-tools { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .nd-pt-v-tools .nd-iconbtn { color: #e5e7eb; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); width: 28px; height: 28px; font-size: 16px; }
 .nd-pt-v-tools .nd-iconbtn:disabled { color: rgba(229,231,235,0.4); background: transparent; }

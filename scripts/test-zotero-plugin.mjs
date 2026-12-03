@@ -768,6 +768,30 @@ test('store: local history defaults on and respects an explicit opt-out', () => 
   assert.equal(store.getHistoryEnabled(), true);
 });
 
+test('store: published prices round-trip so the model menus can show them', () => {
+  const prefs = new Map();
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
+  const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(store.getModelPrices('openrouter')), {}, 'nothing cached yet');
+  store.setModelPrices('openrouter', {
+    'google/gemini-4-neon': { inputPerMillion: 3, outputPerMillion: 15, cachedInputPerMillion: 0.3, free: false },
+    'z-ai/glm-5.4:free': { inputPerMillion: 0, outputPerMillion: 0, free: true },
+  });
+  const cached = plain(store.getModelPrices('openrouter'));
+  assert.equal(cached['google/gemini-4-neon'].outputPerMillion, 15);
+  assert.equal(cached['z-ai/glm-5.4:free'].free, true);
+  assert.ok(store.getModelPricesAt('openrouter') > 0, 'a catalogue load stamps the cache');
+  assert.deepEqual(plain(store.getModelPrices('openai')), {}, 'caches per provider');
+  store.setImagePrices({ 'openrouter:a/b': { unit: 'image', amount: 0.04, variant: '1k' } });
+  store.setImagePrices({ 'openrouter:c/d': { unit: 'token', amount: 6, variant: null } });
+  const images = plain(store.getImagePrices());
+  assert.deepEqual(images['openrouter:a/b'], { unit: 'image', amount: 0.04, variant: '1k' }, 'a later fetch keeps earlier prices');
+  assert.deepEqual(images['openrouter:c/d'], { unit: 'token', amount: 6, variant: null });
+  store.setImagePrices({ 'openrouter:bad': { unit: 'image', amount: 'nope' } });
+  assert.equal(store.getImagePrices()['openrouter:bad'], undefined, 'a bad amount is dropped, not shown');
+});
+
 test('store: owner metadata survives compaction and legacy attachment histories recover their parent', () => {
   const parent = { libraryID: 8, key: 'PARENT' };
   const Zotero = { Items: { getByLibraryAndKey: (libraryID, key) => libraryID === 8 && key === 'ATT' ? { parentItem: parent } : null } };
@@ -1344,6 +1368,72 @@ test('security: Gemini model discovery keeps the API key out of the URL', async 
   assert.deepEqual(await NodusProviders.listModels('gemini', { key: 'secret-key' }), ['gemini-test']);
   assert.doesNotMatch(seen.url, /secret-key|\?key=/);
   assert.equal(seen.opts.headers['x-goog-api-key'], 'secret-key');
+});
+
+test('providers: prices are normalized only where the provider publishes them', async () => {
+  const fakeFetch = async (url) => {
+    if (/opencode\.ai/.test(url)) {
+      return { ok: true, json: async () => ({ data: [
+        { id: 'deepseek-v4.1-flash', cost: { text: { input: { price: 0.15, cache: { read: 0.003 } }, output: { price: 0.6 } }, multipliers: [{ factor: 2 }] } },
+        { id: 'grok-4.7', cost: { text: { input: { price: 2 }, output: { price: 6 } } } },
+      ] }) };
+    }
+    return { ok: true, json: async () => ({ data: [
+      { id: 'google/gemini-4-neon', pricing: { prompt: '0.000003', completion: '0.000015', input_cache_read: '0.0000003' } },
+      { id: 'openrouter/auto', pricing: { prompt: '-1', completion: '-1' } },
+      { id: 'z-ai/glm-5.4:free', pricing: { prompt: '0', completion: '0' } },
+    ] }) };
+  };
+  const { NodusProviders: P } = loadModule('providers.js', { fetch: fakeFetch });
+  // Objects cross the vm realm boundary, so compare their plain copies.
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  const router = await P.listModelCatalog('openrouter', {});
+  assert.deepEqual(router.map((m) => m.id), ['google/gemini-4-neon', 'openrouter/auto', 'z-ai/glm-5.4:free']);
+  // OpenRouter quotes USD per token: the UI shows USD per million.
+  assert.deepEqual(plain(router[0].pricing), { inputPerMillion: 3, outputPerMillion: 15, cachedInputPerMillion: 0.3, requestUsd: null, free: false });
+  assert.equal(router[1].pricing, null, 'a negative price means "not published", not -$1');
+  assert.equal(router[2].pricing.free, true);
+  assert.deepEqual(await P.listModels('openrouter', {}), router.map((m) => m.id), 'the id-only API keeps its shape');
+  // OpenCode Go already quotes USD per million.
+  const go = await P.listModelCatalog('opencode-go', {});
+  assert.deepEqual(plain(go[0].pricing), { inputPerMillion: 0.15, outputPerMillion: 0.6, cachedInputPerMillion: 0.003, maxMultiplier: 2, free: false });
+  assert.equal(go[1].pricing.inputPerMillion, 2);
+  // A provider that publishes nothing gets no invented numbers.
+  const { NodusProviders: Q } = loadModule('providers.js', { fetch: async () => ({ ok: true, json: async () => ({ data: [{ id: 'gpt-5' }] }) }) });
+  assert.equal((await Q.listModelCatalog('openai', { key: 'k' }))[0].pricing, null);
+  // Local servers have no cost per use.
+  const { NodusProviders: L } = loadModule('providers.js', { fetch: async () => ({ ok: true, json: async () => ({ models: [{ name: 'llama3' }] }) }) });
+  assert.deepEqual(plain((await L.listModelCatalog('ollama', { localBase: 'http://localhost:11434' }))[0].pricing), { local: true });
+});
+
+test('providers: image prices prefer a direct per-image price and are cached per session', async () => {
+  const requests = [];
+  const fakeFetch = async (url) => {
+    requests.push(url);
+    if (/\/images\/models\/bytedance\/seedream\/endpoints$/.test(url)) return { ok: true, json: async () => ({ endpoints: [
+      { pricing: [{ billable: 'output_image', unit: 'token', cost_usd: 0.00001 }] },
+      { pricing: [{ billable: 'output_image', unit: 'image', cost_usd: 0.04, variant: '1k' }, { billable: 'input_image', unit: 'image', cost_usd: 0 }] },
+    ] }) };
+    if (/\/images\/models\/token\/only\/endpoints$/.test(url)) return { ok: true, json: async () => ({ endpoints: [{ pricing: [
+      { billable: 'output_image', unit: 'token', cost_usd: 0.000006 },
+      { billable: 'input_text', unit: 'token', cost_usd: 0.000001 },
+    ] }] }) };
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  const { NodusProviders: P } = loadModule('providers.js', { fetch: fakeFetch });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(await P.imageModelPricing('openrouter', 'bytedance/seedream')), { unit: 'image', amount: 0.04, variant: '1k' });
+  // Per image tokens become USD per million image tokens, like the rest of the app.
+  assert.deepEqual(plain(await P.imageModelPricing('openrouter', 'token/only')), { unit: 'token', amount: 6, variant: null });
+  assert.equal(await P.imageModelPricing('openai', 'gpt-image-2'), null, 'OpenAI publishes no image price in its API');
+  assert.ok(!requests.some((u) => /openai/.test(u)), 'and no request is made for it');
+  const before = requests.length;
+  assert.equal(await P.imageModelPricing('openrouter', 'missing/model'), null);
+  await P.imageModelPricing('openrouter', 'missing/model');
+  assert.equal(requests.length, before + 1, 'a failed lookup is cached for the session');
+  P.clearImagePricingCache();
+  await P.imageModelPricing('openrouter', 'missing/model');
+  assert.equal(requests.length, before + 2, 'clearing the cache retries it');
 });
 
 test('evidence: attachment signature detects same-size middle edits and forced rebuild preserves unchanged OCR', async () => {
@@ -2034,7 +2124,7 @@ test('document card: Zotero item-type icon and the metadata modal (order + write
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
   assert.match(html, /id="nd-meta-modal"[^>]*role="dialog"[^>]*aria-labelledby="nd-meta-title"/);
-  for (const id of ['nd-meta-list', 'nd-meta-close', 'nd-meta-title', 'nd-meta-hint', 'nd-meta-status', 'nd-meta-save', 'nd-meta-cancel']) {
+  for (const id of ['nd-meta-list', 'nd-meta-close', 'nd-meta-title', 'nd-meta-hint', 'nd-meta-status', 'nd-meta-edit', 'nd-meta-save', 'nd-meta-cancel']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
   assert.match(js, /head\.appendChild\(itemTypeButton\(cur\.item\)\)/, 'the document card starts with the item-type icon');
@@ -2045,6 +2135,20 @@ test('document card: Zotero item-type icon and the metadata modal (order + write
   assert.match(css, /\.nd-meta-row \{ display: grid;/, 'metadata rows are a compact grid');
   assert.match(css, /\.nd-meta-input \{ width: 100%; box-sizing: border-box;/, 'fields are editable inputs');
   assert.match(css, /\.nd-meta-title-input \{ display: block;/, 'the title is editable too');
+  // Read-only by default: only the Edit button turns values into fields, and the
+  // read-only rows offer a quick copy.
+  assert.match(js, /let metaEditing = false;/, 'the modal starts read-only');
+  assert.match(js, /metaOpenItems = real\.slice\(\);\s*metaEditing = false;/, 'opening resets it to read-only');
+  assert.match(js, /function enterMetadataEdit\(\)/, 'the Edit button is wired');
+  assert.match(js, /function cancelMetadataEdit\(\)/, 'Cancel leaves edit mode');
+  assert.match(js, /if \(edit\) edit\.hidden = editing;/, 'Edit hides while editing');
+  assert.match(js, /if \(cancel\) cancel\.hidden = !editing;/, 'Cancel/Save stay hidden read-only');
+  assert.match(js, /if \(metaEditing && row\.field\)/, 'only edit mode creates inputs');
+  assert.match(js, /if \(!metaEditing\) \{\s*const copy = metaCopyButton\(row\.value, row\.label\);/, 'read-only rows get their copy action');
+  assert.match(js, /function metaCopyButton\(value, label\)/, 'one shared copy action');
+  assert.match(css, /\.nd-meta-copy \{/, 'the copy icon is small and subtle');
+  assert.match(css, /\.nd-meta-title-read \{/, 'the read-only title is plain text');
+  assert.match(js, /meta\.readHint/, 'the hint changes for read-only');
   assert.match(css, /#nd-modal \{ z-index: 110; \}/, 'the discard confirmation paints above the metadata modal');
 
   // Behaviour: rows carry stable keys, the stored order is applied and creators/tags stay read-only.
@@ -2377,7 +2481,7 @@ test('voice: listen buttons, standalone tooltip and Settings pickers are wired',
   assert.match(js, /apiJson\("\/api\/z\/tts\/status"\)/);
   assert.match(js, /ringSvg\("starting"\)[\s\S]{0,200}ringSvg\("progress", st\.played\)/, 'spinning, then generation, then playback ring');
   for (const id of ['nd-voice-model', 'nd-voice-lang', 'nd-voice-voice', 'nd-voice-rate', 'nd-voice-test', 'nd-voice-purge', 'nd-voice-cache']) assert.match(html, new RegExp(`id="${id}"`));
-  assert.match(js, /NU\.fuzzyFilter\(items, search\.value/, 'pickers use the lax search');
+  assert.match(js, /NU\.fuzzyFilter\(items, searchInput\.value/, 'pickers use the lax search');
   assert.match(js, /NVoice\.cachePrune\(\)/, 'expired audio is removed automatically');
   assert.match(js, /await NVoice\.cachePurge\(\)/);
   assert.match(icons, /volume: '/); assert.match(icons, /waveform: '/);
@@ -3302,6 +3406,26 @@ test('posters: image models only, from each provider; one image per call', async
   assert.equal(NP.openAiSize('dall-e-3', '9:16'), '1024x1792'); assert.equal(NP.nearestAspect('2:3'), '3:4');
 });
 
+test('posters: keeps the image cost the provider reports, and only then', async () => {
+  const { NodusProviders: NP } = loadModule('providers.js');
+  const json = (body) => ({ ok: true, status: 200, json: async () => body });
+  const withCost = await NP.generateImage(
+    { provider: 'openrouter', model: 'x/y' },
+    { key: 'k', prompt: 'p', fetch: async () => json({ created: 1, data: [{ b64_json: 'E', media_type: 'image/png' }], usage: { cost: 0.041, completion_tokens: 1290 } }) },
+  );
+  assert.equal(withCost.costUsd, 0.041);
+  const zero = await NP.generateImage(
+    { provider: 'openrouter', model: 'x/y' },
+    { key: 'k', prompt: 'p', fetch: async () => json({ created: 1, data: [{ b64_json: 'G' }], usage: { cost: 0 } }) },
+  );
+  assert.equal(zero.costUsd, 0, 'a real zero is a cost, not a missing value');
+  const noCost = await NP.generateImage(
+    { provider: 'openai', model: 'gpt-image-1' },
+    { key: 'k', prompt: 'p', fetch: async () => json({ data: [{ b64_json: 'F' }] }) },
+  );
+  assert.ok(!('costUsd' in noCost), 'OpenAI reports no USD cost and none is invented');
+});
+
 test('posters: tab, options, gallery and viewer wired; only the open document; spinner while generating', () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
@@ -3309,7 +3433,7 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.match(html, /data-tab="posters" data-i18n-title="tab\.posters"[^>]*><span class="nd-tab-ico" data-ico="image"/);
   assert.ok(html.indexOf('chrome://nodus/content/posters.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
   for (const id of ['nd-pt-model', 'nd-pt-preset', 'nd-pt-style', 'nd-pt-orient', 'nd-pt-scope', 'nd-pt-lang', 'nd-pt-extra', 'nd-pt-generate', 'nd-pt-cancel',
-    'nd-pt-search', 'nd-pt-grid', 'nd-pt-viewer', 'nd-pt-v-in', 'nd-pt-v-out', 'nd-pt-v-fit', 'nd-pt-v-delete', 'nd-pt-v-attach', 'nd-pt-v-save', 'nd-pt-spinner']) {
+    'nd-pt-search', 'nd-pt-grid', 'nd-pt-viewer', 'nd-pt-v-in', 'nd-pt-v-out', 'nd-pt-v-fit', 'nd-pt-v-delete', 'nd-pt-v-attach', 'nd-pt-v-save', 'nd-pt-v-meta', 'nd-pt-spinner']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
   // Posters are only of the document open in the reader.
@@ -3736,12 +3860,109 @@ test('providers: models load on opening, on saving a key and after a pasted key;
   assert.match(prov, /\/HTTP 40\[13\]\/\.test\(String\(e && e\.message\)\) \? t\("providers\.badKey"\)/, 'a rejected key says so');
   // 3. Starred models first, in the order they were starred; starring re-sorts at once.
   assert.match(prov, /const shown = matches\.filter\(\(id\) => starred\.includes\(id\)\)\.sort\(\(a, b\) => starred\.indexOf\(a\) - starred\.indexOf\(b\)\)\s*\.concat\(matches\.filter\(\(id\) => !starred\.includes\(id\)\)\);/);
-  assert.match(prov, /modelRow\(p\.id, id, count, renderLoaded\)/);
+  assert.match(prov, /modelRow\(p\.id, id, count, renderLoaded, pricingById\.get\(id\) \|\| null\)/);
   assert.match(js, /if \(onToggle\) onToggle\(\); \/\/ starred models move to the top of the list/);
   // A spinner while they arrive; the button stays for reloading by hand.
   assert.match(prov, /el\("div", "nd-prov-loading"\); busy\.appendChild\(el\("span", "nd-pt-spinner"\)\)/);
   assert.match(prov, /loadBtn\.addEventListener\("click", \(\) => \{ loadModels\(\{ auto: false \}\); \}\);/);
   for (const key of ['providers.loadingModels', 'providers.needKey', 'providers.badKey', 'providers.emptyList']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+});
+
+test('prices: shown in the model rows, the model menus and the image picker', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  // Chat models: the row keeps the id and adds the published price underneath.
+  assert.match(js, /const priceLabel = chatPriceLabel\(pricing\);/);
+  assert.match(js, /text\.appendChild\(el\("span", "nd-model-id", id\)\);/);
+  assert.match(js, /const price = el\("span", "nd-model-price", priceLabel\);/);
+  assert.match(css, /\.nd-model-price \{/);
+  // Image models: rows carry their key and a price span, painted as prices arrive.
+  assert.match(js, /row\.setAttribute\("data-imgkey", keyOf\(m\)\);/);
+  assert.match(js, /const priceText = imagePriceText\(posterState\.prices\.get\(keyOf\(m\)\)\);/);
+  assert.match(js, /function hydrateImagePrices\(models\)/);
+  assert.match(js, /function paintImagePrices\(\)/);
+  assert.match(js, /if \(force\) \{\s*posterState\.prices = new Map\(\);/);
+  assert.match(js, /function seedImagePrices\(\)/);
+  assert.match(js, /NS\.setImagePrices\(known\);/);
+  assert.match(css, /\.nd-pick-price \{/);
+  assert.match(html, /id="nd-pt-model-price"/);
+  // Chat menu: a small price line under each pinned model, from the cached catalogue.
+  assert.match(js, /const main = el\("span", "nd-dd-main"\);/);
+  assert.match(js, /const priceLabel = chatPriceShort\(pricing\);/);
+  assert.match(js, /const price = el\("span", "nd-dd-price", priceLabel\);/);
+  assert.match(css, /\.nd-dd-price \{/);
+  assert.match(js, /function refreshModelPrices\(\)/);
+  assert.match(js, /if \(state\.mode !== "standalone"\) return;/);
+  assert.match(js, /NS\.setModelPrices\(p\.id, prices\);/);
+  assert.match(js, /refreshModelPrices\(\);\s*\/\/ Keep looking for Nodus/, 'prices are warmed at startup too');
+  // The text-model pickers of Posters and Study use the same compact price.
+  assert.equal((js.match(/price: chatPriceShort\(pricing\), priceTitle: chatPriceTitle\(pricing\)/g) || []).length, 2);
+  assert.match(js, /const cost = el\("span", "nd-pick-price", \(it\.sub \? " · " : ""\) \+ it\.price\);/);
+  // The store keeps both caches between sessions.
+  const store = readSource('zotero-plugin/content/store.js');
+  for (const name of ['getModelPrices', 'setModelPrices', 'getModelPricesAt', 'getImagePrices', 'setImagePrices']) {
+    assert.ok(store.includes('function ' + name), 'store defines ' + name);
+  }
+  // The selected model's cost is shown before generating.
+  assert.match(js, /const text = chosen \? imagePriceText\(posterState\.prices\.get\(chosen\.provider \+ ":" \+ chosen\.model\)\) : "";/);
+  assert.match(js, /line\.textContent = text \? tf\("pt\.costEstimate", \{ price: text \}\) : "";/);
+  // What the generated image actually cost, when the provider reports it.
+  assert.match(js, /\.\.\.\(image\.costUsd != null \? \{ imageCostUsd: image\.costUsd \} : \{\}\),/);
+  assert.match(js, /setPosterProgress\(image\.costUsd != null \? tf\("pt\.doneCost", \{ cost: money\(image\.costUsd\) \}\) : t\("pt\.done"\), 1\);/);
+  assert.match(js, /meta\.push\(tf\("pt\.imageCost", \{ cost: money\(entry\.imageCostUsd\) \}\)\);/);
+  assert.match(html, /id="nd-pt-v-meta"/);
+  const I18N = extractI18n(js);
+  for (const key of ['price.in', 'price.out', 'price.free', 'price.local', 'price.titleIn', 'price.titleOut', 'pt.pricePerImage', 'pt.costEstimate', 'pt.priceNote', 'pt.imageCost', 'pt.doneCost']) {
+    assert.ok(I18N.en[key] && I18N.es[key], 'both languages define ' + key);
+  }
+});
+
+test('library toolbar: Nodus is the last new-item button, in the native box and accent', () => {
+  const src = readSource('zotero-plugin/bootstrap.js');
+  assert.match(src, /const LIB_GROUP_ID = "zotero-items-toolbar";/);
+  assert.match(src, /const LIB_INSERT_AFTER = "zotero-tb-note-add";/);
+  assert.match(src, /group\.insertBefore\(btn, after\.nextSibling\)/, 'inserted after the new-note button, last in the group');
+  // Same 40×28 hover square and 4px native gaps as the buttons beside it.
+  assert.match(src, /btn\.style\.width = "40px";/);
+  assert.match(src, /btn\.style\.paddingInline = "10px";/);
+  assert.ok(!/btn\.style\.(minWidth|marginInlineStart|height)/.test(src), 'no custom margin/height that shrinks the native hover box');
+  // Accent-coloured SVG through list-style-image, like Zotero's own icons.
+  assert.match(src, /function markDataUri\(size\)/);
+  assert.match(src, /btn\.style\.listStyleImage = 'url\("' \+ markDataUri\(20\) \+ '"\)';/);
+  assert.match(src, /function refreshLibraryButtonIcons\(\)/);
+  assert.match(src, /Nodus\.accentObserver = Zotero\.Prefs\.registerObserver\("nodus\.accent", refreshLibraryButtonIcons\);/);
+  assert.match(src, /Zotero\.Prefs\.unregisterObserver\(Nodus\.accentObserver\)/);
+});
+
+test('settings: native selects use the plugin picker, same as the rest', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(js, /function upgradeSelect\(select, opts\)/);
+  assert.match(js, /search: false/);
+  assert.match(js, /select\.dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\)/, 'the select still drives the plugin logic');
+  assert.match(js, /select\.style\.display = "none"/, 'the native control is hidden behind the picker');
+  assert.match(js, /function refreshSelectPickers\(\)/);
+  assert.match(js, /refresh\(\); \/\/ the button label follows the select/);
+  for (const id of ['nd-history-retention', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-embedding-model', 'nd-lp-hl-mode', 'nd-voice-hl-mode']) {
+    assert.match(js, new RegExp(`upgradeSelect\\(\\$\\(\"#${id}\"\\)`), id + ' uses the plugin picker');
+  }
+  assert.match(js, /upgradeSelect\(\$\("#nd-lp-hl-mode"\), \{ className: "nd-grow" \}\)/);
+  assert.match(css, /\.nd-pick-btn:disabled \{/, 'a disabled select disables its picker');
+  assert.match(js, /applyCitationVisibility\(\);\s*updateListenButtons\(\);\s*refreshSelectPickers\(\);/, 'translated option labels rebuild the pickers');
+});
+
+test('document card: the whole title block opens Document details', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(js, /itemCard\.addEventListener\("click", \(e\) => \{/);
+  assert.match(js, /e\.target\.closest\("button, a, input, textarea, select, \[role='button'\]"\)/, 'action icons keep their own clicks');
+  assert.match(js, /if \(selection && !selection\.isCollapsed\) return;/, 'selecting the title text does not open it');
+  assert.match(js, /state\.items\.length > 1[\s\S]{0,160}openMetadataModal\(items\)/, 'a multi-selection opens the batch modal');
+  assert.match(js, /openMetadataModal\(\[cur\.item\]\)/, 'a single document opens its own modal');
+  assert.match(js, /box\.classList\.add\("nd-item--clickable"\);/, 'real cards get the pointer/hover');
+  assert.match(js, /box\.classList\.remove\("nd-item--clickable"\);/, 'the empty line does not');
+  assert.match(css, /#nd-item\.nd-item--clickable \{ cursor: pointer; \}/);
 });
 
 test('i18n: no key is defined twice in a language (a later copy silently wins)', () => {

@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "screen.info": "Info", "screen.infoTip": "Info: about Nodus for Zotero", "screen.providersTip": "Providers: API keys and models", "screen.settingsTip": "Settings", "screen.back": "Back to the tool", "close.sidebar": "Close the sidebar", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "tab.concepts": "Concepts", "cn.title": "Concept library", "cn.sub": "Your personal academic dictionary", "cn.new": "New concept", "cn.statConcepts": "Concepts", "cn.statDefinitions": "Definitions", "cn.statSources": "Sources", "cn.dictionary": "Dictionary", "cn.sources": "Sources", "cn.network": "Network", "cn.search": "Search concepts, definitions, authors…", "cn.allTopics": "All topics", "cn.sortAz": "A–Z", "cn.sortRecent": "Recently changed", "cn.sortDefinitions": "Most definitions", "cn.cards": "Cards", "cn.list": "List", "cn.foundOne": "1 concept found", "cn.foundN": "{n} concepts found", "cn.defOne": "1 definition", "cn.defN": "{n} definitions", "cn.srcOne": "1 source", "cn.srcN": "{n} sources", "cn.conceptOne": "1 concept", "cn.conceptN": "{n} concepts", "cn.fromSource": "From: {source}", "cn.clearFilter": "Show all concepts", "cn.emptyTitle": "Your dictionary is empty", "cn.emptyText": "Save concepts and how each author defines them: from the open document, a selected passage, a chat answer or by hand. They stay linked to their source.", "cn.extract": "Extract from document", "cn.export": "Export", "cn.nothingToExport": "There are no concepts to export yet.", "cn.noSources": "Definitions linked to a document or a work appear here, grouped by source.", "cn.untitledSource": "Untitled source", "cn.showConcepts": "Show its concepts", "cn.openSource": "Open source", "cn.noNetwork": "Add concepts and relate them to see the network.", "cn.noRelationsYet": "No relations yet: add them on each concept's page.", "cn.rel.equivalent": "Equivalent to", "cn.rel.opposite": "Opposed to", "cn.rel.derives": "Derives from", "cn.rel.partOf": "Part of", "cn.rel.reinterprets": "Reinterprets", "cn.rel.related": "Related to", "cn.relIn.equivalent": "Equivalent to", "cn.relIn.opposite": "Opposed to", "cn.relIn.derives": "Gives rise to", "cn.relIn.partOf": "Includes", "cn.relIn.reinterprets": "Reinterpreted by", "cn.relIn.related": "Related to", "cn.star": "Star", "cn.unstar": "Remove star", "cn.edit": "Edit", "cn.toNote": "Save as a Zotero note", "cn.noteSaved": "Saved as a note in My Library.", "cn.delete": "Delete concept", "cn.deleteConfirm": "Delete “{name}” with all its definitions, notes and relations? This cannot be undone.", "cn.working": "Working definition", "cn.editWorking": "Edit the working definition", "cn.workingPh": "Your own definition of the concept, as you use it in your research", "cn.noWorking": "No working definition yet: write your own, or generate a transversal synthesis from the definitions.", "cn.workingPersonal": "Personal synthesis · Editable", "cn.workingSynthesis": "Transversal synthesis (AI-assisted) · Editable", "cn.tabDefinitions": "Definitions", "cn.tabNotes": "Notes", "cn.tabRelations": "Relations", "cn.tabTimeline": "Timeline", "cn.perspectives": "Definitions & perspectives", "cn.add": "Add", "cn.noDefinitions": "No definitions yet: add one by hand or let the AI find it in the open document.", "cn.unattributed": "Unattributed", "cn.kind.quote": "Quote", "cn.kind.ai": "AI-assisted", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Synthesis", "cn.kindTip.quote": "The author's own words, verbatim", "cn.kindTip.ai": "A paraphrase written with AI from the source: check it", "cn.kindTip.personal": "Your own contribution", "cn.kindTip.synthesis": "A transversal synthesis of several definitions", "cn.copied": "Copied.", "cn.deleteDefinition": "Delete definition", "cn.deleteDefinitionConfirm": "Delete this definition? This cannot be undone.", "cn.compare": "Compare definitions with AI", "cn.comparing": "Comparing…", "cn.compareNeedsTwo": "Needs at least two definitions", "cn.compareTitle": "How the definitions compare", "cn.synthesis": "Generate transversal synthesis", "cn.synthesizing": "Writing the synthesis…", "cn.synthesisTitle": "Transversal synthesis", "cn.synthesisHint": "Written by the AI from your definitions only. Edit it before using it.", "cn.dismiss": "Dismiss", "cn.saveAsNote": "Save as note", "cn.noteAdded": "Added to the concept's notes.", "cn.useAsWorking": "Use as working definition", "cn.aiFailed": "The AI step failed: {error}", "cn.practice": "Practise in Study", "cn.notePh": "A reflection, a question, a link to your argument…", "cn.addNote": "Add note", "cn.noNotes": "Your notes on this concept appear here.", "cn.deleteNote": "Delete note", "cn.deleteNoteConfirm": "Delete this note? This cannot be undone.", "cn.noRelations": "No relations yet.", "cn.relByAi": "Suggested by the AI", "cn.removeRelation": "Remove relation", "cn.addRelation": "New relation", "cn.suggest": "Suggest with AI", "cn.suggesting": "Looking for relations…", "cn.suggestions": "Suggested relations", "cn.noSuggestions": "The AI found no clear relation with your other concepts.", "cn.accept": "Add this relation", "cn.sourceMissing": "The source document is no longer in your library.", "cn.editConcept": "Edit concept", "cn.newConcept": "New concept", "cn.editDefinition": "Edit definition", "cn.addToConcepts": "Add to Concepts", "cn.name": "Concept", "cn.namePh": "For example: Collective memory", "cn.aliases": "Synonyms", "cn.aliasesPh": "Separated by commas", "cn.translations": "Translations", "cn.translationsPh": "For example: Mémoire collective, Kollektives Gedächtnis", "cn.tags": "Tags", "cn.tagsPh": "Topics, separated by commas", "cn.alreadyExists": "A concept with this name already exists.", "cn.openExisting": "Open {name}", "cn.save": "Save", "cn.saveDefinition": "Save definition", "cn.saved": "Saved in Concepts.", "cn.concept": "Concept", "cn.existingConcept": "Existing concept", "cn.newConceptBadge": "New concept", "cn.useSimilar": "Use “{name}”", "cn.fillFromDocument": "Find it in the open document (AI)", "cn.fillFromAnswer": "Take it from the chat answer (AI)", "cn.extracting": "Reading…", "cn.useSelection": "Use the selected passage", "cn.contentType": "Content type", "cn.definition": "Definition", "cn.definitionPh": "The definition, paraphrased or in your words", "cn.quote": "Original passage", "cn.quotePh": "The verbatim passage that supports it", "cn.author": "Author", "cn.authorPh": "Surname, or Surname & Surname", "cn.year": "Year", "cn.work": "Work", "cn.workPh": "Title of the work", "cn.page": "Page", "cn.source": "Source", "cn.linkedItem": "Linked Zotero item", "cn.unlinkSource": "Unlink the source", "cn.noDocument": "Open a document in the reader, select a passage or write the definition yourself.", "cn.notFound": "The AI did not find a definition of “{name}” in the document. Try a synonym or write it yourself.", "cn.notFoundAny": "The AI did not find a defined concept in the text.", "cn.reviewBeforeSaving": "Filled in by the AI: check it against the passage before saving.", "cn.flashcards": "Concept flashcards", "cn.conceptLabel": "Concept", "cn.according": "According to {by}", "cn.flip": "Click to flip", "cn.grade.again": "Again", "cn.grade.hard": "Hard", "cn.grade.good": "Good", "cn.grade.easy": "Easy", "cn.inMinutes": "in 10 min", "cn.inOneDay": "in 1 day", "cn.inDays": "in {n} days", "cn.flashKeys": "Space flips the card; 1–4 rate it.", "cn.flashDone": "Session complete", "cn.flashReviewed": "{n} cards reviewed. The next ones come back when they are due.", "cn.noCards": "Add definitions in Concepts to study them as flashcards.", "qz.a.cards": "Concept flashcards", "qz.s.cards": "{n} due from your concept dictionary", "qz.s.cardsAll": "Review your concept dictionary", "qz.s.cardsNone": "Add definitions in Concepts first", "msg.toConcepts": "Add to Concepts", "sel.toConcepts": "Save to Concepts", "qz.homeTitle": "Study this document", "qz.statQuestions": "Questions", "qz.statAccuracy": "Accuracy", "qz.statReview": "To review", "qz.mastered": "Mastered", "qz.learning": "Learning", "qz.fresh": "Not asked", "qz.recent": "Recent sessions", "qz.lastSession": "Last:", "qz.sessionBar": "{correct}/{total} right · {percent}% · {date}", "qz.homeEmpty": "Answer a few questions and your progress on this document will show up here.", "qz.a.new": "New questions", "qz.s.new": "Generate new questions from the document", "qz.a.review": "Review mistakes", "qz.s.review": "Practise the questions you got wrong", "qz.s.reviewNone": "No mistakes to review", "qz.a.saved": "Practise saved questions", "qz.s.saved": "Go through your question bank", "qz.s.savedNone": "No saved questions yet", "qz.prefs": "Session options", "qz.noReview": "No mistakes to review on this document.", "qz.moreReview": "{n} more to review", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.count": "How many", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: start with new questions.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Visuals", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
+    "tab.chat": "Chat", "tab.providers": "Providers", "screen.info": "Info", "screen.infoTip": "Info: about Nodus for Zotero", "screen.providersTip": "Providers: API keys and models", "screen.settingsTip": "Settings", "screen.back": "Back to the tool", "close.sidebar": "Close the sidebar", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "tab.concepts": "Concepts", "cn.title": "Concept library", "cn.sub": "Your personal academic dictionary", "cn.new": "New concept", "cn.statConcepts": "Concepts", "cn.statDefinitions": "Definitions", "cn.statSources": "Sources", "cn.dictionary": "Dictionary", "cn.sources": "Sources", "cn.network": "Network", "cn.search": "Search concepts, definitions, authors…", "cn.allTopics": "All topics", "cn.sortAz": "A–Z", "cn.sortRecent": "Recently changed", "cn.sortDefinitions": "Most definitions", "cn.cards": "Cards", "cn.list": "List", "cn.foundOne": "1 concept found", "cn.foundN": "{n} concepts found", "cn.defOne": "1 definition", "cn.defN": "{n} definitions", "cn.srcOne": "1 source", "cn.srcN": "{n} sources", "cn.conceptOne": "1 concept", "cn.conceptN": "{n} concepts", "cn.fromSource": "From: {source}", "cn.clearFilter": "Show all concepts", "cn.emptyTitle": "Your dictionary is empty", "cn.emptyText": "Save concepts and how each author defines them: from the open document, a selected passage, a chat answer or by hand. They stay linked to their source.", "cn.extract": "Extract from document", "cn.export": "Export", "cn.nothingToExport": "There are no concepts to export yet.", "cn.noSources": "Definitions linked to a document or a work appear here, grouped by source.", "cn.untitledSource": "Untitled source", "cn.showConcepts": "Show its concepts", "cn.openSource": "Open source", "cn.noNetwork": "Add concepts and relate them to see the network.", "cn.noRelationsYet": "No relations yet: add them on each concept's page.", "cn.rel.equivalent": "Equivalent to", "cn.rel.opposite": "Opposed to", "cn.rel.derives": "Derives from", "cn.rel.partOf": "Part of", "cn.rel.reinterprets": "Reinterprets", "cn.rel.related": "Related to", "cn.relIn.equivalent": "Equivalent to", "cn.relIn.opposite": "Opposed to", "cn.relIn.derives": "Gives rise to", "cn.relIn.partOf": "Includes", "cn.relIn.reinterprets": "Reinterpreted by", "cn.relIn.related": "Related to", "cn.star": "Star", "cn.unstar": "Remove star", "cn.edit": "Edit", "cn.toNote": "Save as a Zotero note", "cn.noteSaved": "Saved as a note in My Library.", "cn.delete": "Delete concept", "cn.deleteConfirm": "Delete “{name}” with all its definitions, notes and relations? This cannot be undone.", "cn.working": "Working definition", "cn.editWorking": "Edit the working definition", "cn.workingPh": "Your own definition of the concept, as you use it in your research", "cn.noWorking": "No working definition yet: write your own, or generate a transversal synthesis from the definitions.", "cn.workingPersonal": "Personal synthesis · Editable", "cn.workingSynthesis": "Transversal synthesis (AI-assisted) · Editable", "cn.tabDefinitions": "Definitions", "cn.tabNotes": "Notes", "cn.tabRelations": "Relations", "cn.tabTimeline": "Timeline", "cn.perspectives": "Definitions & perspectives", "cn.add": "Add", "cn.noDefinitions": "No definitions yet: add one by hand or let the AI find it in the open document.", "cn.unattributed": "Unattributed", "cn.kind.quote": "Quote", "cn.kind.ai": "AI-assisted", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Synthesis", "cn.kindTip.quote": "The author's own words, verbatim", "cn.kindTip.ai": "A paraphrase written with AI from the source: check it", "cn.kindTip.personal": "Your own contribution", "cn.kindTip.synthesis": "A transversal synthesis of several definitions", "cn.copied": "Copied.", "cn.deleteDefinition": "Delete definition", "cn.deleteDefinitionConfirm": "Delete this definition? This cannot be undone.", "cn.compare": "Compare definitions with AI", "cn.comparing": "Comparing…", "cn.compareNeedsTwo": "Needs at least two definitions", "cn.compareTitle": "How the definitions compare", "cn.synthesis": "Generate transversal synthesis", "cn.synthesizing": "Writing the synthesis…", "cn.synthesisTitle": "Transversal synthesis", "cn.synthesisHint": "Written by the AI from your definitions only. Edit it before using it.", "cn.dismiss": "Dismiss", "cn.saveAsNote": "Save as note", "cn.noteAdded": "Added to the concept's notes.", "cn.useAsWorking": "Use as working definition", "cn.aiFailed": "The AI step failed: {error}", "cn.practice": "Practise in Study", "cn.notePh": "A reflection, a question, a link to your argument…", "cn.addNote": "Add note", "cn.noNotes": "Your notes on this concept appear here.", "cn.deleteNote": "Delete note", "cn.deleteNoteConfirm": "Delete this note? This cannot be undone.", "cn.noRelations": "No relations yet.", "cn.relByAi": "Suggested by the AI", "cn.removeRelation": "Remove relation", "cn.addRelation": "New relation", "cn.suggest": "Suggest with AI", "cn.suggesting": "Looking for relations…", "cn.suggestions": "Suggested relations", "cn.noSuggestions": "The AI found no clear relation with your other concepts.", "cn.accept": "Add this relation", "cn.sourceMissing": "The source document is no longer in your library.", "cn.editConcept": "Edit concept", "cn.newConcept": "New concept", "cn.editDefinition": "Edit definition", "cn.addToConcepts": "Add to Concepts", "cn.name": "Concept", "cn.namePh": "For example: Collective memory", "cn.aliases": "Synonyms", "cn.aliasesPh": "Separated by commas", "cn.translations": "Translations", "cn.translationsPh": "For example: Mémoire collective, Kollektives Gedächtnis", "cn.tags": "Tags", "cn.tagsPh": "Topics, separated by commas", "cn.alreadyExists": "A concept with this name already exists.", "cn.openExisting": "Open {name}", "cn.save": "Save", "cn.saveDefinition": "Save definition", "cn.saved": "Saved in Concepts.", "cn.concept": "Concept", "cn.existingConcept": "Existing concept", "cn.newConceptBadge": "New concept", "cn.useSimilar": "Use “{name}”", "cn.fillFromDocument": "Find it in the open document (AI)", "cn.fillFromAnswer": "Take it from the chat answer (AI)", "cn.extracting": "Reading…", "cn.useSelection": "Use the selected passage", "cn.contentType": "Content type", "cn.definition": "Definition", "cn.definitionPh": "The definition, paraphrased or in your words", "cn.quote": "Original passage", "cn.quotePh": "The verbatim passage that supports it", "cn.author": "Author", "cn.authorPh": "Surname, or Surname & Surname", "cn.year": "Year", "cn.work": "Work", "cn.workPh": "Title of the work", "cn.page": "Page", "cn.source": "Source", "cn.linkedItem": "Linked Zotero item", "cn.unlinkSource": "Unlink the source", "cn.noDocument": "Open a document in the reader, select a passage or write the definition yourself.", "cn.notFound": "The AI did not find a definition of “{name}” in the document. Try a synonym or write it yourself.", "cn.notFoundAny": "The AI did not find a defined concept in the text.", "cn.reviewBeforeSaving": "Filled in by the AI: check it against the passage before saving.", "cn.flashcards": "Concept flashcards", "cn.conceptLabel": "Concept", "cn.according": "According to {by}", "cn.flip": "Click to flip", "cn.grade.again": "Again", "cn.grade.hard": "Hard", "cn.grade.good": "Good", "cn.grade.easy": "Easy", "cn.inMinutes": "in 10 min", "cn.inOneDay": "in 1 day", "cn.inDays": "in {n} days", "cn.flashKeys": "Space flips the card; 1–4 rate it.", "cn.flashDone": "Session complete", "cn.flashReviewed": "{n} cards reviewed. The next ones come back when they are due.", "cn.noCards": "Add definitions in Concepts to study them as flashcards.", "qz.a.cards": "Concept flashcards", "qz.s.cards": "{n} due from your concept dictionary", "qz.s.cardsAll": "Review your concept dictionary", "qz.s.cardsNone": "Add definitions in Concepts first", "msg.toConcepts": "Add to Concepts", "sel.toConcepts": "Save to Concepts", "qz.homeTitle": "Study this document", "qz.statQuestions": "Questions", "qz.statAccuracy": "Accuracy", "qz.statReview": "To review", "qz.mastered": "Mastered", "qz.learning": "Learning", "qz.fresh": "Not asked", "qz.recent": "Recent sessions", "qz.lastSession": "Last:", "qz.sessionBar": "{correct}/{total} right · {percent}% · {date}", "qz.homeEmpty": "Answer a few questions and your progress on this document will show up here.", "qz.a.new": "New questions", "qz.s.new": "Generate new questions from the document", "qz.a.review": "Review mistakes", "qz.s.review": "Practise the questions you got wrong", "qz.s.reviewNone": "No mistakes to review", "qz.a.saved": "Practise saved questions", "qz.s.saved": "Go through your question bank", "qz.s.savedNone": "No saved questions yet", "qz.prefs": "Session options", "qz.noReview": "No mistakes to review on this document.", "qz.moreReview": "{n} more to review", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.count": "How many", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: start with new questions.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Visuals", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.pricePerImage": "{price} / image", "pt.pricePerMegapixel": "{price} / megapixel", "pt.pricePerRequest": "{price} / request", "pt.pricePerImageTokens": "{price} / 1M image tokens", "pt.costEstimate": "Estimated cost: {price}", "pt.priceNote": "Lowest price published by OpenRouter for this model; the final cost can vary with the provider and the image size.", "pt.imageCost": "Image cost: {cost}", "pt.doneCost": "Poster saved in the gallery · image cost {cost}", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -213,7 +213,7 @@ const I18N = {
     "settings.noMatch": "No setting matches “{q}”. Try another word, such as voice, language, colour or connection.", "settings.connection": "Nodus connection", "settings.test": "Test connection",
     "settings.token": "token", "settings.manualHint": "Leave empty to auto-detect from Nodus.",
     "providers.intro": "Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.",
-    "providers.load": "Load models", "providers.loading": "Loading…", "providers.loadingModels": "Loading models…", "providers.needKey": "Add a key to load the models.", "providers.badKey": "The provider did not accept this key. Check it and save it again.", "providers.emptyList": "The provider returned no models.", "providers.key": "API key", "providers.baseUrl": "Server URL",
+    "providers.load": "Load models", "providers.loading": "Loading…", "providers.loadingModels": "Loading models…", "providers.needKey": "Add a key to load the models.", "providers.badKey": "The provider did not accept this key. Check it and save it again.", "providers.emptyList": "The provider returned no models.", "price.in": "in {amount}/M", "price.out": "out {amount}/M", "price.request": "{amount}/request", "price.free": "Free", "price.local": "Local · no cost", "price.titleIn": "Input: {amount} per 1M tokens", "price.titleOut": "Output: {amount} per 1M tokens", "price.titleCached": "Cached input: {amount} per 1M tokens", "price.titleRequest": "Per request: {amount}", "price.titleMultiplier": "Some hours cost ×{factor}", "price.titleFree": "Published by the provider as free.", "price.titleLocal": "Runs on this computer: no cost per use.", "providers.key": "API key", "providers.baseUrl": "Server URL",
     "providers.saved": "Saved", "providers.noModels": "No models pinned yet — open a provider and pin some.",
     "providers.secureUnavailable": "Zotero's encrypted credential store is unavailable, so the secret was not saved.",
     "providers.sub": "Subscription — sign in through the Nodus app and use it in Link mode.",
@@ -289,7 +289,7 @@ const I18N = {
     "settings.maxTokens": "Max response length", "settings.maxTokensHint": "Maximum tokens the model may generate per reply. Higher = longer answers.",
     "doc.truncated": "⚠ This document is long — only ~{pct}% was sent to the model ({sent} of {total} characters, beginning + end).",
     "item.multi": "{n} documents selected",
-    "meta.title": "Document details", "meta.open": "View metadata", "meta.reorder": "Drag to reorder", "meta.hint": "Drag a field to change the order of the metadata.", "meta.titleField": "Title", "meta.save": "Save changes", "meta.saved": "Saved in Zotero.", "meta.saveFailed": "Could not save: {error}", "meta.discard": "Discard the changes to the metadata?", "meta.discardOk": "Discard", "meta.kind": "Type", "meta.creators": "Creators", "meta.tags": "Tags", "meta.close": "Close", "meta.empty": "No metadata to show.",
+    "meta.title": "Document details", "meta.open": "View metadata", "meta.reorder": "Drag to reorder", "meta.hint": "Drag a field to change the order of the metadata.", "meta.titleField": "Title", "meta.save": "Save changes", "meta.edit": "Edit", "meta.readHint": "Read-only. Click Edit to change the metadata.", "meta.copy": "Copy", "meta.copied": "Copied", "meta.copyFailed": "Could not copy the value.", "meta.saved": "Saved in Zotero.", "meta.saveFailed": "Could not save: {error}", "meta.discard": "Discard the changes to the metadata?", "meta.discardOk": "Discard", "meta.kind": "Type", "meta.creators": "Creators", "meta.tags": "Tags", "meta.close": "Close", "meta.empty": "No metadata to show.",
     "msg.copy": "Copy", "msg.edit": "Edit & resend", "msg.regenerate": "Regenerate",
     "msg.saveNote": "Save as note", "msg.noteSaved": "Response saved as a Zotero note ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Thinking / reasoning effort (if the model supports it)",
@@ -319,7 +319,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "screen.info": "Info", "screen.infoTip": "Info: acerca de Nodus for Zotero", "screen.providersTip": "Proveedores: claves de API y modelos", "screen.settingsTip": "Ajustes", "screen.back": "Volver a la herramienta", "close.sidebar": "Cerrar el panel lateral", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "tab.concepts": "Conceptos", "cn.title": "Biblioteca de conceptos", "cn.sub": "Tu diccionario académico personal", "cn.new": "Nuevo concepto", "cn.statConcepts": "Conceptos", "cn.statDefinitions": "Definiciones", "cn.statSources": "Fuentes", "cn.dictionary": "Diccionario", "cn.sources": "Fuentes", "cn.network": "Red", "cn.search": "Busca conceptos, definiciones, autores…", "cn.allTopics": "Todos los temas", "cn.sortAz": "A–Z", "cn.sortRecent": "Cambiados hace poco", "cn.sortDefinitions": "Más definiciones", "cn.cards": "Tarjetas", "cn.list": "Lista", "cn.foundOne": "1 concepto", "cn.foundN": "{n} conceptos", "cn.defOne": "1 definición", "cn.defN": "{n} definiciones", "cn.srcOne": "1 fuente", "cn.srcN": "{n} fuentes", "cn.conceptOne": "1 concepto", "cn.conceptN": "{n} conceptos", "cn.fromSource": "De: {source}", "cn.clearFilter": "Ver todos los conceptos", "cn.emptyTitle": "Tu diccionario está vacío", "cn.emptyText": "Guarda conceptos y cómo los define cada autor: desde el documento abierto, un pasaje seleccionado, una respuesta del chat o a mano. Quedan enlazados a su fuente.", "cn.extract": "Extraer del documento", "cn.export": "Exportar", "cn.nothingToExport": "Aún no hay conceptos que exportar.", "cn.noSources": "Aquí aparecen las definiciones enlazadas a un documento o una obra, agrupadas por fuente.", "cn.untitledSource": "Fuente sin título", "cn.showConcepts": "Ver sus conceptos", "cn.openSource": "Abrir la fuente", "cn.noNetwork": "Añade conceptos y relaciónalos para ver la red.", "cn.noRelationsYet": "Aún no hay relaciones: añádelas en la ficha de cada concepto.", "cn.rel.equivalent": "Equivale a", "cn.rel.opposite": "Se opone a", "cn.rel.derives": "Deriva de", "cn.rel.partOf": "Forma parte de", "cn.rel.reinterprets": "Reinterpreta", "cn.rel.related": "Relacionado con", "cn.relIn.equivalent": "Equivale a", "cn.relIn.opposite": "Se opone a", "cn.relIn.derives": "Da lugar a", "cn.relIn.partOf": "Incluye", "cn.relIn.reinterprets": "Reinterpretado por", "cn.relIn.related": "Relacionado con", "cn.star": "Marcar con estrella", "cn.unstar": "Quitar la estrella", "cn.edit": "Editar", "cn.toNote": "Guardar como nota de Zotero", "cn.noteSaved": "Guardado como nota en Mi biblioteca.", "cn.delete": "Borrar concepto", "cn.deleteConfirm": "¿Borrar «{name}» con todas sus definiciones, notas y relaciones? No se puede deshacer.", "cn.working": "Definición de trabajo", "cn.editWorking": "Editar la definición de trabajo", "cn.workingPh": "Tu propia definición del concepto, tal como lo usas en tu investigación", "cn.noWorking": "Aún no hay definición de trabajo: escribe la tuya o genera una síntesis transversal a partir de las definiciones.", "cn.workingPersonal": "Síntesis personal · Editable", "cn.workingSynthesis": "Síntesis transversal (con IA) · Editable", "cn.tabDefinitions": "Definiciones", "cn.tabNotes": "Notas", "cn.tabRelations": "Relaciones", "cn.tabTimeline": "Cronología", "cn.perspectives": "Definiciones y perspectivas", "cn.add": "Añadir", "cn.noDefinitions": "Aún no hay definiciones: añade una a mano o deja que la IA la busque en el documento abierto.", "cn.unattributed": "Sin atribuir", "cn.kind.quote": "Cita", "cn.kind.ai": "Con IA", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Síntesis", "cn.kindTip.quote": "Las palabras del autor, literales", "cn.kindTip.ai": "Una paráfrasis escrita con IA a partir de la fuente: revísala", "cn.kindTip.personal": "Una aportación tuya", "cn.kindTip.synthesis": "Una síntesis transversal de varias definiciones", "cn.copied": "Copiado.", "cn.deleteDefinition": "Borrar definición", "cn.deleteDefinitionConfirm": "¿Borrar esta definición? No se puede deshacer.", "cn.compare": "Comparar definiciones con IA", "cn.comparing": "Comparando…", "cn.compareNeedsTwo": "Hacen falta al menos dos definiciones", "cn.compareTitle": "Cómo se comparan las definiciones", "cn.synthesis": "Generar síntesis transversal", "cn.synthesizing": "Escribiendo la síntesis…", "cn.synthesisTitle": "Síntesis transversal", "cn.synthesisHint": "La escribe la IA solo a partir de tus definiciones. Edítala antes de usarla.", "cn.dismiss": "Descartar", "cn.saveAsNote": "Guardar como nota", "cn.noteAdded": "Añadido a las notas del concepto.", "cn.useAsWorking": "Usar como definición de trabajo", "cn.aiFailed": "Falló el paso de IA: {error}", "cn.practice": "Practicar en Estudio", "cn.notePh": "Una reflexión, una pregunta, un enlace con tu argumento…", "cn.addNote": "Añadir nota", "cn.noNotes": "Aquí aparecen tus notas sobre este concepto.", "cn.deleteNote": "Borrar nota", "cn.deleteNoteConfirm": "¿Borrar esta nota? No se puede deshacer.", "cn.noRelations": "Aún no hay relaciones.", "cn.relByAi": "Sugerida por la IA", "cn.removeRelation": "Quitar la relación", "cn.addRelation": "Nueva relación", "cn.suggest": "Sugerir con IA", "cn.suggesting": "Buscando relaciones…", "cn.suggestions": "Relaciones sugeridas", "cn.noSuggestions": "La IA no encontró ninguna relación clara con tus otros conceptos.", "cn.accept": "Añadir esta relación", "cn.sourceMissing": "El documento de origen ya no está en tu biblioteca.", "cn.editConcept": "Editar concepto", "cn.newConcept": "Nuevo concepto", "cn.editDefinition": "Editar definición", "cn.addToConcepts": "Añadir a Conceptos", "cn.name": "Concepto", "cn.namePh": "Por ejemplo: Memoria colectiva", "cn.aliases": "Sinónimos", "cn.aliasesPh": "Separados por comas", "cn.translations": "Traducciones", "cn.translationsPh": "Por ejemplo: Collective memory, Mémoire collective", "cn.tags": "Etiquetas", "cn.tagsPh": "Temas, separados por comas", "cn.alreadyExists": "Ya existe un concepto con este nombre.", "cn.openExisting": "Abrir {name}", "cn.save": "Guardar", "cn.saveDefinition": "Guardar definición", "cn.saved": "Guardado en Conceptos.", "cn.concept": "Concepto", "cn.existingConcept": "Concepto existente", "cn.newConceptBadge": "Concepto nuevo", "cn.useSimilar": "Usar «{name}»", "cn.fillFromDocument": "Buscarla en el documento abierto (IA)", "cn.fillFromAnswer": "Sacarla de la respuesta del chat (IA)", "cn.extracting": "Leyendo…", "cn.useSelection": "Usar el pasaje seleccionado", "cn.contentType": "Tipo de contenido", "cn.definition": "Definición", "cn.definitionPh": "La definición, parafraseada o con tus palabras", "cn.quote": "Pasaje original", "cn.quotePh": "El pasaje literal que la respalda", "cn.author": "Autor", "cn.authorPh": "Apellido, o Apellido y Apellido", "cn.year": "Año", "cn.work": "Obra", "cn.workPh": "Título de la obra", "cn.page": "Página", "cn.source": "Fuente", "cn.linkedItem": "Elemento de Zotero enlazado", "cn.unlinkSource": "Desenlazar la fuente", "cn.noDocument": "Abre un documento en el lector, selecciona un pasaje o escribe tú la definición.", "cn.notFound": "La IA no encontró una definición de «{name}» en el documento. Prueba con un sinónimo o escríbela tú.", "cn.notFoundAny": "La IA no encontró ningún concepto definido en el texto.", "cn.reviewBeforeSaving": "Rellenado por la IA: compáralo con el pasaje antes de guardar.", "cn.flashcards": "Tarjetas de conceptos", "cn.conceptLabel": "Concepto", "cn.according": "Según {by}", "cn.flip": "Pulsa para darle la vuelta", "cn.grade.again": "Otra vez", "cn.grade.hard": "Difícil", "cn.grade.good": "Bien", "cn.grade.easy": "Fácil", "cn.inMinutes": "en 10 min", "cn.inOneDay": "en 1 día", "cn.inDays": "en {n} días", "cn.flashKeys": "Espacio da la vuelta a la tarjeta; 1–4 la puntúan.", "cn.flashDone": "Sesión completada", "cn.flashReviewed": "{n} tarjetas repasadas. Las siguientes volverán cuando toque.", "cn.noCards": "Añade definiciones en Conceptos para estudiarlas como tarjetas.", "qz.a.cards": "Tarjetas de conceptos", "qz.s.cards": "{n} pendientes de tu diccionario de conceptos", "qz.s.cardsAll": "Repasa tu diccionario de conceptos", "qz.s.cardsNone": "Primero añade definiciones en Conceptos", "msg.toConcepts": "Añadir a Conceptos", "sel.toConcepts": "Guardar en Conceptos", "qz.homeTitle": "Estudia este documento", "qz.statQuestions": "Preguntas", "qz.statAccuracy": "Aciertos", "qz.statReview": "Por repasar", "qz.mastered": "Dominadas", "qz.learning": "Aprendiendo", "qz.fresh": "Sin hacer", "qz.recent": "Sesiones recientes", "qz.lastSession": "Última:", "qz.sessionBar": "{correct}/{total} aciertos · {percent}% · {date}", "qz.homeEmpty": "Responde unas preguntas y aquí verás tu progreso en este documento.", "qz.a.new": "Preguntas nuevas", "qz.s.new": "Genera preguntas nuevas a partir del documento", "qz.a.review": "Repasar errores", "qz.s.review": "Practica las preguntas que fallaste", "qz.s.reviewNone": "No hay errores que repasar", "qz.a.saved": "Practicar las guardadas", "qz.s.saved": "Recorre tu banco de preguntas", "qz.s.savedNone": "Aún no hay preguntas guardadas", "qz.prefs": "Opciones de la sesión", "qz.noReview": "No hay errores que repasar en este documento.", "qz.moreReview": "{n} más por repasar", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.count": "Cuántas", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: empieza con preguntas nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Visuales", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "screen.info": "Info", "screen.infoTip": "Info: acerca de Nodus for Zotero", "screen.providersTip": "Proveedores: claves de API y modelos", "screen.settingsTip": "Ajustes", "screen.back": "Volver a la herramienta", "close.sidebar": "Cerrar el panel lateral", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "tab.concepts": "Conceptos", "cn.title": "Biblioteca de conceptos", "cn.sub": "Tu diccionario académico personal", "cn.new": "Nuevo concepto", "cn.statConcepts": "Conceptos", "cn.statDefinitions": "Definiciones", "cn.statSources": "Fuentes", "cn.dictionary": "Diccionario", "cn.sources": "Fuentes", "cn.network": "Red", "cn.search": "Busca conceptos, definiciones, autores…", "cn.allTopics": "Todos los temas", "cn.sortAz": "A–Z", "cn.sortRecent": "Cambiados hace poco", "cn.sortDefinitions": "Más definiciones", "cn.cards": "Tarjetas", "cn.list": "Lista", "cn.foundOne": "1 concepto", "cn.foundN": "{n} conceptos", "cn.defOne": "1 definición", "cn.defN": "{n} definiciones", "cn.srcOne": "1 fuente", "cn.srcN": "{n} fuentes", "cn.conceptOne": "1 concepto", "cn.conceptN": "{n} conceptos", "cn.fromSource": "De: {source}", "cn.clearFilter": "Ver todos los conceptos", "cn.emptyTitle": "Tu diccionario está vacío", "cn.emptyText": "Guarda conceptos y cómo los define cada autor: desde el documento abierto, un pasaje seleccionado, una respuesta del chat o a mano. Quedan enlazados a su fuente.", "cn.extract": "Extraer del documento", "cn.export": "Exportar", "cn.nothingToExport": "Aún no hay conceptos que exportar.", "cn.noSources": "Aquí aparecen las definiciones enlazadas a un documento o una obra, agrupadas por fuente.", "cn.untitledSource": "Fuente sin título", "cn.showConcepts": "Ver sus conceptos", "cn.openSource": "Abrir la fuente", "cn.noNetwork": "Añade conceptos y relaciónalos para ver la red.", "cn.noRelationsYet": "Aún no hay relaciones: añádelas en la ficha de cada concepto.", "cn.rel.equivalent": "Equivale a", "cn.rel.opposite": "Se opone a", "cn.rel.derives": "Deriva de", "cn.rel.partOf": "Forma parte de", "cn.rel.reinterprets": "Reinterpreta", "cn.rel.related": "Relacionado con", "cn.relIn.equivalent": "Equivale a", "cn.relIn.opposite": "Se opone a", "cn.relIn.derives": "Da lugar a", "cn.relIn.partOf": "Incluye", "cn.relIn.reinterprets": "Reinterpretado por", "cn.relIn.related": "Relacionado con", "cn.star": "Marcar con estrella", "cn.unstar": "Quitar la estrella", "cn.edit": "Editar", "cn.toNote": "Guardar como nota de Zotero", "cn.noteSaved": "Guardado como nota en Mi biblioteca.", "cn.delete": "Borrar concepto", "cn.deleteConfirm": "¿Borrar «{name}» con todas sus definiciones, notas y relaciones? No se puede deshacer.", "cn.working": "Definición de trabajo", "cn.editWorking": "Editar la definición de trabajo", "cn.workingPh": "Tu propia definición del concepto, tal como lo usas en tu investigación", "cn.noWorking": "Aún no hay definición de trabajo: escribe la tuya o genera una síntesis transversal a partir de las definiciones.", "cn.workingPersonal": "Síntesis personal · Editable", "cn.workingSynthesis": "Síntesis transversal (con IA) · Editable", "cn.tabDefinitions": "Definiciones", "cn.tabNotes": "Notas", "cn.tabRelations": "Relaciones", "cn.tabTimeline": "Cronología", "cn.perspectives": "Definiciones y perspectivas", "cn.add": "Añadir", "cn.noDefinitions": "Aún no hay definiciones: añade una a mano o deja que la IA la busque en el documento abierto.", "cn.unattributed": "Sin atribuir", "cn.kind.quote": "Cita", "cn.kind.ai": "Con IA", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Síntesis", "cn.kindTip.quote": "Las palabras del autor, literales", "cn.kindTip.ai": "Una paráfrasis escrita con IA a partir de la fuente: revísala", "cn.kindTip.personal": "Una aportación tuya", "cn.kindTip.synthesis": "Una síntesis transversal de varias definiciones", "cn.copied": "Copiado.", "cn.deleteDefinition": "Borrar definición", "cn.deleteDefinitionConfirm": "¿Borrar esta definición? No se puede deshacer.", "cn.compare": "Comparar definiciones con IA", "cn.comparing": "Comparando…", "cn.compareNeedsTwo": "Hacen falta al menos dos definiciones", "cn.compareTitle": "Cómo se comparan las definiciones", "cn.synthesis": "Generar síntesis transversal", "cn.synthesizing": "Escribiendo la síntesis…", "cn.synthesisTitle": "Síntesis transversal", "cn.synthesisHint": "La escribe la IA solo a partir de tus definiciones. Edítala antes de usarla.", "cn.dismiss": "Descartar", "cn.saveAsNote": "Guardar como nota", "cn.noteAdded": "Añadido a las notas del concepto.", "cn.useAsWorking": "Usar como definición de trabajo", "cn.aiFailed": "Falló el paso de IA: {error}", "cn.practice": "Practicar en Estudio", "cn.notePh": "Una reflexión, una pregunta, un enlace con tu argumento…", "cn.addNote": "Añadir nota", "cn.noNotes": "Aquí aparecen tus notas sobre este concepto.", "cn.deleteNote": "Borrar nota", "cn.deleteNoteConfirm": "¿Borrar esta nota? No se puede deshacer.", "cn.noRelations": "Aún no hay relaciones.", "cn.relByAi": "Sugerida por la IA", "cn.removeRelation": "Quitar la relación", "cn.addRelation": "Nueva relación", "cn.suggest": "Sugerir con IA", "cn.suggesting": "Buscando relaciones…", "cn.suggestions": "Relaciones sugeridas", "cn.noSuggestions": "La IA no encontró ninguna relación clara con tus otros conceptos.", "cn.accept": "Añadir esta relación", "cn.sourceMissing": "El documento de origen ya no está en tu biblioteca.", "cn.editConcept": "Editar concepto", "cn.newConcept": "Nuevo concepto", "cn.editDefinition": "Editar definición", "cn.addToConcepts": "Añadir a Conceptos", "cn.name": "Concepto", "cn.namePh": "Por ejemplo: Memoria colectiva", "cn.aliases": "Sinónimos", "cn.aliasesPh": "Separados por comas", "cn.translations": "Traducciones", "cn.translationsPh": "Por ejemplo: Collective memory, Mémoire collective", "cn.tags": "Etiquetas", "cn.tagsPh": "Temas, separados por comas", "cn.alreadyExists": "Ya existe un concepto con este nombre.", "cn.openExisting": "Abrir {name}", "cn.save": "Guardar", "cn.saveDefinition": "Guardar definición", "cn.saved": "Guardado en Conceptos.", "cn.concept": "Concepto", "cn.existingConcept": "Concepto existente", "cn.newConceptBadge": "Concepto nuevo", "cn.useSimilar": "Usar «{name}»", "cn.fillFromDocument": "Buscarla en el documento abierto (IA)", "cn.fillFromAnswer": "Sacarla de la respuesta del chat (IA)", "cn.extracting": "Leyendo…", "cn.useSelection": "Usar el pasaje seleccionado", "cn.contentType": "Tipo de contenido", "cn.definition": "Definición", "cn.definitionPh": "La definición, parafraseada o con tus palabras", "cn.quote": "Pasaje original", "cn.quotePh": "El pasaje literal que la respalda", "cn.author": "Autor", "cn.authorPh": "Apellido, o Apellido y Apellido", "cn.year": "Año", "cn.work": "Obra", "cn.workPh": "Título de la obra", "cn.page": "Página", "cn.source": "Fuente", "cn.linkedItem": "Elemento de Zotero enlazado", "cn.unlinkSource": "Desenlazar la fuente", "cn.noDocument": "Abre un documento en el lector, selecciona un pasaje o escribe tú la definición.", "cn.notFound": "La IA no encontró una definición de «{name}» en el documento. Prueba con un sinónimo o escríbela tú.", "cn.notFoundAny": "La IA no encontró ningún concepto definido en el texto.", "cn.reviewBeforeSaving": "Rellenado por la IA: compáralo con el pasaje antes de guardar.", "cn.flashcards": "Tarjetas de conceptos", "cn.conceptLabel": "Concepto", "cn.according": "Según {by}", "cn.flip": "Pulsa para darle la vuelta", "cn.grade.again": "Otra vez", "cn.grade.hard": "Difícil", "cn.grade.good": "Bien", "cn.grade.easy": "Fácil", "cn.inMinutes": "en 10 min", "cn.inOneDay": "en 1 día", "cn.inDays": "en {n} días", "cn.flashKeys": "Espacio da la vuelta a la tarjeta; 1–4 la puntúan.", "cn.flashDone": "Sesión completada", "cn.flashReviewed": "{n} tarjetas repasadas. Las siguientes volverán cuando toque.", "cn.noCards": "Añade definiciones en Conceptos para estudiarlas como tarjetas.", "qz.a.cards": "Tarjetas de conceptos", "qz.s.cards": "{n} pendientes de tu diccionario de conceptos", "qz.s.cardsAll": "Repasa tu diccionario de conceptos", "qz.s.cardsNone": "Primero añade definiciones en Conceptos", "msg.toConcepts": "Añadir a Conceptos", "sel.toConcepts": "Guardar en Conceptos", "qz.homeTitle": "Estudia este documento", "qz.statQuestions": "Preguntas", "qz.statAccuracy": "Aciertos", "qz.statReview": "Por repasar", "qz.mastered": "Dominadas", "qz.learning": "Aprendiendo", "qz.fresh": "Sin hacer", "qz.recent": "Sesiones recientes", "qz.lastSession": "Última:", "qz.sessionBar": "{correct}/{total} aciertos · {percent}% · {date}", "qz.homeEmpty": "Responde unas preguntas y aquí verás tu progreso en este documento.", "qz.a.new": "Preguntas nuevas", "qz.s.new": "Genera preguntas nuevas a partir del documento", "qz.a.review": "Repasar errores", "qz.s.review": "Practica las preguntas que fallaste", "qz.s.reviewNone": "No hay errores que repasar", "qz.a.saved": "Practicar las guardadas", "qz.s.saved": "Recorre tu banco de preguntas", "qz.s.savedNone": "Aún no hay preguntas guardadas", "qz.prefs": "Opciones de la sesión", "qz.noReview": "No hay errores que repasar en este documento.", "qz.moreReview": "{n} más por repasar", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.count": "Cuántas", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: empieza con preguntas nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Visuales", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.pricePerImage": "{price} / imagen", "pt.pricePerMegapixel": "{price} / megapíxel", "pt.pricePerRequest": "{price} / petición", "pt.pricePerImageTokens": "{price} / 1M tokens de imagen", "pt.costEstimate": "Coste estimado: {price}", "pt.priceNote": "Precio más bajo publicado por OpenRouter para este modelo; el coste final puede variar según el proveedor y el tamaño de la imagen.", "pt.imageCost": "Coste de la imagen: {cost}", "pt.doneCost": "Póster guardado en la galería · coste de la imagen {cost}", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Si cambias la voz, la lectura continúa desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -485,7 +485,7 @@ const I18N = {
     "settings.noMatch": "Ningún ajuste coincide con «{q}». Prueba otra palabra, como voz, idioma, color o conexión.", "settings.connection": "Conexión con Nodus", "settings.test": "Probar conexión",
     "settings.token": "token", "settings.manualHint": "Déjalo vacío para detectarlo automáticamente desde Nodus.",
     "providers.intro": "Añade API keys por proveedor, carga sus modelos y fija los que quieras en el menú de modelos. Se usan en modo Autónomo.",
-    "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.loadingModels": "Cargando modelos…", "providers.needKey": "Añade una clave para cargar los modelos.", "providers.badKey": "El proveedor no aceptó esta clave. Revísala y guárdala otra vez.", "providers.emptyList": "El proveedor no devolvió ningún modelo.", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
+    "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.loadingModels": "Cargando modelos…", "providers.needKey": "Añade una clave para cargar los modelos.", "providers.badKey": "El proveedor no aceptó esta clave. Revísala y guárdala otra vez.", "providers.emptyList": "El proveedor no devolvió ningún modelo.", "price.in": "entrada {amount}/M", "price.out": "salida {amount}/M", "price.request": "{amount}/petición", "price.free": "Gratis", "price.local": "Local · sin coste", "price.titleIn": "Entrada: {amount} por 1M de tokens", "price.titleOut": "Salida: {amount} por 1M de tokens", "price.titleCached": "Entrada en caché: {amount} por 1M de tokens", "price.titleRequest": "Por petición: {amount}", "price.titleMultiplier": "Algunas franjas cuestan ×{factor}", "price.titleFree": "El proveedor lo publica como gratuito.", "price.titleLocal": "Se ejecuta en este ordenador: sin coste por uso.", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
     "providers.saved": "Guardado", "providers.noModels": "Aún no hay modelos fijados — abre un proveedor y fija algunos.",
     "providers.secureUnavailable": "El almacén cifrado de credenciales de Zotero no está disponible; el secreto no se guardó.",
     "providers.sub": "Suscripción — inicia sesión en la app de Nodus y úsala en modo Link.",
@@ -561,7 +561,7 @@ const I18N = {
     "settings.maxTokens": "Longitud máxima de respuesta", "settings.maxTokensHint": "Tokens máximos que el modelo puede generar por respuesta. Más = respuestas más largas.",
     "doc.truncated": "⚠ Documento largo — solo se envió ~{pct}% al modelo ({sent} de {total} caracteres, principio + final).",
     "item.multi": "{n} documentos seleccionados",
-    "meta.title": "Detalles del documento", "meta.open": "Ver metadatos", "meta.reorder": "Arrastra para reordenar", "meta.hint": "Arrastra un campo para cambiar el orden de los metadatos.", "meta.titleField": "Título", "meta.save": "Guardar cambios", "meta.saved": "Guardado en Zotero.", "meta.saveFailed": "No se pudo guardar: {error}", "meta.discard": "¿Descartar los cambios de los metadatos?", "meta.discardOk": "Descartar", "meta.kind": "Tipo", "meta.creators": "Autores", "meta.tags": "Etiquetas", "meta.close": "Cerrar", "meta.empty": "No hay metadatos que mostrar.",
+    "meta.title": "Detalles del documento", "meta.open": "Ver metadatos", "meta.reorder": "Arrastra para reordenar", "meta.hint": "Arrastra un campo para cambiar el orden de los metadatos.", "meta.titleField": "Título", "meta.save": "Guardar cambios", "meta.edit": "Editar", "meta.readHint": "Solo lectura. Pulsa Editar para cambiar los metadatos.", "meta.copy": "Copiar", "meta.copied": "Copiado", "meta.copyFailed": "No se pudo copiar el valor.", "meta.saved": "Guardado en Zotero.", "meta.saveFailed": "No se pudo guardar: {error}", "meta.discard": "¿Descartar los cambios de los metadatos?", "meta.discardOk": "Descartar", "meta.kind": "Tipo", "meta.creators": "Autores", "meta.tags": "Etiquetas", "meta.close": "Cerrar", "meta.empty": "No hay metadatos que mostrar.",
     "msg.copy": "Copiar", "msg.edit": "Editar y reenviar", "msg.regenerate": "Regenerar",
     "msg.saveNote": "Guardar como nota", "msg.noteSaved": "Respuesta guardada como nota de Zotero ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Razonamiento / esfuerzo de pensamiento (si el modelo lo permite)",
@@ -821,11 +821,22 @@ function renderModelDropdown() {
   const filter = ($("#nd-model-search") && $("#nd-model-search").value) || "";
   if (!models.length) { list.appendChild(el("div", "nd-dd-empty", t("model.pinHint"))); return; }
   let shown = 0;
+  const pricingOf = modelPriceLookup();
   const matches = NU && NU.fuzzyFilter ? NU.fuzzyFilter(models, filter, (m) => m.model + " " + m.provider) : models;
   for (const m of matches) {
     const sel = state.model && state.model.provider === m.provider && state.model.model === m.model;
     const it = el("button", "nd-dd-item" + (sel ? " nd-dd-item--sel" : "")); it.type = "button"; it.setAttribute("role", "option"); it.setAttribute("aria-selected", sel ? "true" : "false");
-    it.appendChild(el("span", "nd-dd-model", m.model));
+    // The price, small under the id, so it can be compared before choosing.
+    const pricing = pricingOf(m.provider, m.model);
+    const main = el("span", "nd-dd-main");
+    main.appendChild(el("span", "nd-dd-model", m.model));
+    const priceLabel = chatPriceShort(pricing);
+    if (priceLabel) {
+      const price = el("span", "nd-dd-price", priceLabel);
+      price.title = chatPriceTitle(pricing);
+      main.appendChild(price);
+    }
+    it.appendChild(main);
     it.appendChild(el("span", "nd-dd-prov", m.provider));
     it.addEventListener("click", () => {
       state.model = { provider: m.provider, model: m.model };
@@ -836,7 +847,7 @@ function renderModelDropdown() {
   }
   if (!shown) list.appendChild(el("div", "nd-dd-empty", t("model.noMatch")));
 }
-function openModelMenu() { const m = $("#nd-model-menu"); if (!m) return; m.hidden = false; $("#nd-model-btn").setAttribute("aria-expanded", "true"); const s = $("#nd-model-search"); if (s) { s.value = ""; } renderModelDropdown(); if (s) s.focus(); }
+function openModelMenu() { const m = $("#nd-model-menu"); if (!m) return; m.hidden = false; $("#nd-model-btn").setAttribute("aria-expanded", "true"); const s = $("#nd-model-search"); if (s) { s.value = ""; } renderModelDropdown(); refreshModelPrices(); if (s) s.focus(); }
 function closeModelMenu() { const m = $("#nd-model-menu"); if (m) m.hidden = true; const b = $("#nd-model-btn"); if (b) b.setAttribute("aria-expanded", "false"); }
 function toggleModelMenu() { const m = $("#nd-model-menu"); if (!m) return; if (m.hidden) openModelMenu(); else closeModelMenu(); }
 
@@ -915,6 +926,8 @@ function itemActionButton(icon, label, primary) {
 // remembered) and edit them; Save writes the changes back into the Zotero item.
 let metaDirty = false;
 const metaItems = new Map(); // card element -> Zotero item
+let metaEditing = false; // read-only until the user presses Edit
+let metaOpenItems = []; // the Zotero items behind the open modal
 // Zotero's own strings when they exist (item and creator type labels), and the
 // schema name as a fallback so an unlocalized type never leaves an empty slot.
 function zoteroString(key, fallback) {
@@ -1035,6 +1048,28 @@ function multiItemsButton(infos) {
   const content = document.createElement("span"); content.innerHTML = ico("files", 15);
   return metadataTrigger(content, () => openMetadataModal(zoteroItemsFor(infos)));
 }
+// A small copy action beside a value in the read-only view. It turns into a
+// check for a moment so the copy is confirmed without a toast per value.
+function metaCopyButton(value, label) {
+  const text = String(value == null ? "" : value);
+  if (!text) return null;
+  const title = t("meta.copy") + (label ? " · " + label : "");
+  const b = el("button", "nd-meta-copy"); b.type = "button";
+  b.title = title; b.setAttribute("aria-label", title);
+  b.innerHTML = ico("copy", 13);
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!copyToClipboard(text)) { showToast(t("meta.copyFailed")); return; }
+    b.innerHTML = ico("check", 13); b.classList.add("nd-meta-copy--done");
+    b.title = t("meta.copied"); b.setAttribute("aria-label", t("meta.copied"));
+    clearTimeout(b._copyTimer);
+    b._copyTimer = setTimeout(() => {
+      b.innerHTML = ico("copy", 13); b.classList.remove("nd-meta-copy--done");
+      b.title = title; b.setAttribute("aria-label", title);
+    }, 1200);
+  });
+  return b;
+}
 function metadataCard(item) {
   const card = el("div", "nd-meta-item");
   metaItems.set(card, item);
@@ -1046,14 +1081,23 @@ function metadataCard(item) {
     head.appendChild(img);
   }
   const txt = el("div", "nd-meta-item-txt");
-  // A one-line-high textarea: long titles wrap, so the heading is never cut off.
-  const title = document.createElement("textarea");
-  title.rows = 1; title.className = "nd-meta-title-input";
-  title.placeholder = t("meta.titleField");
-  title.setAttribute("aria-label", t("meta.titleField"));
-  try { title.value = item.getField("title") || ""; } catch (e) {}
-  title.addEventListener("input", () => { markMetaDirty(); autoGrowMetaTitle(title); });
-  txt.appendChild(title);
+  let titleText = ""; try { titleText = item.getField("title") || ""; } catch (e) {}
+  if (metaEditing) {
+    // A one-line-high textarea: long titles wrap, so the heading is never cut off.
+    const title = document.createElement("textarea");
+    title.rows = 1; title.className = "nd-meta-title-input";
+    title.placeholder = t("meta.titleField");
+    title.setAttribute("aria-label", t("meta.titleField"));
+    title.value = titleText;
+    title.addEventListener("input", () => { markMetaDirty(); autoGrowMetaTitle(title); });
+    txt.appendChild(title);
+  } else {
+    const row = el("div", "nd-meta-title-row");
+    row.appendChild(el("div", "nd-meta-title-read", titleText || "—"));
+    const copy = metaCopyButton(titleText, t("meta.titleField"));
+    if (copy) row.appendChild(copy);
+    txt.appendChild(row);
+  }
   const kind = itemTypeLabel(item);
   if (kind) txt.appendChild(el("div", "nd-meta-item-kind", kind));
   head.appendChild(txt);
@@ -1068,15 +1112,17 @@ function metadataCard(item) {
 function metadataRow(row, card) {
   const line = el("div", "nd-meta-row"); line.dataset.key = row.key;
   const term = el("dt", "nd-meta-term");
-  const grip = el("button", "nd-meta-grip nd-meta-grip--row"); grip.type = "button";
-  grip.innerHTML = ico("grip", 12); grip.title = t("meta.reorder"); grip.setAttribute("aria-label", t("meta.reorder") + ": " + row.label);
-  grip.addEventListener("pointerdown", (e) => startRowDrag(e, line, card));
-  grip.addEventListener("keydown", (e) => moveRow(e, line, card));
-  term.appendChild(grip);
+  if (metaEditing) {
+    const grip = el("button", "nd-meta-grip nd-meta-grip--row"); grip.type = "button";
+    grip.innerHTML = ico("grip", 12); grip.title = t("meta.reorder"); grip.setAttribute("aria-label", t("meta.reorder") + ": " + row.label);
+    grip.addEventListener("pointerdown", (e) => startRowDrag(e, line, card));
+    grip.addEventListener("keydown", (e) => moveRow(e, line, card));
+    term.appendChild(grip);
+  }
   term.appendChild(document.createTextNode(row.label));
   line.appendChild(term);
   const value = el("dd", "nd-meta-value");
-  if (row.field) {
+  if (metaEditing && row.field) {
     // Abstract and Extra are prose: a textarea; the rest are one-line fields.
     const multiline = row.field === "abstractNote" || row.field === "extra";
     const input = document.createElement(multiline ? "textarea" : "input");
@@ -1087,27 +1133,69 @@ function metadataRow(row, card) {
     input.addEventListener("input", markMetaDirty);
     value.appendChild(input);
   } else {
-    value.textContent = row.value;
+    value.appendChild(el("span", "nd-meta-text", row.value));
+    if (!metaEditing) {
+      const copy = metaCopyButton(row.value, row.label);
+      if (copy) value.appendChild(copy);
+    }
   }
   line.appendChild(value);
   return line;
+}
+// The modal always opens read-only: the Edit button is the only way to turn the
+// values into fields. Read-only rows carry a quick copy action.
+function renderMetadataCards() {
+  const list = $("#nd-meta-list");
+  if (!list) return;
+  list.innerHTML = "";
+  metaItems.clear();
+  for (const item of metaOpenItems) list.appendChild(metadataCard(item));
+  const editing = metaEditing;
+  const edit = $("#nd-meta-edit"), cancel = $("#nd-meta-cancel"), save = $("#nd-meta-save");
+  if (edit) edit.hidden = editing;
+  if (cancel) cancel.hidden = !editing;
+  if (save) save.hidden = !editing;
+  const hint = $("#nd-meta-hint");
+  const hasRows = !!list.querySelector(".nd-meta-row");
+  if (hint) {
+    hint.hidden = !hasRows;
+    hint.textContent = hasRows ? t(editing ? "meta.hint" : "meta.readHint") : "";
+  }
+  const status = $("#nd-meta-status"); if (status) status.textContent = "";
+  if (editing) {
+    // After showing it: a hidden textarea measures zero and would keep one line.
+    for (const area of list.querySelectorAll("textarea.nd-meta-title-input")) autoGrowMetaTitle(area);
+    const first = list.querySelector("textarea.nd-meta-title-input, .nd-meta-input");
+    if (first) { try { first.focus(); } catch (e) {} }
+  }
 }
 function openMetadataModal(items) {
   const modal = $("#nd-meta-modal"), list = $("#nd-meta-list");
   if (!modal || !list) return;
   const real = (items || []).filter(Boolean);
   if (!real.length) return;
-  metaItems.clear(); metaDirty = false;
-  list.innerHTML = "";
-  for (const item of real) list.appendChild(metadataCard(item));
-  const hint = $("#nd-meta-hint");
-  if (hint) { hint.hidden = !list.querySelector(".nd-meta-row"); hint.textContent = hint.hidden ? "" : t("meta.hint"); }
-  const status = $("#nd-meta-status"); if (status) status.textContent = "";
+  metaOpenItems = real.slice();
+  metaEditing = false; metaDirty = false;
   const save = $("#nd-meta-save"); if (save) save.disabled = false;
   modal.hidden = false;
-  // After showing it: a hidden textarea measures zero and would keep one line.
-  for (const area of list.querySelectorAll("textarea.nd-meta-title-input")) autoGrowMetaTitle(area);
+  renderMetadataCards();
   const close = $("#nd-meta-close"); if (close) { close.setAttribute("aria-label", t("meta.close")); close.focus(); }
+}
+function enterMetadataEdit() {
+  if (!metaOpenItems.length) return;
+  metaEditing = true; metaDirty = false;
+  renderMetadataCards();
+}
+function cancelMetadataEdit() {
+  if (metaDirty) {
+    showConfirm(t("meta.discard"), t("meta.discardOk"), { danger: true }).then((ok) => {
+      if (!ok) return;
+      metaEditing = false; metaDirty = false; renderMetadataCards();
+    });
+    return;
+  }
+  metaEditing = false;
+  renderMetadataCards();
 }
 function closeMetadataModal(force) {
   const modal = $("#nd-meta-modal"); if (!modal || modal.hidden) return;
@@ -1115,7 +1203,7 @@ function closeMetadataModal(force) {
     showConfirm(t("meta.discard"), t("meta.discardOk"), { danger: true }).then((ok) => { if (ok) closeMetadataModal(true); });
     return;
   }
-  metaDirty = false; metaItems.clear(); modal.hidden = true;
+  metaDirty = false; metaEditing = false; metaItems.clear(); metaOpenItems = []; modal.hidden = true;
 }
 // Keep the rows of a card in the stored order (used when another card changed it,
 // so every card in the modal stays in step).
@@ -1321,6 +1409,7 @@ async function refreshCurrentItem(force) {
   if (state.items.length > 1) {
     state.item = null; state.attachmentKey = null;
     box.innerHTML = "";
+    box.classList.add("nd-item--clickable");
     const multiHead = el("div", "nd-item-head");
     multiHead.appendChild(multiItemsButton(state.items));
     multiHead.appendChild(el("div", "nd-item-title", tf("item.multi", { n: state.items.length })));
@@ -1330,13 +1419,14 @@ async function refreshCurrentItem(force) {
     refreshScopeStatus().catch(() => {});
     return;
   }
-  if (!cur.item) { state.item = null; state.attachmentKey = null; box.textContent = t("item.none"); refreshScopeStatus().catch(() => {}); return; }
+  if (!cur.item) { state.item = null; state.attachmentKey = null; box.classList.remove("nd-item--clickable"); box.textContent = t("item.none"); refreshScopeStatus().catch(() => {}); return; }
   let title = "", doi = "";
   try { title = cur.item.getDisplayTitle ? cur.item.getDisplayTitle() : cur.item.getField("title"); } catch (e) {}
   try { doi = cur.item.getField ? cur.item.getField("DOI") : ""; } catch (e) {}
   state.item = { zoteroKey: cur.item.key, key: cur.item.key, libraryId: zoteroLibraryId(cur.item), doi: doi || "", title: title || "" };
   state.attachmentKey = cur.attachment ? cur.attachment.key : null;
   box.innerHTML = "";
+  box.classList.add("nd-item--clickable");
   // One row: title on the left, Nodus status + clean-copy actions as icons
   // (tooltips carry the wording) on the right.
   const head = el("div", "nd-item-head");
@@ -3451,7 +3541,7 @@ async function renderProviders() {
         keySave = saving;
         if (!(await saving)) return;
         if (value) loadModels({ auto: true });
-        else { loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = ""; }
+        else { loadedIds = []; loadedFor = null; pricingById = new Map(); filterInp.hidden = true; modelsBox.innerHTML = ""; }
       } else { NS.setLocalBase(p.id, value); loadModels({ auto: true }); }
     };
     inp.addEventListener("change", () => { commit(); });
@@ -3472,6 +3562,7 @@ async function renderProviders() {
     filterInp.placeholder = t("providers.filter"); filterInp.setAttribute("aria-label", t("providers.filter")); filterInp.hidden = true;
     let loadedIds = [];
     let loadedFor = null; // the key or base URL the list was loaded with
+    let pricingById = new Map(); // model id -> the price the provider publishes, or null
     let loading = null;
     // Starred models first (in the order they were starred), then the rest as listed.
     const renderLoaded = () => {
@@ -3480,7 +3571,7 @@ async function renderProviders() {
       const starred = NS.getPinned().filter((m) => m.provider === p.id).map((m) => m.model);
       const shown = matches.filter((id) => starred.includes(id)).sort((a, b) => starred.indexOf(a) - starred.indexOf(b))
         .concat(matches.filter((id) => !starred.includes(id)));
-      for (const id of shown) modelsBox.appendChild(modelRow(p.id, id, count, renderLoaded));
+      for (const id of shown) modelsBox.appendChild(modelRow(p.id, id, count, renderLoaded, pricingById.get(id) || null));
       if (loadedIds.length && !shown.length) modelsBox.appendChild(el("div", "nd-muted", t("model.noMatch")));
     };
     // Loads the provider's models. Automatic loads skip a provider without a key (unless it
@@ -3500,14 +3591,27 @@ async function renderProviders() {
       if (!loadedIds.length) { modelsBox.innerHTML = ""; const busy = el("div", "nd-prov-loading"); busy.appendChild(el("span", "nd-pt-spinner")); busy.appendChild(el("span", "nd-muted", t("providers.loadingModels"))); modelsBox.appendChild(busy); }
       loading = (async () => {
         try {
-          loadedIds = Array.from(await NP.listModels(p.id, { key, localBase: NS.getLocalBase(p.id) }) || []);
+          // OpenRouter and OpenCode Go publish prices with their model lists;
+          // every other provider (and a local server) answers with ids only.
+          const catalog = NP.listModelCatalog
+            ? Array.from(await NP.listModelCatalog(p.id, { key, localBase: NS.getLocalBase(p.id) }) || [])
+            : Array.from(await NP.listModels(p.id, { key, localBase: NS.getLocalBase(p.id) }) || []).map((id) => ({ id, pricing: null }));
+          loadedIds = catalog.map((m) => m.id);
+          pricingById = new Map(catalog.map((m) => [m.id, m.pricing || null]));
+          // Kept in prefs so the model menus can show a price before this tab is
+          // opened again (and in a later session).
+          if (NS.setModelPrices) {
+            const prices = {};
+            for (const m of catalog) if (m.pricing) prices[m.id] = m.pricing;
+            NS.setModelPrices(p.id, prices);
+          }
           loadedFor = source;
           filterInp.hidden = !loadedIds.length;
           renderLoaded();
           if (!loadedIds.length) modelsBox.appendChild(el("div", "nd-muted", t("providers.emptyList")));
           if (loadedIds.length && !opts.auto) filterInp.focus();
         } catch (e) {
-          loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = "";
+          loadedIds = []; loadedFor = null; pricingById = new Map(); filterInp.hidden = true; modelsBox.innerHTML = "";
           modelsBox.appendChild(el("div", "nd-prov-error", /HTTP 40[13]/.test(String(e && e.message)) ? t("providers.badKey") : String((e && e.message) || e)));
         } finally { loadBtn.textContent = t("providers.load"); loadBtn.disabled = false; loading = null; }
       })();
@@ -3525,7 +3629,93 @@ async function renderProviders() {
     card.appendChild(head); card.appendChild(body); wrap.appendChild(card);
   }
 }
-function modelRow(provider, id, countEl, onToggle) {
+// ── Prices ──
+// Providers that publish them (OpenRouter per token, OpenCode Go per million)
+// are shown as advertised in USD, never estimated. A model without a published
+// price simply has no price line.
+function money(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return "";
+  if (n === 0) return "$0";
+  const decimals = n < 0.01 ? 6 : n < 0.1 ? 4 : n < 1 ? 3 : 2;
+  let text = n.toFixed(decimals).replace(/0+$/, "").replace(/\.$/, "");
+  const [whole, fraction = ""] = text.split(".");
+  text = whole + "." + (fraction + "00").slice(0, Math.max(2, fraction.length));
+  return "$" + text;
+}
+function chatPriceLabel(pricing) {
+  if (!pricing) return "";
+  if (pricing.local) return t("price.local");
+  if (pricing.free) return t("price.free");
+  const parts = [];
+  if (pricing.inputPerMillion != null) parts.push(tf("price.in", { amount: money(pricing.inputPerMillion) }));
+  if (pricing.outputPerMillion != null) parts.push(tf("price.out", { amount: money(pricing.outputPerMillion) }));
+  if (pricing.requestUsd) parts.push(tf("price.request", { amount: money(pricing.requestUsd) }));
+  return parts.join(" · ");
+}
+function chatPriceTitle(pricing) {
+  if (!pricing) return "";
+  if (pricing.local) return t("price.titleLocal");
+  if (pricing.free) return t("price.titleFree");
+  const parts = [];
+  if (pricing.inputPerMillion != null) parts.push(tf("price.titleIn", { amount: money(pricing.inputPerMillion) }));
+  if (pricing.outputPerMillion != null) parts.push(tf("price.titleOut", { amount: money(pricing.outputPerMillion) }));
+  if (pricing.cachedInputPerMillion != null) parts.push(tf("price.titleCached", { amount: money(pricing.cachedInputPerMillion) }));
+  if (pricing.requestUsd) parts.push(tf("price.titleRequest", { amount: money(pricing.requestUsd) }));
+  if (pricing.maxMultiplier) parts.push(tf("price.titleMultiplier", { factor: pricing.maxMultiplier }));
+  return parts.join(" · ");
+}
+// One JSON read per provider while a menu renders.
+function modelPriceLookup() {
+  const byProvider = new Map();
+  return (provider, model) => {
+    if (!byProvider.has(provider)) {
+      let prices = {};
+      try { prices = NS.getModelPrices ? NS.getModelPrices(provider) : {}; } catch (e) { prices = {}; }
+      byProvider.set(provider, prices || {});
+    }
+    return byProvider.get(provider)[model] || null;
+  };
+}
+// Compact form for a dropdown: input → output per million, or the full label
+// when only one side (or a per-request price) is published.
+function chatPriceShort(pricing) {
+  if (!pricing) return "";
+  if (pricing.local || pricing.free || pricing.requestUsd) return chatPriceLabel(pricing);
+  const input = pricing.inputPerMillion, output = pricing.outputPerMillion;
+  if (input == null && output == null) return "";
+  if (input != null && output != null) return money(input) + " → " + money(output) + " /M";
+  return chatPriceLabel(pricing);
+}
+// A pinned model can predate the price cache (or this session). The pinned
+// providers' catalogues are refreshed in the background at startup and when the
+// model menu opens; a cache younger than 12 h is kept.
+const PRICE_CACHE_TTL = 12 * 60 * 60 * 1000;
+const priceRefreshStarted = new Set();
+function refreshModelPrices() {
+  if (state.mode !== "standalone") return;
+  const providers = Array.from(new Set((NS.getPinned() || []).map((m) => m.provider)));
+  for (const provider of providers) {
+    if (priceRefreshStarted.has(provider)) continue;
+    priceRefreshStarted.add(provider);
+    const def = NP.byId(provider);
+    if (!def || !def.kind) continue; // subscription runtimes have no catalogue here
+    const cached = (NS.getModelPrices ? NS.getModelPrices(provider) : null) || {};
+    if (NS.getModelPricesAt && Object.keys(cached).length && Date.now() - NS.getModelPricesAt(provider) < PRICE_CACHE_TTL) continue;
+    (async () => {
+      try {
+        const key = def.needsKey ? await NS.getKey(provider) : "";
+        const catalog = await NP.listModelCatalog(provider, { key, localBase: NS.getLocalBase(provider) });
+        const prices = {};
+        for (const m of catalog) if (m.pricing) prices[m.id] = m.pricing;
+        NS.setModelPrices(provider, prices);
+        const menu = $("#nd-model-menu");
+        if (menu && !menu.hidden) renderModelDropdown();
+      } catch (e) {}
+    })();
+  }
+}
+function modelRow(provider, id, countEl, onToggle, pricing) {
   const row = el("div", "nd-model-row");
   const ref = { provider, model: id };
   const star = el("button", "nd-star" + (NS.isPinned(ref) ? " nd-star--on" : "")); star.type = "button"; star.setAttribute("aria-label", (NS.isPinned(ref) ? "Unpin " : "Pin ") + id);
@@ -3539,7 +3729,16 @@ function modelRow(provider, id, countEl, onToggle) {
     if (state.mode === "standalone") loadModelsForMode();
     if (onToggle) onToggle(); // starred models move to the top of the list
   });
-  row.appendChild(star); row.appendChild(el("span", "nd-model-id", id));
+  const text = el("span", "nd-model-txt");
+  text.appendChild(el("span", "nd-model-id", id));
+  const priceLabel = chatPriceLabel(pricing);
+  if (priceLabel) {
+    const price = el("span", "nd-model-price", priceLabel);
+    const title = chatPriceTitle(pricing);
+    if (title) price.title = title;
+    text.appendChild(price);
+  }
+  row.appendChild(star); row.appendChild(text);
   return row;
 }
 
@@ -3748,6 +3947,7 @@ function applyIcons() {
   set("#nd-send", "send", 15); set("#nd-stop", "square", 22); // a 14px glyph read as a dot set("#nd-close", "x");
   set("#nd-history-close", "x"); set(".nd-think-ico", "idea", 15); renderReasoningSelect();
   set("#nd-model-btn .nd-dd-chev", "chevron", 14);
+  set("#nd-meta-edit-ico", "pencil", 14);
   $$(".nd-set-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
   $$(".nd-tab-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
   $$(".nd-lp-doc-ico, .nd-lp-blocked-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
@@ -4986,7 +5186,7 @@ function openReaderPanelSafely() {
 window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
-function makePicker(host, { items, value, onChange, placeholder }) {
+function makePicker(host, { items, value, onChange, placeholder, search = true }) {
   // Builds in the host's own document: Settings, or the reader's listen balloon.
   const d = host.ownerDocument || document;
   const el = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -4997,16 +5197,30 @@ function makePicker(host, { items, value, onChange, placeholder }) {
   btn.appendChild(el("span", "nd-pick-label", current ? current.label : "—"));
   const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
   const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
-  const searchBox = el("div", "nd-menu-search"); const search = el("input"); search.type = "search"; search.placeholder = placeholder || t("voice.search"); search.setAttribute("aria-label", search.placeholder);
-  searchBox.appendChild(search); pop.appendChild(searchBox);
+  // Short, fixed lists (5 or fewer settings choices) read better without a search box.
+  const withSearch = search !== false;
+  let searchInput = null;
+  if (withSearch) {
+    const searchBox = el("div", "nd-menu-search"); searchInput = el("input"); searchInput.type = "search"; searchInput.placeholder = placeholder || t("voice.search"); searchInput.setAttribute("aria-label", searchInput.placeholder);
+    searchBox.appendChild(searchInput); pop.appendChild(searchBox);
+  }
   const list = el("div", "nd-pick-list"); pop.appendChild(list);
   const renderList = () => {
     list.innerHTML = "";
-    const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(items, search.value, (i) => i.label + " " + (i.sub || "") + " " + (i.keywords || "")) : items;
+    const shown = NU && NU.fuzzyFilter && searchInput ? NU.fuzzyFilter(items, searchInput.value, (i) => i.label + " " + (i.sub || "") + " " + (i.keywords || "")) : items;
     for (const it of shown) {
       const row = el("button", "nd-pick-item" + (current && it.value === current.value ? " nd-pick-item--sel" : "")); row.type = "button"; row.setAttribute("role", "option");
       row.setAttribute("aria-selected", current && it.value === current.value ? "true" : "false");
-      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", it.label)); if (it.sub) txt.appendChild(el("span", "nd-pick-item-sub", it.sub));
+      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", it.label));
+      if (it.sub || it.price) {
+        const sub = el("span", "nd-pick-item-sub", it.sub || "");
+        if (it.price) {
+          const cost = el("span", "nd-pick-price", (it.sub ? " · " : "") + it.price);
+          if (it.priceTitle) cost.title = it.priceTitle;
+          sub.appendChild(cost);
+        }
+        txt.appendChild(sub);
+      }
       row.appendChild(txt);
       const check = el("span", "nd-src-item-check"); if (current && it.value === current.value) check.innerHTML = ico("check", 14); row.appendChild(check);
       row.addEventListener("click", () => { close(); onChange(it.value); });
@@ -5019,15 +5233,82 @@ function makePicker(host, { items, value, onChange, placeholder }) {
     e.stopPropagation();
     if (!pop.hidden) { close(); return; }
     Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
-    search.value = ""; renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.focus();
+    if (searchInput) searchInput.value = "";
+    renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const target = searchInput || list.querySelector(".nd-pick-item--sel") || list.querySelector(".nd-pick-item");
+    if (target) target.focus();
   });
-  search.addEventListener("input", renderList);
-  search.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); }
-    else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector(".nd-pick-item"); if (first) first.click(); }
-  });
+  if (searchInput) {
+    searchInput.addEventListener("input", renderList);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); }
+      else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector(".nd-pick-item"); if (first) first.click(); }
+    });
+  } else {
+    pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); } });
+  }
   pop.addEventListener("click", (e) => e.stopPropagation());
   host.appendChild(btn); host.appendChild(pop);
+}
+// Native <select>s keep their change listeners and disabled state; the picker is
+// only their visible face, so the logic that already reads the select keeps
+// working. Call refreshSelectPickers() after changing options, values or labels.
+const selectPickers = [];
+function upgradeSelect(select, opts) {
+  opts = opts || {};
+  if (!select || !select.dataset || select.dataset.ndPicker === "on") return null;
+  // A test sandbox may expose only a partial element; the real Zotero DOM has all of it.
+  if (!select.options || !select.parentNode || typeof select.parentNode.insertBefore !== "function") return null;
+  select.dataset.ndPicker = "on";
+  const doc = select.ownerDocument || document;
+  const host = doc.createElement("div");
+  if (opts.className) host.className = opts.className;
+  select.parentNode.insertBefore(host, select.nextSibling);
+  if (select.style) select.style.display = "none";
+  const refresh = () => {
+    makePicker(host, {
+      items: Array.from(select.options).map((option) => ({ value: option.value, label: option.textContent })),
+      value: select.value,
+      search: false,
+      onChange: (value) => {
+        if (select.value === value) return;
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        refresh(); // the button label follows the select
+      },
+    });
+    const button = host.querySelector(".nd-pick-btn");
+    if (!button) return;
+    button.disabled = select.disabled;
+    if (select.id) {
+      button.id = select.id + "-picker";
+      Array.from(doc.querySelectorAll('label[for="' + select.id + '"]')).forEach((label) => label.setAttribute("for", button.id));
+    }
+  };
+  // `select.disabled = true` writes the attribute, so a disabled select keeps its
+  // picker disabled too (history off, model switch in progress).
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(() => {
+      const button = host.querySelector(".nd-pick-btn");
+      if (button) button.disabled = select.disabled;
+    }).observe(select, { attributes: true, attributeFilter: ["disabled"] });
+  }
+  selectPickers.push({ select, refresh });
+  refresh();
+  return host;
+}
+function refreshSelectPickers() {
+  for (const entry of selectPickers) { try { entry.refresh(); } catch (e) {} }
+}
+// The selects that used the platform menu. Their lists are short, so their
+// pickers open without a search box.
+function upgradeSettingSelects() {
+  upgradeSelect($("#nd-history-retention"));
+  upgradeSelect($("#nd-ctx-strategy"));
+  upgradeSelect($("#nd-ctx-ocr"));
+  upgradeSelect($("#nd-embedding-model"));
+  upgradeSelect($("#nd-lp-hl-mode"), { className: "nd-grow" });
+  upgradeSelect($("#nd-voice-hl-mode"), { className: "nd-grow" });
 }
 // Multi-select with checkboxes, same look as makePicker; the menu stays open while
 // you tick. No box ticked means "all". Builds in the host's own document.
@@ -5370,6 +5651,7 @@ function syncReadingHighlightOptions() {
     color.hidden = mode.value !== "custom";
     if (!color.hidden) color.value = highlight;
   }
+  refreshSelectPickers();
 }
 function wireReadingHighlight(prefix) {
   const mode = $("#" + prefix + "-hl-mode"), color = $("#" + prefix + "-hl-color");
@@ -5742,6 +6024,7 @@ function applyI18n() {
   renderSourcePicker();
   applyCitationVisibility();
   updateListenButtons();
+  refreshSelectPickers();
 }
 // Build the reasoning-effort dropdown (in the Thinking modal) and mirror the
 // current level onto the chat-bar button.
@@ -6278,7 +6561,7 @@ function showToast(msg) {
 // in a gallery under the Zotero profile (posters.js has the pure parts and the store).
 const NPT = window.NodusPosters;
 const posterStore = NPT ? NPT.store({ IOUtils, PathUtils }) : null;
-const posterState = { models: null, loading: null, errors: [], busy: null, items: [], urls: new Map(), viewer: null };
+const posterState = { models: null, loading: null, errors: [], busy: null, items: [], urls: new Map(), viewer: null, prices: new Map(), pricesSeeded: false, pricesLoading: null };
 function logPosters(e) { try { Zotero.logError(e); } catch (x) {} }
 function postersTabOpen() { const p = $("#nd-panel-posters"); return !!(p && !p.hidden); }
 // The document open in the reader (posters are only made of what is open).
@@ -6360,6 +6643,11 @@ function logBadReply(kind, raw) { try { Zotero.logError(new Error("Nodus " + kin
 async function loadImageModels(force) {
   if (posterState.models && !force) return posterState.models;
   if (posterState.loading) return posterState.loading;
+  seedImagePrices();
+  if (force) {
+    posterState.prices = new Map();
+    if (NP.clearImagePricingCache) NP.clearImagePricingCache();
+  }
   posterState.loading = (async () => {
     const models = [], errors = [];
     let keys = 0;
@@ -6375,9 +6663,86 @@ async function loadImageModels(force) {
     const label = (provider) => String((NP.byId(provider) || { label: provider }).label || provider);
     models.sort((a, b) => label(a.provider).localeCompare(label(b.provider)) || a.model.localeCompare(b.model));
     posterState.models = models; posterState.errors = errors; posterState.keys = keys;
+    hydrateImagePrices(models);
     return models;
   })().finally(() => { posterState.loading = null; });
   return posterState.loading;
+}
+// Image prices are published by OpenRouter per model (and endpoint), in a second
+// request. They arrive in the background a few at a time, so the menu opens at
+// once and each row gains its price as it arrives; the session keeps the results.
+// Prices fetched in an earlier session are shown at once, then refreshed.
+function seedImagePrices() {
+  if (posterState.pricesSeeded) return;
+  posterState.pricesSeeded = true;
+  let saved = {};
+  try { saved = NS.getImagePrices ? NS.getImagePrices() : {}; } catch (e) { saved = {}; }
+  for (const key of Object.keys(saved || {})) if (!posterState.prices.has(key)) posterState.prices.set(key, saved[key]);
+}
+function imagePriceKey(model) { return model.provider + ":" + model.model; }
+function imagePriceText(price) {
+  if (!price) return "";
+  const amount = money(price.amount);
+  if (price.unit === "image") return tf("pt.pricePerImage", { price: amount });
+  if (price.unit === "request") return tf("pt.pricePerRequest", { price: amount });
+  if (price.unit === "megapixel") return tf("pt.pricePerMegapixel", { price: amount });
+  if (price.unit === "token") return tf("pt.pricePerImageTokens", { price: amount });
+  return "";
+}
+// Repaints the prices already known without rebuilding the menu (which would
+// close it): one span per row and the line under the picker.
+function paintImagePrices() {
+  const host = $("#nd-pt-model");
+  if (host) {
+    for (const item of host.querySelectorAll("[data-imgkey]")) {
+      const span = item.querySelector(".nd-pick-price");
+      if (!span) continue;
+      const text = imagePriceText(posterState.prices.get(item.getAttribute("data-imgkey")));
+      span.textContent = text ? " · " + text : "";
+      span.hidden = !text;
+      if (text) span.title = t("pt.priceNote"); else span.removeAttribute("title");
+    }
+  }
+  const line = $("#nd-pt-model-price");
+  if (line) {
+    const chosen = NS.getPosterPrefs().model;
+    const text = chosen ? imagePriceText(posterState.prices.get(chosen.provider + ":" + chosen.model)) : "";
+    line.textContent = text ? tf("pt.costEstimate", { price: text }) : "";
+    line.hidden = !text;
+    if (text) line.title = t("pt.priceNote"); else line.removeAttribute("title");
+  }
+}
+function hydrateImagePrices(models) {
+  if (posterState.pricesLoading) return posterState.pricesLoading;
+  const pending = (models || []).filter((m) => !posterState.prices.has(imagePriceKey(m)));
+  if (!pending.length) return Promise.resolve();
+  // The chosen model goes first: its price is the line read before generating.
+  const chosen = NS.getPosterPrefs().model;
+  const chosenKey = chosen ? chosen.provider + ":" + chosen.model : "";
+  pending.sort((a, b) => (imagePriceKey(b) === chosenKey) - (imagePriceKey(a) === chosenKey));
+  posterState.pricesLoading = (async () => {
+    const keys = new Map();
+    for (const provider of new Set(pending.map((m) => m.provider))) keys.set(provider, await NS.getKey(provider).catch(() => ""));
+    let next = 0;
+    const worker = async () => {
+      while (next < pending.length) {
+        const model = pending[next++];
+        let price = null;
+        try { price = await NP.imageModelPricing(model.provider, model.model, { key: keys.get(model.provider) || "" }); }
+        catch (e) { price = null; }
+        posterState.prices.set(imagePriceKey(model), price || null);
+        paintImagePrices();
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, pending.length) }, worker));
+    // One write per session, not one per model.
+    if (NS.setImagePrices) {
+      const known = {};
+      for (const [key, price] of posterState.prices) if (price) known[key] = price;
+      NS.setImagePrices(known);
+    }
+  })().finally(() => { posterState.pricesLoading = null; });
+  return posterState.pricesLoading;
 }
 // The model that writes the poster's text: the one chosen in Posters for this mode if it is
 // still offered, else the chat model.
@@ -6391,8 +6756,12 @@ function renderPosterTextModel() {
   const models = availableModels() || [];
   const current = posterTextModel();
   if (!models.length) { host.innerHTML = ""; host.appendChild(el("div", "nd-set-hint", t("pt.noTextModels"))); return; }
+  const pricingOf = modelPriceLookup();
   makePicker(host, {
-    items: models.map((m) => ({ value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, keywords: m.provider })),
+    items: models.map((m) => {
+      const pricing = pricingOf(m.provider, m.model);
+      return { value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, price: chatPriceShort(pricing), priceTitle: chatPriceTitle(pricing), keywords: m.provider };
+    }),
     value: current ? current.provider + "|" + current.model : "",
     placeholder: t("pt.searchTextModels"),
     onChange: (v) => {
@@ -6435,7 +6804,14 @@ function renderPosterModelPicker() {
       if (group !== lastGroup) { list.appendChild(el("div", "nd-pt-group", group)); lastGroup = group; }
       const sel = current && current.provider === m.provider && current.model === m.model;
       const row = el("div", "nd-pick-item" + (sel ? " nd-pick-item--sel" : "")); row.setAttribute("role", "option"); row.setAttribute("aria-selected", sel ? "true" : "false"); row.tabIndex = 0;
-      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", m.model)); txt.appendChild(el("span", "nd-pick-item-sub", (NP.byId(m.provider) || { label: m.provider }).label));
+      row.setAttribute("data-imgkey", keyOf(m));
+      const priceText = imagePriceText(posterState.prices.get(keyOf(m)));
+      const price = el("span", "nd-pick-price", priceText ? " · " + priceText : "");
+      price.hidden = !priceText;
+      if (priceText) price.title = t("pt.priceNote");
+      const sub = el("span", "nd-pick-item-sub", (NP.byId(m.provider) || { label: m.provider }).label);
+      sub.appendChild(price);
+      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", m.model)); txt.appendChild(sub);
       row.appendChild(txt);
       const star = el("button", "nd-pt-star" + (starred ? " nd-pt-star--on" : "")); star.type = "button";
       star.innerHTML = ico(starred ? "star" : "star-line", 14); star.title = t(starred ? "pt.starOff" : "pt.starOn"); star.setAttribute("aria-label", star.title + " · " + m.model);
@@ -6461,6 +6837,7 @@ function renderPosterModelPicker() {
   });
   pop.addEventListener("click", (e) => e.stopPropagation());
   host.appendChild(btn); host.appendChild(pop);
+  paintImagePrices();
   const hint = $("#nd-pt-model-hint");
   if (hint) hint.textContent = posterState.errors.length ? posterState.errors.join(" · ") : "";
 }
@@ -6497,6 +6874,7 @@ function renderPosterOptions() {
 }
 async function renderPostersTab() {
   if (!NPT || !posterStore) return;
+  seedImagePrices();
   renderPosterOptions();
   renderPosterModelPicker();
   renderPosterGallery().catch(logPosters);
@@ -6584,8 +6962,10 @@ async function generatePoster() {
       preset: prefs.preset, style: prefs.style, orientation: prefs.orientation,
       model: { provider: ref.provider, model: ref.model }, textModel: textModel ? { provider: textModel.provider, model: textModel.model } : null,
       parts: parts.length, brief,
+      // What OpenRouter says the image generation cost; other providers do not report it.
+      ...(image.costUsd != null ? { imageCostUsd: image.costUsd } : {}),
     }, bytes, ext);
-    setPosterProgress(t("pt.done"), 1);
+    setPosterProgress(image.costUsd != null ? tf("pt.doneCost", { cost: money(image.costUsd) }) : t("pt.done"), 1);
     await renderPosterGallery();
     openPosterViewer(entry);
   } catch (e) {
@@ -6638,6 +7018,12 @@ function openPosterViewer(entry) {
   const view = { entry, scale: 1, x: 0, y: 0, fit: 1 };
   posterState.viewer = view;
   $("#nd-pt-v-title").textContent = entry.title || t("pt.untitled");
+  // The model and what the image itself cost, when the provider reported it.
+  const meta = [];
+  if (entry.imageCostUsd != null) meta.push(tf("pt.imageCost", { cost: money(entry.imageCostUsd) }));
+  if (entry.model && entry.model.model) meta.push((NP.byId(entry.model.provider) || { label: entry.model.provider }).label + " · " + entry.model.model);
+  const metaEl = $("#nd-pt-v-meta");
+  if (metaEl) { metaEl.textContent = meta.join(" · "); metaEl.title = metaEl.textContent; metaEl.hidden = !meta.length; }
   const apply = () => { img.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.scale + ")"; $("#nd-pt-v-zoom").textContent = Math.round(view.scale * 100) + "%"; };
   view.fitNow = () => {
     const sw = stage.clientWidth, sh = stage.clientHeight, iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
@@ -6775,8 +7161,12 @@ function renderQuizTextModel() {
   const models = availableModels() || [];
   const current = quizTextModel();
   if (!models.length) { host.innerHTML = ""; host.appendChild(el("div", "nd-set-hint", t("pt.noTextModels"))); return; }
+  const pricingOf = modelPriceLookup();
   makePicker(host, {
-    items: models.map((m) => ({ value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, keywords: m.provider })),
+    items: models.map((m) => {
+      const pricing = pricingOf(m.provider, m.model);
+      return { value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, price: chatPriceShort(pricing), priceTitle: chatPriceTitle(pricing), keywords: m.provider };
+    }),
     value: current ? current.provider + "|" + current.model : "",
     placeholder: t("pt.searchTextModels"),
     onChange: (v) => {
@@ -8207,10 +8597,27 @@ function wire() {
   $("#nd-prompt-cancel").addEventListener("click", closePromptModal);
   $("#nd-prompt-modal").addEventListener("click", (e) => { if (e.target === $("#nd-prompt-modal")) closePromptModal(); });
   $("#nd-meta-close").addEventListener("click", () => closeMetadataModal());
-  $("#nd-meta-cancel").addEventListener("click", () => closeMetadataModal());
+  $("#nd-meta-edit").addEventListener("click", () => enterMetadataEdit());
+  $("#nd-meta-cancel").addEventListener("click", () => cancelMetadataEdit());
   $("#nd-meta-save").addEventListener("click", () => { saveMetadataModal().catch(() => {}); });
   $("#nd-meta-modal").addEventListener("click", (e) => { if (e.target === $("#nd-meta-modal")) closeMetadataModal(); });
   $("#nd-meta-modal").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeMetadataModal(); } });
+  // The whole document card opens its details, like the item-type icon did on its
+  // own. Action icons inside keep their clicks and a text selection is respected.
+  const itemCard = $("#nd-item");
+  if (itemCard) itemCard.addEventListener("click", (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest && e.target.closest("button, a, input, textarea, select, [role='button']")) return;
+    const selection = window.getSelection && window.getSelection();
+    if (selection && !selection.isCollapsed) return;
+    if (state.items && state.items.length > 1) {
+      const items = zoteroItemsFor(state.items);
+      if (items.length) openMetadataModal(items);
+      return;
+    }
+    const cur = getCurrentItem();
+    if (cur && cur.item) openMetadataModal([cur.item]);
+  });
   $("#nd-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.altKey) { e.preventDefault(); const v = $("#nd-input").value; $("#nd-input").value = ""; send(v); } });
   // dismiss the prompt menu on outside click
   // Popovers close on a press anywhere outside them (captured, so a control that
@@ -8471,6 +8878,7 @@ async function boot() {
   $("#nd-agent-btn").classList.toggle("nd-iconbtn--active", state.agentEnabled);
   applyIcons();
   applyI18n();
+  upgradeSettingSelects();
   $("#nd-onboarding").hidden = NS.getOnboarded ? NS.getOnboarded() : false;
   renderMode();
   if (!state.historyEnabled && NS.deleteConversationHistory && !(await NS.deleteConversationHistory())) showToast(t("history.deleteFailed"));
@@ -8479,6 +8887,9 @@ async function boot() {
   scheduleAutomaticPreparation();
   await connect({ quiet: true });
   await loadModelsForMode();
+  // Ask the providers for the pinned models' prices in the background, so the
+  // model menus show them without waiting for the Providers tab.
+  refreshModelPrices();
   // Keep looking for Nodus in the background: it may not be running yet (or may
   // be restarted later), and the user should never have to press a button.
   scheduleConnectionCheck();

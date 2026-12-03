@@ -230,6 +230,7 @@
         <div class="nd-pt-field">
           <div class="nd-pt-label"><span data-i18n="pt.imageModel">Image model</span><button id="nd-pt-refresh" class="nd-iconbtn nd-pt-refresh" type="button" data-i18n-title="pt.refresh" title="Reload the image models"></button></div>
           <div id="nd-pt-model" class="nd-pick nd-pt-model"></div>
+          <div id="nd-pt-model-price" class="nd-set-hint nd-pt-model-price" hidden></div>
           <div id="nd-pt-model-hint" class="nd-set-hint"></div>
         </div>
         <div class="nd-pt-grid2">
@@ -646,6 +647,7 @@
     <div id="nd-pt-viewer" class="nd-pt-viewer" role="dialog" aria-modal="true" aria-labelledby="nd-pt-v-title" hidden>
       <div class="nd-pt-v-bar">
         <div id="nd-pt-v-title" class="nd-pt-v-title"></div>
+        <div id="nd-pt-v-meta" class="nd-pt-v-meta" hidden></div>
         <div class="nd-pt-v-tools">
           <button id="nd-pt-v-out" class="nd-iconbtn" type="button" data-i18n-title="pt.zoomOut" title="Zoom out">−</button>
           <span id="nd-pt-v-zoom" class="nd-pt-v-zoom">100%</span>
@@ -684,8 +686,9 @@
         <div id="nd-meta-list" class="nd-meta-list"></div>
         <div class="nd-meta-actions">
           <span id="nd-meta-status" class="nd-meta-status" role="status" aria-live="polite"></span>
-          <button id="nd-meta-cancel" class="nd-btn-ghost" type="button" data-i18n="modal.cancel">Cancel</button>
-          <button id="nd-meta-save" class="nd-btn-primary" type="button" data-i18n="meta.save">Save changes</button>
+          <button id="nd-meta-edit" class="nd-btn-primary nd-meta-edit" type="button"><span id="nd-meta-edit-ico" class="nd-meta-edit-ico" aria-hidden="true"></span><span data-i18n="meta.edit">Edit</span></button>
+          <button id="nd-meta-cancel" class="nd-btn-ghost" type="button" data-i18n="modal.cancel" hidden>Cancel</button>
+          <button id="nd-meta-save" class="nd-btn-primary" type="button" data-i18n="meta.save" hidden>Save changes</button>
         </div>
       </div>
     </div>

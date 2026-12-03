@@ -216,6 +216,8 @@
   }
 
   // messages: [{role:'user'|'assistant', content}]  system: string
+  // A provider's refusal to turn reasoning off.
+  function mandatoryReasoning(text) { return /reasoning[^.]{0,60}(mandatory|required|cannot be (disabled|turned off)|must be enabled)/i.test(String(text || "")); }
   async function chatStream(modelRef, opts, onDelta, signal) {
     const provider = modelRef.provider;
     const model = modelRef.model;
@@ -247,7 +249,13 @@
     // Structured output when the caller asks for it (json_schema or json_object).
     if (opts && opts.responseFormat) body.response_format = opts.responseFormat;
     const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
-    if (!res.ok || !res.body) throw new Error(p.label + " chat HTTP " + res.status + (res.ok ? "" : " " + (await res.text()).slice(0, 200)));
+    if (!res.ok || !res.body) {
+      const detail = res.ok ? "" : await res.text().catch(() => "");
+      // Some models cannot think less ("Reasoning is mandatory for this endpoint and
+      // cannot be disabled"): the same request again with the model's own reasoning.
+      if (!res.ok && reasoning === "off" && mandatoryReasoning(detail)) return chatStream(modelRef, { ...opts, reasoning: "default" }, onDelta, signal);
+      throw new Error(p.label + " chat HTTP " + res.status + (detail ? " " + detail.slice(0, 200) : ""));
+    }
     let finishReason = "";
     await readSSE(res.body, (json) => {
       if (json && json.error) throw new Error(p.label + " stream error: " + String(json.error.message || json.error.code || "unknown"));
@@ -426,7 +434,7 @@
   }
 
   window.NodusProviders = {
-    IMAGE_PROVIDERS, listImageModels, generateImage, openAiSize, nearestAspect, responseFormatFor,
+    IMAGE_PROVIDERS, listImageModels, generateImage, openAiSize, nearestAspect, responseFormatFor, mandatoryReasoning,
     PROVIDERS, byId, chatBase, localServerBase, listModels, chatStream, embed,
     buildAnthropicBody, withOpenAiImages, withAnthropicImages, imageParts,
     clampMaxTokens, DEFAULT_MAX_TOKENS, reasoningBody, REASONING_LEVELS, isProbablyTruncated, outputBudget,

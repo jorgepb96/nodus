@@ -34,52 +34,6 @@
 
     <!-- CHAT -->
     <section id="nd-panel-chat" class="nd-panel nd-panel--active" role="tabpanel" aria-labelledby="nd-tab-chat" aria-hidden="false" data-panel="chat">
-      <div id="nd-chatbar">
-        <button id="nd-new" class="nd-iconbtn" data-i18n-title="chat.new" title="New conversation">＋</button>
-        <button id="nd-history-btn" class="nd-iconbtn" data-i18n-title="chat.history" title="Conversations">🕑</button>
-        <button id="nd-save-note" class="nd-iconbtn" data-i18n-title="chat.saveNote" title="Save chat as note">📝</button>
-        <button id="nd-highlight-btn" class="nd-iconbtn" data-i18n-title="hl.btn" title="Auto-highlight document">🖍️</button>
-        <button id="nd-agent-btn" class="nd-iconbtn" data-i18n-title="agent.mode" title="Agent mode">🛠</button>
-        <!-- Sources, document text, citations and evidence: one pill whose icons follow the
-             choices (each with its tooltip); the controls live in its popover. -->
-        <div id="nd-evwrap" class="nd-evwrap">
-          <button id="nd-evpill" class="nd-evpill" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="nd-evidencebar" data-i18n-title="evpill.title" title="Sources, document text and evidence"></button>
-          <div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>
-            <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="source.label">Sources</span>
-              <div id="nd-source-dd" class="nd-src-dd">
-                <button id="nd-source-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="source.title" title="Choose the sources used by chat">
-                  <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-source-btn-label" class="nd-src-btn-label">Current document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
-                </button>
-                <div id="nd-source-menu" class="nd-src-menu" role="listbox" hidden></div>
-              </div>
-            </div>
-            <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="ctxdd.label">Document text</span>
-              <div id="nd-ctx-dd" class="nd-src-dd nd-ctx-dd">
-                <button id="nd-ctx-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="ctxdd.title" title="What chat sends from the documents">
-                  <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-ctx-btn-label" class="nd-src-btn-label">Auto</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
-                </button>
-                <div id="nd-ctx-menu" class="nd-src-menu" role="listbox" hidden></div>
-              </div>
-            </div>
-            <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="evpill.cites">Citations</span>
-              <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
-            </div>
-            <select id="nd-source-scope" hidden aria-hidden="true" tabindex="-1">
-              <option value="current" data-i18n="source.current">Current document</option>
-              <option value="selection" data-i18n="source.selection">Selected items</option>
-              <option value="collection" data-i18n="source.collection">Current collection</option>
-              <option value="library" data-i18n="source.library">Indexed library</option>
-            </select>
-            <div class="nd-ev-status">
-              <span id="nd-index-status" role="status" aria-live="polite" data-i18n="evidence.idle">Evidence index idle</span>
-            </div>
-            <div class="nd-ev-actions">
-              <button id="nd-index-btn" class="nd-btn-ghost" data-i18n="evidence.prepare" data-i18n-title="evidence.prepareTitle" title="Prepare this source scope">Prepare</button>
-              <button id="nd-visual-btn" class="nd-btn-ghost" data-i18n="evidence.vision" data-i18n-title="evidence.visionTitle" title="Analyze current page image">Vision</button>
-            </div>
-          </div>
-        </div>
-      </div>
       <div id="nd-item"></div>
       <aside id="nd-onboarding" class="nd-onboarding" hidden>
         <strong data-i18n="onboarding.title">Start with trustworthy sources</strong>
@@ -91,7 +45,7 @@
         </ul>
         <button id="nd-onboarding-done" class="nd-btn-primary" data-i18n="onboarding.done">Got it</button>
       </aside>
-      <!-- Mini-player of an answer being read: a drawer hanging from the line under the source row. -->
+      <!-- Mini-player of an answer being read: a drawer hanging below the document card. -->
       <div id="nd-mini-dock" class="nd-mini-dock" aria-hidden="true"><div class="nd-mini-drawer"></div></div>
       <div id="nd-embed-progress" class="nd-embed-progress" hidden><div id="nd-embed-progress-bar" class="nd-embed-progress-bar"></div></div>
       <div id="nd-selection" hidden></div>
@@ -99,7 +53,55 @@
       <div id="nd-prompt-menu" class="nd-menu" hidden></div>
       <div id="nd-composer-resizer" class="nd-resizer" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="composer.resize" title="Drag to resize the message box"></div>
       <div id="nd-mode-bar" class="nd-mode-bar">
+        <div class="nd-chat-actions">
+          <button id="nd-new" class="nd-iconbtn" data-i18n-title="chat.new" title="New conversation">＋</button>
+          <button id="nd-history-btn" class="nd-iconbtn" data-i18n-title="chat.history" title="Conversations">🕑</button>
+          <button id="nd-save-note" class="nd-iconbtn" data-i18n-title="chat.saveNote" title="Save chat as note">📝</button>
+          <button id="nd-highlight-btn" class="nd-iconbtn" data-i18n-title="hl.btn" title="Auto-highlight document">🖍️</button>
+        </div>
         <button id="nd-mode-chip" class="nd-mode-chip" type="button" data-i18n-title="mode.chipTitle" title="Answer mode of this chat. Click to change it."><span class="nd-mode-chip-ico" aria-hidden="true"></span><span id="nd-mode-chip-label" class="nd-mode-chip-label"></span></button>
+        <div class="nd-chat-actions nd-chat-actions--end">
+          <button id="nd-agent-btn" class="nd-iconbtn" data-i18n-title="agent.mode" title="Agent mode">🛠</button>
+          <!-- Sources, document text, citations and evidence: one pill whose icons follow the
+               choices (each with its tooltip); the controls live in its popover. -->
+          <div id="nd-evwrap" class="nd-evwrap">
+            <button id="nd-evpill" class="nd-evpill" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="nd-evidencebar" data-i18n-title="evpill.title" title="Sources, document text and evidence"></button>
+            <div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>
+              <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="source.label">Sources</span>
+                <div id="nd-source-dd" class="nd-src-dd">
+                  <button id="nd-source-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="source.title" title="Choose the sources used by chat">
+                    <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-source-btn-label" class="nd-src-btn-label">Current document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+                  </button>
+                  <div id="nd-source-menu" class="nd-src-menu" role="listbox" hidden></div>
+                </div>
+              </div>
+              <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="ctxdd.label">Document text</span>
+                <div id="nd-ctx-dd" class="nd-src-dd nd-ctx-dd">
+                  <button id="nd-ctx-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="ctxdd.title" title="What chat sends from the documents">
+                    <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-ctx-btn-label" class="nd-src-btn-label">Auto</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+                  </button>
+                  <div id="nd-ctx-menu" class="nd-src-menu" role="listbox" hidden></div>
+                </div>
+              </div>
+              <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="evpill.cites">Citations</span>
+                <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
+              </div>
+              <select id="nd-source-scope" hidden aria-hidden="true" tabindex="-1">
+                <option value="current" data-i18n="source.current">Current document</option>
+                <option value="selection" data-i18n="source.selection">Selected items</option>
+                <option value="collection" data-i18n="source.collection">Current collection</option>
+                <option value="library" data-i18n="source.library">Indexed library</option>
+              </select>
+              <div class="nd-ev-status">
+                <span id="nd-index-status" role="status" aria-live="polite" data-i18n="evidence.idle">Evidence index idle</span>
+              </div>
+              <div class="nd-ev-actions">
+                <button id="nd-index-btn" class="nd-btn-ghost" data-i18n="evidence.prepare" data-i18n-title="evidence.prepareTitle" title="Prepare this source scope">Prepare</button>
+                <button id="nd-visual-btn" class="nd-btn-ghost" data-i18n="evidence.vision" data-i18n-title="evidence.visionTitle" title="Analyze current page image">Vision</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <!-- The message box: text on top; prompts, model, thinking and send in its bar. -->
       <div id="nd-composer">
@@ -167,7 +169,7 @@
         </div>
 
         <section class="nd-set nd-lp-card">
-          <header class="nd-set-head"><span class="nd-set-ico" data-ico="sliders" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="rp.options">Options</h3><p class="nd-set-desc" data-i18n="lp.optionsDesc">Voice and speed for this reading. Changing the voice continues from the current paragraph.</p></div></header>
+          <header class="nd-set-head"><span class="nd-set-ico" data-ico="sliders" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="rp.options">Options</h3><p class="nd-set-desc" data-i18n="lp.optionsDesc">Changing the voice continues from the current paragraph.</p></div></header>
           <div class="nd-set-body">
             <div class="nd-set-row">
               <div class="nd-set-label" data-i18n="voice.model">Voice model</div>
@@ -180,6 +182,20 @@
             <div class="nd-set-row">
               <div class="nd-set-label" data-i18n="voice.voice">Voice</div>
               <div id="nd-lp-voice"></div>
+            </div>
+            <div class="nd-set-row">
+              <label class="nd-set-label" for="nd-lp-hl-mode" data-i18n="voice.hlTitle">Highlight while reading a paper</label>
+              <div class="nd-set-inline">
+                <select id="nd-lp-hl-mode">
+                  <option value="auto" data-i18n="voice.hlAuto">Automatic (follows the reader theme)</option>
+                  <option value="#ffd400" data-i18n="color.yellow">Yellow</option>
+                  <option value="#5fb236" data-i18n="color.green">Green</option>
+                  <option value="#2ea8e5" data-i18n="color.blue">Blue</option>
+                  <option value="#a28ae5" data-i18n="color.purple">Purple</option>
+                  <option value="custom" data-i18n="voice.hlCustom">Custom colour</option>
+                </select>
+                <input type="color" id="nd-lp-hl-color" class="nd-color" value="#8b5cf6" data-i18n-title="voice.hlPick" title="Choose the colour" hidden />
+              </div>
             </div>
             <div class="nd-set-row">
               <label class="nd-set-label nd-set-label--split" for="nd-lp-rate"><span data-i18n="rp.speed">Speed</span><output id="nd-lp-rate-out" class="nd-rate-out">1.25×</output></label>

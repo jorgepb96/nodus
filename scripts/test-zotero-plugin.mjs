@@ -230,7 +230,7 @@ function stubEl(doc, tag) {
   return {
     tagName: String(tag || 'div').toUpperCase(), ownerDocument: doc, children: [],
     className: '', id: '', value: '', textContent: '', innerHTML: '', hidden: false, disabled: false,
-    style: {}, dataset: {},
+    style: {}, dataset: {}, options: [],
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     appendChild(c) { this.children.push(c); c.parentNode = this; return c; },
     insertBefore(c) { this.children.push(c); return c; },
@@ -261,6 +261,7 @@ const FAKE_STORE = {
   getModel: () => null, setModel() {}, getMaxTokens: () => 8192, setMaxTokens() {},
   getReasoning: () => 'default', setReasoning() {},
   getHlColors: () => ({ high: '#ff6666', medium: '#ffd400' }), setHlColors() {},
+  getVoicePrefs: () => ({ highlight: '' }),
   getContext: () => ({ useIdeas: true, useCorpus: true, useFulltext: true, strategy: 'auto', ocr: 'off', repair: 'auto', agenticRounds: 1, fullTextThreshold: 48000 }),
   setContext() {}, getKey: async () => '', setKey: async () => true, getLocalBase: () => '', setLocalBase() {},
   getPinned: () => [], setPinned() {}, isPinned: () => false, togglePinned: () => [],
@@ -1994,17 +1995,19 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   const bar = composer.slice(composer.indexOf('<div id="nd-composer-bar">'));
   for (const id of ['nd-prompt-btn', 'nd-model-dd', 'nd-think-dd', 'nd-stop', 'nd-send']) assert.ok(bar.includes(`id="${id}"`), id + ' in the composer bar');
   assert.ok(composer.indexOf('id="nd-input"') < composer.indexOf('id="nd-composer-bar"'), 'text first, bar below');
-  const chatbar = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
-  assert.ok(!chatbar.includes('nd-model-dd') && !chatbar.includes('nd-think-dd'), 'the selectors left the top bar');
+  const chatbar = html.slice(html.indexOf('<div id="nd-mode-bar"'), html.indexOf('<div id="nd-composer">'));
+  const chip = chatbar.indexOf('id="nd-mode-chip"');
+  assert.ok(html.indexOf('id="nd-item"') < html.indexOf('id="nd-messages"'), 'the document title is above the conversation');
+  for (const id of ['nd-new', 'nd-history-btn', 'nd-save-note', 'nd-highlight-btn']) {
+    const position = chatbar.indexOf(`id="${id}"`);
+    assert.ok(position >= 0 && position < chip, id + ' is left of the mode');
+  }
+  for (const id of ['nd-agent-btn', 'nd-evpill']) assert.ok(chatbar.indexOf(`id="${id}"`) > chip, id + ' is right of the mode');
   assert.match(css, /#nd-composer \.nd-dd-menu \{ top: auto; bottom: calc\(100% \+ 8px\); \}/, 'their menus open upwards');
-  assert.match(css, /#nd-chatbar \{ display: flex; gap: 6px; align-items: center; justify-content: center; \}/, 'the action buttons are centred');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
-  // The evidence row is a popover under one pill among the top icon buttons.
-  const chatbarHtml = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
-  assert.ok(chatbarHtml.indexOf('id="nd-evpill"') > chatbarHtml.indexOf('id="nd-agent-btn"'), 'the pill is the last of the icon buttons');
-  assert.match(css, /\.nd-evidencebar \{ position: absolute; z-index: 45; top: calc\(100% \+ 6px\); right: 0;/, 'its popover opens leftwards from the right edge');
-  for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-cite-toggle', 'nd-index-status', 'nd-index-btn', 'nd-visual-btn']) assert.ok(chatbarHtml.includes(`id="${id}"`), id + ' in the pill popover');
+  assert.match(css, /\.nd-evidencebar \{[^}]*bottom: calc\(100% \+ 6px\); right: 0;/, 'the popover opens above the pill');
+  for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-cite-toggle', 'nd-index-status', 'nd-index-btn', 'nd-visual-btn']) assert.ok(chatbar.includes(`id="${id}"`), id + ' in the pill popover');
   assert.match(html, /<div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>/);
   assert.match(css, /\.nd-evidencebar\[hidden\] \{ display: none; \}/);
   assert.match(js, /\["src", src\.icon, [^\]]+, true\],\s*\["ctx", ctxOpt\.icon, [^\]]+\],\s*\["cite", "quote", [^\]]+\],/, 'one icon per choice');
@@ -2515,11 +2518,13 @@ test('settings: cards with a purpose line, consistent fields, and every control 
     assert.equal((settings.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, `${id} exists once`);
   }
   assert.match(settings, /id="nd-voice-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05" value="1\.25"/);
-  assert.match(css, /\.nd-settings select, \.nd-settings input\[type="number"\]/, 'one look for every field');
+  assert.match(css, /\.nd-settings select, #nd-lp-hl-mode, \.nd-settings input\[type="number"\]/, 'one look for every field');
   for (const key of ['set.connection.t', 'set.chat.d', 'set.context.d', 'set.semantic.t', 'set.voice.d', 'set.highlight.t', 'set.general.d', 'voice.hlTitle', 'voice.hlAuto']) {
     assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
   }
-  assert.match(js, /hlMode\.addEventListener\("change"[\s\S]{0,200}NS\.setVoicePrefs\(\{ highlight: custom \? hlColor\.value : "" \}\)/);
+  assert.match(js, /wireReadingHighlight\("nd-voice"\)/);
+  assert.match(js, /wireReadingHighlight\("nd-lp"\)/);
+  assert.match(js, /NS\.setVoicePrefs\(\{ highlight \}\);\s*syncReadingHighlightOptions\(\);\s*refreshPaperHighlight\(\);/);
 });
 
 test('tabs: an icon with a small name under it on every tab', () => {
@@ -2669,7 +2674,7 @@ test('settings search: by word family, keywords in both languages and one typo',
 test('chat context dropdown: auto, full text, passages or none, the same setting as Settings', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  const bar = html.slice(html.indexOf('id="nd-evidencebar"'), html.indexOf('id="nd-embed-progress"'));
+  const bar = html.slice(html.indexOf('id="nd-evidencebar"'), html.indexOf('id="nd-composer"'));
   assert.ok(bar.indexOf('id="nd-source-dd"') < bar.indexOf('id="nd-ctx-dd"'), 'next to the sources dropdown');
   assert.match(bar, /id="nd-ctx-btn" class="nd-src-btn"[^>]*aria-haspopup="listbox"/);
   assert.match(js, /if \(full && !full\.checked\) return "none";/, '"No text" is the Settings checkbox off');
@@ -2704,12 +2709,12 @@ test('chat modes: a role layer after the fixed rules, chosen per chat, in both m
   assert.match(js, /chatMode: state\.chatMode \|\| "research", sourceScope: state\.sourceScope,/);
   assert.match(js, /if \(state\.conv\) \{ state\.conv\.chatMode = id;/);
   assert.match(store, /chatMode: String\(conversation\.chatMode \|\| "research"\)\.slice\(0, 80\),/);
-  // UI: tabs in the prompts menu, chip only when not the default.
+  // UI: tabs in the prompts menu and a centred chip.
   assert.match(js, /\["prompts", "quote", "mode\.tabPrompts"\], \["modes", "sliders", "mode\.tabModes"\]/);
   assert.match(js, /bar\.hidden = false;/, 'the mode is always shown, the default too');
   assert.match(html, /id="nd-mode-bar" class="nd-mode-bar">/);
   assert.ok(!/nd-mode-reset/.test(html + js), 'no reset button: the chip opens the modes');
-  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-mode-bar \{[^}]*justify-content: center;/);
+  assert.match(readSource('zotero-plugin/content/sidebar.css'), /\.nd-mode-chip \{[^}]*justify-self: center;/);
   for (const id of ['research', 'critic', 'tutor', 'writer', 'methods']) {
     assert.equal((js.match(new RegExp(`"mode\\.${id}":`, 'g')) || []).length, 2, id);
     assert.equal((js.match(new RegExp(`"mode\\.${id}Desc":`, 'g')) || []).length, 2, id + 'Desc');

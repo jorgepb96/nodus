@@ -1474,6 +1474,17 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-card p { color: var(--nd-muted); }
 .nd-reading-card dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; }
 .nd-reading-card dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+/* Status marks in the reading statistics, matching the library's Reading Status column. */
+.nd-reading-stat { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.nd-reading-stat-ico { flex: 0 0 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--nd-muted); }
+.nd-reading-stat-ico--read, .nd-reading-stat-ico--completed { color: #23734e; }
+.nd-reading-stat-ico--reading { color: #2563ab; }
+.nd-reading-stat-ico--paused { color: #956000; }
+@media (prefers-color-scheme: dark) {
+  .nd-reading-stat-ico--read, .nd-reading-stat-ico--completed { color: #73cfa1; }
+  .nd-reading-stat-ico--reading { color: #7cb7fa; }
+  .nd-reading-stat-ico--paused { color: #efb95e; }
+}
 /* The number stays centred on the whole title, also when it wraps to two lines. */
 #nd-reading-list { margin: 0; padding: 0; list-style: none; counter-reset: nd-reading; }
 #nd-reading-list li { display: flex; align-items: center; gap: 8px; counter-increment: nd-reading; }

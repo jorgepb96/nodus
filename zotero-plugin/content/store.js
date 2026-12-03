@@ -53,7 +53,7 @@
   }
   // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
   // are fixed at the end and can be neither moved nor hidden.
-  const MOVABLE_TABS = ["chat", "listen", "posters", "concepts", "quiz"];
+  const MOVABLE_TABS = ["chat", "listen", "reading", "posters", "concepts", "quiz"];
   const FIXED_TABS = ["providers", "settings"];
   function getTabLayout() {
     const v = PJSON("tabLayout", {}) || {};
@@ -134,9 +134,9 @@
     return all;
   }
   // Accent colour of the plugin: Nodus violet by default; presets plus the user's saved colours.
-  const DEFAULT_ACCENT = "#7c3aed";
+  const DEFAULT_ACCENT = "#cc2936";
   const ACCENT_PRESETS = [
-    { id: "nodus", color: "#7c3aed" }, { id: "zotero", color: "#cc2936" }, { id: "blue", color: "#2563eb" },
+    { id: "zotero", color: DEFAULT_ACCENT }, { id: "nodus", color: "#7c3aed" }, { id: "blue", color: "#2563eb" },
     { id: "teal", color: "#0d9488" }, { id: "green", color: "#16a34a" }, { id: "amber", color: "#d97706" },
     { id: "pink", color: "#db2777" }, { id: "graphite", color: "#475569" },
   ];

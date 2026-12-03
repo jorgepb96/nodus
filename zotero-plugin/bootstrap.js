@@ -22,11 +22,12 @@ const READ_ICON =
   '<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
 const SIDEBAR_ID = "nodus-sidebar";
 const SPLITTER_ID = "nodus-splitter";
+const SIDEBAR_LAYOUT_ID = "nodus-sidebar-layout";
 const LIB_TOOLBAR_ID = "zotero-toolbar-item-tree";
 const LIB_GROUP_ID = "zotero-items-toolbar";
 const LIB_INSERT_AFTER = "zotero-tb-note-add";
 
-// The Nodus mark in the accent colour: the exact violets for the default, tints of any
+// The Nodus mark in the accent colour: the original violet gradient or tints of any
 // other accent (the sidebar's logoShades does the same for its header).
 function markSvg(size) {
   const a = accentHex();
@@ -77,7 +78,7 @@ function importNodusModule(name) {
 // The accent colour chosen in Settings → General (Nodus violet by default).
 function accentHex() {
   try { const m = /^#?([0-9a-f]{6})$/i.exec(String(Zotero.Prefs.get("nodus.accent") || "")); if (m) return "#" + m[1].toLowerCase(); } catch (e) {}
-  return "#7c3aed";
+  return "#cc2936";
 }
 // Accent for text and icons: in a dark Zotero, lightened until it reads (4.5:1 on #1c1c22).
 function accentText(win) {
@@ -117,9 +118,20 @@ async function startup({ id, version, rootURI, resourceURI }) {
 
   await disableBackgroundUpdates();
 
+  try {
+    Nodus.readingManager = importNodusModule("reading-manager.sys.mjs").ReadingManager;
+    await Nodus.readingManager.start({ pluginID: PLUGIN_ID });
+  } catch (e) { Zotero.logError(e); }
+  try {
+    const { createPropertyAI } = importNodusModule("custom-properties-ai.sys.mjs");
+    Nodus.customProperties = importNodusModule("custom-properties.sys.mjs").CustomProperties;
+    await Nodus.customProperties.start({
+      pluginID: PLUGIN_ID, ai: createPropertyAI(popupModules, () => Zotero.getMainWindow()),
+    });
+  } catch (e) { Zotero.logError(e); }
   registerReaderToolbarButton();
   registerSelectionPopup();
-  eachMainWindow((w) => { injectSidebar(w); addLibraryButton(w); });
+  eachMainWindow(loadMainWindow);
   try {
     Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
     refreshLibraryButtonIcons();
@@ -127,10 +139,18 @@ async function startup({ id, version, rootURI, resourceURI }) {
   log("startup complete v" + version);
 }
 
+function loadMainWindow(window) {
+  injectSidebar(window);
+  addLibraryButton(window);
+  Nodus.readingManager?.attachWindow(window);
+  Nodus.customProperties?.attachWindow(window);
+}
 function onMainWindowLoad({ window }) {
-  try { injectSidebar(window); addLibraryButton(window); } catch (e) { Zotero.logError(e); }
+  try { loadMainWindow(window); } catch (e) { Zotero.logError(e); }
 }
 function onMainWindowUnload({ window }) {
+  Nodus.customProperties?.detachWindow(window);
+  Nodus.readingManager?.detachWindow(window);
   try { removeLibraryButton(window); removeSidebar(window); } catch (e) {}
 }
 
@@ -139,6 +159,10 @@ const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
 async function shutdown(data, reason) {
   // Main windows may already be gone. The module still owns their connections,
   // and Zotero awaits this promise before finishing application shutdown.
+  try { await Nodus.customProperties?.shutdown(); } catch (e) { Zotero.logError(e); }
+  Nodus.customProperties = null;
+  try { await Nodus.readingManager?.shutdown(); } catch (e) { Zotero.logError(e); }
+  Nodus.readingManager = null;
   if (Nodus.databases) await Nodus.databases.shutdown();
   if (Nodus.localTTS) { try { await Nodus.localTTS.shutdown(); } catch (e) {} Nodus.localTTS = null; }
   try { eachMainWindow((w) => { removeLibraryButton(w); removeSidebar(w); }); } catch (e) {}
@@ -222,6 +246,19 @@ function injectSidebar(window) {
 
   browser.appendChild(splitter);
   browser.appendChild(sidebar);
+  // Zotero measures its library layout against the window width. Let the
+  // items table shrink into the space left by the attached Nodus panel.
+  const layout = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
+  layout.id = SIDEBAR_LAYOUT_ID;
+  layout.textContent = `
+    #browser:has(> #nodus-sidebar:not([hidden="true"])) > #appcontent {
+      min-width: 0; overflow: clip;
+    }
+    #browser:has(> #nodus-sidebar:not([hidden="true"])) :is(#zotero-items-pane-container, #zotero-items-pane) {
+      min-width: 0;
+    }
+  `;
+  doc.documentElement.append(layout);
   log("sidebar injected");
 }
 
@@ -231,6 +268,7 @@ function removeSidebar(window) {
   const sp = doc.getElementById(SPLITTER_ID);
   if (s) s.remove();
   if (sp) sp.remove();
+  doc.getElementById(SIDEBAR_LAYOUT_ID)?.remove();
 }
 
 function toggleSidebar(window, forceOpen) {
@@ -258,11 +296,25 @@ function sidebarFrameWindow(window) {
   return f && f.contentWindow ? f.contentWindow : null;
 }
 
-function sendToSidebar(window, message) {
-  try {
-    const win = sidebarFrameWindow(window);
-    if (win) win.postMessage(message, "*");
-  } catch (e) { Zotero.logError(e); }
+function sendSelectionToSidebar(window, message) {
+  // The panel is a chrome <browser>. If it has never been shown its page is not
+  // loaded yet, so a postMessage would be lost; wait for the same API the listen
+  // button uses and hand over the selection directly. bootstrap.js and the page
+  // run in the same process, so window.NodusSidebar is reachable.
+  const deliver = () => {
+    const api = sidebarApi(window);
+    if (!api || typeof api.receiveSelection !== "function") return false;
+    try { api.receiveSelection(message); } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+    return true;
+  };
+  if (deliver()) return;
+  let tries = 0;
+  const timer = window.setInterval(() => {
+    if (deliver()) { window.clearInterval(timer); return; }
+    if (++tries < 100) return;
+    window.clearInterval(timer);
+    log("selection: the sidebar page did not load");
+  }, 100);
 }
 
 // ---------------------------------------------------------- library toolbar
@@ -339,7 +391,7 @@ function makeReadButton(doc) {
   btn.className = "toolbar-button";
   btn.tabIndex = -1;
   btn.innerHTML = READ_ICON;
-  // Lilac like the Nodus mark beside it; the hover square stays Zotero's.
+  // Same accent as the Nodus mark beside it; the hover square stays Zotero's.
   btn.style.color = accentText(doc.defaultView);
   btn.addEventListener("click", () => {
     try { openListenBalloon(Zotero.getMainWindow()); } catch (e) { Zotero.logError(e); }
@@ -382,18 +434,25 @@ function eachReaderButton(fn) {
     try {
       const doc = reader && reader._iframeWindow && reader._iframeWindow.document;
       const old = doc && doc.getElementById(READER_BTN_ID);
-      if (old) fn(old, doc);
+      if (old) fn(old, doc, reader);
     } catch (e) {}
   }
 }
-// Both buttons in one row. Zotero wraps every append() in its own block
+// Keep the reader tools in one row. Zotero wraps every append() in its own block
 // section, so appending them separately (or inserting one next to the other)
 // can stack them vertically.
-function makeReaderGroup(doc) {
+function makeReaderGroup(doc, reader) {
   const group = doc.createElement("div");
   group.id = READER_GROUP_ID;
   group.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:3px;";
   group.append(makeReaderButton(doc), makeReadButton(doc));
+  Nodus.readingManager?.attachReader(reader, doc, group, () => {
+    const accent = accentHex();
+    const luminance = [1, 3, 5].map(i => parseInt(accent.slice(i, i + 2), 16) / 255)
+      .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+      .reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+    return { accent, text: accentText(doc.defaultView), on: luminance > .18 ? "#111" : "#fff" };
+  });
   return group;
 }
 // Drop a button left by an earlier version, and its section if that empties it.
@@ -404,9 +463,9 @@ function removeWithSection(node) {
   if (section && section.classList.contains("section") && !section.children.length) section.remove();
 }
 function refreshOpenReaderButtons() {
-  eachReaderButton((old, doc) => {
+  eachReaderButton((old, doc, reader) => {
     const group = doc.getElementById(READER_GROUP_ID);
-    const fresh = makeReaderGroup(doc);
+    const fresh = makeReaderGroup(doc, reader);
     if (group) { group.replaceWith(fresh); return; }
     const oldRead = doc.getElementById(READ_BTN_ID);
     old.replaceWith(fresh);
@@ -419,7 +478,7 @@ function registerReaderToolbarButton() {
     try {
       const doc = event.doc;
       if (!doc || doc.getElementById(READER_BTN_ID)) return;
-      event.append(makeReaderGroup(doc));
+      event.append(makeReaderGroup(doc, event.reader));
     } catch (e) { Zotero.logError(e); }
   };
   Zotero.Reader.registerEventListener("renderToolbar", Nodus.readerToolbarListener, PLUGIN_ID);
@@ -576,11 +635,11 @@ function registerSelectionPopup() {
 
       citeBtn.addEventListener("click", () => {
         const win = Zotero.getMainWindow(); toggleSidebar(win, true);
-        sendToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft });
+        sendSelectionToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft });
       });
       explainBtn.addEventListener("click", () => {
         const win = Zotero.getMainWindow(); toggleSidebar(win, true);
-        sendToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft, action: "explain" });
+        sendSelectionToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft, action: "explain" });
       });
       translateBtn.addEventListener("click", () => { buildTranslateUI(doc, trArea, String(text || ""), L); });
 

@@ -18,7 +18,7 @@
   "use strict";
 
   // Accent colour of the plugin ("r,g,b"), set by the sidebar from Settings → General.
-  let ACCENT = "124,58,237";
+  let ACCENT = "204,41,54";
   function setAccent(rgb) { if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(String(rgb))) ACCENT = String(rgb); }
   const accentA = (alpha) => "rgba(" + ACCENT + "," + alpha + ")";
   const accentHex = () => "#" + ACCENT.split(",").map((n) => Number(n).toString(16).padStart(2, "0")).join("");

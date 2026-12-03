@@ -334,7 +334,7 @@
       const delta = json && json.choices && json.choices[0] && json.choices[0].delta;
       if (delta && typeof delta.content === "string") onDelta(delta.content);
       const reason = json && json.choices && json.choices[0] && json.choices[0].finish_reason;
-      if (reason) finishReason = String(reason);
+      if (reason) { finishReason = String(reason); return true; }
     });
     return { finishReason };
   }
@@ -355,11 +355,12 @@
       if (json && json.type === "error") throw new Error("Anthropic stream error: " + String(json.error && json.error.message || "unknown"));
       if (json && json.type === "content_block_delta" && json.delta && typeof json.delta.text === "string") onDelta(json.delta.text);
       if (json && json.type === "message_delta" && json.delta && json.delta.stop_reason) finishReason = String(json.delta.stop_reason);
+      return json?.type === "message_stop";
     });
     return { finishReason };
   }
 
-  // Reads a text/event-stream, calling onJson for each `data: {json}` (ignores [DONE]).
+  // An explicit terminal event ends the response even if the HTTP stream stays open.
   async function readSSE(stream, onJson) {
     const reader = stream.getReader();
     const dec = new TextDecoder();
@@ -368,21 +369,29 @@
       const line = String(raw || "").replace(/\r$/, "").trim();
       if (!line.startsWith("data:")) return;
       const payload = line.slice(5).trim();
-      if (!payload || payload === "[DONE]") return;
+      if (payload === "[DONE]") return true;
+      if (!payload) return;
       let json; try { json = JSON.parse(payload); } catch (e) { return; }
-      onJson(json);
+      return onJson(json);
     };
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let idx;
-      while ((idx = buf.indexOf("\n")) >= 0) {
-        processLine(buf.slice(0, idx)); buf = buf.slice(idx + 1);
+    let eof = false;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) { eof = true; break; }
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf("\n")) >= 0) {
+          if (processLine(buf.slice(0, idx))) return;
+          buf = buf.slice(idx + 1);
+        }
       }
+      buf += dec.decode();
+      if (buf.trim()) processLine(buf);
+    } finally {
+      if (!eof) reader.cancel().catch(() => {});
+      reader.releaseLock();
     }
-    buf += dec.decode();
-    if (buf.trim()) processLine(buf);
   }
 
   // Which structured output a provider takes: a strict JSON schema, JSON mode, or none

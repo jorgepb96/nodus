@@ -15,6 +15,15 @@ const NH = window.NodusHighlighter;
 const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
 const NDR = window.NodusDomReader; // EPUB and HTML snapshots
+const RM = (() => {
+  if (typeof location === "undefined" || typeof URLSearchParams === "undefined") return null;
+  try {
+    const version = new URLSearchParams(location.search).get("v");
+    const url = "chrome://nodus/content/reading-manager.sys.mjs";
+    return ChromeUtils.importESModule(url + (version ? "?v=" + encodeURIComponent(version) : "")).ReadingManager;
+  }
+  catch (error) { Zotero.logError(error); return null; }
+})();
 // Standalone voices: a session-long module (survives this page), see local-tts.sys.mjs.
 // Imported at this plugin version's URL, like bootstrap.js: a module cached from the
 // previous version (until Zotero restarts) is never used after an update.
@@ -126,7 +135,7 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Info, Providers and Settings live in the header.", "tabs.lastOne": "One tab always stays visible.", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
+    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. The header shows 4 tabs and More: anything hidden or beyond 4 waits under More, which is always shown.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -239,7 +248,7 @@ const I18N = {
     "p.connections": "Which items in my library connect to this one, and how?", "p.selection": "Explain the selected passage and its significance.",
     "p.quotes": "Give the key quotes, with their page numbers when the document has them.",
     "composer.resize": "Drag to resize the message box",
-    "close": "Close", "chat.prompts": "Prompt templates", "chat.stop": "Stop",
+    "close": "Close", "chat.prompts": "Prompt templates", "chat.stop": "Stop", "chat.finishing": "Finishing response…",
     "prompt.search": "Search prompts…", "prompt.noMatch": "No prompts match.", "providers.filter": "Filter models…",
     "prompt.addNew": "Add a prompt", "prompt.newTitle": "New prompt", "prompt.titlePh": "Title", "prompt.textPh": "Prompt text…",
     "prompt.del": "Delete prompt", "prompt.edit": "Edit prompt", "prompt.editTitle": "Edit prompt", "prompt.updated": "Prompt updated.", "prompt.untitled": "Untitled", "prompt.needBoth": "Add a title and prompt text.", "prompt.saved": "Prompt saved.",
@@ -398,7 +407,7 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Info, Proveedores y Ajustes están en la cabecera.", "tabs.lastOne": "Siempre queda una pestaña visible.", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. La cabecera muestra 4 pestañas y Más: lo que ocultes o no quepa queda en Más, que siempre está visible.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -511,7 +520,7 @@ const I18N = {
     "p.connections": "¿Qué ítems de mi biblioteca conectan con este y cómo?", "p.selection": "Explica el pasaje seleccionado y su relevancia.",
     "p.quotes": "Dame las citas clave, con su número de página cuando el documento lo tenga.",
     "composer.resize": "Arrastra para cambiar el tamaño del cuadro de mensaje",
-    "close": "Cerrar", "chat.prompts": "Plantillas de prompt", "chat.stop": "Detener",
+    "close": "Cerrar", "chat.prompts": "Plantillas de prompt", "chat.stop": "Detener", "chat.finishing": "Finalizando respuesta…",
     "prompt.search": "Buscar prompts…", "prompt.noMatch": "Ningún prompt coincide.", "providers.filter": "Filtrar modelos…",
     "prompt.addNew": "Añadir un prompt", "prompt.newTitle": "Nuevo prompt", "prompt.titlePh": "Título", "prompt.textPh": "Texto del prompt…",
     "prompt.del": "Eliminar prompt", "prompt.edit": "Editar prompt", "prompt.editTitle": "Editar prompt", "prompt.updated": "Prompt actualizado.", "prompt.untitled": "Sin título", "prompt.needBoth": "Añade un título y el texto del prompt.", "prompt.saved": "Prompt guardado.",
@@ -598,7 +607,7 @@ const state = {
   connAttempts: 0, connMisses: 0, connOkAt: 0,
   modelsConnected: [], model: null,
   item: null, attachmentKey: null, selection: "", ideaLabels: {},
-  conversations: [], conv: null, busy: false, lastItemKey: null, abort: null, embeddingSwitch: null,
+  conversations: [], conv: null, busy: false, finishingResponse: null, lastItemKey: null, abort: null, embeddingSwitch: null,
   itemConversations: new Map(), conversationItemKey: null,
   lastReaderContext: null, libraryContext: null,
   agentEnabled: false, selectionDraft: null,
@@ -611,7 +620,8 @@ const state = {
   embedPromise: null, embedController: null, embedGeneration: 0,
 };
 
-const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+const t = (k) => (typeof k === "string" && k.startsWith("reading.") && RM?.tr(k.slice(8)))
+  || (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
 // t() with {placeholder} interpolation.
 const tf = (k, params) => t(k).replace(/\{(\w+)\}/g, (m, p) => (params && params[p] != null ? String(params[p]) : m));
 const evidenceReadyText = (sources, passages, background) => tf(
@@ -777,9 +787,18 @@ function renderConn() {
 }
 function updateSendEnabled() {
   const ok = !!currentModel() && (state.mode === "standalone" || state.connected);
-  $("#nd-send").disabled = !ok || state.busy;
-  $("#nd-send").hidden = state.busy;
-  $("#nd-stop").hidden = !state.busy;
+  const finishing = state.busy && state.abort && state.finishingResponse === state.abort;
+  const cancellable = state.busy && !finishing;
+  const send = $("#nd-send");
+  send.disabled = !ok || state.busy;
+  send.hidden = cancellable;
+  $("#nd-stop").hidden = !cancellable;
+  const status = $("#nd-chat-finishing");
+  if (status) {
+    const text = finishing ? t("chat.finishing") : "";
+    status.hidden = !finishing;
+    if (status.textContent !== text) status.textContent = text;
+  }
 }
 // Stop stops the answer, never a model preparation (that has its own Cancel).
 function stopStreaming() { const controller = state.abort; if (controller) { try { controller.abort(); } catch (e) {} } }
@@ -1520,6 +1539,91 @@ function activeZoteroPane() {
     return (w && w.ZoteroPane) || (Zotero.getActiveZoteroPane && Zotero.getActiveZoteroPane()) || null;
   } catch (e) { return null; }
 }
+let readingGlobal = false;
+let readingRenderID = 0;
+let readingScopeID;
+async function renderReadingTab() {
+  const panel = $("#nd-panel-reading");
+  if (!RM?.enabled || !panel || panel.hidden) return;
+  const pane = activeZoteroPane();
+  const generation = ++readingRenderID;
+  readingScopeID = RM.scope(pane)?.id;
+  const result = await RM.overview(pane, readingGlobal);
+  if (generation !== readingRenderID || panel.hidden) return;
+  const { current, scope, statistics, last, next, items } = result;
+  const open = (item) => RM.run(() => RM.openReading(pane, item), "openError");
+  const bindOpen = (id, item) => {
+    const button = $(id);
+    button.disabled = !item;
+    button.title = item?.getDisplayTitle() || "";
+    button.onclick = item ? () => open(item) : null;
+  };
+  bindOpen("#nd-reading-resume", last);
+  bindOpen("#nd-reading-next", next);
+  $("#nd-reading-undo").disabled = !RM.canUndo;
+  $("#nd-reading-current").setAttribute("aria-pressed", String(!readingGlobal));
+  $("#nd-reading-global").setAttribute("aria-pressed", String(readingGlobal));
+  $("#nd-reading-scope").textContent = current ? current.name || t("reading.global") : t("reading.none");
+  const stats = $("#nd-reading-stats");
+  const total = Object.values(statistics).reduce((sum, count) => sum + count, 0);
+  stats.replaceChildren();
+  if (current) {
+    const values = { read: statistics.read, pending: statistics.pending, reading: statistics.reading,
+      paused: statistics.paused, unstarted: statistics.unstarted,
+      completed: tf("reading.percent", { n: total ? Math.round(100 * statistics.read / total) : 0 }) };
+    for (const [status, count] of Object.entries(values)) {
+      stats.append(el("dt", null, t("reading." + status)), el("dd", null, count));
+    }
+  }
+  const list = $("#nd-reading-list");
+  list.replaceChildren();
+  for (const item of items) {
+    const row = el("li");
+    const button = el("button", "nd-reading-item", item.getDisplayTitle());
+    button.type = "button";
+    button.onclick = () => open(item);
+    row.append(button);
+    list.append(row);
+  }
+  const empty = $("#nd-reading-empty");
+  empty.hidden = !!items.length;
+  empty.textContent = t(scope ? "reading.empty" : "reading.none");
+}
+function wireReadingManager() {
+  const settings = $("#nd-reading-settings");
+  if (!RM) { settings.hidden = true; return; }
+  const controls = { enabled: "#nd-reading-enable", automatic: "#nd-reading-automatic", removeRead: "#nd-reading-remove" };
+  const refreshSettings = () => {
+    for (const [key, selector] of Object.entries(controls)) {
+      const input = $(selector);
+      input.checked = !!RM.prefs(key);
+      input.disabled = key !== "enabled" && !RM.prefs("enabled");
+    }
+    applyTabLayout();
+  };
+  for (const [key, selector] of Object.entries(controls)) {
+    $(selector).onchange = event => RM.setPref(key, event.target.checked);
+  }
+  const refresh = () => renderReadingTab().catch(Zotero.logError);
+  $("#nd-reading-current").onclick = () => { readingGlobal = false; refresh(); };
+  $("#nd-reading-global").onclick = () => { readingGlobal = true; refresh(); };
+  $("#nd-reading-undo").onclick = () => RM.run(() => RM.undo());
+  const unsubscribe = RM.subscribe(change => {
+    if (change.preference) { refreshSettings(); renderTabSettings(); }
+    if (change.language) {
+      state.lang = NS.getLang();
+      $("#nd-lang").value = state.lang;
+      applyI18n();
+      renderTabSettings();
+    }
+    if (change.language || change.status || change.queues || change.membership || change.preference || change.last) refresh();
+  });
+  const timer = setInterval(() => {
+    if (!$("#nd-panel-reading").hidden && RM.scope(activeZoteroPane())?.id !== readingScopeID) refresh();
+  }, 700);
+  window.addEventListener("unload", () => { clearInterval(timer); unsubscribe(); }, { once: true });
+  refreshSettings();
+}
 async function scopedAttachments() {
   const scope = state.sourceScope || "current";
   const out = [], seen = new Set();
@@ -2050,12 +2154,15 @@ async function repairEvidenceAnswer(answer, evidence, signal) {
     "Return only the repaired answer, with no commentary or code fence.",
   ].join("\n");
   const prompt = `ANSWER TO REPAIR:\n${answer}\n\n${NE.evidencePrompt(hits)}`;
+  // Review can fall back to the original answer if the second model call stalls.
+  const deadline = AbortSignal.timeout(20000);
+  const repairSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
   let acc = "";
   try {
     if (state.mode === "connected") {
       const response = await apiJson("/api/z/citation-repair", {
         method: "POST", body: JSON.stringify({ model: state.model, answer, evidence: hits }),
-        signal,
+        signal: repairSignal,
       });
       return String(response.text || answer);
     }
@@ -2066,10 +2173,10 @@ async function repairEvidenceAnswer(answer, evidence, signal) {
       maxTokens: Math.min(state.maxTokens, 3000),
       reasoning: "off",
       messages: [{ role: "user", content: prompt }],
-    }, (delta) => { acc += delta; }, signal);
+    }, (delta) => { acc += delta; }, repairSignal);
     return acc.trim() || answer;
   } catch (e) {
-    try { Zotero.logError(e); } catch (x) {}
+    if (!repairSignal.aborted) { try { Zotero.logError(e); } catch (x) {} }
     return answer;
   }
 }
@@ -3266,6 +3373,10 @@ async function generateAssistant() {
     }
     cancelStreamingRich(bodyEl);
     if (!isCurrentRun()) return;
+    if (state.abort === controller) {
+      state.finishingResponse = controller;
+      updateSendEnabled();
+    }
     let display = acc;
     let actions = null;
     if (state.agentEnabled && NA && acc) {
@@ -3323,6 +3434,7 @@ async function generateAssistant() {
   } finally {
     cancelStreamingRich(bodyEl);
     setStreamingAccessibility(bodyEl, false);
+    if (state.finishingResponse === controller) state.finishingResponse = null;
     if (state.abort === controller) { state.busy = false; state.abort = null; updateSendEnabled(); scheduleAutomaticPreparation(); }
   }
 }
@@ -3370,28 +3482,46 @@ async function streamConnected(payload, bodyEl, signal, retried) {
   const res = await api("/api/z/chat/stream", { method: "POST", body: JSON.stringify(payload), signal });
   if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
   let acc = ""; let cut = ""; const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
-  for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    buf += dec.decode(value, { stream: true }); let idx;
-    while ((idx = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1); if (!line) continue;
-      let o; try { o = JSON.parse(line); } catch (e) { continue; }
-      if (o.type === "delta") { acc += o.text; renderStreamingRich(bodyEl, acc); }
-      else if (o.type === "meta") {
-        if (Array.isArray(o.ideas)) o.ideas.forEach((i) => (state.ideaLabels[i.globalId] = i.label));
-        const citations = o.citations && typeof o.citations === "object" ? o.citations : {};
-        for (const kind of ["pages", "ideas", "gaps", "zotero"]) {
-          if (Array.isArray(citations[kind])) citations[kind].forEach((id) => state.citationAllow[kind].add(String(id)));
-        }
-        // Keep the typing dots until the first words (a thinking model can take a while).
-        if (acc) renderStreamingRich(bodyEl, acc);
+  const consume = line => {
+    let event; try { event = JSON.parse(line); } catch (e) { return false; }
+    if (event.type === "done") return true;
+    if (event.type === "delta") { acc += event.text; renderStreamingRich(bodyEl, acc); }
+    else if (event.type === "meta") {
+      if (Array.isArray(event.ideas)) event.ideas.forEach((i) => (state.ideaLabels[i.globalId] = i.label));
+      const citations = event.citations && typeof event.citations === "object" ? event.citations : {};
+      for (const kind of ["pages", "ideas", "gaps", "zotero"]) {
+        if (Array.isArray(citations[kind])) citations[kind].forEach((id) => state.citationAllow[kind].add(String(id)));
       }
-      else if (o.type === "error") {
-        const thinking = payload.context && payload.context.reasoning && payload.context.reasoning !== "off";
-        if (!retried && thinking && isOutputCut(o.error)) { cut = String(o.error); continue; }
-        acc += "\n[error] " + o.error; renderStreamingRich(bodyEl, acc);
+      if (acc) renderStreamingRich(bodyEl, acc);
+    } else if (event.type === "error") {
+      const thinking = payload.context && payload.context.reasoning && payload.context.reasoning !== "off";
+      if (!retried && thinking && isOutputCut(event.error)) cut = String(event.error);
+      else { acc += "\n[error] " + event.error; renderStreamingRich(bodyEl, acc); }
+      return true;
+    }
+    return false;
+  };
+  let eof = false;
+  try {
+    let terminal = false;
+    while (!terminal) {
+      const { done, value } = await reader.read();
+      if (done) {
+        eof = true;
+        consume(buf + dec.decode());
+        break;
+      }
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf("\n")) >= 0) {
+        terminal = consume(buf.slice(0, idx));
+        if (terminal) break;
+        buf = buf.slice(idx + 1);
       }
     }
+  } finally {
+    if (!eof) reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
   // A thinking model spent its output budget thinking and the answer was cut:
   // ask again once without thinking, which leaves the whole budget for the text.
@@ -4142,14 +4272,14 @@ function showMiniPlayer() {
   let mini = $("#nd-miniplayer");
   if (!mini) {
     mini = el("div", "nd-mini"); mini.id = "nd-miniplayer"; mini.setAttribute("role", "region"); mini.setAttribute("aria-label", t("mini.title"));
-    const head = el("div", "nd-mini-head");
-    const logo = el("span", "nd-mini-logo"); logo.innerHTML = ico("waveform", 13); head.appendChild(logo);
-    head.appendChild(el("span", "nd-mini-title", t("mini.title")));
-    const pos = el("span", "nd-mini-pos"); pos.id = "nd-mini-pos"; head.appendChild(pos);
-    mini.appendChild(head);
+    const status = el("div", "nd-mini-status");
+    const waveform = el("span", "nd-mini-waveform"); waveform.innerHTML = ico("waveform", 13);
+    const pos = el("span", "nd-mini-pos"); pos.id = "nd-mini-pos";
+    status.append(waveform, pos);
+    mini.appendChild(status);
     const row = el("div", "nd-mini-row");
     const btn = (icon, key, fn, cls) => {
-      const b = el("button", "nd-mini-btn" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, cls === "nd-mini-play" ? 17 : 15);
+      const b = el("button", "nd-mini-btn" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, 14);
       b.title = t(key); b.setAttribute("aria-label", t(key)); b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
       row.appendChild(b); return b;
     };
@@ -4180,17 +4310,20 @@ function hideMiniPlayer() {
   dock.setAttribute("aria-hidden", "true");
   // Empty it once the slide up has finished.
   clearTimeout(dock._hideTimer);
-  dock._hideTimer = setTimeout(() => { if (!dock.classList.contains("nd-mini-dock--open")) { const m = $("#nd-miniplayer"); if (m) m.remove(); } }, 420);
+  dock._hideTimer = setTimeout(() => { if (!dock.classList.contains("nd-mini-dock--open")) { const m = $("#nd-miniplayer"); if (m) m.remove(); } }, 240);
 }
 function refreshMiniPlayer() {
   const s = answerReading; const play = $("#nd-mini-play"); if (!s || !play) return;
   const st = voicePlayer ? voicePlayer.state : {};
   const active = voicePlayer && voicePlayer.isActive(s.key);
   const icon = active && !st.paused ? "pause" : "play";
-  if (play.dataset.icon !== icon) { play.innerHTML = ico(icon, 17); play.dataset.icon = icon; }
+  if (play.dataset.icon !== icon) { play.innerHTML = ico(icon, 14); play.dataset.icon = icon; }
   const label = t(active ? (st.paused ? "rp.resume" : "rp.pause") : "rp.resume"); play.title = label; play.setAttribute("aria-label", label);
   const pos = $("#nd-mini-pos");
-  if (pos) pos.textContent = s.current >= 0 ? tf("mini.sentence", { n: s.current + 1, total: s.plan.sentences.length }) : t("voice.preparing");
+  if (pos) {
+    pos.textContent = s.current >= 0 ? tf("mini.sentence", { n: s.current + 1, total: s.plan.sentences.length }) : t("voice.preparing");
+    pos.title = pos.textContent;
+  }
 }
 if (voicePlayer) voicePlayer.onChange(() => refreshMiniPlayer());
 
@@ -4240,6 +4373,9 @@ if (voicePlayer) voicePlayer.onChange(() => updateListenButtons());
 // structured chars; playback goes sentence by sentence through the same player,
 // with three sentences generated ahead.
 var paperSession = null;
+function paperSessionFor(reader) {
+  return reader && paperSession?.reader === reader ? paperSession : null;
+}
 // Repaint the sentence being read (a colour change in Settings applies at once).
 function refreshPaperHighlight() {
   const s = paperSession;
@@ -4251,9 +4387,10 @@ function paperColors(session) {
   const prefs = NS.getVoicePrefs ? NS.getVoicePrefs() : {};
   return NPR.readingColors(NPR.readerScheme(session && (session.kind === "dom" ? session.pv : session.rp && session.rp.pv)), prefs.highlight || "");
 }
-function stopPaperReading() {
-  const s = paperSession; paperSession = null;
+function stopPaperReading(reader = paperSession?.reader) {
+  const s = paperSessionFor(reader);
   if (!s) return;
+  paperSession = null;
   clearInterval(s.timer);
   if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
   try { if (s.kind === "dom") NDR.clear(s); else NPR.clearAll(s.doc); } catch (e) {}
@@ -4277,19 +4414,30 @@ async function paperPlan(reader) {
   return { reader, rp, pages, plan, doc: NPR.readerDoc(reader), key: "paper:" + (reader.itemID || "") + ":" + Date.now(), current: -1, token: 0 };
 }
 // Start reading (from the visible page, or from paragraph `fromParagraph`), or stop.
-async function togglePaperReading(fromParagraph, fromSentence) {
-  const reader = activeReader();
-  if (paperSession && fromParagraph == null && fromSentence == null && (!reader || paperSession.reader === reader)) { stopPaperReading(); return; }
+async function togglePaperReading(fromParagraph, fromSentence, reader = activeReader()) {
+  if (paperSessionFor(reader) && fromParagraph == null && fromSentence == null) { stopPaperReading(reader); return; }
   if (!reader || !NPR) { showToast(t("hl.noReader")); return; }
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  if (activeReader() !== reader) return;
   if (blocker) { showVoiceSetup(blocker); return; }
   if (paperSession && paperSession.reader !== reader) stopPaperReading();
   if (answerReading) stopAnswerReading();
   let session;
-  paperPreparing = !(paperSession && paperSession.reader === reader && paperSession.plan); refreshReaderPanel();
+  const preparation = { reader };
+  paperPreparing = preparation;
+  refreshReaderPanel();
   try { session = await paperPlan(reader); } catch (e) { try { Zotero.logError(e); } catch (x) {} session = null; }
-  paperPreparing = false; refreshReaderPanel();
+  if (paperPreparing !== preparation) {
+    if (paperPreparing?.reader !== reader && !paperSessionFor(reader)) NPR.setToolbarState(reader, false, t("voice.readPaper"));
+    return;
+  }
+  paperPreparing = null;
+  refreshReaderPanel();
+  if (activeReader() !== reader) {
+    if (!paperSessionFor(reader)) NPR.setToolbarState(reader, false, t("voice.readPaper"));
+    return;
+  }
   if (!session || !session.plan.sentences.length) { NPR.setToolbarState(reader, false, t("voice.readPaper")); NPR.readerNotice(reader, t("voice.noPaperText")); return; }
   paperSession = session;
   const plan = session.plan;
@@ -4306,11 +4454,11 @@ async function togglePaperReading(fromParagraph, fromSentence) {
     try {
       const cur = plan.sentences[session.current];
       if (session.kind === "dom") {
-        NDR.drawParagraphButtons(session, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
+        NDR.drawParagraphButtons(session, t("voice.readFromHere"), (pi) => togglePaperReading(pi, null, reader), cur ? cur.paragraph : -1);
         if (cur) NDR.highlight(session, session.current, paperColors(session));
         return;
       }
-      NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi), cur ? cur.paragraph : -1);
+      NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi, null, reader), cur ? cur.paragraph : -1);
       if (cur && !session.doc.querySelector(".nodus-read-sent")) NPR.highlight(session.doc, session.pages, plan, session.current, paperColors(session));
     } catch (e) {}
   };
@@ -4544,7 +4692,7 @@ function showVoiceSetup(blocker) {
 // play/pause (from the visible page), stop, model and voice pickers with search,
 // and a 0.50–4.00× speed slider. The balloon is plain DOM in the reader
 // document, styled by a <style> injected there once.
-var paperPreparing = false;
+var paperPreparing = null;
 var readerSpeed = null; // this session's speed; starts at the Settings default
 function readerRate() { if (readerSpeed == null) readerSpeed = (NS.getVoicePrefs ? NS.getVoicePrefs().rate : 1.25) || 1.25; return readerSpeed; }
 const READER_PANEL_CSS = `
@@ -4723,17 +4871,17 @@ async function toggleReaderPanel() {
   setOptions(optionsOpen);
   optToggle.onclick = () => setOptions(!optionsOpen);
   panel.appendChild(mk("div", "nd-rp-hint", t("rp.hint") + " " + t("rp.keys")));
-  const jump = (kind) => { paperJump(kind).catch(() => {}); };
+  const jump = (kind) => { paperJump(kind, reader).catch(() => {}); };
   prevPara.onclick = () => jump("prevPara"); prevSent.onclick = () => jump("prevSent");
   nextSent.onclick = () => jump("nextSent"); nextPara.onclick = () => jump("nextPara");
-  mark.onclick = () => markCurrentSentence();
-  locate.onclick = () => goToReadingPoint();
+  mark.onclick = () => markCurrentSentence(reader);
+  locate.onclick = () => goToReadingPoint(reader);
   const showRate = () => { rateOut.textContent = Number(readerRate()).toFixed(2) + "×"; };
   range.id = "nodus-rp-range"; rateOut.id = "nodus-rp-rate";
   range.addEventListener("input", () => setReaderSpeed(range.value));
   showRate();
   play.onclick = () => playPausePaper(reader);
-  stop.onclick = () => { stopPaperReading(); refreshReaderPanel(); };
+  stop.onclick = () => stopPaperReading(reader);
   modelHost.id = "nodus-rp-model"; voiceHost.id = "nodus-rp-voice"; langHost.id = "nodus-rp-langs";
   renderListenPickers(modelHost, voiceHost, langHost);
   // Anchor under the toolbar button, right-aligned to it.
@@ -4776,10 +4924,11 @@ async function toggleReaderPanel() {
 // ── Shared by the listen balloon and the Listen tab ──
 // Play, pause or resume the paper in this reader.
 function playPausePaper(reader) {
-  const active = paperSession && paperSession.reader === reader && voicePlayer.isActive(paperSession.key);
+  const session = paperSessionFor(reader);
+  const active = session && voicePlayer.isActive(session.key);
   if (active && voicePlayer.state.paused) voicePlayer.resume();
   else if (active) voicePlayer.pause();
-  else togglePaperReading().catch(() => {});
+  else togglePaperReading(null, null, reader).catch(() => {});
   refreshReaderPanel();
 }
 // The reading speed of this session (both sliders show it).
@@ -4790,8 +4939,9 @@ function setReaderSpeed(value) {
 }
 // Model and voice: changing either while reading restarts at the current paragraph.
 function restartPaperHere() {
-  if (paperSession && voicePlayer.isActive(paperSession.key)) {
-    const cur = paperSession.plan.sentences[paperSession.current];
+  const session = paperSessionFor(activeReader());
+  if (session && voicePlayer.isActive(session.key)) {
+    const cur = session.plan.sentences[session.current];
     if (cur) togglePaperReading(cur.paragraph).catch(() => {});
   }
 }
@@ -4841,16 +4991,15 @@ function renderListenPickers(modelHost, voiceHost, langHost) {
 }
 function syncListenPickers() {
   renderListenPickers($("#nd-lp-model"), $("#nd-lp-voice"), $("#nd-lp-langs"));
-  const reader = (paperSession && paperSession.reader) || activeReader();
+  const reader = activeReader();
   const doc = reader && readerPanelDoc(reader);
   if (doc) renderListenPickers(doc.getElementById("nodus-rp-model"), doc.getElementById("nodus-rp-voice"), doc.getElementById("nodus-rp-langs"));
 }
 // What the player shows: play/pause, status line, progress, which buttons work.
-// ownOnly: the state of `reader` itself (a balloon shows its own document, idle when
-// the reading in progress belongs to another reader).
-function listenState(reader, ownOnly) {
+function listenState(reader) {
   const st = voicePlayer ? voicePlayer.state : {};
-  const session = paperSession && (!ownOnly || !reader || paperSession.reader === reader) ? paperSession : null;
+  const session = paperSessionFor(reader);
+  const preparing = !!reader && paperPreparing?.reader === reader;
   const active = !!(session && voicePlayer && voicePlayer.isActive(session.key));
   const paused = !!(active && st.paused);
   const plan = session && session.plan;
@@ -4860,15 +5009,15 @@ function listenState(reader, ownOnly) {
   if (cur && cur.spans && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
   else if (!domDoc && reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
   return {
-    active, paused, preparing: paperPreparing,
+    active, paused, preparing,
     label: active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play"),
-    status: paperPreparing ? t("rp.preparing")
+    status: preparing ? t("rp.preparing")
       : active && st.phase === "starting" ? t("rp.generating")
       : active && paused ? (domDoc ? t("rp.pausedNoPage") : tf("rp.paused", { page }))
       : active && cur ? (domDoc ? tf("rp.readingNoPage", { n: session.current + 1, total: plan.sentences.length }) : tf("rp.reading", { page, n: session.current + 1, total: plan.sentences.length }))
       : domDoc ? t("rp.readyHere") : tf("rp.ready", { page }),
     fill: plan && session.current >= 0 ? Math.round(((session.current + 1) / plan.sentences.length) * 100) : 0,
-    canNavigate: !paperPreparing && !!(session && session.current >= 0),
+    canNavigate: !preparing && !!(session && session.current >= 0),
     canMark: !!(cur && active), canStop: !!session,
   };
 }
@@ -4892,7 +5041,7 @@ async function renderListenTab() {
 }
 function refreshListenTab() {
   const play = $("#nd-lp-play"); if (!play || !listenTabOpen()) return;
-  const reader = (paperSession && paperSession.reader) || activeReader();
+  const reader = activeReader();
   const title = $("#nd-lp-doc-title");
   if (title) {
     let name = "";
@@ -4926,14 +5075,11 @@ function wireListenTab() {
   on("#nd-lp-prev-sent", () => jump("prevSent"));
   on("#nd-lp-next-sent", () => jump("nextSent"));
   on("#nd-lp-next-para", () => jump("nextPara"));
-  // A reading in progress pauses or resumes wherever it runs (another reader tab
-  // may be selected); otherwise it starts in the active reader.
   on("#nd-lp-play", () => {
-    if (paperSession && voicePlayer && voicePlayer.isActive(paperSession.key)) { playPausePaper(paperSession.reader); return; }
     const reader = activeReader(); if (!reader) { showToast(t("hl.noReader")); return; }
     playPausePaper(reader);
   });
-  on("#nd-lp-stop", () => { stopPaperReading(); refreshReaderPanel(); });
+  on("#nd-lp-stop", () => stopPaperReading(activeReader()));
   on("#nd-lp-mark", () => markCurrentSentence());
   on("#nd-lp-locate", () => goToReadingPoint());
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
@@ -4956,9 +5102,10 @@ function wireListenTab() {
 
 // Sentence / paragraph navigation. Like Zotero: "previous paragraph" first goes
 // back to the start of the current one, then to the one before.
-async function paperJump(kind) {
-  const s = paperSession;
-  if (!s || !s.plan || s.current < 0) { if (kind === "nextSent" || kind === "nextPara") return togglePaperReading(); return; }
+async function paperJump(kind, reader = activeReader()) {
+  if (!reader) return;
+  const s = paperSessionFor(reader);
+  if (!s || !s.plan || s.current < 0) { if (kind === "nextSent" || kind === "nextPara") return togglePaperReading(null, null, reader); return; }
   const plan = s.plan, cur = plan.sentences[s.current];
   const para = plan.paragraphs.find((p) => p.index === cur.paragraph);
   const at = plan.paragraphs.indexOf(para);
@@ -4967,8 +5114,8 @@ async function paperJump(kind) {
   else if (kind === "nextSent") target = s.current + 1;
   else if (kind === "nextPara") target = at + 1 < plan.paragraphs.length ? plan.paragraphs[at + 1].firstSentence : plan.sentences.length;
   else if (kind === "prevPara") target = s.current > para.firstSentence ? para.firstSentence : at > 0 ? plan.paragraphs[at - 1].firstSentence : 0;
-  if (target >= plan.sentences.length) { stopPaperReading(); return; }
-  return togglePaperReading(null, Math.max(0, target));
+  if (target >= plan.sentences.length) { stopPaperReading(reader); return; }
+  return togglePaperReading(null, Math.max(0, target), reader);
 }
 // A real Zotero highlight on the sentence being read (Auto-highlight "important" colour).
 // Bring the sentence being read into view: while reading only when it left the screen,
@@ -4990,13 +5137,13 @@ function revealReading(session, center) {
   } catch (e) { return false; }
 }
 // Go to current position: open the reader tab that is reading and centre its sentence.
-function goToReadingPoint() {
-  const s = paperSession; if (!s || !(s.current >= 0)) return;
+function goToReadingPoint(reader = activeReader()) {
+  const s = paperSessionFor(reader); if (!s || !(s.current >= 0)) return;
   try { const tabs = Zotero.getMainWindow().Zotero_Tabs; if (s.reader && s.reader.tabID && tabs.selectedID !== s.reader.tabID) tabs.select(s.reader.tabID); } catch (e) {}
   revealReading(s, true);
 }
-function markCurrentSentence() {
-  const s = paperSession;
+function markCurrentSentence(reader = activeReader()) {
+  const s = paperSessionFor(reader);
   const cur = s && s.plan && s.plan.sentences[s.current];
   if (cur && s.kind === "dom") {
     if (NDR.mark(s, s.current, NS.getMarkColor ? NS.getMarkColor() : "#ffd400")) NPR.readerNotice(s.reader, t("rp.marked"));
@@ -5032,7 +5179,7 @@ function darkAccentText(hex, background) {
 function mixWhite(hex, amount) { return "#" + accentRgb(hex).map((c) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0")).join(""); }
 // The Nodus mark's light stops: the exact violets for the default, tints of any other colour.
 function logoShades(hex) {
-  if (hex === (NS.DEFAULT_ACCENT || "#7c3aed")) return ["#ddd6fe", "#a78bfa", "#8b5cf6"];
+  if (hex === "#7c3aed") return ["#ddd6fe", "#a78bfa", "#8b5cf6"];
   return [mixWhite(hex, 0.78), mixWhite(hex, 0.45), mixWhite(hex, 0.18)];
 }
 // The same mark as bootstrap.js's markSvg, for reader buttons already on screen.
@@ -5044,11 +5191,11 @@ function markSvg(hex) {
     + '<circle cx="18" cy="16" r="6.5" fill="' + l1 + '"/><circle cx="18" cy="48" r="6.5" fill="' + l2 + '"/><circle cx="46" cy="48" r="6.5" fill="' + l3 + '"/><circle cx="46" cy="16" r="6.5" fill="' + hex + '"/></svg>';
 }
 function readerPanelCss(hex) {
-  const a = NS.normalizeHex ? (NS.normalizeHex(hex || (NS.getAccent && NS.getAccent())) || "#7c3aed") : "#7c3aed";
+  const a = NS.normalizeHex ? (NS.normalizeHex(hex || (NS.getAccent && NS.getAccent())) || "#cc2936") : "#cc2936";
   return READER_PANEL_CSS.replace("__A__", a).replace("__ARGB__", accentRgb(a).join(",")).replace("__AON__", onAccent(a)).replace("__ATEXT__", darkAccentText(a));
 }
 function applyAccent(color) {
-  const hex = (NS.normalizeHex && NS.normalizeHex(color)) || "#7c3aed";
+  const hex = (NS.normalizeHex && NS.normalizeHex(color)) || "#cc2936";
   const root = document.documentElement.style;
   const [l1, l2, l3] = logoShades(hex);
   root.setProperty("--nd-accent", hex);
@@ -5160,7 +5307,7 @@ function refreshReaderPanel() {
 function refreshReaderBalloon(reader) {
   const doc = reader && readerPanelDoc(reader);
   const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
-  const s = listenState(reader, true);
+  const s = listenState(reader);
   play.disabled = s.preparing;
   const playIcon = s.active && !s.paused ? "pause" : "play";
   if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 18); play.dataset.icon = playIcon; }
@@ -5185,7 +5332,39 @@ function openReaderPanelSafely() {
     if (reader && NPR) NPR.readerNotice(reader, tf("voice.failed", { error: friendlyErr((error && error.message) || String(error)) }));
   });
 }
-window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely };
+// The reader's Cite/Explain popup reaches the sidebar through this API too: the
+// panel is a chrome <browser> that only loads when shown, so bootstrap.js opens
+// it and calls here once the page exists (a postMessage sent while it loads is
+// lost). Wait for boot: its startNewConversation would otherwise wipe the
+// conversation the Explain prompt is about to create.
+let bootReadyResolve = null;
+const bootReady = new Promise((resolve) => { bootReadyResolve = resolve; });
+function markBootReady() { if (bootReadyResolve) { bootReadyResolve(); bootReadyResolve = null; } }
+async function receiveReaderSelection(payload) {
+  if (!payload || typeof payload.text !== "string" || payload.text.length > 20000) return false;
+  if (payload.action && payload.action !== "explain") return false;
+  await bootReady;
+  // Show the chat at once; the source refresh below can take a moment.
+  switchTab("chat");
+  // Line the source up with the reader before quoting. send() refreshes it again;
+  // if the item had changed in between, resetSourceContext would clear the
+  // selection we are about to set (that is how the citation got lost). A failed
+  // refresh must not swallow the citation itself.
+  try { await refreshItem(false); } catch (error) { try { Zotero.logError(error); } catch (x) {} }
+  state.selection = String(payload.text || "");
+  state.selectionDraft = payload.draft || null;
+  showSelection();
+  renderPromptMenu();
+  if (payload.action === "explain") send(t("p.explainSel"));
+  return true;
+}
+function receiveReaderSelectionSafely(payload) {
+  return receiveReaderSelection(payload).catch((error) => {
+    try { Zotero.logError(error); } catch (x) {}
+    return false;
+  });
+}
+window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
 function makePicker(host, { items, value, onChange, placeholder, search = true }) {
@@ -6021,6 +6200,7 @@ function applyI18n() {
   $$(".nd-hbtn[data-i18n-title]").forEach((n) => n.setAttribute("aria-label", n.getAttribute("title")));
   if (screenState.open) $("#nd-screen-title").textContent = t(SCREENS[screenState.open].title);
   renderPromptMenu();
+  const moreMenu = $("#nd-more-menu"); if (moreMenu && !moreMenu.hidden) renderMoreMenu();
   renderReasoningSelect();
   renderEmbeddingActiveModel();
   renderSourcePicker();
@@ -6153,6 +6333,7 @@ function closeAllPopovers() {
   const menu = $("#nd-prompt-menu"); if (menu && !menu.hidden) togglePromptMenu(false);
   try { closeSourceMenu(false); closeContextMenu(false); closeModelMenu(); } catch (e) {}
   try { if (typeof closeThinkMenu === "function") closeThinkMenu(); } catch (e) {}
+  try { closeMoreMenu({ focus: false }); } catch (e) {}
 }
 // Edit and delete buttons for a template or mode the user wrote.
 function rowActions(kind, onEdit, onDelete) {
@@ -6400,7 +6581,7 @@ let toastTimer = null;
 const SETTINGS_KEYWORDS = {
   card: {
     connection: "nodus connect connection link linked standalone server port token key api mode offline online status vincular vinculado conectar conexion servidor puerto clave modo autonomo independiente estado desconectado",
-    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta tabs tab order hide show drag reorder pestanas pestana orden ocultar mostrar arrastrar reordenar",
+    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta tabs tab order hide show drag reorder more mas overflow pestanas pestana orden ocultar mostrar arrastrar reordenar desbordamiento",
     chat: "chat answer answers response reply length long short tokens citations references history conversations privacy agent tools respuesta respuestas largo corto longitud citas referencias historial conversaciones privacidad agente herramientas",
     context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
     semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
@@ -8328,36 +8509,139 @@ async function gradeFlashcard(g) {
 }
 
 // ─────────────────────────────────────────── tab bar layout (Settings → General → Tabs)
-// The tabs keep the user's order and can be hidden (one always stays). Info, Providers and
-// Settings are header buttons, not tabs. A tab whose module could not load stays out
+// The tabs keep the user's order. The header holds at most four; the fifth slot is
+// always More, which gathers the ones beyond the fourth and the ones hidden in
+// Settings, in the same order. More cannot be hidden. Info, Providers and Settings
+// are header buttons, not tabs. A tab whose module could not load stays out
 // (data-unavailable).
-const TAB_ICONS = { chat: "message", listen: "volume", posters: "image", concepts: "library", quiz: "exam", providers: "key", settings: "gear" };
+const HEADER_TABS_MAX = 4;
+const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", posters: "image", concepts: "library", quiz: "exam", providers: "key", settings: "gear" };
+function tabAvailable(id) {
+  const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
+  return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || !!(RM && RM.enabled));
+}
+// head: the tabs drawn in the header. more: everything that lives under More,
+// whether because it is hidden in Settings or because it does not fit. Both keep
+// the user's order.
+function tabPlan() {
+  const { order, hidden } = NS.getTabLayout();
+  const available = order.filter(tabAvailable);
+  const head = available.filter((id) => !hidden.includes(id)).slice(0, HEADER_TABS_MAX);
+  const more = available.filter((id) => !head.includes(id));
+  return { order, available, head, more, hidden };
+}
 function applyTabLayout() {
   const nav = $("#nd-tabs"); if (!nav || !NS.getTabLayout) return;
-  const { order, hidden } = NS.getTabLayout();
-  for (const id of order) {
+  const plan = tabPlan();
+  const moreBtn = $("#nd-more");
+  for (const id of plan.order) {
     const tab = nav.querySelector('.nd-tab[data-tab="' + id + '"]'); if (!tab) continue;
-    nav.appendChild(tab);
-    tab.hidden = tab.dataset.unavailable === "1" || hidden.includes(id);
+    nav.insertBefore(tab, moreBtn);
+    tab.hidden = !plan.head.includes(id);
   }
+  if (moreBtn) moreBtn.hidden = plan.more.length === 0;
+  if (moreBtn && plan.more.length === 0) closeMoreMenu({ focus: false });
+  renderMoreMenu();
   fitTabLabels();
-  // The open tab was just hidden: go to the first one still shown.
+  syncMoreActive();
+  // The open tool stays open even when its tab moves under More: hiding a tab only
+  // takes it out of the header, and More marks where it is. Only a tool that is
+  // nowhere in the bar any more (the Reading Manager was turned off, a module could
+  // not load) gives way to the first tab still in the header.
   const active = nav.querySelector(".nd-tab--active");
-  if (active && active.hidden) {
-    const first = $$(".nd-tab").find((t) => !t.hidden && !t.classList.contains("nd-tab--disabled"));
-    switchTab(first ? first.getAttribute("data-tab") : "chat");
+  if (active && active.hidden && !plan.more.includes(active.getAttribute("data-tab"))) {
+    const first = plan.head[0];
+    if (first) switchTab(first);
   }
 }
-// Tab names show only when every visible tab has room for its whole name (and at least
-// 56 px); otherwise icons only. Follows the sidebar's width and the tabs shown.
+// More is a plain button, not a tab: it marks the active state only when the open
+// tool lives under it, so the bar always shows where the user is.
+function syncMoreActive() {
+  const btn = $("#nd-more"); if (!btn || !NS.getTabLayout) return;
+  const active = $("#nd-tabs .nd-tab--active");
+  const id = active ? active.getAttribute("data-tab") : "";
+  btn.classList.toggle("nd-more--active", !!id && !btn.hidden && tabPlan().more.includes(id));
+}
+function renderMoreMenu() {
+  const menu = $("#nd-more-menu"); if (!menu || !NS.getTabLayout) return;
+  const plan = tabPlan();
+  const active = $("#nd-tabs .nd-tab--active");
+  const activeId = active ? active.getAttribute("data-tab") : "";
+  menu.innerHTML = "";
+  menu.setAttribute("aria-label", t("tabs.moreTip"));
+  for (const id of plan.more) {
+    const off = plan.hidden.includes(id);
+    const name = t(id === "reading" ? "reading.tab" : "tab." + id);
+    const item = el("button", "nd-more-item" + (off ? " nd-more-item--hidden" : "") + (id === activeId ? " nd-more-item--current" : ""));
+    item.type = "button"; item.tabIndex = -1; item.dataset.tab = id;
+    item.setAttribute("role", "menuitem");
+    if (id === activeId) item.setAttribute("aria-current", "page");
+    if (off) item.setAttribute("aria-label", name + " · " + t("tabs.hiddenState"));
+    const icon = el("span", "nd-more-ico"); icon.innerHTML = ico(TAB_ICONS[id], 15); item.appendChild(icon);
+    item.appendChild(el("span", "nd-more-name", name));
+    if (off) { const state = el("span", "nd-more-state"); state.innerHTML = ico("eye-off", 13); item.appendChild(state); }
+    if (id === activeId) { const check = el("span", "nd-more-check"); check.innerHTML = ico("check", 14); item.appendChild(check); }
+    // Close first (and give the focus back to More), then open the tool.
+    item.addEventListener("click", () => { closeMoreMenu(); switchTab(id); });
+    menu.appendChild(item);
+  }
+}
+function toggleMoreMenu(show) {
+  const menu = $("#nd-more-menu"), btn = $("#nd-more");
+  if (!menu || !btn || btn.hidden) return;
+  const willShow = show === undefined ? menu.hidden : !!show;
+  if (!willShow) { closeMoreMenu(); return; }
+  renderMoreMenu();
+  const first = menu.querySelector(".nd-more-item--current") || menu.querySelector(".nd-more-item");
+  if (!first) return;
+  menu.hidden = false;
+  btn.setAttribute("aria-expanded", "true");
+  try { first.focus({ preventScroll: true }); } catch (e) {}
+}
+function closeMoreMenu(opts) {
+  const menu = $("#nd-more-menu"); if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  const btn = $("#nd-more"); if (btn) btn.setAttribute("aria-expanded", "false");
+  if (!opts || opts.focus !== false) { try { if (btn) btn.focus({ preventScroll: true }); } catch (e) {} }
+}
+// Arrow keys open the menu and hand the focus to its first (or last) item.
+// Enter and Space are the button's own click.
+function handleMoreKey(event) {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Escape") return;
+  event.preventDefault();
+  if (event.key === "Escape") { closeMoreMenu(); return; }
+  toggleMoreMenu(true);
+  if (event.key !== "ArrowUp") return;
+  const items = $$("#nd-more-menu .nd-more-item");
+  if (items.length) items[items.length - 1].focus();
+}
+// Arrow keys walk the menu; Escape goes back to More; Tab leaves it. Enter and
+// Space are the buttons' own click.
+function handleMoreMenuKey(event) {
+  const items = $$("#nd-more-menu .nd-more-item");
+  if (!items.length) return;
+  if (event.key === "Escape") { event.preventDefault(); closeMoreMenu(); return; }
+  if (event.key === "Tab") { closeMoreMenu({ focus: false }); return; }
+  if (event.key === "Home" || event.key === "End") { event.preventDefault(); items[event.key === "Home" ? 0 : items.length - 1].focus(); return; }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  const from = items.indexOf(document.activeElement);
+  const next = from < 0 ? 0 : (from + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+  items[next].focus();
+}
+// Tab names show only when every slot has room for its whole name (and at least
+// 56 px); otherwise icons only. Follows the sidebar's width and the slots shown
+// (the tabs plus More when it is there).
 const TAB_LABEL_MIN = 56;
 function fitTabLabels() {
   const nav = $("#nd-tabs"); if (!nav) return;
   const tabs = $$(".nd-tab").filter((tab) => !tab.hidden);
-  if (!tabs.length) return;
+  const more = $("#nd-more");
+  const shown = more && !more.hidden ? tabs.concat(more) : tabs;
+  if (!shown.length) return;
   nav.classList.remove("nd-tabs--compact");
-  const each = nav.clientWidth / tabs.length;
-  const cut = tabs.some((tab) => { const l = tab.querySelector(".nd-tab-label"); return l && l.scrollWidth > l.clientWidth + 1; });
+  const each = nav.clientWidth / shown.length;
+  const cut = shown.some((tab) => { const l = tab.querySelector(".nd-tab-label"); return l && l.scrollWidth > l.clientWidth + 1; });
   nav.classList.toggle("nd-tabs--compact", each < TAB_LABEL_MIN || cut);
 }
 function moveTab(id, toIndex) {
@@ -8370,10 +8654,9 @@ function renderTabSettings(focusId) {
   const list = $("#nd-tabs-list"); if (!list || !NS.getTabLayout) return;
   const { order, hidden } = NS.getTabLayout();
   list.innerHTML = "";
-  const available = (id) => { const tab = $('.nd-tab[data-tab="' + id + '"]'); return !!tab && tab.dataset.unavailable !== "1"; };
-  order.filter(available).forEach((id, index) => {
+  order.filter(tabAvailable).forEach((id, index) => {
     const off = hidden.includes(id);
-    const name = t("tab." + id);
+    const name = t(id === "reading" ? "reading.tab" : "tab." + id);
     const row = el("div", "nd-tabs-item" + (off ? " nd-tabs-item--hidden" : "")); row.setAttribute("role", "listitem"); row.tabIndex = 0;
     row.draggable = true; row.dataset.tab = id; row.setAttribute("aria-label", name + (off ? " · " + t("tabs.hiddenState") : ""));
     const grip = el("span", "nd-tabs-grip"); grip.innerHTML = ico("grip", 14); row.appendChild(grip);
@@ -8385,8 +8668,8 @@ function renderTabSettings(focusId) {
     eye.addEventListener("click", (e) => {
       e.stopPropagation();
       const cur = NS.getTabLayout().hidden;
-      // The bar never empties: the last tab shown cannot be hidden.
-      if (!off && order.filter(available).filter((x) => !cur.includes(x) && x !== id).length === 0) { showToast(t("tabs.lastOne")); return; }
+      // Hiding only takes the tab out of the header: it moves under More, which
+      // keeps every tool reachable and is never hidden itself.
       NS.setTabLayout({ hidden: off ? cur.filter((x) => x !== id) : cur.concat(id) });
       applyTabLayout(); renderTabSettings();
       const again = $('#nd-tabs-list .nd-tabs-item[data-tab="' + id + '"] .nd-tabs-eye'); if (again) again.focus();
@@ -8423,6 +8706,7 @@ function switchTab(name) {
   if (SCREENS[name]) { openScreen(name); return; }
   // Picking a tool (from code or the tab bar) closes any screen first.
   if (screenState.open) closeScreen({ focus: false });
+  closeMoreMenu({ focus: false });
   // A poster open in the viewer closes when another tab opens.
   if (name !== "posters" && typeof closePosterViewer === "function" && posterState.viewer) closePosterViewer();
   $$(".nd-tab").forEach((b) => {
@@ -8436,9 +8720,11 @@ function switchTab(name) {
     p.hidden = !selected;
   });
   if (name === "listen") renderListenTab().catch(() => {});
+  if (name === "reading") renderReadingTab().catch(Zotero.logError);
   if (name === "posters") renderPostersTab().catch(logPosters);
   if (name === "quiz") renderQuizTab().catch(logPosters);
   if (name === "concepts") renderConceptsTab().catch(logPosters);
+  syncMoreActive();
 }
 function handleTabKey(event) {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -8474,6 +8760,7 @@ function openScreen(name, opts) {
   if (typeof closePosterViewer === "function" && posterState.viewer) closePosterViewer();
   const history = $("#nd-history"); if (history && !history.hidden) closeHistory();
   if (typeof closeEvidencePop === "function") closeEvidencePop();
+  closeMoreMenu({ focus: false });
   const was = screenState.open;
   if (was) { const p = $("#nd-panel-" + was); if (p) screenState.scroll[was] = p.scrollTop; }
   else {
@@ -8558,6 +8845,7 @@ function wire() {
   wireCitationToggle();
   wireVoice();
   wireListenTab();
+  wireReadingManager();
   wireScreens();
   wireLocalVoices();
   wireAccent();
@@ -8588,6 +8876,20 @@ function wire() {
     b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
     b.addEventListener("keydown", handleTabKey);
   });
+  // More: the fifth slot of the bar and the home of every tool that does not fit.
+  const moreBtn = $("#nd-more");
+  if (moreBtn) {
+    moreBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMoreMenu(); });
+    moreBtn.addEventListener("keydown", handleMoreKey);
+  }
+  const moreMenu = $("#nd-more-menu");
+  if (moreMenu) {
+    moreMenu.addEventListener("keydown", handleMoreMenuKey);
+    document.addEventListener("mousedown", (e) => {
+      if (moreMenu.hidden) return;
+      if (!moreMenu.contains(e.target) && !(e.target.closest && e.target.closest("#nd-more"))) closeMoreMenu({ focus: false });
+    }, true);
+  }
   $$("#nd-mode-seg .nd-seg-btn").forEach((b) => b.addEventListener("click", () => setMode(b.getAttribute("data-mode"))));
   $("#nd-send").addEventListener("click", () => { const v = $("#nd-input").value; $("#nd-input").value = ""; send(v); });
   $("#nd-stop").addEventListener("click", stopStreaming);
@@ -8620,7 +8922,12 @@ function wire() {
     const cur = getCurrentItem();
     if (cur && cur.item) openMetadataModal([cur.item]);
   });
-  $("#nd-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.altKey) { e.preventDefault(); const v = $("#nd-input").value; $("#nd-input").value = ""; send(v); } });
+  $("#nd-input").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.altKey || e.isComposing) return;
+    e.preventDefault();
+    if (state.busy) return;
+    const v = $("#nd-input").value; $("#nd-input").value = ""; send(v);
+  });
   // dismiss the prompt menu on outside click
   // Popovers close on a press anywhere outside them (captured, so a control that
   // stops its own click cannot keep them open), and when the focus leaves the
@@ -8744,10 +9051,7 @@ function wire() {
   window.addEventListener("message", (e) => {
     if (e.data && e.data.type === "nodus-read-paper" && (e.source === window.parent || e.source == null)) { openReaderPanelSafely(); return; }
     if (e.source !== window.parent || !e.data || e.data.type !== "nodus-selection") return;
-    if (typeof e.data.text !== "string" || e.data.text.length > 20000 || (e.data.action && e.data.action !== "explain")) return;
-    state.selection = String(e.data.text || ""); state.selectionDraft = e.data.draft || null;
-    switchTab("chat"); showSelection(); renderPromptMenu();
-    if (e.data.action === "explain") send(t("p.explainSel"));
+    receiveReaderSelectionSafely(e.data);
   });
   $("#nd-agent-btn").addEventListener("click", async () => {
     if (!state.agentEnabled) { if (!(await showConfirm(t("confirm.agentOn"), t("modal.enable"), { danger: false }))) return; }
@@ -8802,8 +9106,11 @@ function registerNotifier() {
   try {
     if (!Zotero.Notifier || !Zotero.Notifier.registerObserver) return;
     const observer = {
-      notify(event) {
-        if (event === "select") scheduleRefresh(false);
+      notify(event, type) {
+        if (event === "select") {
+          if (type === "tab") refreshListenTab();
+          scheduleRefresh(false);
+        }
         else if (event === "modify" || event === "add" || event === "delete") {
           scheduleRefresh(true);
           if (event === "delete") scheduleEvidencePrune();
@@ -8898,5 +9205,6 @@ async function boot() {
   await refreshItem(true);
   if (NS.pruneEvidenceIndexes) await NS.pruneEvidenceIndexes();
   await refreshIndexStats();
+  markBootReady();
 }
-boot().catch((e) => { try { Zotero.logError(e); } catch (x) {} });
+boot().catch((e) => { try { Zotero.logError(e); } catch (x) {} markBootReady(); });

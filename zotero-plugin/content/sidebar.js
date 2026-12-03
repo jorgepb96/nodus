@@ -289,6 +289,7 @@ const I18N = {
     "settings.maxTokens": "Max response length", "settings.maxTokensHint": "Maximum tokens the model may generate per reply. Higher = longer answers.",
     "doc.truncated": "⚠ This document is long — only ~{pct}% was sent to the model ({sent} of {total} characters, beginning + end).",
     "item.multi": "{n} documents selected",
+    "meta.title": "Document details", "meta.open": "View metadata", "meta.reorder": "Drag to reorder", "meta.hint": "Drag a field to change the order of the metadata.", "meta.titleField": "Title", "meta.save": "Save changes", "meta.saved": "Saved in Zotero.", "meta.saveFailed": "Could not save: {error}", "meta.discard": "Discard the changes to the metadata?", "meta.discardOk": "Discard", "meta.kind": "Type", "meta.creators": "Creators", "meta.tags": "Tags", "meta.close": "Close", "meta.empty": "No metadata to show.",
     "msg.copy": "Copy", "msg.edit": "Edit & resend", "msg.regenerate": "Regenerate",
     "msg.saveNote": "Save as note", "msg.noteSaved": "Response saved as a Zotero note ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Thinking / reasoning effort (if the model supports it)",
@@ -560,6 +561,7 @@ const I18N = {
     "settings.maxTokens": "Longitud máxima de respuesta", "settings.maxTokensHint": "Tokens máximos que el modelo puede generar por respuesta. Más = respuestas más largas.",
     "doc.truncated": "⚠ Documento largo — solo se envió ~{pct}% al modelo ({sent} de {total} caracteres, principio + final).",
     "item.multi": "{n} documentos seleccionados",
+    "meta.title": "Detalles del documento", "meta.open": "Ver metadatos", "meta.reorder": "Arrastra para reordenar", "meta.hint": "Arrastra un campo para cambiar el orden de los metadatos.", "meta.titleField": "Título", "meta.save": "Guardar cambios", "meta.saved": "Guardado en Zotero.", "meta.saveFailed": "No se pudo guardar: {error}", "meta.discard": "¿Descartar los cambios de los metadatos?", "meta.discardOk": "Descartar", "meta.kind": "Tipo", "meta.creators": "Autores", "meta.tags": "Etiquetas", "meta.close": "Cerrar", "meta.empty": "No hay metadatos que mostrar.",
     "msg.copy": "Copiar", "msg.edit": "Editar y reenviar", "msg.regenerate": "Regenerar",
     "msg.saveNote": "Guardar como nota", "msg.noteSaved": "Respuesta guardada como nota de Zotero ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Razonamiento / esfuerzo de pensamiento (si el modelo lo permite)",
@@ -908,6 +910,306 @@ function itemActionButton(icon, label, primary) {
   b.innerHTML = ico(icon, 15); b.title = label; b.setAttribute("aria-label", label);
   return b;
 }
+// ── Document metadata: Zotero's item-type icon and the details modal ──
+// The modal shows each item's fields, lets the user reorder them (their place is
+// remembered) and edit them; Save writes the changes back into the Zotero item.
+let metaDirty = false;
+const metaItems = new Map(); // card element -> Zotero item
+// Zotero's own strings when they exist (item and creator type labels), and the
+// schema name as a fallback so an unlocalized type never leaves an empty slot.
+function zoteroString(key, fallback) {
+  try { const s = Zotero.getString(key); return s && s !== key ? s : fallback; } catch (e) { return fallback; }
+}
+function itemTypeName(item) {
+  try { return Zotero.ItemTypes.getName(item.itemTypeID) || ""; } catch (e) { return ""; }
+}
+function itemTypeLabel(item) {
+  const name = itemTypeName(item);
+  return name ? zoteroString("itemType_" + name, name) : "";
+}
+// The icon Zotero draws in its own item tree for this type (book, thesis, article…).
+// getImageSrc knows the theme; the skin path is the fallback for versions without it.
+function itemTypeIconSrc(item) {
+  const name = itemTypeName(item);
+  if (!name) return "";
+  try {
+    const src = Zotero.ItemTypes.getImageSrc ? Zotero.ItemTypes.getImageSrc(name) : "";
+    if (src) return src;
+  } catch (e) {}
+  const slug = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  let dark = false; try { dark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) {}
+  return "chrome://zotero/skin/item-type/16/" + (dark ? "dark" : "light") + "/" + slug + ".svg";
+}
+function creatorName(c) {
+  if (!c) return "";
+  if (c.name) return String(c.name);
+  const last = String(c.lastName || "").trim(), first = String(c.firstName || "").trim();
+  return last && first ? last + ", " + first : last || first;
+}
+// The title textarea grows with its content instead of scrolling.
+function autoGrowMetaTitle(area) {
+  if (!area) return;
+  area.style.height = "auto";
+  area.style.height = Math.max(20, area.scrollHeight) + "px";
+}
+function markMetaDirty() {
+  metaDirty = true;
+  const status = $("#nd-meta-status"); if (status) status.textContent = "";
+}
+// The field order the user dragged, applied to every item type; fields missing
+// from it keep Zotero's own order at the end.
+function applyMetaOrder(rows) {
+  const order = NS.getMetaOrder ? NS.getMetaOrder() : [];
+  if (!Array.isArray(order) || !order.length || rows.length < 2) return rows;
+  const rank = new Map(order.map((k, i) => [k, i]));
+  const last = order.length;
+  const at = (row) => (rank.has(row.key) ? rank.get(row.key) : last);
+  return rows.slice().sort((a, b) => at(a) - at(b));
+}
+// Everything Zotero knows about the item, in its own order: creators grouped by
+// role, then the fields of its type, then tags. The title is the card's heading.
+// Each row carries a stable key so its place can be remembered.
+function itemMetadataRows(item) {
+  const rows = [], seen = new Set();
+  const add = (key, label, value, field) => {
+    const text = String(value == null ? "" : value).trim();
+    if (!text || !key || !label || seen.has(key)) return;
+    seen.add(key); rows.push({ key, label, value: text, field: field || "" });
+  };
+  let creators = [];
+  try { creators = item.getCreators ? item.getCreators() : []; } catch (e) {}
+  const byRole = new Map();
+  for (const c of creators) {
+    const name = creatorName(c); if (!name) continue;
+    const role = String(c.creatorType || "author");
+    if (!byRole.has(role)) byRole.set(role, []);
+    byRole.get(role).push(name);
+  }
+  for (const [role, names] of byRole) add("creator:" + role, zoteroString("creatorType_" + role, role), names.join("; "));
+  let fields = [];
+  try { fields = Zotero.ItemFields.getItemTypeFields(item.itemTypeID) || []; } catch (e) {}
+  for (const id of fields) {
+    let field = ""; try { field = Zotero.ItemFields.getName(id) || ""; } catch (e) {}
+    if (!field || field === "title") continue;
+    let label = ""; try { label = Zotero.ItemFields.getLocalizedString(id) || ""; } catch (e) {}
+    let value = ""; try { value = item.getField(id); } catch (e) {}
+    add("field:" + field, label || zoteroString("itemField_" + field, field), value, field);
+  }
+  let tags = [];
+  try { tags = (item.getTags() || []).map((tag) => tag.tag).filter(Boolean); } catch (e) {}
+  if (tags.length) add("tags", t("meta.tags"), tags.join(", "));
+  return applyMetaOrder(rows);
+}
+// The plugin keeps only {key, libraryID, title…} for a selection; the modal needs
+// the real Zotero items to read and write every field.
+function zoteroItemsFor(infos) {
+  const out = [];
+  for (const info of infos || []) {
+    try {
+      const libraryID = Number(info.libraryID) || (Zotero.Libraries && Zotero.Libraries.userLibraryID) || 1;
+      const item = Zotero.Items.getByLibraryAndKey(libraryID, String(info.key || ""));
+      if (item) out.push(item);
+    } catch (e) {}
+  }
+  return out;
+}
+function metadataTrigger(content, onOpen) {
+  const b = el("button", "nd-item-type"); b.type = "button";
+  b.title = t("meta.open"); b.setAttribute("aria-label", t("meta.open"));
+  if (content) b.appendChild(content);
+  b.addEventListener("click", (e) => { e.stopPropagation(); onOpen(); });
+  return b;
+}
+function itemTypeButton(item) {
+  const btn = metadataTrigger(null, () => openMetadataModal([item]));
+  const src = itemTypeIconSrc(item);
+  const fallback = () => { const span = document.createElement("span"); span.innerHTML = ico("info", 15); btn.appendChild(span); };
+  if (!src) { fallback(); return btn; }
+  const img = document.createElement("img");
+  img.alt = ""; img.draggable = false; img.src = src;
+  img.addEventListener("error", () => { img.remove(); fallback(); }, { once: true });
+  btn.appendChild(img);
+  return btn;
+}
+function multiItemsButton(infos) {
+  const content = document.createElement("span"); content.innerHTML = ico("files", 15);
+  return metadataTrigger(content, () => openMetadataModal(zoteroItemsFor(infos)));
+}
+function metadataCard(item) {
+  const card = el("div", "nd-meta-item");
+  metaItems.set(card, item);
+  const head = el("div", "nd-meta-item-head");
+  const src = itemTypeIconSrc(item);
+  if (src) {
+    const img = document.createElement("img"); img.className = "nd-meta-type-img"; img.draggable = false; img.src = src; img.alt = "";
+    img.addEventListener("error", () => img.remove(), { once: true });
+    head.appendChild(img);
+  }
+  const txt = el("div", "nd-meta-item-txt");
+  // A one-line-high textarea: long titles wrap, so the heading is never cut off.
+  const title = document.createElement("textarea");
+  title.rows = 1; title.className = "nd-meta-title-input";
+  title.placeholder = t("meta.titleField");
+  title.setAttribute("aria-label", t("meta.titleField"));
+  try { title.value = item.getField("title") || ""; } catch (e) {}
+  title.addEventListener("input", () => { markMetaDirty(); autoGrowMetaTitle(title); });
+  txt.appendChild(title);
+  const kind = itemTypeLabel(item);
+  if (kind) txt.appendChild(el("div", "nd-meta-item-kind", kind));
+  head.appendChild(txt);
+  card.appendChild(head);
+  const rows = itemMetadataRows(item);
+  if (!rows.length) { card.appendChild(el("div", "nd-meta-empty", t("meta.empty"))); return card; }
+  const dl = el("dl", "nd-meta-rows");
+  for (const r of rows) dl.appendChild(metadataRow(r, card));
+  card.appendChild(dl);
+  return card;
+}
+function metadataRow(row, card) {
+  const line = el("div", "nd-meta-row"); line.dataset.key = row.key;
+  const term = el("dt", "nd-meta-term");
+  const grip = el("button", "nd-meta-grip nd-meta-grip--row"); grip.type = "button";
+  grip.innerHTML = ico("grip", 12); grip.title = t("meta.reorder"); grip.setAttribute("aria-label", t("meta.reorder") + ": " + row.label);
+  grip.addEventListener("pointerdown", (e) => startRowDrag(e, line, card));
+  grip.addEventListener("keydown", (e) => moveRow(e, line, card));
+  term.appendChild(grip);
+  term.appendChild(document.createTextNode(row.label));
+  line.appendChild(term);
+  const value = el("dd", "nd-meta-value");
+  if (row.field) {
+    // Abstract and Extra are prose: a textarea; the rest are one-line fields.
+    const multiline = row.field === "abstractNote" || row.field === "extra";
+    const input = document.createElement(multiline ? "textarea" : "input");
+    input.className = "nd-meta-input"; input.dataset.field = row.field;
+    if (multiline) input.rows = 3; else input.type = "text";
+    input.value = row.value;
+    input.setAttribute("aria-label", row.label);
+    input.addEventListener("input", markMetaDirty);
+    value.appendChild(input);
+  } else {
+    value.textContent = row.value;
+  }
+  line.appendChild(value);
+  return line;
+}
+function openMetadataModal(items) {
+  const modal = $("#nd-meta-modal"), list = $("#nd-meta-list");
+  if (!modal || !list) return;
+  const real = (items || []).filter(Boolean);
+  if (!real.length) return;
+  metaItems.clear(); metaDirty = false;
+  list.innerHTML = "";
+  for (const item of real) list.appendChild(metadataCard(item));
+  const hint = $("#nd-meta-hint");
+  if (hint) { hint.hidden = !list.querySelector(".nd-meta-row"); hint.textContent = hint.hidden ? "" : t("meta.hint"); }
+  const status = $("#nd-meta-status"); if (status) status.textContent = "";
+  const save = $("#nd-meta-save"); if (save) save.disabled = false;
+  modal.hidden = false;
+  // After showing it: a hidden textarea measures zero and would keep one line.
+  for (const area of list.querySelectorAll("textarea.nd-meta-title-input")) autoGrowMetaTitle(area);
+  const close = $("#nd-meta-close"); if (close) { close.setAttribute("aria-label", t("meta.close")); close.focus(); }
+}
+function closeMetadataModal(force) {
+  const modal = $("#nd-meta-modal"); if (!modal || modal.hidden) return;
+  if (metaDirty && !force) {
+    showConfirm(t("meta.discard"), t("meta.discardOk"), { danger: true }).then((ok) => { if (ok) closeMetadataModal(true); });
+    return;
+  }
+  metaDirty = false; metaItems.clear(); modal.hidden = true;
+}
+// Keep the rows of a card in the stored order (used when another card changed it,
+// so every card in the modal stays in step).
+function sortCardRows(card) {
+  const box = card.querySelector(".nd-meta-rows"); if (!box) return;
+  const order = NS.getMetaOrder ? NS.getMetaOrder() : [];
+  if (!Array.isArray(order) || !order.length) return;
+  const rank = new Map(order.map((k, i) => [k, i])), last = order.length;
+  const rows = [...box.querySelectorAll(".nd-meta-row")];
+  rows.sort((a, b) => (rank.has(a.dataset.key) ? rank.get(a.dataset.key) : last) - (rank.has(b.dataset.key) ? rank.get(b.dataset.key) : last));
+  for (const row of rows) box.appendChild(row);
+}
+function commitRowOrder(card) {
+  const rows = [...card.querySelectorAll(".nd-meta-row")];
+  if (!rows.length || !NS.setMetaOrder) return;
+  const keys = rows.map((n) => n.dataset.key);
+  const rest = (NS.getMetaOrder ? NS.getMetaOrder() : []).filter((k) => !keys.includes(k));
+  NS.setMetaOrder(keys.concat(rest).slice(0, 200));
+  const modal = $("#nd-meta-modal");
+  if (modal) for (const other of modal.querySelectorAll(".nd-meta-item")) if (other !== card) sortCardRows(other);
+}
+// Drag (pointer) or ↑/↓ on a row's grip changes the order of the metadata fields.
+function startRowDrag(e, line, card) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  const list = line.parentNode;
+  if (!list) return;
+  line.classList.add("nd-meta-row--dragging");
+  // Listen on the window: moving the row in the DOM drops the pointer capture,
+  // so the grip would stop hearing the moves halfway through the drag.
+  const move = (ev) => {
+    const others = [...list.querySelectorAll(".nd-meta-row")].filter((n) => n !== line);
+    let before = null;
+    for (const n of others) { const r = n.getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { before = n; break; } }
+    if (before) list.insertBefore(line, before); else list.appendChild(line);
+  };
+  const done = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", done);
+    window.removeEventListener("pointercancel", done);
+    line.classList.remove("nd-meta-row--dragging");
+    commitRowOrder(card);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", done);
+  window.addEventListener("pointercancel", done);
+}
+function moveRow(e, line, card) {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  const list = line.parentNode; if (!list) return;
+  const sib = e.key === "ArrowUp" ? line.previousElementSibling : line.nextElementSibling;
+  if (!sib) return;
+  if (e.key === "ArrowUp") list.insertBefore(line, sib); else list.insertBefore(sib, line);
+  commitRowOrder(card);
+  const grip = line.querySelector(".nd-meta-grip"); if (grip) grip.focus();
+}
+// Save writes every changed field (the title included) back into its Zotero item.
+async function saveMetadataModal() {
+  const list = $("#nd-meta-list"), status = $("#nd-meta-status"), save = $("#nd-meta-save");
+  if (!list || !metaItems.size) return;
+  if (save) save.disabled = true;
+  let changed = 0, error = null;
+  for (const [card, item] of metaItems) {
+    const edits = [];
+    const titleInput = card.querySelector(".nd-meta-title-input");
+    if (titleInput) {
+      let current = ""; try { current = item.getField("title") || ""; } catch (e) {}
+      const next = titleInput.value.replace(/\s+/g, " ").trim();
+      if (next !== String(current).trim()) edits.push(["title", next]);
+    }
+    for (const input of card.querySelectorAll(".nd-meta-input")) {
+      const field = input.dataset.field; if (!field) continue;
+      let current = ""; try { current = item.getField(field) || ""; } catch (e) {}
+      if (input.value !== String(current)) edits.push([field, input.value]);
+    }
+    if (!edits.length) continue;
+    changed++;
+    try {
+      for (const [field, value] of edits) item.setField(field, value);
+      await item.saveTx();
+    } catch (e) { error = error || e; }
+  }
+  if (save) save.disabled = false;
+  if (error) {
+    if (status) status.textContent = tf("meta.saveFailed", { error: String((error && error.message) || error).slice(0, 180) });
+    return;
+  }
+  metaDirty = false;
+  closeMetadataModal(true);
+  if (!changed) return;
+  showToast(t("meta.saved"));
+  refreshItem(true).catch(() => {});
+}
 // Clean-copy state and actions as icons beside the title (no extra rows, so
 // the chat keeps the space): status icon only once a copy exists, then
 // save/update and open-reader buttons.
@@ -1019,7 +1321,10 @@ async function refreshCurrentItem(force) {
   if (state.items.length > 1) {
     state.item = null; state.attachmentKey = null;
     box.innerHTML = "";
-    box.appendChild(el("div", "nd-item-title", tf("item.multi", { n: state.items.length })));
+    const multiHead = el("div", "nd-item-head");
+    multiHead.appendChild(multiItemsButton(state.items));
+    multiHead.appendChild(el("div", "nd-item-title", tf("item.multi", { n: state.items.length })));
+    box.appendChild(multiHead);
     const names = state.items.slice(0, 6).map((i) => i.title || i.key).join(" · ") + (state.items.length > 6 ? " …" : "");
     box.appendChild(el("div", "nd-muted", names));
     refreshScopeStatus().catch(() => {});
@@ -1035,6 +1340,7 @@ async function refreshCurrentItem(force) {
   // One row: title on the left, Nodus status + clean-copy actions as icons
   // (tooltips carry the wording) on the right.
   const head = el("div", "nd-item-head");
+  head.appendChild(itemTypeButton(cur.item));
   head.appendChild(el("div", "nd-item-title", title || cur.item.key));
   const icons = el("div", "nd-item-icons");
   head.appendChild(icons); box.appendChild(head);
@@ -6064,6 +6370,10 @@ async function loadImageModels(force) {
       try { for (const id of await NP.listImageModels(provider, { key })) models.push({ provider, model: id }); }
       catch (e) { errors.push((NP.byId(provider) || { label: provider }).label + ": " + friendlyErr(String((e && e.message) || e))); }
     }
+    // Alphabetical by provider (as the picker labels it) and then model, like the
+    // rest of the model lists. Starred ones still come first in the menu.
+    const label = (provider) => String((NP.byId(provider) || { label: provider }).label || provider);
+    models.sort((a, b) => label(a.provider).localeCompare(label(b.provider)) || a.model.localeCompare(b.model));
     posterState.models = models; posterState.errors = errors; posterState.keys = keys;
     return models;
   })().finally(() => { posterState.loading = null; });
@@ -6267,7 +6577,7 @@ async function generatePoster() {
       : NPT.posterPrompt(brief, prefs.preset, prefs.style, prefs.orientation, { source: doc.source }, { lang });
     const image = await NP.generateImage(ref, { key: await NS.getKey(ref.provider), prompt, aspect: o.aspect, signal: controller.signal });
     const bytes = base64Bytes(image.base64);
-    const ext = /jpe?g/.test(image.mime) ? "jpg" : /webp/.test(image.mime) ? "webp" : "png";
+    const ext = /jpe?g/.test(image.mime) ? "jpg" : /webp/.test(image.mime) ? "webp" : /svg/.test(image.mime) ? "svg" : "png";
     const entry = await posterStore.save({
       id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       createdAt: Date.now(), title: brief.title, docKey: doc.key, docTitle: doc.title, source: doc.source,
@@ -6292,7 +6602,7 @@ async function generatePoster() {
 async function posterUrl(entry) {
   if (posterState.urls.has(entry.id)) return posterState.urls.get(entry.id);
   const bytes = await posterStore.read(entry);
-  const type = /\.jpg$/.test(entry.file) ? "image/jpeg" : /\.webp$/.test(entry.file) ? "image/webp" : "image/png";
+  const type = /\.jpg$/.test(entry.file) ? "image/jpeg" : /\.webp$/.test(entry.file) ? "image/webp" : /\.svg$/.test(entry.file) ? "image/svg+xml" : "image/png";
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   posterState.urls.set(entry.id, url);
   return url;
@@ -7896,6 +8206,11 @@ function wire() {
   $("#nd-prompt-save").addEventListener("click", savePrompt);
   $("#nd-prompt-cancel").addEventListener("click", closePromptModal);
   $("#nd-prompt-modal").addEventListener("click", (e) => { if (e.target === $("#nd-prompt-modal")) closePromptModal(); });
+  $("#nd-meta-close").addEventListener("click", () => closeMetadataModal());
+  $("#nd-meta-cancel").addEventListener("click", () => closeMetadataModal());
+  $("#nd-meta-save").addEventListener("click", () => { saveMetadataModal().catch(() => {}); });
+  $("#nd-meta-modal").addEventListener("click", (e) => { if (e.target === $("#nd-meta-modal")) closeMetadataModal(); });
+  $("#nd-meta-modal").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeMetadataModal(); } });
   $("#nd-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.altKey) { e.preventDefault(); const v = $("#nd-input").value; $("#nd-input").value = ""; send(v); } });
   // dismiss the prompt menu on outside click
   // Popovers close on a press anywhere outside them (captured, so a control that

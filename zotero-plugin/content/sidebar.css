@@ -106,6 +106,16 @@ body {
 .nd-item-head .nd-item-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .nd-item-icons { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; margin: 0 -2px -2px 0; }
 .nd-item-icons:empty { display: none; }
+/* Zotero's own item-type icon before the title (book, thesis, journal article…);
+   it opens the metadata modal. */
+.nd-item-type {
+  flex: 0 0 auto; width: 22px; height: 22px; margin: -2px 0 -2px -2px; padding: 0;
+  border: 1px solid transparent; border-radius: 6px; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  align-self: flex-start; cursor: pointer; color: var(--nd-muted);
+}
+.nd-item-type img, .nd-item-type svg { width: 16px; height: 16px; display: block; }
+.nd-item-type:hover { border-color: var(--nd-border); background: var(--nd-accent-soft); }
 .nd-item-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; cursor: default; }
 .nd-item-ico--ok { color: #059669; background: rgba(16,185,129,0.14); }
 .nd-item-ico--muted { color: var(--nd-muted); background: var(--nd-accent-soft); }
@@ -181,21 +191,21 @@ body {
 }
 #nd-selection .nd-sel-clear { float: right; cursor: pointer; color: var(--nd-muted); }
 
-/* The prompts and send buttons stay centred on the message box as it grows or shrinks. */
-/* The message box: the text on top, a bar with prompts, model, thinking and send below. */
+/* The model, thinking and send buttons sit on the right of the message box as it grows or shrinks. */
+/* The message box: the text on top, a bar with model, thinking and send below, right-aligned. */
 #nd-composer { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; padding: 6px 7px 6px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); }
 #nd-composer:focus-within { border-color: var(--nd-accent-line); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
 #nd-input { width: 100%; resize: none; min-height: 40px; padding: 4px 4px 2px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-fg); font: inherit; box-sizing: border-box; outline: none; }
 #nd-composer-bar { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .nd-composer-spacer { flex: 1 1 auto; }
 #nd-composer-bar .nd-dd { flex: 0 1 auto; min-width: 0; max-width: 58%; }
-#nd-composer-bar .nd-dd-btn { width: auto; max-width: 100%; padding: 3px 7px; border-color: transparent; background: transparent; color: var(--nd-muted); font-size: 11.5px; border-radius: 7px; }
+#nd-composer-bar .nd-dd-btn { width: auto; max-width: 100%; height: 26px; padding: 0 8px; border-color: var(--nd-border); background: var(--nd-bg); color: var(--nd-muted); font-size: 11.5px; border-radius: 7px; }
 #nd-composer-bar .nd-dd-btn:hover, #nd-composer-bar .nd-dd-btn[aria-expanded="true"] { background: var(--nd-accent-soft); color: var(--nd-fg); }
 #nd-composer-bar .nd-think-btn { height: 26px; color: var(--nd-muted); }
-#nd-composer-bar #nd-prompt-btn { width: 26px; height: 26px; }
 #nd-composer-bar .nd-sendbtn { width: 30px; height: 30px; }
 /* In the message box the menus open upwards. */
 #nd-composer .nd-dd-menu { top: auto; bottom: calc(100% + 8px); }
+#nd-composer #nd-model-dd .nd-dd-menu { left: auto; right: 0; }
 #nd-composer .nd-dd-menu:not(.nd-dd-menu--think) { min-width: 260px; }
 .nd-sendbtn { flex: 0 0 auto; width: 34px; height: 34px; border: none; border-radius: 50%; cursor: pointer; background: var(--nd-accent); color: var(--nd-on-accent); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
 .nd-sendbtn:disabled { opacity: 0.45; cursor: default; }
@@ -294,9 +304,41 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 /* confirm modal */
 /* Above everything in the sidebar, the sticky Settings search included. */
 .nd-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+#nd-modal { z-index: 110; }
 .nd-modal-box { background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; padding: 16px; max-width: 320px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
 .nd-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .nd-modal-title { font-weight: 700; font-size: 14px; }
+/* Document metadata modal: one card per item, draggable to change their order. */
+.nd-meta-box { width: 100%; max-width: 560px; max-height: 82%; padding: 0; gap: 0; overflow: hidden; }
+.nd-meta-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--nd-border); }
+.nd-meta-heading { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nd-meta-hint { font-size: 11px; line-height: 1.35; color: var(--nd-muted); }
+.nd-meta-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.nd-meta-item { border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-card); padding: 10px 12px; }
+.nd-meta-item-head { display: flex; align-items: flex-start; gap: 8px; }
+.nd-meta-grip { flex: 0 0 auto; width: 18px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--nd-muted); cursor: grab; display: inline-flex; align-items: center; justify-content: center; touch-action: none; }
+.nd-meta-grip:hover { color: var(--nd-fg); background: var(--nd-accent-soft); }
+.nd-meta-grip:active { cursor: grabbing; }
+.nd-meta-grip--row { width: 14px; height: 17px; margin: -1px 0 0 -5px; border-radius: 4px; }
+.nd-meta-grip--row svg { width: 12px; height: 12px; }
+.nd-meta-type-img { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; }
+.nd-meta-item-txt { flex: 1 1 auto; min-width: 0; }
+.nd-meta-title-input { display: block; width: calc(100% + 8px); box-sizing: border-box; margin: -3px -4px 0; padding: 2px 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--nd-fg); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.35; resize: none; overflow: hidden; }
+.nd-meta-title-input:hover { border-color: var(--nd-border); }
+.nd-meta-title-input:focus { outline: none; border-color: var(--nd-accent); background: var(--nd-bg); }
+.nd-meta-item-kind { font-size: 11px; color: var(--nd-muted); }
+.nd-meta-rows { margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.nd-meta-row { display: grid; grid-template-columns: minmax(68px, 30%) minmax(0, 1fr); gap: 8px; font-size: 12px; line-height: 1.35; }
+.nd-meta-row--dragging { opacity: .55; }
+.nd-meta-term { display: flex; align-items: flex-start; gap: 3px; min-width: 0; margin: 0; color: var(--nd-muted); font-weight: 600; }
+.nd-meta-value { margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.nd-meta-input { width: 100%; box-sizing: border-box; padding: 2px 5px; margin: -2px 0; border: 1px solid var(--nd-border); border-radius: 5px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12px; line-height: 1.35; }
+.nd-meta-input:hover { border-color: var(--nd-accent-line); }
+.nd-meta-input:focus { outline: none; border-color: var(--nd-accent); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
+textarea.nd-meta-input { resize: vertical; min-height: 48px; }
+.nd-meta-empty { padding-top: 6px; font-size: 11px; color: var(--nd-muted); }
+.nd-meta-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--nd-border); }
+.nd-meta-status { flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 1.35; color: #dc2626; overflow-wrap: anywhere; }
 /* Same box metrics as .nd-btn-ghost so paired modal buttons match in shape/size. */
 .nd-btn-primary { padding: 5px 12px; border: 1px solid var(--nd-accent); border-radius: 6px; background: var(--nd-accent); color: var(--nd-on-accent); cursor: pointer; font-weight: 600; }
 
@@ -568,6 +610,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-settings .nd-set-inline select.nd-grow { flex: 1 1 auto; }
 #nd-lp-hl-mode { flex: 1 1 0; min-width: 0; }
 .nd-settings select:focus, .nd-settings input:focus { outline: none; border-color: var(--nd-accent); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
+/* Native selects: flat like the custom pickers, with their chevron instead of the
+   one the platform draws (a grey square that did not follow the theme). */
+.nd-settings select, #nd-lp-hl-mode {
+  appearance: none; -moz-appearance: none; cursor: pointer; padding-right: 29px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+}
+@media (prefers-color-scheme: dark) {
+  .nd-settings select, #nd-lp-hl-mode {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%239aa0ac' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
 .nd-settings .nd-check { font-size: 12px; line-height: 1.4; }
 .nd-settings .nd-seg { border-radius: 8px; }
 .nd-settings .nd-seg-btn { padding: 6px 8px; }
@@ -652,7 +706,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .nd-evpill { gap: 4px; padding-inline: 6px; }
 }
 @media (max-width: 370px) {
-  .nd-mode-bar { grid-template: "mode mode" "start end" / minmax(0, 1fr) minmax(0, 1fr); }
+  /* No room for the chip between the two groups: it takes its own line and the
+     actions flow together, centred, instead of hugging the two edges. The
+     zero-height separator after the chip forces the break without stretching it. */
+  .nd-mode-bar { display: flex; flex-wrap: wrap; justify-content: center; }
+  .nd-mode-chip { order: -1; }
+  .nd-mode-bar::after { content: ""; order: 0; flex: 0 0 100%; height: 0; }
+  .nd-chat-actions { order: 1; }
 }
 .nd-mode-chip:hover { border-color: var(--nd-accent); }
 .nd-mode-chip-ico { display: inline-flex; flex: 0 0 auto; }

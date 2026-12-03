@@ -242,6 +242,10 @@
   function getPinned() { const a = PJSON("pinned", []); return Array.isArray(a) ? a : []; }
   function setPinned(arr) { SJSON("pinned", arr); }
   function isPinned(ref) { return getPinned().some((m) => m.provider === ref.provider && m.model === ref.model); }
+  // Order the user gave to the metadata fields in the details modal (field keys such
+  // as "field:publicationTitle" or "creator:author"), kept across restarts.
+  function getMetaOrder() { const a = PJSON("metaOrder", []); return Array.isArray(a) ? a.filter((k) => typeof k === "string") : []; }
+  function setMetaOrder(arr) { SJSON("metaOrder", (Array.isArray(arr) ? arr : []).filter((k) => typeof k === "string").slice(0, 200)); }
   function togglePinned(ref) {
     const arr = getPinned();
     const i = arr.findIndex((m) => m.provider === ref.provider && m.model === ref.model);
@@ -863,7 +867,7 @@
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     ZOTERO_COLORS, getMarkColor, setMarkColor,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
-    getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned,
+    getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned, getMetaOrder, setMetaOrder,
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,

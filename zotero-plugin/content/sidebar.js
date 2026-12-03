@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen", "tab.posters": "Posters", "pt.create": "New poster", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.mode": "Text on the poster", "pt.modeLayout": "Exact text", "pt.modeFull": "All by the AI", "pt.modeLayoutHint": "The AI draws the illustration and Nodus sets the text over it, exactly as written.", "pt.modeFullHint": "The AI draws the whole poster, text included. More striking, but it may misspell words.", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.quote": "Quote card", "pt.style.academic": "Academic", "pt.style.infographic": "Infographic", "pt.style.minimal": "Minimal", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Dark", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noTextModel": "Choose a model in the Chat tab: it writes the poster's text.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model did not return the poster's text. Try again or choose another chat model.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.stepCompose": "Composing the poster…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen", "tab.posters": "Posters", "pt.create": "New poster", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.mode": "Text on the poster", "pt.modeLayout": "Exact text", "pt.modeFull": "All by the AI", "pt.modeLayoutHint": "The AI draws the illustration and Nodus sets the text over it, exactly as written.", "pt.modeFullHint": "The AI draws the whole poster, text included. More striking, but it may misspell words.", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.quote": "Quote card", "pt.style.academic": "Academic", "pt.style.infographic": "Infographic", "pt.style.minimal": "Minimal", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Dark", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model did not return the poster's text. Try again or choose another chat model.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.stepCompose": "Composing the poster…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -318,7 +318,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "tab.posters": "Pósters", "pt.create": "Nuevo póster", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.mode": "Texto del póster", "pt.modeLayout": "Texto exacto", "pt.modeFull": "Todo con IA", "pt.modeLayoutHint": "La IA dibuja la ilustración y Nodus pone el texto encima, tal cual.", "pt.modeFullHint": "La IA dibuja el póster entero, texto incluido. Más vistoso, pero puede escribir mal alguna palabra.", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.quote": "Cita destacada", "pt.style.academic": "Académico", "pt.style.infographic": "Infografía", "pt.style.minimal": "Minimalista", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Oscuro", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noTextModel": "Elige un modelo en la pestaña Chat: es el que escribe el texto del póster.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "El modelo no devolvió el texto del póster. Inténtalo otra vez o elige otro modelo de chat.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.stepCompose": "Componiendo el póster…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "tab.posters": "Pósters", "pt.create": "Nuevo póster", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.mode": "Texto del póster", "pt.modeLayout": "Texto exacto", "pt.modeFull": "Todo con IA", "pt.modeLayoutHint": "La IA dibuja la ilustración y Nodus pone el texto encima, tal cual.", "pt.modeFullHint": "La IA dibuja el póster entero, texto incluido. Más vistoso, pero puede escribir mal alguna palabra.", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.quote": "Cita destacada", "pt.style.academic": "Académico", "pt.style.infographic": "Infografía", "pt.style.minimal": "Minimalista", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Oscuro", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "El modelo no devolvió el texto del póster. Inténtalo otra vez o elige otro modelo de chat.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.stepCompose": "Componiendo el póster…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -3231,6 +3231,7 @@ async function setMode(m) {
   state.connAttempts = 0;
   await connect({ quiet: true });
   await loadModelsForMode();
+  if (postersTabOpen()) renderPosterOptions();
   scheduleConnectionCheck(); // stops the loop in standalone, (re)starts it in link mode
   startNewConversation();
 }
@@ -5736,12 +5737,13 @@ function posterDocument() {
 }
 // One text completion with the chat model: the provider directly (Standalone) or through
 // Nodus with no context attached (Linked).
-async function completeText({ system, user, maxTokens, signal }) {
-  if (!state.model) throw new Error(t("pt.noTextModel"));
+async function completeText({ model, system, user, maxTokens, signal }) {
+  const ref = model || state.model;
+  if (!ref) throw new Error(t("pt.noTextModels"));
   let out = "";
   if (state.mode === "connected") {
     const payload = {
-      model: state.model,
+      model: ref,
       messages: [{ role: "user", content: user }],
       context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: "current", sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: system, extraContext: "", reasoning: "off", maxTokens: maxTokens || 4000 },
     };
@@ -5760,8 +5762,8 @@ async function completeText({ system, user, maxTokens, signal }) {
     }
     return out;
   }
-  await NP.chatStream(state.model, {
-    system, key: await NS.getKey(state.model.provider), localBase: NS.getLocalBase(state.model.provider),
+  await NP.chatStream(ref, {
+    system, key: await NS.getKey(ref.provider), localBase: NS.getLocalBase(ref.provider),
     maxTokens: maxTokens || 4000, reasoning: "off", messages: [{ role: "user", content: user }],
   }, (delta) => { out += delta; }, signal);
   return out;
@@ -5784,6 +5786,29 @@ async function loadImageModels(force) {
     return models;
   })().finally(() => { posterState.loading = null; });
   return posterState.loading;
+}
+// The model that writes the poster's text: the one chosen in Posters for this mode if it is
+// still offered, else the chat model.
+function posterTextModel() {
+  const saved = NS.getPosterPrefs().textModels[state.mode === "connected" ? "connected" : "standalone"];
+  const models = availableModels() || [];
+  return (saved && models.find((m) => m.provider === saved.provider && m.model === saved.model)) || state.model || models[0] || null;
+}
+function renderPosterTextModel() {
+  const host = $("#nd-pt-textmodel"); if (!host) return;
+  const models = availableModels() || [];
+  const current = posterTextModel();
+  if (!models.length) { host.innerHTML = ""; host.appendChild(el("div", "nd-set-hint", t("pt.noTextModels"))); return; }
+  makePicker(host, {
+    items: models.map((m) => ({ value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, keywords: m.provider })),
+    value: current ? current.provider + "|" + current.model : "",
+    placeholder: t("pt.searchTextModels"),
+    onChange: (v) => {
+      const m = models.find((x) => x.provider + "|" + x.model === v); if (!m) return;
+      const textModels = { ...NS.getPosterPrefs().textModels, [state.mode === "connected" ? "connected" : "standalone"]: { provider: m.provider, model: m.model } };
+      NS.setPosterPrefs({ textModels }); renderPosterTextModel(); renderPosterBlocker();
+    },
+  });
 }
 function posterModelLabel(ref) { return ref ? ref.model + " · " + ((NP.byId(ref.provider) || { label: ref.provider }).label) : t("pt.pickModel"); }
 // The image model menu: search, a star on each model, starred ones first.
@@ -5852,7 +5877,7 @@ function posterBlocker() {
   if (!posterDocument()) return t("pt.noDoc");
   if (posterState.models && !posterState.keys) return t("pt.noImageKey");
   if (posterState.models && !posterState.models.length) return t("pt.noImageModels");
-  if (!state.model) return t("pt.noTextModel");
+  if (!posterTextModel()) return t("pt.noTextModels");
   const prefs = NS.getPosterPrefs();
   if (posterState.models && !(prefs.model && posterState.models.some((m) => m.provider === prefs.model.provider && m.model === prefs.model.model))) return t("pt.pickModel");
   if (prefs.scope === "selection" && !String(state.selection || "").trim()) return t("pt.noSelection");
@@ -5868,6 +5893,7 @@ function renderPosterBlocker() {
 }
 function renderPosterOptions() {
   const prefs = NS.getPosterPrefs();
+  renderPosterTextModel();
   makePicker($("#nd-pt-preset"), { items: NPT.PRESETS.map((p) => ({ value: p.id, label: t("pt.preset." + p.id) })), value: prefs.preset, onChange: (v) => { NS.setPosterPrefs({ preset: v }); renderPosterOptions(); } });
   makePicker($("#nd-pt-style"), { items: NPT.STYLES.map((s) => ({ value: s.id, label: t("pt.style." + s.id) })), value: prefs.style, onChange: (v) => { NS.setPosterPrefs({ style: v }); renderPosterOptions(); } });
   makePicker($("#nd-pt-lang"), { items: ["auto", "en", "es", "fr", "de", "it", "pt"].map((l) => ({ value: l, label: l === "auto" ? t("pt.langAuto") : languageName(l) })), value: prefs.lang, onChange: (v) => { NS.setPosterPrefs({ lang: v }); renderPosterOptions(); } });
@@ -5910,6 +5936,7 @@ async function generatePoster() {
   const doc = posterDocument();
   const controller = new AbortController();
   posterState.busy = controller;
+  const textModel = posterTextModel();
   const go = $("#nd-pt-generate"), cancel = $("#nd-pt-cancel");
   if (go) go.disabled = true; if (cancel) cancel.hidden = false;
   setPosterBusy(true);
@@ -5927,7 +5954,7 @@ async function generatePoster() {
     if (parts.length <= 1) {
       setPosterProgress(t("pt.stepBrief"), 0.2);
       const m = NPT.briefMessages(parts[0] || text, prefs.preset, meta, { lang, extra });
-      briefRaw = await completeText({ system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
+      briefRaw = await completeText({ model: textModel, system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
     } else {
       // Long document: notes from every part (three at a time), then one brief from them.
       const notes = new Array(parts.length); let done = 0, next = 0;
@@ -5936,14 +5963,14 @@ async function generatePoster() {
         while (next < parts.length) {
           const i = next++;
           const m = NPT.notesMessages(parts[i], i, parts.length, prefs.preset, meta);
-          notes[i] = NPT.parseJson(await completeText({ system: m.system, user: m.user, maxTokens: 1800, signal: controller.signal })) || {};
+          notes[i] = NPT.parseJson(await completeText({ model: textModel, system: m.system, user: m.user, maxTokens: 1800, signal: controller.signal })) || {};
           done++; setPosterProgress(tf("pt.stepPart", { i: done, n: parts.length }), 0.08 + 0.5 * (done / parts.length));
         }
       };
       await Promise.all([worker(), worker(), worker()]);
       setPosterProgress(t("pt.stepBrief"), 0.62);
       const m = NPT.briefMessages(NPT.mergeNotes(notes), prefs.preset, meta, { lang, extra, fromNotes: true });
-      briefRaw = await completeText({ system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
+      briefRaw = await completeText({ model: textModel, system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
     }
     const brief = NPT.normalizeBrief(NPT.parseJson(briefRaw), meta);
     if (!brief.title || !brief.points.length) throw new Error(t("pt.badBrief"));
@@ -5969,7 +5996,7 @@ async function generatePoster() {
       id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       createdAt: Date.now(), title: brief.title, docKey: doc.key, docTitle: doc.title, source: doc.source,
       preset: prefs.preset, style: prefs.style, orientation: prefs.orientation, mode: prefs.mode,
-      model: { provider: ref.provider, model: ref.model }, textModel: state.model ? { provider: state.model.provider, model: state.model.model } : null,
+      model: { provider: ref.provider, model: ref.model }, textModel: textModel ? { provider: textModel.provider, model: textModel.model } : null,
       parts: parts.length, brief,
     }, bytes, ext);
     setPosterProgress(t("pt.done"), 1);

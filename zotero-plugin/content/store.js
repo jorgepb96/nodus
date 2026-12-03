@@ -38,7 +38,10 @@
   function getPosterPrefs() {
     const v = PJSON("posterPrefs", {}) || {};
     const pick = (x, allowed, d) => allowed.includes(x) ? x : d;
-    const model = v.model && typeof v.model.provider === "string" && typeof v.model.model === "string" ? { provider: v.model.provider, model: v.model.model } : null;
+    const ref = (r) => r && typeof r.provider === "string" && typeof r.model === "string" ? { provider: r.provider, model: r.model } : null;
+    const model = ref(v.model);
+    // The model that writes the poster's text, one per plugin mode (their model lists differ).
+    const textModels = { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) };
     return {
       preset: pick(v.preset, ["summary", "findings", "method", "concepts", "timeline", "quote"], "summary"),
       style: pick(v.style, ["academic", "infographic", "minimal", "sketchnote", "vintage", "dark"], "academic"),
@@ -46,7 +49,7 @@
       mode: pick(v.mode, ["layout", "full"], "layout"),
       scope: pick(v.scope, ["document", "selection"], "document"),
       lang: pick(v.lang, ["auto", "en", "es", "fr", "de", "it", "pt"], "auto"),
-      model,
+      model, textModels,
     };
   }
   function setPosterPrefs(v) { SJSON("posterPrefs", Object.assign(getPosterPrefs(), v || {})); }

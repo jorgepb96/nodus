@@ -3227,6 +3227,13 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   // Linked mode: the chat model through Nodus with no context attached.
   assert.match(js, /async function completeText[\s\S]{0,1400}"\/api\/z\/chat\/stream"/);
   assert.match(js, /useIdeas: false, useCorpus: false, agentInstructions: system/);
+  // The text model is chosen in Posters (one per mode), defaulting to the chat model, and used for every step.
+  assert.equal((html.match(/id="nd-pt-textmodel"/g) || []).length, 1);
+  assert.ok(html.indexOf('id="nd-pt-textmodel"') < html.indexOf('id="nd-pt-model"'), 'text model before the image model');
+  assert.match(js, /function posterTextModel\(\) \{[\s\S]{0,300}\|\| state\.model \|\| models\[0\] \|\| null;/);
+  assert.equal((js.match(/completeText\(\{ model: textModel,/g) || []).length, 3, 'single pass, every part and the merge use it');
+  assert.match(js, /textModel: textModel \? \{ provider: textModel\.provider, model: textModel\.model \} : null,/);
+  assert.match(readSource('zotero-plugin/content/store.js'), /const textModels = \{ standalone: ref\(v\.textModels && v\.textModels\.standalone\), connected: ref\(v\.textModels && v\.textModels\.connected\) \};/);
   // Image model menu: stars first; deletion asks first; viewer zooms and pans.
   assert.match(js, /NS\.toggleImageStar\(m\)/);
   assert.match(js, /if \(!\(await showConfirm\(t\("pt\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;/);

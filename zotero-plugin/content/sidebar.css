@@ -872,6 +872,8 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-qz-counter { font-weight: 700; font-size: 12.5px; }
 .nd-qz-score { font-size: 11.5px; color: var(--nd-muted); }
 .nd-qz-stop { margin-left: auto; min-height: 26px; padding: 2px 10px; }
+.nd-qz-nav { width: 26px; height: 26px; flex: 0 0 auto; }
+.nd-qz-nav:disabled { opacity: .35; cursor: default; }
 .nd-qz-question { font-size: 14px; font-weight: 650; line-height: 1.45; }
 .nd-qz-options { display: flex; flex-direction: column; gap: 7px; }
 .nd-qz-option { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 11px; border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
@@ -971,27 +973,31 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
   .nd-audit-claim--missing .nd-audit-status { color: #f87171; }
 }
 
-/* Chat welcome (empty thread): setup or the current sources and quick actions. */
-.nd-hint.nd-welcome { font-style: normal; color: var(--nd-fg); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 2px 8px; text-align: center; }
-.nd-welcome-mark { display: inline-flex; width: 34px; height: 34px; margin-bottom: 4px; }
+/* Chat welcome (empty thread): setup or the current sources and quick actions. Compact so
+   it fits the thread without scrolling; centred vertically when there is room. */
+#nd-messages { overflow-x: hidden; }
+.nd-hint.nd-welcome { font-style: normal; color: var(--nd-fg); display: flex; flex-direction: column; align-items: center; gap: 5px; margin: auto 0; padding: 6px 0; text-align: center; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.nd-welcome-mark { display: inline-flex; width: 26px; height: 26px; margin-bottom: 2px; }
 .nd-welcome-mark svg { width: 100%; height: 100%; }
-.nd-welcome-title { font-size: 16px; font-weight: 750; }
-.nd-welcome-sub { font-size: 12.5px; color: var(--nd-muted); margin-bottom: 10px; }
-.nd-welcome-doc { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 12px; border-radius: 12px; background: var(--nd-card); text-align: left; }
-.nd-welcome-doc-ico { display: inline-flex; color: var(--nd-accent-text); }
-.nd-welcome-doc-label { font-size: 11.5px; color: var(--nd-muted); }
-.nd-welcome-doc-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
-.nd-welcome-doc-count { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #16a34a; }
+.nd-welcome-title { font-size: 15px; font-weight: 750; }
+.nd-welcome-sub { font-size: 12px; color: var(--nd-muted); margin-bottom: 6px; max-width: 100%; }
+.nd-welcome-doc { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 11px; border-radius: 11px; background: var(--nd-card); text-align: left; min-width: 0; }
+.nd-welcome-doc-ico { display: none; }
+.nd-welcome-doc-label { font-size: 11px; color: var(--nd-muted); }
+.nd-welcome-doc-title { max-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nd-welcome-doc-count { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #16a34a; }
 .nd-welcome-doc-count--none { color: var(--nd-muted); }
-.nd-welcome-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.nd-welcome-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 @media (prefers-color-scheme: dark) { .nd-welcome-doc-count { color: #4ade80; } .nd-welcome-doc-count--none { color: var(--nd-muted); } }
-.nd-welcome-actions { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
-@media (max-width: 300px) { .nd-welcome-actions { grid-template-columns: minmax(0, 1fr); } }
-.nd-welcome-action { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 11px 12px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
+.nd-welcome-actions { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 2px; min-width: 0; }
+/* Narrow sidebars: still two columns, without the descriptions, so it keeps fitting. */
+@media (max-width: 300px) { .nd-welcome-action-sub { display: none; } .nd-welcome-sub { display: none; } }
+/* Two lines: icon and name, then the description. */
+.nd-welcome-action { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; row-gap: 1px; align-items: center; min-width: 0; padding: 8px 10px; border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
 .nd-welcome-action:hover, .nd-welcome-action:focus-visible { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); outline: none; }
-.nd-welcome-action-ico { display: inline-flex; color: var(--nd-accent-text); margin-bottom: 2px; }
-.nd-welcome-action-title { font-size: 12.5px; font-weight: 650; }
-.nd-welcome-action-sub { font-size: 11.5px; color: var(--nd-muted); line-height: 1.35; }
+.nd-welcome-action-ico { grid-row: 1; grid-column: 1; display: inline-flex; color: var(--nd-accent-text); }
+.nd-welcome-action-title { grid-row: 1; grid-column: 2; min-width: 0; font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nd-welcome-action-sub { grid-row: 2; grid-column: 1 / -1; min-width: 0; font-size: 11px; color: var(--nd-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nd-welcome-setup { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px; border: 1px solid var(--nd-accent-line); border-radius: 12px; background: var(--nd-accent-soft); }
 .nd-welcome-setup-ico { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--nd-bg); color: var(--nd-accent-text); }
 .nd-welcome-setup-title { font-size: 13.5px; font-weight: 700; }

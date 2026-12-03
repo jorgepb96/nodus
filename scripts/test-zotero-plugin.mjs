@@ -3365,11 +3365,11 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="exam"/);
   assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
   for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
-    'nd-qz-next', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
+    'nd-qz-prev', 'nd-qz-fwd', 'nd-qz-bank', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
   assert.match(html, /<button class="nd-seg-btn" type="button" data-v="3">3<\/button>\s*<button class="nd-seg-btn" type="button" data-v="5">5<\/button>\s*<button class="nd-seg-btn" type="button" data-v="10">10<\/button>/);
-  assert.match(html, /<span data-i18n="qz\.new">New exam<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  assert.match(html, /<span data-i18n="qz\.new">New study session<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
   // Only the open document; more questions carry the earlier ones; structured output asked.
   assert.match(js, /if \(!posterDocument\(\)\) return t\("qz\.noDoc"\);/);
   assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
@@ -3384,6 +3384,15 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(css, /\.nd-qz-result \.nd-pt-actions \{ width: 100%; justify-content: center; \}/);
   assert.match(css, /\.nd-qz-result \.nd-pt-actions > button \{ flex: 1 1 0;/);
   assert.match(js, /on\("#nd-qz-stop", \(\) => endQuizBlock\(\)\);/);
+  // Saved questions only in the initial menu; arrows (icons only) go back and forward.
+  assert.match(js, /const bank = \$\("#nd-qz-bank"\); if \(bank\) bank\.hidden = which !== "setup";/);
+  assert.ok(!/id="nd-qz-next"/.test(html), 'arrows replace the Next button');
+  assert.match(html, /<button id="nd-qz-prev" class="nd-iconbtn nd-qz-nav"[^>]*><\/button>/); assert.match(html, /<button id="nd-qz-fwd" class="nd-iconbtn nd-qz-nav"[^>]*><\/button>/);
+  assert.match(js, /if \(prev\) prev\.disabled = s\.index === 0;/); assert.match(js, /fwd\.disabled = !q\._answered;/);
+  assert.match(js, /if \(q\._answered\) markQuizAnswer\(q, q\._choice\);/, 'going back shows the answer given');
+  // The section is called Study.
+  assert.match(js, /"tab\.quiz": "Study"/); assert.match(js, /"tab\.quiz": "Estudio"/);
+  assert.ok(!/"qz\.[a-zA-Z]+": "[^"]*\b(exam|examen)\b/i.test(js), 'no exam wording left in its strings');
   // Result: pass and fail animate differently; reduced motion is respected.
   assert.match(js, /el\("div", "nd-qz-badge nd-qz-badge--" \+ \(r\.passed \? "pass" : "fail"\)\)/);
   assert.match(js, /if \(r\.passed\) \{[\s\S]{0,200}"nd-qz-confetti"/);
@@ -3540,6 +3549,13 @@ test('chat welcome: setup with a button when there is no model, quick actions wh
   for (const id of ['summarize', 'insights', 'connections', 'evidence', 'critique']) keys.push('welcome.q.' + id);
   for (const key of new Set(keys)) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    lines: '/);
+  // Compact and centred: no horizontal scroll, two-line action cards, a bulb for Key insights.
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /#nd-messages \{ overflow-x: hidden; \}/);
+  assert.match(css, /\.nd-hint\.nd-welcome \{[^}]*margin: auto 0;/, 'centred vertically when there is room');
+  assert.match(css, /\.nd-welcome-action \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\);/);
+  assert.match(css, /@media \(max-width: 300px\) \{ \.nd-welcome-action-sub \{ display: none; \}/, 'narrow sidebars keep two columns');
+  assert.match(js, /\{ id: "insights", icon: "bulb" \}/);
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

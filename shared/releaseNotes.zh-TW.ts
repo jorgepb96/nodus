@@ -1,5 +1,6 @@
 import { RELEASE_5_20_0_HIGHLIGHTS } from './releaseNotes5200';
 import { RELEASE_5_20_1_HIGHLIGHTS } from './releaseNotes5201';
+import { RELEASE_5_21_0_HIGHLIGHTS } from './releaseNotes5210';
 import { RELEASE_5_19_1_HIGHLIGHTS } from './releaseNotes5191';
 import { RELEASE_5_19_0_HIGHLIGHTS } from './releaseNotes5190';
 import { RELEASE_5_18_1_HIGHLIGHTS } from './releaseNotes5181';
@@ -743,3 +744,4 @@ RELEASE_NOTES_ZH_TW["5.19.0"] = RELEASE_5_19_0_HIGHLIGHTS.map(row => row["zh-TW"
 RELEASE_NOTES_ZH_TW["5.19.1"] = RELEASE_5_19_1_HIGHLIGHTS.map(row => row["zh-TW"]);
 RELEASE_NOTES_ZH_TW["5.20.0"] = RELEASE_5_20_0_HIGHLIGHTS.map(row => row["zh-TW"]);
 RELEASE_NOTES_ZH_TW["5.20.1"] = RELEASE_5_20_1_HIGHLIGHTS.map(row => row["zh-TW"]);
+RELEASE_NOTES_ZH_TW["5.21.0"] = RELEASE_5_21_0_HIGHLIGHTS.map(row => row["zh-TW"]);

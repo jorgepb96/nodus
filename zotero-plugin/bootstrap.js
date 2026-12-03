@@ -296,11 +296,25 @@ function sidebarFrameWindow(window) {
   return f && f.contentWindow ? f.contentWindow : null;
 }
 
-function sendToSidebar(window, message) {
-  try {
-    const win = sidebarFrameWindow(window);
-    if (win) win.postMessage(message, "*");
-  } catch (e) { Zotero.logError(e); }
+function sendSelectionToSidebar(window, message) {
+  // The panel is a chrome <browser>. If it has never been shown its page is not
+  // loaded yet, so a postMessage would be lost; wait for the same API the listen
+  // button uses and hand over the selection directly. bootstrap.js and the page
+  // run in the same process, so window.NodusSidebar is reachable.
+  const deliver = () => {
+    const api = sidebarApi(window);
+    if (!api || typeof api.receiveSelection !== "function") return false;
+    try { api.receiveSelection(message); } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+    return true;
+  };
+  if (deliver()) return;
+  let tries = 0;
+  const timer = window.setInterval(() => {
+    if (deliver()) { window.clearInterval(timer); return; }
+    if (++tries < 100) return;
+    window.clearInterval(timer);
+    log("selection: the sidebar page did not load");
+  }, 100);
 }
 
 // ---------------------------------------------------------- library toolbar
@@ -621,11 +635,11 @@ function registerSelectionPopup() {
 
       citeBtn.addEventListener("click", () => {
         const win = Zotero.getMainWindow(); toggleSidebar(win, true);
-        sendToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft });
+        sendSelectionToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft });
       });
       explainBtn.addEventListener("click", () => {
         const win = Zotero.getMainWindow(); toggleSidebar(win, true);
-        sendToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft, action: "explain" });
+        sendSelectionToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft, action: "explain" });
       });
       translateBtn.addEventListener("click", () => { buildTranslateUI(doc, trArea, String(text || ""), L); });
 

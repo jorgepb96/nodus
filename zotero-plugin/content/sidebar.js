@@ -5332,7 +5332,39 @@ function openReaderPanelSafely() {
     if (reader && NPR) NPR.readerNotice(reader, tf("voice.failed", { error: friendlyErr((error && error.message) || String(error)) }));
   });
 }
-window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely };
+// The reader's Cite/Explain popup reaches the sidebar through this API too: the
+// panel is a chrome <browser> that only loads when shown, so bootstrap.js opens
+// it and calls here once the page exists (a postMessage sent while it loads is
+// lost). Wait for boot: its startNewConversation would otherwise wipe the
+// conversation the Explain prompt is about to create.
+let bootReadyResolve = null;
+const bootReady = new Promise((resolve) => { bootReadyResolve = resolve; });
+function markBootReady() { if (bootReadyResolve) { bootReadyResolve(); bootReadyResolve = null; } }
+async function receiveReaderSelection(payload) {
+  if (!payload || typeof payload.text !== "string" || payload.text.length > 20000) return false;
+  if (payload.action && payload.action !== "explain") return false;
+  await bootReady;
+  // Show the chat at once; the source refresh below can take a moment.
+  switchTab("chat");
+  // Line the source up with the reader before quoting. send() refreshes it again;
+  // if the item had changed in between, resetSourceContext would clear the
+  // selection we are about to set (that is how the citation got lost). A failed
+  // refresh must not swallow the citation itself.
+  try { await refreshItem(false); } catch (error) { try { Zotero.logError(error); } catch (x) {} }
+  state.selection = String(payload.text || "");
+  state.selectionDraft = payload.draft || null;
+  showSelection();
+  renderPromptMenu();
+  if (payload.action === "explain") send(t("p.explainSel"));
+  return true;
+}
+function receiveReaderSelectionSafely(payload) {
+  return receiveReaderSelection(payload).catch((error) => {
+    try { Zotero.logError(error); } catch (x) {}
+    return false;
+  });
+}
+window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
 function makePicker(host, { items, value, onChange, placeholder, search = true }) {
@@ -9019,10 +9051,7 @@ function wire() {
   window.addEventListener("message", (e) => {
     if (e.data && e.data.type === "nodus-read-paper" && (e.source === window.parent || e.source == null)) { openReaderPanelSafely(); return; }
     if (e.source !== window.parent || !e.data || e.data.type !== "nodus-selection") return;
-    if (typeof e.data.text !== "string" || e.data.text.length > 20000 || (e.data.action && e.data.action !== "explain")) return;
-    state.selection = String(e.data.text || ""); state.selectionDraft = e.data.draft || null;
-    switchTab("chat"); showSelection(); renderPromptMenu();
-    if (e.data.action === "explain") send(t("p.explainSel"));
+    receiveReaderSelectionSafely(e.data);
   });
   $("#nd-agent-btn").addEventListener("click", async () => {
     if (!state.agentEnabled) { if (!(await showConfirm(t("confirm.agentOn"), t("modal.enable"), { danger: false }))) return; }
@@ -9176,5 +9205,6 @@ async function boot() {
   await refreshItem(true);
   if (NS.pruneEvidenceIndexes) await NS.pruneEvidenceIndexes();
   await refreshIndexStats();
+  markBootReady();
 }
-boot().catch((e) => { try { Zotero.logError(e); } catch (x) {} });
+boot().catch((e) => { try { Zotero.logError(e); } catch (x) {} markBootReady(); });

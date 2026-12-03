@@ -1932,6 +1932,64 @@ test('reader selection popup keeps icon actions inside Zotero popup bounds', () 
   assert.match(popup, /b\.title = label/, 'icon-only actions explain themselves on hover');
   assert.match(popup, /b\.innerHTML = iconSvg;/, 'actions render only their icon');
   assert.doesNotMatch(popup, /iconSvg \+ "<span>" \+ label/, 'visible labels cannot widen the action buttons');
+  // The actions open the docked sidebar and hand it the selection directly: a
+  // postMessage sent while the hidden browser loads its page would be lost.
+  assert.match(popup, /citeBtn\.addEventListener\("click", \(\) => \{\s*const win = Zotero\.getMainWindow\(\); toggleSidebar\(win, true\);\s*sendSelectionToSidebar\(win,/);
+  assert.match(popup, /explainBtn\.addEventListener\("click", \(\) => \{[\s\S]{0,240}sendSelectionToSidebar\(win, \{ type: "nodus-selection", text: String\(text \|\| ""\), draft: draft, action: "explain" \}\);/);
+  assert.match(src, /function sendSelectionToSidebar\(window, message\) \{[\s\S]{0,900}const api = sidebarApi\(window\);[\s\S]{0,300}api\.receiveSelection\(message\)/);
+  assert.ok(!src.includes('sendToSidebar('), 'no fire-and-forget postMessage for reader actions');
+  assert.match(src, /if \(\+\+tries < 100\) return;[\s\S]{0,160}log\("selection: the sidebar page did not load"\)/, 'waits for the panel to load');
+});
+
+test('reader selection: Cite and Explain arrive once the sidebar is booted, then open Chat', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const receive = js.slice(js.indexOf('async function receiveReaderSelection(payload)'), js.indexOf('function receiveReaderSelectionSafely(payload)'));
+  assert.match(receive, /payload\.text\.length > 20000/, 'the same size guard as the old message path');
+  assert.match(receive, /payload\.action && payload\.action !== "explain"/);
+  assert.match(receive, /await bootReady;/, 'waits for boot so its initial conversation reset cannot wipe the selection');
+  assert.match(receive, /switchTab\("chat"\);/, 'the asked-for switch happens before the slower source refresh');
+  assert.match(receive, /try \{ await refreshItem\(false\); \} catch \(error\)/, 'syncs the source before quoting, without losing the citation if it fails');
+  assert.match(receive, /state\.selection = String\(payload\.text \|\| ""\);\s*state\.selectionDraft = payload\.draft \|\| null;\s*showSelection\(\);\s*renderPromptMenu\(\);/);
+  assert.match(receive, /if \(payload\.action === "explain"\) send\(t\("p\.explainSel"\)\);/, 'Explain quotes the text and sends the explanation prompt');
+  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely \};/);
+  assert.match(js, /window\.addEventListener\("message", \(e\) => \{[\s\S]{0,260}receiveReaderSelectionSafely\(e\.data\);/);
+  assert.match(js, /await refreshIndexStats\(\);\s*markBootReady\(\);/);
+  assert.match(js, /boot\(\)\.catch\(\(e\) => \{ try \{ Zotero\.logError\(e\); \} catch \(x\) \{\} markBootReady\(\); \}\);/);
+});
+
+test('reader selection: delivery waits for the hidden sidebar page instead of posting into the void', () => {
+  const src = readSource('zotero-plugin/bootstrap.js');
+  const calls = [];
+  const timers = [];
+  let state = 'loading';
+  const sidebarWin = {
+    document: { get readyState() { return state; } },
+    NodusSidebar: { receiveSelection: (message) => calls.push(message) },
+  };
+  const mainWin = {
+    document: { getElementById: (id) => (id === 'nodus-sidebar-frame' ? { contentWindow: sidebarWin } : null) },
+    setInterval: (fn) => { timers.push(fn); return timers.length; },
+    clearInterval: () => {},
+  };
+  const sandbox = {
+    Zotero: { logError() {} },
+    ChromeUtils: { importESModule: () => ({}) },
+    Components: { interfaces: {}, classes: {} },
+    Services: { io: {}, dirsvc: {} },
+    console,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(src, sandbox, { filename: 'bootstrap.js' });
+
+  sandbox.sendSelectionToSidebar(mainWin, { type: 'nodus-selection', text: 'Alpha' });
+  assert.equal(calls.length, 0, 'nothing is delivered while the page is still loading');
+  assert.equal(timers.length, 1, 'it polls the page instead of dropping the action');
+  state = 'complete';
+  timers[0]();
+  assert.deepEqual(calls.map((message) => message.text), ['Alpha']);
+
+  sandbox.sendSelectionToSidebar(mainWin, { type: 'nodus-selection', text: 'Beta' });
+  assert.deepEqual(calls.map((message) => message.text), ['Alpha', 'Beta'], 'a loaded panel is called at once');
 });
 
 // ─────────────────────────────────────────── auto-highlighter engine (pure)
@@ -2654,7 +2712,7 @@ test('paper reader: toolbar button, sidebar session and margin speakers are wire
   assert.match(boot, /try \{ openListenBalloon\(Zotero\.getMainWindow\(\)\); \}/, 'the toolbar button opens the balloon directly');
   assert.match(boot, /if \(api\) \{ api\.toggleReaderPanel\(\); return; \}\s*toggleSidebar\(win, true\);/, 'a sidebar that never loaded is shown once, then the balloon opens');
   assert.match(boot, /w\.document\.readyState === "complete" && w\.NodusSidebar/);
-  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely \};/);
+  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely \};/);
   assert.match(js, /NPR\.readerNotice\(reader, tf\("voice\.failed"/, 'a failure is shown in the reader, never silent');
   assert.match(js, /e\.data\.type === "nodus-read-paper" && \(e\.source === window\.parent \|\| e\.source == null\)\) \{ openReaderPanelSafely\(\); return; \}/, 'the old message path still opens the listen balloon');
   assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi, null, reader\)/, 'a margin speaker continues from its paragraph');

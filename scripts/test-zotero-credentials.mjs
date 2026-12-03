@@ -129,6 +129,9 @@ function credentialSidebar(store) {
     ChromeUtils: { importESModule: () => ({ Zotero: {} }) },
     setInterval: dom.window.setInterval.bind(dom.window),
     clearInterval: dom.window.clearInterval.bind(dom.window),
+    // Zotero's window has timers too: the Providers tab debounces its model loads.
+    setTimeout: dom.window.setTimeout.bind(dom.window),
+    clearTimeout: dom.window.clearTimeout.bind(dom.window),
     calls,
   };
   vm.createContext(sandbox);

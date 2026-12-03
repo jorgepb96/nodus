@@ -123,6 +123,27 @@
       .slice(0, Math.max(0, count))
       .map((x) => x.q);
   }
+  // A question to review: its last answer was wrong (older files without lastRight:
+  // failed at least once). Mastered: right last time and right at least twice.
+  function needsReview(q) {
+    if (!q || !(q.asked > 0)) return false;
+    return q.lastRight === false || (q.lastRight == null && (q.correct || 0) < q.asked);
+  }
+  function isMastered(q) { return !!q && q.asked > 0 && !needsReview(q) && (q.correct || 0) >= 2; }
+  function pickReview(questions, count, opts) { return pickSaved((questions || []).filter(needsReview), count, opts); }
+  // The progress shown on the Study home screen, from what is already stored.
+  function stats(data) {
+    const qs = (data && data.questions) || [];
+    let answers = 0, correct = 0, toReview = 0, mastered = 0, fresh = 0;
+    for (const q of qs) {
+      const asked = Math.max(0, q.asked || 0);
+      answers += asked; correct += Math.min(Math.max(0, q.correct || 0), asked);
+      if (!asked) fresh++; else if (needsReview(q)) toReview++; else if (isMastered(q)) mastered++;
+    }
+    const sessions = ((data && data.sessions) || []).filter((s) => s && s.total > 0).slice(-12)
+      .map((s) => ({ at: s.at || 0, correct: s.correct || 0, total: s.total, percent: Math.round(((s.correct || 0) / s.total) * 100) }));
+    return { questions: qs.length, answers, correct, accuracy: answers ? Math.round((correct / answers) * 100) : null, toReview, mastered, learning: qs.length - toReview - mastered - fresh, fresh, sessions };
+  }
   function result(correct, total) {
     const ratio = total ? correct / total : 0;
     return { correct, total, ratio, percent: Math.round(ratio * 100), passed: total > 0 && ratio >= PASS_MARK };
@@ -159,7 +180,7 @@
     async function recordAnswer(docKey, id, right) {
       const d = await load(docKey);
       const q = d.questions.find((x) => x.id === id); if (!q) return d;
-      q.asked = (q.asked || 0) + 1; if (right) q.correct = (q.correct || 0) + 1; q.lastAt = Date.now();
+      q.asked = (q.asked || 0) + 1; if (right) q.correct = (q.correct || 0) + 1; q.lastAt = Date.now(); q.lastRight = !!right;
       return save(d);
     }
     async function recordSession(docKey, correct, total) {
@@ -179,6 +200,6 @@
 
   window.NodusQuiz = {
     BLOCK_SIZES, PASS_MARK, SOURCE_LIMIT, MAX_PREVIOUS, SCHEMA,
-    questionMessages, parseJson, normalizeQuestions, pickPart, pickSaved, result, store,
+    questionMessages, parseJson, normalizeQuestions, pickPart, pickSaved, pickReview, needsReview, isMastered, stats, result, store,
   };
 })();

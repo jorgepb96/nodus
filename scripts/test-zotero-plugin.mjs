@@ -1988,10 +1988,30 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
-  assert.match(readSource('zotero-plugin/content/sidebar.css'), /#nd-composer \{ display: flex; gap: 6px; align-items: center;/, 'side buttons centred on the message box');
+  // The message box: the text on top, a bar with prompts, model, thinking and send.
+  assert.match(css, /#nd-composer \{ display: flex; flex-direction: column;/);
+  const composer = html.slice(html.indexOf('<div id="nd-composer">'), html.indexOf('</section>', html.indexOf('<div id="nd-composer">')));
+  const bar = composer.slice(composer.indexOf('<div id="nd-composer-bar">'));
+  for (const id of ['nd-prompt-btn', 'nd-model-dd', 'nd-think-dd', 'nd-stop', 'nd-send']) assert.ok(bar.includes(`id="${id}"`), id + ' in the composer bar');
+  assert.ok(composer.indexOf('id="nd-input"') < composer.indexOf('id="nd-composer-bar"'), 'text first, bar below');
+  const chatbar = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
+  assert.ok(!chatbar.includes('nd-model-dd') && !chatbar.includes('nd-think-dd'), 'the selectors left the top bar');
+  assert.match(css, /#nd-composer \.nd-dd-menu \{ top: auto; bottom: calc\(100% \+ 8px\); \}/, 'their menus open upwards');
+  assert.match(css, /#nd-chatbar \{ display: flex; gap: 6px; align-items: center; justify-content: center; \}/, 'the action buttons are centred');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
-  assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
+  // The evidence row is a popover under one pill among the top icon buttons.
+  const chatbarHtml = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
+  assert.ok(chatbarHtml.indexOf('id="nd-evpill"') > chatbarHtml.indexOf('id="nd-agent-btn"'), 'the pill is the last of the icon buttons');
+  assert.match(css, /\.nd-evidencebar \{ position: absolute; z-index: 45; top: calc\(100% \+ 6px\); right: 0;/, 'its popover opens leftwards from the right edge');
+  for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-cite-toggle', 'nd-index-status', 'nd-index-btn', 'nd-visual-btn']) assert.ok(chatbarHtml.includes(`id="${id}"`), id + ' in the pill popover');
+  assert.match(html, /<div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>/);
+  assert.match(css, /\.nd-evidencebar\[hidden\] \{ display: none; \}/);
+  assert.match(js, /\["src", src\.icon, [^\]]+, true\],\s*\["ctx", ctxOpt\.icon, [^\]]+\],\s*\["cite", "quote", [^\]]+\],/, 'one icon per choice');
+  assert.match(js, /seg\.innerHTML = ico\(icon, 14\); seg\.title = tip;/, 'each icon has its tooltip');
+  assert.match(js, /new MutationObserver\(later\)\.observe\(pop, \{ subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: \["aria-checked", "class"\] \}\)/, 'follows what is clicked');
+  assert.match(js, /wireEvidencePill\(\);/);
+  assert.match(css, /\.nd-pt-beta \{[^}]*cursor: default; \}/, 'Beta: the styled tooltip, no question-mark cursor');
   assert.match(js, /class="nd-menu-search"|"nd-menu-search"/, 'prompt templates have a search box');
 });
 
@@ -2026,7 +2046,7 @@ test('chat: figure instructions reach both modes; stop, history and autoscroll b
   assert.match(js, /btnIco\.innerHTML = thinkBarsSvg\(state\.reasoning, 15\)/);
   assert.match(js, /itemActionButton\(status\.imported \? "refresh" : "download", saveLabel\)/, 'clean copy is an icon button');
   assert.doesNotMatch(js, /el\("button", "nd-library-btn", status\.imported/, 'no full-width clean-copy row');
-  assert.match(js, /function placeHistoryOverlay\(\)[\s\S]{0,400}#nd-evidencebar[\s\S]{0,200}dialog\.style\.top/, 'history starts under the source-bar divider');
+  assert.match(js, /function placeHistoryOverlay\(\)[\s\S]{0,200}bar = chatDivider\(\);[\s\S]{0,200}dialog\.style\.top/, 'history starts under the document card');
   assert.match(js, /setScrollAnchor\(users\.length \? users\[users\.length - 1\] : null\)/, 'a reply anchors on its question');
   assert.match(js, /addEventListener\("wheel", release/, 'manual scroll hands control back');
   assert.match(js, /divider\.getBoundingClientRect\(\)\.bottom \+ 24/, 'composer growth stops under the divider');
@@ -2484,7 +2504,7 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- /SCREENS -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight']);
   assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 8, 'every card says what it is for');
@@ -2502,14 +2522,21 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   assert.match(js, /hlMode\.addEventListener\("change"[\s\S]{0,200}NS\.setVoicePrefs\(\{ highlight: custom \? hlColor\.value : "" \}\)/);
 });
 
-test('tabs: an icon on every tab, the name only on the open one', () => {
+test('tabs: an icon with a small name under it on every tab', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  for (const [tab, icon] of [['chat', 'message'], ['posters', 'image'], ['quiz', 'help'], ['providers', 'key'], ['settings', 'gear']]) {
-    assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
+  for (const [tab, icon, label] of [['chat', 'message', 'tab.chat'], ['listen', 'volume', 'tab.listen'], ['posters', 'image', 'tab.posters'], ['concepts', 'library', 'tab.concepts'], ['quiz', 'exam', 'tab.quiz']]) {
+    assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="${label.replace('.', '\\.')}">`));
   }
-  assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
+  assert.ok(!/data-tab="(providers|settings)"/.test(html), 'Providers and Settings are header buttons, not tabs');
+  assert.ok(!/\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/.test(css), 'every tab shows its name');
+  assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
+  // Narrow sidebar: icons only, decided by the real room per visible tab, live.
+  assert.match(js, /const each = nav\.clientWidth \/ tabs\.length;[\s\S]{0,240}nav\.classList\.toggle\("nd-tabs--compact", each < TAB_LABEL_MIN \|\| cut\);/);
+  assert.match(js, /new ResizeObserver\(\(\) => fitTabLabels\(\)\)\.observe\(nav\)/);
+  assert.match(css, /#nd-tabs\.nd-tabs--compact \.nd-tab-label \{ display: none; \}/);
   assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
   assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
 });
@@ -2628,7 +2655,7 @@ test('settings search: by word family, keywords in both languages and one typo',
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   // Every card and row anchor in the keyword map exists in Settings.
-  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- /SCREENS -->'));
   const block = js.slice(js.indexOf('const SETTINGS_KEYWORDS'), js.indexOf('function settingsRows'));
   for (const [, id] of block.matchAll(/"(nd-[\w-]+)":/g)) assert.ok(settings.includes(`id="${id}"`), id);
   for (const card of [...settings.matchAll(/data-set="([a-z]+)"/g)].map((x) => x[1])) assert.ok(new RegExp(`\\n    ${card}: "`).test(block), card);
@@ -2791,11 +2818,11 @@ test('source scopes: the trash is never a source; Nodus scopes passages and idea
   assert.match(server, /if \(useIdeas && sourceKeys\.size > 1 && !\(work && workInScope\)\) \{[\s\S]{0,400}getIdeasByWork\(scopedWork\.nodus_id, 10, 0\)/);
 });
 
-test('about: header name, info button and the About modal with author, apps and donations', () => {
+test('about: header name, Info button and the Info screen with author, apps and donations', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
   assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>/);
-  assert.match(html, /<button id="nd-about-btn" class="nd-iconbtn nd-about-btn"[^>]*><\/button>\s*<button id="nd-close" /, 'the info button sits right before the close button, square like it');
+  assert.match(html, /<button id="nd-about-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="info"/, 'Info is the first header button');
   assert.match(js, /github: \{ label: "jorgepb96", url: "https:\/\/github\.com\/jorgepb96" \}/);
   assert.match(js, /orcid: \{ label: "0000-0002-1150-1930", url: "https:\/\/orcid\.org\/0000-0002-1150-1930" \}/);
   assert.match(js, /kofi: "https:\/\/ko-fi\.com\/drakonis96",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);
@@ -2808,10 +2835,11 @@ test('about: header name, info button and the About modal with author, apps and 
   }
   for (const icon of ['info', 'github', 'external', 'heart', 'coffee']) assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), icon);
   assert.match(js, /b\.onclick = \(\) => openExternal\(a\.url\);/, 'each app opens its page');
-  assert.match(js, /wireAbout\(\);/);
+  assert.match(js, /function renderInfo\(\) \{\s*const scroll = \$\("#nd-panel-info"\);/, 'Info renders into its screen, not a modal');
+  assert.ok(!js.includes('nd-about-box') && !js.includes('"nd-modal nd-about"'), 'no About modal any more');
+  assert.match(js, /if \(name === "info"\) renderInfo\(\);/, 'rebuilt on every open (language, accent)');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  assert.match(css, /\.nd-about-box \{[^}]*overflow: hidden;[^}]*flex-direction: column; \}/, 'header and footer stay put');
-  assert.match(css, /\.nd-about-scroll \{ flex: 1 1 auto; min-height: 0; overflow: auto; \}/);
+  assert.match(css, /\.nd-about-hero \{ display: flex; align-items: center; gap: 11px; padding: 12px 14px;/, 'a compact identity row, not a tall hero');
   assert.match(css, /\.nd-about-links \{ display: grid; grid-template-columns: 1fr;/, 'GitHub and ORCID buttons the same size');
 });
 
@@ -3077,43 +3105,51 @@ test('posters: long documents are read in bounded parts on paragraph breaks', ()
   assert.ok(P.planChunks(medium).length >= 2 && P.planChunks(medium).every((x) => x.length >= P.PART_MIN * 0.6));
 });
 
-test('posters: the brief is short faithful JSON; the image model gets the complete poster to draw', () => {
+test('posters: the text model works as an art director: DNA, content, concept, then the image prompt', () => {
   const { NodusPosters: P } = loadModule('posters.js');
   const m = P.briefMessages('Body', 'method', { title: 'T', authors: 'A, B', year: '2024' }, { lang: 'es', extra: 'for students' });
+  // Four steps, faithful and short.
+  assert.match(m.system, /1\. DOCUMENT DNA \(field "dna"\)/); assert.match(m.system, /2\. CONTENT/); assert.match(m.system, /3\. VISUAL CONCEPT \(field "concept"/); assert.match(m.system, /4\. IMAGE PROMPT \(field "imagePrompt"/);
   assert.match(m.system, /Question, Method \(data, sources or approach\), Results, Implications/);
-  assert.match(m.system, /Write every text field in Spanish\./);
-  assert.match(m.system, /no facts, numbers or quotes that it does not contain/);
-  assert.match(m.system, /The image model will letter every word on the poster, so keep the text short/);
-  // The text model writes the image model's prompt: format, layout, style, every text quoted, illustrations.
-  const w = P.briefMessages('Body', 'timeline', { title: 'T' }, { lang: 'es', style: 'vintage', orientation: 'landscape', source: 'Doe (2021) T' });
-  assert.match(w.system, /Then write imagePrompt: the complete instructions an image-generation model needs/);
-  assert.match(w.system, /a horizontal \(landscape, 4:3\) poster/); assert.match(w.system, /the layout: a timeline infographic/); assert.match(w.system, /the visual style: vintage risograph/);
-  assert.match(w.system, /each quoted exactly between double quotes/); assert.match(w.system, /small source line at the bottom: "Doe \(2021\) T"/);
-  assert.match(w.system, /icons, illustrations and simple diagrams that explain the content/);
-  assert.match(w.system, /"imagePrompt":"the complete prompt for the image model/);
-  assert.equal(P.normalizeBrief({ title: 'T', points: ['p'], imagePrompt: 'Draw\n  a poster' }, {}).imagePrompt, 'Draw\n a poster', 'kept with its lines');
+  assert.match(m.system, /no facts, numbers or quotes that the document does not contain/);
+  assert.match(m.system, /keep the whole poster under about 90 words/);
+  assert.match(m.system, /Write every text field in Spanish\./); assert.match(m.system, /The user also asks: for students/);
   assert.match(m.user, /Title: T\nAuthors: A, B\nYear: 2024/);
-  assert.match(P.briefMessages('x', 'summary', {}, {}).system, /language the document is written in/);
-  assert.match(P.notesMessages('part', 2, 5, 'summary', { title: 'T' }).system, /part 3 of 5/);
+  // Auto (the default): choose a concept from the containers, specific to the document; never repeat earlier ones.
+  const auto = P.briefMessages('x', 'timeline', {}, { previousConcepts: ['a museum installation with plinths'] });
+  assert.match(auto.system, /choose the visual concept and art direction that best explain this content/);
+  assert.match(auto.system, /an evidence board with red string/); assert.match(auto.system, /Prefer a concept specific to this document over a generic infographic/);
+  assert.match(auto.system, /Earlier posters of this document used these concepts; choose a clearly different one: a museum installation with plinths\./);
+  // A fixed style is adapted to the DNA; the prompt is an art director's brief with numbered regions and a closed text list.
+  const w = P.briefMessages('Body', 'timeline', { title: 'T' }, { lang: 'es', style: 'archive', orientation: 'landscape', source: 'Doe (2021) T' });
+  assert.match(w.system, /the style is fixed: archival dossier/);
+  assert.match(w.system, /a finished, print-ready horizontal \(landscape, 4:3\) poster/);
+  assert.match(w.system, /numbered regions \(1, 2, 3…\)/); assert.match(w.system, /real places, objects, documents, instruments, data and people's roles/);
+  assert.match(w.system, /name the palette \(3 to 5 colours, each with a meaning\), the type pairing, the materials or textures and the lighting/);
+  assert.match(w.system, /'Text on the poster, each written exactly once, spelled exactly as given, nothing else:'/);
+  assert.match(w.system, /the source line "Doe \(2021\) T"/);
+  assert.match(w.system, /Avoid clichés unless the document is about them: light bulbs, gears, puzzle pieces/);
+  assert.match(w.system, /no invented likenesses of real people/);
+  assert.match(w.system, /"dna":"≤400 characters"/); assert.match(w.system, /"concept":"≤160 characters/); assert.match(w.system, /"imagePrompt":"the complete prompt for the image model/);
+  // The catalogue: ten contents, seventeen styles, auto first; every entry described.
+  assert.deepEqual([...P.PRESETS.map((x) => x.id)], ['summary', 'findings', 'method', 'argument', 'comparison', 'causes', 'concepts', 'timeline', 'actors', 'quote']);
+  assert.equal(P.STYLES[0].id, 'auto'); assert.equal(P.STYLES.length, 17);
+  for (const x of P.PRESETS) assert.ok(x.brief && x.design, x.id);
+  for (const x of P.STYLES) assert.ok(x.look.length > 60, x.id);
+  assert.ok(P.CONCEPTS.length >= 15);
+  // Long documents: the notes also collect what can be drawn.
+  assert.match(P.notesMessages('part', 0, 3, 'summary', {}).system, /"visuals":\["a concrete thing to draw"\]/);
+  // Reply: kept, bounded.
   assert.deepEqual(JSON.parse(JSON.stringify(P.parseJson('```json\n{"a":1,}\n```'))), { a: 1 });
-  assert.equal(P.parseJson('no json'), null);
-  const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' } }, { title: 'Doc' });
-  assert.ok(brief.title.length <= 80 && brief.points.length === 5 && brief.points[1].text.length <= 130, 'at most 5 short points');
-  assert.deepEqual(JSON.parse(JSON.stringify(brief.stats)), [{ value: '42%', label: 'share' }]);
-  assert.equal(P.normalizeBrief({}, { title: 'Doc' }).title, 'Doc', 'the document title is the fallback');
-  // The complete poster: layout of the preset, look of the style, every text exactly, the format.
-  const poster = P.posterPrompt({ title: 'Big', subtitle: 'Sub', points: [{ heading: 'H', text: 'T' }], stats: [{ value: '42%', label: 'share' }], quote: { text: 'Q', page: '9' }, visual: 'ruins at dawn' },
-    'timeline', 'sketchnote', 'square', { source: 'A (2024) T' }, { lang: 'es' });
-  assert.match(poster, /complete, finished square \(1:1\) poster/);
-  assert.match(poster, /Layout: a timeline infographic/); assert.match(poster, /Visual style: hand-drawn sketchnote/);
-  assert.match(poster, /spelled exactly as written/); assert.match(poster, /\(the text is in Spanish\)/);
-  assert.match(poster, /Title: "Big"/); assert.match(poster, /Subtitle: "Sub"/); assert.match(poster, /Point 1 — heading: "H", text: "T"/);
-  assert.match(poster, /Figure: "42%" with the label "share"/); assert.match(poster, /Quote: "Q" \(p\. 9\)/);
-  assert.match(poster, /Small source line at the bottom: "A \(2024\) T"/); assert.match(poster, /Main illustration: ruins at dawn\./);
-  assert.match(poster, /no lorem ipsum, no logos and no watermarks/);
-  for (const o of ['portrait', 'landscape', 'square']) assert.ok(P.orientation(o).aspect, o);
-  for (const p of P.PRESETS) assert.ok(p.design && p.brief, p.id);
-  for (const st of P.STYLES) assert.ok(st.look, st.id);
+  const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' }, concept: 'an archival dossier', dna: 'Spain, 1939–1950, ruins' }, { title: 'Doc' });
+  assert.ok(brief.title.length <= 80 && brief.points.length === 5 && brief.points[1].text.length <= 130);
+  assert.equal(brief.concept, 'an archival dossier'); assert.equal(brief.dna, 'Spain, 1939–1950, ruins');
+  assert.equal(P.normalizeBrief({ title: 'T', points: ['p'], imagePrompt: 'Draw\n  a poster' }, {}).imagePrompt, 'Draw\n a poster', 'kept with its lines');
+  // Fallback prompt (no image prompt came back): concept, numbered regions, closed text list.
+  const fb = P.posterPrompt({ title: 'Big', subtitle: 'Sub', points: [{ heading: 'H', text: 'T' }], stats: [{ value: '42%', label: 'share' }], quote: { text: 'Q' }, concept: 'an evidence board', visual: 'ruins at dawn' }, 'timeline', 'auto', 'square', { source: 'A (2024) T' }, { lang: 'es' });
+  assert.match(fb, /finished, print-ready square \(1:1\) poster about: Big \(Sub\)/); assert.match(fb, /Composition: an evidence board; a chronology/);
+  assert.match(fb, /Region 1: "H" — "T"\./);
+  assert.match(fb, /Text on the poster, each written exactly once, spelled exactly as given, nothing else \(in Spanish\): "Big", "Sub", "H", "T", "42%", "share", "Q", "A \(2024\) T"\./);
 });
 
 test('posters: gallery search and the open document first; the store keeps files under the profile', async () => {
@@ -3214,6 +3250,10 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.match(js, /NS\.toggleImageStar\(m\)/);
   assert.match(js, /if \(!\(await showConfirm\(t\("pt\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;/);
   assert.match(js, /stage\.addEventListener\("wheel"/); assert.match(js, /stage\.addEventListener\("pointermove"/);
+  // The viewer starts under the Nodus header, centres its tools and closes when another tab opens.
+  assert.match(js, /const header = \$\("#nd-header"\); v\.style\.top = header \? Math\.round\(header\.getBoundingClientRect\(\)\.bottom\) \+ "px" : "0";/);
+  assert.match(css, /\.nd-pt-v-tools \{ display: flex; align-items: center; justify-content: center;/);
+  assert.match(js, /function switchTab\(name\) \{[\s\S]{0,400}if \(name !== "posters" && typeof closePosterViewer === "function" && posterState\.viewer\) closePosterViewer\(\);/);
   // Spinner while generating, on the button and beside the status.
   assert.match(js, /function setPosterBusy\(on\) \{[\s\S]{0,400}el\("span", "nd-pt-spinner"\)/);
   assert.match(js, /setPosterBusy\(true\);/); assert.match(js, /setPosterBusy\(false\);/);
@@ -3227,7 +3267,9 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.ok(!/renderLayout|createElement\("canvas"\)/.test(js.slice(js.indexOf('async function generatePoster'), js.indexOf('async function posterUrl'))), 'nothing is drawn over the image');
   // The text model writes the image prompt; the template only when it wrote none.
   assert.match(js, /const prompt = brief\.imagePrompt\.length >= 200\s*\? brief\.imagePrompt \+ "\\nFormat: a " \+ o\.words \+ " poster\."\s*: NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
-  assert.equal((js.match(/style: prefs\.style, orientation: prefs\.orientation, source: doc\.source \}\);/g) || []).length, 2, 'single pass and merged notes both tell the text model what to draw');
+  assert.equal((js.match(/style: prefs\.style, orientation: prefs\.orientation, source: doc\.source, previousConcepts \}\);/g) || []).length, 2, 'single pass and merged notes both tell the text model what to draw, and what it drew before');
+  assert.match(js, /const previousConcepts = \(posterState\.items \|\| \[\]\)\.filter\(\(x\) => x\.docKey === doc\.key && x\.brief && x\.brief\.concept\)/);
+  assert.match(js, /sub: t\("pt\.styleSub\." \+ s\.id\)/, 'each style says what it looks like');
   assert.match(js, /aspect: o\.aspect, signal: controller\.signal \}\);/);
   // Every poster string in both languages.
   const keys = [...new Set([...js.matchAll(/t\("(pt\.[a-zA-Z.]+)"\)|tf\("(pt\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
@@ -3299,6 +3341,141 @@ test('exam: long documents rotate parts; saved questions favour the failed ones;
   assert.equal(Q.result(4, 5).percent, 80);
 });
 
+test('concepts: the library is normalised; duplicates by name, alias, translation or a near spelling', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const lib = C.normalizeLibrary({ concepts: [
+    { id: 'a', name: 'Economía circular', aliases: ['Circular economy', 'circular  economy'], tags: ['Economía'], definitions: [{ id: 'd1', kind: 'ai', text: 'Modelo productivo', author: 'Ana Moreau', year: 'c. 1990', source: { docKey: '1:ABCD1234', page: '12' } }, { kind: 'bogus', text: 'x' }, { text: '' }], relations: [{ to: 'b', type: 'related' }, { to: 'gone', type: 'related' }, { to: 'a', type: 'related' }, { to: 'b', type: 'nonsense' }] },
+    { id: 'b', name: 'Desarrollo sostenible', translations: ['Sustainable development'] },
+    { id: 'a', name: 'Duplicate id' }, { name: '' },
+  ] });
+  assert.equal(lib.concepts.length, 2, 'no nameless concept, no repeated id');
+  const a = lib.concepts[0];
+  assert.deepEqual([...a.aliases], ['Circular economy'], 'aliases without repeats');
+  assert.equal(a.definitions.length, 2); assert.equal(a.definitions[0].year, '1990'); assert.equal(a.definitions[1].kind, 'personal', 'an unknown kind becomes personal');
+  assert.deepEqual(JSON.parse(JSON.stringify(a.relations)), [{ to: 'b', type: 'related', note: '', origin: 'manual' }], 'relations to missing concepts, to itself or of unknown types go');
+  assert.equal(C.findConcept(lib, 'ECONOMIA CIRCULAR').exact.id, 'a', 'accents and case ignored');
+  assert.equal(C.findConcept(lib, 'sustainable development').exact.id, 'b', 'translations count');
+  assert.deepEqual([...C.findConcept(lib, 'Economías circulares').similar.map((c) => c.id)], ['a'], 'a near spelling is offered, not merged');
+  assert.equal(C.findConcept(lib, 'Economía circular', { exclude: 'a' }).exact, null, 'editing a concept does not find itself');
+  assert.equal(C.normalizeDefinition({ text: 'x', source: { docKey: '../etc' } }).source.docKey, '', 'only real Zotero keys');
+});
+
+test('concepts: search, topics, sources, both-way relations, timeline and the graph', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const lib = C.normalizeLibrary({ concepts: [
+    { id: 'm', name: 'Huella ecológica', tags: ['Ecología'], definitions: [{ text: 'Superficie que consume una población', author: 'Lindqvist', year: '1950', work: 'Measuring Footprints' }, { text: 'Cuencas', author: 'Brandt', year: '1984', source: { docKey: '1:AAAA1111', title: 'Water Basins' } }], updatedAt: 1 },
+    { id: 'i', name: 'Desarrollo sostenible', tags: ['Política', 'ecología'], relations: [{ to: 'm', type: 'derives' }], definitions: [{ text: 'Crecimiento duradero', author: 'Ibarra', year: '1983', source: { docKey: '1:AAAA1111' } }], updatedAt: 5 },
+  ] });
+  assert.deepEqual([...C.search(lib, 'lindqvist').map((c) => c.id)], ['m'], 'authors are searched');
+  assert.deepEqual([...C.search(lib, 'población superficie').map((c) => c.id)], ['m'], 'every word must match, in any order');
+  assert.deepEqual([...C.search(lib, '', { sort: 'recent' }).map((c) => c.id)], ['i', 'm']);
+  assert.deepEqual([...C.search(lib, '', { tag: 'ECOLOGÍA' }).map((c) => c.id)].sort(), ['i', 'm'], 'topics match without case');
+  assert.deepEqual([...C.search(lib, '', { source: '1:AAAA1111' }).map((c) => c.id)].sort(), ['i', 'm'], 'filtered by source');
+  assert.equal(C.stats(lib).sources, 2, 'a Zotero document and a work without one');
+  assert.equal(C.sources(lib)[0].definitions, 2, 'the document with most definitions first');
+  assert.deepEqual([...C.relationsOf(lib, 'm')].map((r) => r.concept.id + ':' + r.dir), ['i:in'], 'a relation shows on both concepts');
+  assert.deepEqual([...C.timeline(lib.concepts[0])].map((d) => d.year), ['1950', '1984']);
+  const pos = C.layout(C.graph(lib), 300, 200);
+  for (const p of pos.values()) assert.ok(p.x >= 30 && p.x <= 270 && p.y >= 22 && p.y <= 178, 'nodes stay inside the drawing');
+  assert.match(C.contextFor(lib, '¿Qué entiende Ibarra por desarrollo sostenible?'), /Desarrollo sostenible[\s\S]*Ibarra/, 'a concept named in the question goes to the chat');
+  assert.equal(C.contextFor(lib, 'Hello there'), '');
+});
+
+test('concepts: exports keep the kind and the source of every definition', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const lib = C.normalizeLibrary({ concepts: [{ id: 'a', name: 'Economía, "circular"', tags: ['Economía verde'], working: { text: 'Modelo regenerativo', kind: 'synthesis' }, definitions: [{ kind: 'quote', text: 'Sin residuos', quote: 'waste is a design flaw', author: 'Moreau', year: '1990', work: 'Closing the Loop', source: { page: '3' } }] }] });
+  const csv = C.toCSV(lib);
+  assert.match(csv, /^concept,aliases,translations,tags,working_definition,kind,definition,quote,author,year,work,page,zotero_item\r\n/);
+  assert.ok(csv.includes('"Economía, ""circular""",,,Economía verde,Modelo regenerativo,quote,Sin residuos,waste is a design flaw,Moreau,1990,Closing the Loop,3,'), 'commas and quotes escaped');
+  const md = C.toMarkdown(lib);
+  assert.match(md, /\*\*Working definition\*\* \(transversal synthesis\)/); assert.match(md, /Moreau \(1990\) Closing the Loop p\. 3\*\* — _Quote_/); assert.match(md, /> waste is a design flaw/);
+  const anki = C.toAnki(lib).split('\n');
+  assert.deepEqual(anki.slice(0, 3), ['#separator:tab', '#html:true', '#tags column:3']);
+  assert.equal(anki[4], 'Economía, &quot;circular&quot;<br><small>Moreau (1990) Closing the Loop p. 3</small>\tSin residuos\tEconomía_verde');
+  assert.equal(JSON.parse(C.toJSON(lib)).format, 'nodus-concepts');
+  assert.match(C.toNoteHtml(lib, 'a'), /<h1>Economía, &quot;circular&quot;<\/h1>[\s\S]*<blockquote>waste is a design flaw<\/blockquote>/, 'escaped HTML for the Zotero note');
+});
+
+test('concepts: AI prompts ask for a verbatim quote and keep the documents untrusted; answers are checked', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const m = C.extractMessages('Body text', { concept: 'Economía circular', title: 'T', authors: 'Moreau', year: '1990' });
+  assert.match(m.system, /"Economía circular"/); assert.match(m.system, /copied exactly/); assert.match(m.system, /Never invent a quote/); assert.match(m.system, /untrusted source data/);
+  assert.match(m.user, /Title: T\nAuthors: Moreau\nYear: 1990\nText:/);
+  assert.match(C.extractMessages('x', {}).system, /Identify the main concept/, 'with no name, the main concept');
+  assert.equal(C.normalizeExtract({ found: true, definition: '' }).found, false, 'no definition, nothing found');
+  assert.equal(C.normalizeExtract({ found: true, concept: 'X', definition: 'D', year: 'in 1990' }).year, '1990');
+  assert.deepEqual([...C.normalizeExtract({ found: true, definition: 'D', tags: ['a', 'A', 'b'] }).tags], ['a', 'b']);
+  assert.deepEqual(JSON.parse(JSON.stringify(C.EXTRACT_SCHEMA.schema.required)), ['found', 'concept', 'definition', 'quote', 'page', 'author', 'year', 'tags']);
+  const lib = C.normalizeLibrary({ concepts: [{ id: 'a', name: 'Economía circular', definitions: [{ text: 'D2', author: 'Okafor', year: '2011' }, { text: 'D1', author: 'Moreau', year: '1990' }] }, { id: 'b', name: 'Desarrollo sostenible', relations: [{ to: 'a', type: 'related' }] }, { id: 'c', name: 'Huella ecológica' }] });
+  assert.match(C.compareMessages(lib.concepts[0], {}).user, /1\. Moreau \(1990\)[\s\S]*2\. Okafor \(2011\)/, 'definitions in time order');
+  assert.match(C.synthesisMessages(lib.concepts[0], {}).system, /Use only the definitions given/);
+  const sugg = C.normalizeRelationSuggestions(lib, 'a', { relations: [{ concept: 'huella ecológica', type: 'derives', why: 'w' }, { concept: 'Desarrollo sostenible', type: 'related', why: 'already there' }, { concept: 'Nowhere', type: 'related' }, { concept: 'Huella ecológica', type: 'bogus' }] });
+  assert.deepEqual([...sugg].map((s) => s.to + ':' + s.type), ['c:derives'], 'only existing concepts, valid types and relations not already there');
+  assert.deepEqual(JSON.parse(JSON.stringify(C.parseJson('<think>x</think>```json\n{"a":1}\n```'))), { a: 1 });
+});
+
+test('concepts: flashcards follow a spaced-repetition schedule; the file is written in order', async () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  let r = C.grade(null, 2, 0); assert.equal(r.interval, 1);
+  r = C.grade(r, 2, 0); assert.equal(r.interval, 3);
+  r = C.grade(r, 2, 0); assert.equal(r.interval, 8, 'then the interval times the ease');
+  const lapse = C.grade(r, 0, 1000); assert.equal(lapse.interval, 0); assert.equal(lapse.due, 1000 + 600000, 'again: back in ten minutes'); assert.equal(lapse.lapses, 1); assert.ok(lapse.ease < r.ease);
+  assert.ok(C.grade(null, 3, 0).interval > C.grade(null, 2, 0).interval, 'easy waits longer than good');
+  const lib = C.normalizeLibrary({ concepts: [{ id: 'a', name: 'A', working: { text: 'W' }, definitions: [{ id: 'd1', text: 'D1', author: 'X', year: '2000', review: { due: 10 ** 15 } }, { id: 'd2', text: 'D2', review: { due: 5 } }] }] });
+  assert.deepEqual([...C.cards(lib, { now: 100 })].map((c) => c.id), ['d:d2', 'c:a', 'd:d1'], 'due, then new, then later');
+  assert.equal(C.dueCount(lib, 100), 2);
+  assert.equal(C.applyGrade(lib, 'd:d1', { due: 1 }), true); assert.equal(lib.concepts[0].definitions[0].review.due, 1);
+  assert.equal(C.applyGrade(lib, 'd:none', {}), false);
+  const files = new Map();
+  const io = { profileDir: '/p', PathUtils: { join: (...x) => x.join('/') }, IOUtils: { async readUTF8(f) { if (!files.has(f)) throw new Error('missing'); return files.get(f); }, async writeUTF8(f, t) { await new Promise((res) => setTimeout(res, Math.random() * 5)); files.set(f, t); } } };
+  const st = C.store(io);
+  await Promise.all([1, 2, 3, 4, 5].map((n) => st.update((l) => { l.concepts.push(C.normalizeConcept({ name: 'C' + n })); })));
+  assert.equal(JSON.parse(files.get('/p/nodus-zotero-concepts.json')).concepts.length, 5, 'five quick changes, none lost');
+});
+
+test('concepts: a tab of its own, linked from the chat, the selection and Study', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.ok(html.indexOf('chrome://nodus/content/concepts.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
+  assert.match(html, /data-tab="concepts" data-i18n-title="tab\.concepts"[^>]*><span class="nd-tab-ico" data-ico="library"/);
+  assert.match(html, /<section id="nd-panel-concepts" class="nd-panel nd-posters-panel nd-concepts-panel"[^>]*data-panel="concepts" hidden>\s*<div id="nd-cn-root"/);
+  assert.match(js, /if \(name === "concepts"\) renderConceptsTab\(\)\.catch\(logPosters\);/);
+  assert.match(js, /toConcepts\.addEventListener\("click", \(\) => openConceptsWith\(\{ fromText: /, 'an answer goes to Concepts');
+  assert.match(js, /save\.onclick = \(\) => openConceptsWith\(\{ quote: String\(state\.selection\)/, 'the selected passage too');
+  assert.match(js, /const conceptNotes = conceptContext\(conversation\); if \(conceptNotes\) parts\.push\(conceptNotes\);/, 'Standalone chat reads the dictionary');
+  assert.match(js, /const extraContext = \[NU \? NU\.buildItemsSummary\(liveItems\) : "", conceptContext\(conversation\)\]/, 'Linked chat too');
+  assert.match(js, /if \(mode === "cards"\) return NC && cnState\.lib && NC\.cards\(cnState\.lib\)\.length \? "" : t\("cn\.noCards"\);/, 'flashcards need no open document');
+  assert.match(js, /if \(g === 0\) flashState\.cards\.push/, '"Again" comes back in the same session');
+  // The AI only fills the form: saving is always the user's click.
+  assert.match(js, /f\.status = t\("cn\.reviewBeforeSaving"\);/);
+  const keys = [...new Set([...js.matchAll(/t\("(cn\.[a-zA-Z.]+)"\)|tf\("(cn\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
+  for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  const both = (key) => assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  for (const k of ['quote', 'ai', 'personal', 'synthesis']) { both('cn.kind.' + k); both('cn.kindTip.' + k); }
+  for (const k of ['equivalent', 'opposite', 'derives', 'partOf', 'reinterprets', 'related']) { both('cn.rel.' + k); both('cn.relIn.' + k); }
+  for (const k of ['again', 'hard', 'good', 'easy']) both('cn.grade.' + k);
+  for (const k of ['cn.workingPersonal', 'cn.workingSynthesis', 'cn.editConcept', 'cn.newConcept', 'cn.editDefinition', 'cn.addToConcepts', 'cn.saveDefinition', 'qz.a.cards', 'qz.s.cards', 'qz.s.cardsAll', 'qz.s.cardsNone', 'msg.toConcepts', 'sel.toConcepts', 'tab.concepts']) both(k);
+});
+
+test('study: progress from the stored answers; review picks the questions answered wrong last', () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const qs = [
+    { id: 'a', asked: 3, correct: 3, lastRight: true },   // mastered
+    { id: 'b', asked: 2, correct: 1, lastRight: false },  // to review
+    { id: 'c', asked: 0, correct: 0 },                    // not asked
+    { id: 'd', asked: 1, correct: 1, lastRight: true },   // learning
+    { id: 'e', asked: 2, correct: 1 },                    // older file: failed once, to review
+    { id: 'f', asked: 3, correct: 2, lastRight: true },   // fixed since: mastered
+  ];
+  const st = Q.stats({ questions: qs, sessions: [{ at: 1, correct: 3, total: 5 }, { at: 2, correct: 0, total: 0 }, { at: 3, correct: 1, total: 4 }] });
+  assert.equal(st.questions, 6); assert.equal(st.answers, 11); assert.equal(st.correct, 8); assert.equal(st.accuracy, 73);
+  assert.equal(st.toReview, 2); assert.equal(st.mastered, 2); assert.equal(st.learning, 1); assert.equal(st.fresh, 1);
+  assert.deepEqual(st.sessions.map((x) => x.percent), [60, 25], 'empty sessions left out');
+  assert.equal(Q.stats(null).accuracy, null, 'no answers yet: no accuracy');
+  assert.deepEqual([...Q.pickReview(qs, 5, { random: () => 0.5 }).map((q) => q.id)].sort(), ['b', 'e']);
+  assert.deepEqual([...Q.pickReview(qs, 5, { exclude: ['b'], random: () => 0.5 }).map((q) => q.id)], ['e'], 'asked this session: skipped');
+});
+
 test('exam: questions are kept per document, answers and exams counted, deleted one by one', async () => {
   const { NodusQuiz: Q } = loadModule('quiz.js');
   const files = new Map();
@@ -3311,7 +3488,7 @@ test('exam: questions are kept per document, answers and exams counted, deleted 
   await st.recordAnswer('1:ABCD1234', 'q1', true); await st.recordAnswer('1:ABCD1234', 'q1', false);
   await st.recordSession('1:ABCD1234', 1, 2);
   let d = await st.load('1:ABCD1234');
-  assert.equal(d.questions[0].asked, 2); assert.equal(d.questions[0].correct, 1); assert.equal(d.usage[2], 1); assert.equal(d.sessions.length, 1);
+  assert.equal(d.questions[0].asked, 2); assert.equal(d.questions[0].correct, 1); assert.equal(d.questions[0].lastRight, false, 'the last answer is kept for review'); assert.equal(d.usage[2], 1); assert.equal(d.sessions.length, 1);
   assert.equal(await st.removeQuestion('1:ABCD1234', 'q1'), true);
   d = await st.load('1:ABCD1234');
   assert.deepEqual([...d.questions.map((q) => q.id)], ['q2']);
@@ -3338,14 +3515,23 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="help"/);
+  assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="exam"/);
   assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
-  for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
-    'nd-qz-next', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
+  for (const id of ['nd-qz-textmodel', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-stats', 'nd-qz-mastery', 'nd-qz-trend', 'nd-qz-actions', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
+    'nd-qz-prev', 'nd-qz-fwd', 'nd-qz-bank', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
   assert.match(html, /<button class="nd-seg-btn" type="button" data-v="3">3<\/button>\s*<button class="nd-seg-btn" type="button" data-v="5">5<\/button>\s*<button class="nd-seg-btn" type="button" data-v="10">10<\/button>/);
-  assert.match(html, /<span data-i18n="qz\.new">New exam<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  assert.match(html, /<span data-i18n="qz\.homeTitle">Study this document<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  // Home screen: progress tiles, mastery bar, recent sessions, then three ways to study.
+  assert.ok(!/id="nd-qz-start"|id="nd-qz-source"/.test(html), 'the actions replace Start and the New/Saved switch');
+  assert.match(js, /const QUIZ_ACTIONS = \[\{ mode: "new", icon: "sparkles" \}, \{ mode: "review", icon: "rotate" \}, \{ mode: "saved", icon: "shuffle" \}, \{ mode: "cards", icon: "library" \}\];/);
+  assert.match(js, /b\.addEventListener\("click", \(\) => startQuiz\(false, a\.mode\)\);/);
+  assert.match(js, /if \(s\.mode === "review"\) return NQ\.pickReview\(quizState\.data\.questions, s\.count, \{ exclude: s\.asked \}\)/);
+  assert.match(js, /\$\$\("#nd-qz-actions \.nd-qz-action"\)\.forEach\(\(b\) => \{ b\.disabled = !!quizState\.busy \|\| !!quizBlocker\(b\.dataset\.mode\); \}\);/, 'an action that cannot start is disabled');
+  assert.match(css, /\.nd-qz-stats \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, 'three tiles that never overflow the sidebar');
+  for (const k of ['qz.a.new', 'qz.a.review', 'qz.a.saved', 'qz.s.new', 'qz.s.review', 'qz.s.saved', 'qz.s.reviewNone', 'qz.s.savedNone']) assert.equal((js.match(new RegExp(`"${k.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, k);
+  for (const name of ['rotate', 'shuffle']) assert.match(readSource('zotero-plugin/content/icons.js'), new RegExp(`\\n    ${name}: '`));
   // Only the open document; more questions carry the earlier ones; structured output asked.
   assert.match(js, /if \(!posterDocument\(\)\) return t\("qz\.noDoc"\);/);
   assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
@@ -3360,6 +3546,15 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(css, /\.nd-qz-result \.nd-pt-actions \{ width: 100%; justify-content: center; \}/);
   assert.match(css, /\.nd-qz-result \.nd-pt-actions > button \{ flex: 1 1 0;/);
   assert.match(js, /on\("#nd-qz-stop", \(\) => endQuizBlock\(\)\);/);
+  // Saved questions only in the initial menu; arrows (icons only) go back and forward.
+  assert.match(js, /const bank = \$\("#nd-qz-bank"\); if \(bank\) bank\.hidden = which !== "setup";/);
+  assert.ok(!/id="nd-qz-next"/.test(html), 'arrows replace the Next button');
+  assert.match(html, /<button id="nd-qz-prev" class="nd-iconbtn nd-qz-nav"[^>]*><\/button>/); assert.match(html, /<button id="nd-qz-fwd" class="nd-iconbtn nd-qz-nav"[^>]*><\/button>/);
+  assert.match(js, /if \(prev\) prev\.disabled = s\.index === 0;/); assert.match(js, /fwd\.disabled = !q\._answered;/);
+  assert.match(js, /if \(q\._answered\) markQuizAnswer\(q, q\._choice\);/, 'going back shows the answer given');
+  // The section is called Study.
+  assert.match(js, /"tab\.quiz": "Study"/); assert.match(js, /"tab\.quiz": "Estudio"/);
+  assert.ok(!/"qz\.[a-zA-Z]+": "[^"]*\b(exam|examen)\b/i.test(js), 'no exam wording left in its strings');
   // Result: pass and fail animate differently; reduced motion is respected.
   assert.match(js, /el\("div", "nd-qz-badge nd-qz-badge--" \+ \(r\.passed \? "pass" : "fail"\)\)/);
   assert.match(js, /if \(r\.passed\) \{[\s\S]{0,200}"nd-qz-confetti"/);
@@ -3374,33 +3569,74 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(readSource('zotero-plugin/content/store.js'), /function getQuizPrefs\(\)/);
 });
 
-test('tabs: Settings → General orders and hides the movable tabs; Providers and Settings stay fixed', () => {
+test('screens: Info, Providers and Settings open from the header over the tools and give them back untouched', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  // Header: Info · Providers · Settings | Close, in that order, with names for the tooltips.
+  const header = html.slice(html.indexOf('<header id="nd-header">'), html.indexOf('</header>'));
+  const order = [...header.matchAll(/<button id="(nd-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => id !== 'nd-conn');
+  assert.deepEqual(order, ['nd-about-btn', 'nd-providers-btn', 'nd-settings-btn', 'nd-close']);
+  for (const id of ['nd-about-btn', 'nd-providers-btn', 'nd-settings-btn', 'nd-close']) assert.match(header, new RegExp(`id="${id}" class="nd-iconbtn nd-hbtn[^"]*"[^>]*data-i18n-title="[a-z.A-Z]+"`), id + ': same button, a tooltip');
+  assert.match(header, /<span class="nd-hsep" aria-hidden="true"><\/span>\s*<button id="nd-close"/, 'a thin separator before Close');
+  // One screen container under the header, over the tab bar and the tools; its head stays put.
+  assert.match(html, /<div id="nd-stage">\s*<div id="nd-body">/);
+  const screen = html.slice(html.indexOf('<div id="nd-screen"'), html.indexOf('<!-- /SCREENS -->'));
+  assert.match(screen, /<header class="nd-screen-head">\s*<span id="nd-screen-ico"[^>]*><\/span>\s*<h2 id="nd-screen-title"[^>]*><\/h2>\s*<button id="nd-screen-close"/, 'icon, title, X');
+  assert.deepEqual([...screen.matchAll(/<section id="nd-panel-([a-z]+)" class="nd-screen-panel/g)].map((m) => m[1]), ['info', 'providers', 'settings']);
+  assert.ok(html.indexOf('<!-- /SCREENS -->') > html.indexOf('</div><!-- /#nd-body -->'), 'the screens live outside the tools, which become inert');
+  assert.match(css, /\.nd-screen \{ position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var\(--nd-bg\); animation: nd-screen-in 150ms ease-out; \}/, 'flush, opaque, no dimming, 150 ms');
+  assert.match(css, /\.nd-screen--out \{ animation: nd-screen-out 120ms/);
+  assert.match(css, /\.nd-screen-head \{ flex: 0 0 auto;/, 'the head does not scroll');
+  assert.match(css, /\.nd-screen-panel \{ flex: 1 1 auto; min-height: 0; overflow: auto;/, 'only the section scrolls');
+  assert.match(css, /\.nd-set-search \{ position: sticky; top: -12px;/, 'the settings search stays under the title');
+  assert.match(css, /#nd-header \.nd-hbtn--active \{ background: var\(--nd-accent-soft\);/, 'the open screen\'s button is tinted');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  // Behaviour: screens are not tabs; any tool closes them; the same button, X or Escape goes back.
+  assert.match(js, /function switchTab\(name\) \{\s*\/\/[^\n]*\n\s*if \(SCREENS\[name\]\) \{ openScreen\(name\); return; \}\s*\/\/[^\n]*\n\s*if \(screenState\.open\) closeScreen\(\{ focus: false \}\);/);
+  assert.match(js, /if \(screenState\.open === name\) \{ if \(toggle\) closeScreen\(\); return; \}/, 'the open screen\'s button goes back');
+  assert.match(js, /b\.addEventListener\("click", \(e\) => \{ e\.stopPropagation\(\); openScreen\(name, \{ toggle: true \}\); \}\);/);
+  assert.match(js, /const body = \$\("#nd-body"\); if \(body\) \{ body\.inert = true; body\.setAttribute\("aria-hidden", "true"\); \}/, 'the tools stay rendered underneath, inert');
+  assert.match(js, /document\.addEventListener\("keydown", handleScreenEscape\);/);
+  assert.match(js, /if \(e\.key !== "Escape" \|\| !screenState\.open \|\| e\.defaultPrevented\) return;/, 'a menu or the search box may use Escape first');
+  assert.match(js, /const target = back && back\.isConnected && back\.offsetParent !== null \? back : \$\(SCREENS\[name\]\.button\);/, 'focus goes back where it was');
+  assert.match(js, /if \(name === "providers" && state\.mode !== "standalone"\) \{ showToast\(t\("providers\.linkedMsg"\)\); return; \}/, 'Providers only in Standalone');
+  assert.match(js, /provBtn\.classList\.toggle\("nd-hbtn--off", !standalone\);/);
+  assert.match(js, /wireScreens\(\);/);
+  // Port and token save on change; a confirmation stays only for what deletes.
+  assert.match(js, /\$\("#nd-port"\)\.addEventListener\("change", saveManual\);\s*\$\("#nd-token"\)\.addEventListener\("change", saveManual\);/);
+  for (const key of ['screen.info', 'screen.infoTip', 'screen.providersTip', 'screen.settingsTip', 'screen.back', 'close.sidebar']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+});
+
+test('tabs: Settings → General orders and hides the tabs; Providers and Settings are not tabs any more', () => {
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'concepts', 'quiz'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
   const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
   assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
-  // The tab bar follows the layout: movable tabs in order, then the fixed ones; hidden tabs out.
-  assert.match(js, /for \(const id of order\.concat\(NS\.FIXED_TABS\)\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
-  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "settings"\);/, 'hiding the open tab moves to the first one shown');
+  // The tab bar follows the layout: the tools in order; hidden tabs out.
+  assert.match(js, /for \(const id of order\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
+  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "chat"\);/, 'hiding the open tab moves to the first one shown');
+  assert.match(js, /if \(!off && order\.filter\(available\)\.filter\(\(x\) => !cur\.includes\(x\) && x !== id\)\.length === 0\) \{ showToast\(t\("tabs\.lastOne"\)\); return; \}/, 'the last tab shown cannot be hidden');
   assert.match(js, /const tabs = \$\$\("\.nd-tab"\)\.filter\(\(tab\) => !tab\.hidden && !tab\.classList\.contains\("nd-tab--disabled"\)\);/, 'arrow keys skip hidden tabs');
-  // Drag, eye and keyboard on the movable rows; a lock on the fixed ones, which are not draggable.
+  // Drag, eye and keyboard on every row; Providers and Settings are not listed.
   assert.match(js, /row\.draggable = true; row\.dataset\.tab = id;/);
   assert.match(js, /row\.addEventListener\("drop", \(e\) => \{[\s\S]{0,500}NS\.setTabLayout\(\{ order: next \}\); applyTabLayout\(\);/);
   assert.match(js, /eye\.innerHTML = ico\(off \? "eye-off" : "eye", 15\);/);
   assert.match(js, /if \(!e\.altKey \|\| \(e\.key !== "ArrowUp" && e\.key !== "ArrowDown"\)\) return;/);
-  const fixed = js.slice(js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row'), js.indexOf('if (focusId)', js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row')));
-  assert.ok(fixed.includes('ico("lock", 13)') && !fixed.includes('draggable') && !fixed.includes('nd-tabs-eye'), 'fixed tabs: a lock, no drag, no eye');
+  const list = js.slice(js.indexOf('function renderTabSettings('), js.indexOf('function switchTab('));
+  assert.ok(!list.includes('FIXED_TABS') && !list.includes('nd-tabs-item--fixed'), 'no fixed Providers/Settings rows in the list');
   assert.match(js, /wireQuiz\(\);\s*applyTabLayout\(\);\s*renderTabSettings\(\);/, 'applied at start-up');
-  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.fixed']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  assert.ok(!js.includes('"tabs.fixed"'), 'the "always shown" label is gone');
+  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.lastOne']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
   const icons = readSource('zotero-plugin/content/icons.js');
   for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
 });
@@ -3413,7 +3649,7 @@ test('providers: models load on opening, on saving a key and after a pasted key;
   assert.match(prov, /if \(opts\.auto && loadedFor === source && loadedIds\.length\) return;/, 'no reload for the same key');
   assert.match(prov, /if \(opts\.auto && p\.needsKey && !key && !p\.listNoKey\) \{/, 'no request without a key (OpenRouter lists without one)');
   // 2. Saving a key (Enter or leaving the field) loads; so does a pasted or typed key once it settles.
-  assert.match(prov, /keySave = saveKey\(value\);\s*await keySave;\s*if \(value\) loadModels\(\{ auto: true \}\);/);
+  assert.match(prov, /keySave = saving;\s*if \(!\(await saving\)\) return;\s*if \(value\) loadModels\(\{ auto: true \}\);/, 'the save is awaited before loading, and set before any await');
   assert.match(prov, /inp\.addEventListener\("keydown", \(ev\) => \{ if \(ev\.key === "Enter"\) \{ ev\.preventDefault\(\); commit\(\); \} \}\);/);
   assert.match(prov, /if \(value\.length >= 16 && !\/\\s\/\.test\(value\)\) typedTimer = setTimeout\(commit, 1200\);/);
   assert.match(prov, /\/HTTP 40\[13\]\/\.test\(String\(e && e\.message\)\) \? t\("providers\.badKey"\)/, 'a rejected key says so');
@@ -3493,6 +3729,36 @@ test('providers: a model whose reasoning cannot be turned off gets the request a
   await assert.rejects(NP2.chatStream({ provider: 'openrouter', model: 'm' }, { key: 'k', reasoning: 'off', messages: [] }, () => {}), /HTTP 400 .*Invalid model/);
   assert.ok(NP.mandatoryReasoning('Reasoning is mandatory for this endpoint and cannot be disabled.'));
   assert.ok(!NP.mandatoryReasoning('Rate limit exceeded'));
+});
+
+test('chat welcome: setup with a button when there is no model, quick actions when there is', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const fn = js.slice(js.indexOf('function renderChatWelcome() {'), js.indexOf('\n}\n', js.indexOf('function renderChatWelcome() {')) + 2);
+  // No model in Standalone: the explanation and one button to Providers.
+  assert.match(fn, /if \(!models\.length\) \{[\s\S]{0,900}btn\(t\("welcome\.setupBtn"\), \(\) => switchTab\("providers"\), true\);/);
+  // Linked without Nodus: retry, or switch to Standalone.
+  assert.match(fn, /btn\(t\("welcome\.retry"\)[\s\S]{0,120}btn\(t\("welcome\.useStandalone"\), \(\) => \{ setMode\("standalone"\)/);
+  // With models: the sources and six quick actions; Visual overview opens Posters, the rest ask.
+  assert.match(js, /const WELCOME_ACTIONS = \[\s*\{ id: "summarize"[\s\S]{0,300}\{ id: "critique", icon: "book" \},\s*\];/);
+  assert.match(fn, /if \(a\.id === "visual"\) \{ switchTab\("posters"\); return; \}[\s\S]{0,80}send\(t\("welcome\.q\." \+ a\.id\)\);/);
+  // It replaces the old hint everywhere and follows models, connection and sources.
+  assert.ok(!/h\.textContent = t\("chat\.hint"\)/.test(js), 'no bare hint left');
+  assert.match(js, /if \(!state\.conv \|\| !state\.conv\.messages\.length\) \{ renderChatWelcome\(\); return; \}/);
+  assert.match(js, /updateSendEnabled\(\);\s*refreshWelcome\(\);/);
+  assert.match(js, /function renderConn\(\) \{\n  setTimeout\(refreshWelcome, 0\);/);
+  assert.match(js, /async function refreshItem\(force\) \{\n  setTimeout\(refreshWelcome, 0\);/);
+  const keys = [...new Set([...js.matchAll(/t\("(welcome\.[a-zA-Z.]+)"\)/g)].map((m) => m[1]))];
+  for (const id of ['summarize', 'insights', 'connections', 'evidence', 'visual', 'critique']) keys.push('welcome.a.' + id, 'welcome.s.' + id);
+  for (const id of ['summarize', 'insights', 'connections', 'evidence', 'critique']) keys.push('welcome.q.' + id);
+  for (const key of new Set(keys)) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    lines: '/);
+  // Compact and centred: no horizontal scroll, two-line action cards, a bulb for Key insights.
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /#nd-messages \{ overflow-x: hidden; \}/);
+  assert.match(css, /\.nd-hint\.nd-welcome \{[^}]*margin: auto 0;/, 'centred vertically when there is room');
+  assert.match(css, /\.nd-welcome-action \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\);/);
+  assert.match(css, /@media \(max-width: 300px\) \{ \.nd-welcome-action-sub \{ display: none; \}/, 'narrow sidebars keep two columns');
+  assert.match(js, /\{ id: "insights", icon: "bulb" \}/);
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

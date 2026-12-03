@@ -12,18 +12,24 @@
       <span id="nd-title">Nodus for Zotero</span>
       <span id="nd-mode-pill" class="nd-mode-pill" title=""></span>
       <button id="nd-conn" class="nd-conn" type="button" data-i18n-title="conn.retry" title="Test the connection again" hidden></button>
-      <button id="nd-about-btn" class="nd-iconbtn nd-about-btn" type="button" data-i18n-title="about.open" title="About Nodus for Zotero" aria-haspopup="dialog"></button>
-      <button id="nd-close" class="nd-iconbtn nd-close" title="Close" aria-label="Close" data-i18n-title="close">✕</button>
+      <!-- Info, Providers and Settings open a screen over the tools; Close hides the sidebar. -->
+      <div id="nd-hbtns" class="nd-hbtns" role="toolbar" aria-label="Nodus">
+        <button id="nd-about-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="info" data-i18n-title="screen.infoTip" title="Info" aria-pressed="false"></button>
+        <button id="nd-providers-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="providers" data-i18n-title="screen.providersTip" title="Providers" aria-pressed="false"></button>
+        <button id="nd-settings-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="settings" data-i18n-title="screen.settingsTip" title="Settings" aria-pressed="false"></button>
+        <span class="nd-hsep" aria-hidden="true"></span>
+        <button id="nd-close" class="nd-iconbtn nd-hbtn nd-close" type="button" title="Close the sidebar" aria-label="Close the sidebar" data-i18n-title="close.sidebar">✕</button>
+      </div>
     </header>
 
+    <div id="nd-stage">
     <div id="nd-body">
     <nav id="nd-tabs" role="tablist" aria-label="Nodus">
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
-      <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Posters"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Posters</span></button>
-      <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Exam"><span class="nd-tab-ico" data-ico="help" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Exam</span></button>
-      <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.providers">Providers</span></button>
-      <button id="nd-tab-settings" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-settings" tabindex="-1" data-tab="settings" data-i18n-title="tab.settings" title="Settings"><span class="nd-tab-ico" data-ico="gear" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.settings">Settings</span></button>
+      <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
+      <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
+      <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
     </nav>
 
     <!-- CHAT -->
@@ -34,17 +40,43 @@
         <button id="nd-save-note" class="nd-iconbtn" data-i18n-title="chat.saveNote" title="Save chat as note">📝</button>
         <button id="nd-highlight-btn" class="nd-iconbtn" data-i18n-title="hl.btn" title="Auto-highlight document">🖍️</button>
         <button id="nd-agent-btn" class="nd-iconbtn" data-i18n-title="agent.mode" title="Agent mode">🛠</button>
-        <div id="nd-model-dd" class="nd-dd">
-          <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
-          <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
-            <div class="nd-dd-search"><input id="nd-model-search" data-i18n-ph="model.search" placeholder="Search models…" /></div>
-            <div id="nd-model-list" class="nd-dd-list"></div>
-          </div>
-        </div>
-        <div id="nd-think-dd" class="nd-dd nd-dd--think">
-          <button id="nd-reasoning-btn" class="nd-iconbtn nd-think-btn" data-i18n-title="reasoning.title" title="Thinking" aria-haspopup="listbox" aria-expanded="false"><span class="nd-think-ico" aria-hidden="true"></span><span id="nd-think-lvl" class="nd-think-lvl"></span></button>
-          <div id="nd-think-menu" class="nd-dd-menu nd-dd-menu--think" role="listbox" hidden>
-            <div id="nd-think-list" class="nd-dd-list"></div>
+        <!-- Sources, document text, citations and evidence: one pill whose icons follow the
+             choices (each with its tooltip); the controls live in its popover. -->
+        <div id="nd-evwrap" class="nd-evwrap">
+          <button id="nd-evpill" class="nd-evpill" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="nd-evidencebar" data-i18n-title="evpill.title" title="Sources, document text and evidence"></button>
+          <div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>
+            <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="source.label">Sources</span>
+              <div id="nd-source-dd" class="nd-src-dd">
+                <button id="nd-source-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="source.title" title="Choose the sources used by chat">
+                  <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-source-btn-label" class="nd-src-btn-label">Current document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+                </button>
+                <div id="nd-source-menu" class="nd-src-menu" role="listbox" hidden></div>
+              </div>
+            </div>
+            <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="ctxdd.label">Document text</span>
+              <div id="nd-ctx-dd" class="nd-src-dd nd-ctx-dd">
+                <button id="nd-ctx-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="ctxdd.title" title="What chat sends from the documents">
+                  <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-ctx-btn-label" class="nd-src-btn-label">Auto</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+                </button>
+                <div id="nd-ctx-menu" class="nd-src-menu" role="listbox" hidden></div>
+              </div>
+            </div>
+            <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="evpill.cites">Citations</span>
+              <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
+            </div>
+            <select id="nd-source-scope" hidden aria-hidden="true" tabindex="-1">
+              <option value="current" data-i18n="source.current">Current document</option>
+              <option value="selection" data-i18n="source.selection">Selected items</option>
+              <option value="collection" data-i18n="source.collection">Current collection</option>
+              <option value="library" data-i18n="source.library">Indexed library</option>
+            </select>
+            <div class="nd-ev-status">
+              <span id="nd-index-status" role="status" aria-live="polite" data-i18n="evidence.idle">Evidence index idle</span>
+            </div>
+            <div class="nd-ev-actions">
+              <button id="nd-index-btn" class="nd-btn-ghost" data-i18n="evidence.prepare" data-i18n-title="evidence.prepareTitle" title="Prepare this source scope">Prepare</button>
+              <button id="nd-visual-btn" class="nd-btn-ghost" data-i18n="evidence.vision" data-i18n-title="evidence.visionTitle" title="Analyze current page image">Vision</button>
+            </div>
           </div>
         </div>
       </div>
@@ -59,32 +91,6 @@
         </ul>
         <button id="nd-onboarding-done" class="nd-btn-primary" data-i18n="onboarding.done">Got it</button>
       </aside>
-      <div id="nd-evidencebar" class="nd-evidencebar">
-        <!-- The hidden select keeps the value; the button + popover is the UI. -->
-        <div id="nd-source-dd" class="nd-src-dd">
-          <button id="nd-source-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="source.title" title="Choose the sources used by chat">
-            <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-source-btn-label" class="nd-src-btn-label">Current document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
-          </button>
-          <div id="nd-source-menu" class="nd-src-menu" role="listbox" hidden></div>
-        </div>
-        <!-- What chat sends from the documents: the same setting as Settings → Document context. -->
-        <div id="nd-ctx-dd" class="nd-src-dd nd-ctx-dd">
-          <button id="nd-ctx-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="ctxdd.title" title="What chat sends from the documents">
-            <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-ctx-btn-label" class="nd-src-btn-label">Auto</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
-          </button>
-          <div id="nd-ctx-menu" class="nd-src-menu" role="listbox" hidden></div>
-        </div>
-        <select id="nd-source-scope" hidden aria-hidden="true" tabindex="-1">
-          <option value="current" data-i18n="source.current">Current document</option>
-          <option value="selection" data-i18n="source.selection">Selected items</option>
-          <option value="collection" data-i18n="source.collection">Current collection</option>
-          <option value="library" data-i18n="source.library">Indexed library</option>
-        </select>
-        <span id="nd-index-status" role="status" aria-live="polite" data-i18n="evidence.idle">Evidence index idle</span>
-        <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
-        <button id="nd-index-btn" class="nd-btn-ghost" data-i18n="evidence.prepare" data-i18n-title="evidence.prepareTitle" title="Prepare this source scope">Prepare</button>
-        <button id="nd-visual-btn" class="nd-btn-ghost" data-i18n="evidence.vision" data-i18n-title="evidence.visionTitle" title="Analyze current page image">Vision</button>
-      </div>
       <!-- Mini-player of an answer being read: a drawer hanging from the line under the source row. -->
       <div id="nd-mini-dock" class="nd-mini-dock" aria-hidden="true"><div class="nd-mini-drawer"></div></div>
       <div id="nd-embed-progress" class="nd-embed-progress" hidden><div id="nd-embed-progress-bar" class="nd-embed-progress-bar"></div></div>
@@ -95,11 +101,28 @@
       <div id="nd-mode-bar" class="nd-mode-bar">
         <button id="nd-mode-chip" class="nd-mode-chip" type="button" data-i18n-title="mode.chipTitle" title="Answer mode of this chat. Click to change it."><span class="nd-mode-chip-ico" aria-hidden="true"></span><span id="nd-mode-chip-label" class="nd-mode-chip-label"></span></button>
       </div>
+      <!-- The message box: text on top; prompts, model, thinking and send in its bar. -->
       <div id="nd-composer">
-        <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
         <textarea id="nd-input" rows="2" data-i18n-ph="composer.placeholder" placeholder="Ask about this document…"></textarea>
-        <button id="nd-stop" class="nd-sendbtn nd-stopbtn" title="Stop" data-i18n-title="chat.stop" hidden>■</button>
-        <button id="nd-send" class="nd-sendbtn" title="Send" data-i18n-title="composer.send">➤</button>
+        <div id="nd-composer-bar">
+          <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
+          <div id="nd-model-dd" class="nd-dd">
+            <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
+            <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
+              <div class="nd-dd-search"><input id="nd-model-search" data-i18n-ph="model.search" placeholder="Search models…" /></div>
+              <div id="nd-model-list" class="nd-dd-list"></div>
+            </div>
+          </div>
+          <div id="nd-think-dd" class="nd-dd nd-dd--think">
+            <button id="nd-reasoning-btn" class="nd-iconbtn nd-think-btn" data-i18n-title="reasoning.title" title="Thinking" aria-haspopup="listbox" aria-expanded="false"><span class="nd-think-ico" aria-hidden="true"></span><span id="nd-think-lvl" class="nd-think-lvl"></span></button>
+            <div id="nd-think-menu" class="nd-dd-menu nd-dd-menu--think" role="listbox" hidden>
+              <div id="nd-think-list" class="nd-dd-list"></div>
+            </div>
+          </div>
+          <span class="nd-composer-spacer"></span>
+          <button id="nd-stop" class="nd-sendbtn nd-stopbtn" title="Stop" data-i18n-title="chat.stop" hidden>■</button>
+          <button id="nd-send" class="nd-sendbtn" title="Send" data-i18n-title="composer.send">➤</button>
+        </div>
       </div>
     </section>
 
@@ -233,6 +256,11 @@
     </section>
 
     <!-- EXAM: questions on the document open in the reader, and the saved ones -->
+    <!-- CONCEPTS: the personal dictionary. Everything inside is drawn by sidebar.js (renderConcepts). -->
+    <section id="nd-panel-concepts" class="nd-panel nd-posters-panel nd-concepts-panel" role="tabpanel" aria-labelledby="nd-tab-concepts" aria-hidden="true" data-panel="concepts" hidden>
+      <div id="nd-cn-root" class="nd-cn-root"></div>
+    </section>
+
     <section id="nd-panel-quiz" class="nd-panel nd-posters-panel nd-quiz-panel" role="tabpanel" aria-labelledby="nd-tab-quiz" aria-hidden="true" data-panel="quiz" hidden>
       <div class="nd-lp-doc">
         <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
@@ -242,33 +270,33 @@
         </div>
       </div>
 
-      <div class="nd-pt-card" id="nd-qz-setup">
-        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="help" aria-hidden="true"></span><span data-i18n="qz.new">New exam</span><span class="nd-pt-beta" tabindex="0" data-i18n="pt.beta" data-i18n-title="qz.betaTip" title="The exam is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.">Beta</span></div>
-        <div id="nd-qz-blocked" class="nd-pt-blocked" hidden></div>
-        <div class="nd-pt-field">
-          <div class="nd-pt-label" data-i18n="qz.textModel">Text model (writes the questions)</div>
-          <div id="nd-qz-textmodel"></div>
+      <!-- Home: progress on this document, then what to study. -->
+      <div class="nd-qz-home" id="nd-qz-setup">
+        <div class="nd-pt-card nd-qz-hero">
+          <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="exam" aria-hidden="true"></span><span data-i18n="qz.homeTitle">Study this document</span><span class="nd-pt-beta" tabindex="0" data-i18n="pt.beta" data-i18n-title="qz.betaTip" title="Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.">Beta</span></div>
+          <div id="nd-qz-blocked" class="nd-pt-blocked" hidden></div>
+          <div id="nd-qz-stats" class="nd-qz-stats"></div>
+          <div id="nd-qz-mastery" class="nd-qz-mastery"></div>
+          <div id="nd-qz-trend" class="nd-qz-trend" hidden></div>
         </div>
-        <div class="nd-pt-field">
-          <div class="nd-pt-label" data-i18n="qz.source">Questions</div>
-          <div id="nd-qz-source" class="nd-seg" role="radiogroup">
-            <button class="nd-seg-btn" type="button" data-v="new" data-i18n="qz.sourceNew">New</button>
-            <button class="nd-seg-btn" type="button" data-v="saved" data-i18n="qz.sourceSaved">Saved</button>
-          </div>
-        </div>
-        <div class="nd-pt-field">
-          <div class="nd-pt-label" data-i18n="qz.count">How many</div>
-          <div id="nd-qz-count" class="nd-seg" role="radiogroup">
-            <button class="nd-seg-btn" type="button" data-v="3">3</button>
-            <button class="nd-seg-btn" type="button" data-v="5">5</button>
-            <button class="nd-seg-btn" type="button" data-v="10">10</button>
-          </div>
-        </div>
-        <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.lang">Language</div><div id="nd-qz-lang"></div></div>
-        <div class="nd-pt-actions">
-          <button id="nd-qz-start" class="nd-btn-primary nd-pt-go" type="button"></button>
-        </div>
+        <div id="nd-qz-actions" class="nd-qz-actions"></div>
         <div id="nd-qz-progress" class="nd-pt-progress" hidden><div class="nd-pt-status-row"><span id="nd-qz-spinner" class="nd-pt-spinner" aria-hidden="true" hidden></span><div id="nd-qz-status" class="nd-set-hint" role="status" aria-live="polite"></div></div></div>
+        <div class="nd-pt-card nd-qz-prefs">
+          <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="sliders" aria-hidden="true"></span><span data-i18n="qz.prefs">Session options</span></div>
+          <div class="nd-pt-field">
+            <div class="nd-pt-label" data-i18n="qz.textModel">Text model (writes the questions)</div>
+            <div id="nd-qz-textmodel"></div>
+          </div>
+          <div class="nd-pt-field">
+            <div class="nd-pt-label" data-i18n="qz.count">How many</div>
+            <div id="nd-qz-count" class="nd-seg" role="radiogroup">
+              <button class="nd-seg-btn" type="button" data-v="3">3</button>
+              <button class="nd-seg-btn" type="button" data-v="5">5</button>
+              <button class="nd-seg-btn" type="button" data-v="10">10</button>
+            </div>
+          </div>
+          <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.lang">Language</div><div id="nd-qz-lang"></div></div>
+        </div>
       </div>
 
       <div class="nd-pt-card nd-qz-loading" id="nd-qz-loading" role="status" aria-live="polite" hidden>
@@ -280,7 +308,9 @@
 
       <div class="nd-pt-card nd-qz-run" id="nd-qz-run" hidden>
         <div class="nd-qz-top">
+          <button id="nd-qz-prev" class="nd-iconbtn nd-qz-nav" type="button" data-i18n-title="qz.prev" title="Previous question"></button>
           <span id="nd-qz-counter" class="nd-qz-counter"></span>
+          <button id="nd-qz-fwd" class="nd-iconbtn nd-qz-nav" type="button" data-i18n-title="qz.next" title="Next"></button>
           <span id="nd-qz-score" class="nd-qz-score"></span>
           <button id="nd-qz-stop" class="nd-btn-ghost nd-qz-stop" type="button" data-i18n="qz.stop">Stop</button>
         </div>
@@ -288,8 +318,9 @@
         <div id="nd-qz-question" class="nd-qz-question"></div>
         <div id="nd-qz-options" class="nd-qz-options" role="radiogroup"></div>
         <div id="nd-qz-feedback" class="nd-qz-feedback" hidden></div>
-        <button id="nd-qz-next" class="nd-btn-primary nd-qz-next" type="button" hidden></button>
       </div>
+
+      <div class="nd-pt-card nd-qz-run nd-cn-flashbox" id="nd-qz-cards" hidden></div>
 
       <div class="nd-pt-card nd-qz-result" id="nd-qz-result" hidden>
         <div id="nd-qz-anim" class="nd-qz-anim" aria-hidden="true"></div>
@@ -302,7 +333,7 @@
         </div>
       </div>
 
-      <div class="nd-pt-card nd-qz-bank">
+      <div class="nd-pt-card nd-qz-bank" id="nd-qz-bank">
         <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="book" aria-hidden="true"></span><span data-i18n="qz.bank">Saved questions</span><span id="nd-qz-bank-count" class="nd-pt-count"></span></div>
         <div class="nd-menu-search nd-pt-search"><input id="nd-qz-search" type="search" data-i18n-ph="qz.search" placeholder="Search questions" /></div>
         <div id="nd-qz-list" class="nd-qz-list"></div>
@@ -310,13 +341,35 @@
       </div>
     </section>
 
-    <section id="nd-panel-providers" class="nd-panel" role="tabpanel" aria-labelledby="nd-tab-providers" aria-hidden="true" data-panel="providers" hidden>
+    <!-- HISTORY OVERLAY -->
+    <div id="nd-history" class="nd-overlay" role="dialog" aria-modal="true" aria-label="Conversations" hidden>
+      <div class="nd-overlay-head">
+        <input id="nd-history-search" data-i18n-ph="history.search" placeholder="Search conversations…" />
+        <button id="nd-history-close" class="nd-iconbtn" title="Close" aria-label="Close" data-i18n-title="modal.close">✕</button>
+      </div>
+      <div id="nd-history-list"></div>
+      <button id="nd-history-clear" class="nd-danger" data-i18n="history.clearAll">Delete all conversations</button>
+    </div>
+    </div><!-- /#nd-body -->
+
+    <!-- INFO · PROVIDERS · SETTINGS: one screen at a time over the tab bar and the open
+         tool, which stay underneath untouched (content and scroll come back as they were).
+         The screen's head stays put; only the section below it scrolls. -->
+    <div id="nd-screen" class="nd-screen" role="region" aria-labelledby="nd-screen-title" hidden>
+      <header class="nd-screen-head">
+        <span id="nd-screen-ico" class="nd-screen-ico" aria-hidden="true"></span>
+        <h2 id="nd-screen-title" class="nd-screen-title" tabindex="-1"></h2>
+        <button id="nd-screen-close" class="nd-iconbtn nd-hbtn nd-screen-x" type="button" data-i18n-title="screen.back" title="Back"></button>
+      </header>
+    <section id="nd-panel-info" class="nd-screen-panel nd-info" data-screen-panel="info" hidden></section>
+
+    <section id="nd-panel-providers" class="nd-screen-panel nd-providers-screen" data-screen-panel="providers" hidden>
       <p class="nd-muted" data-i18n="providers.intro">Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.</p>
       <div id="nd-providers"></div>
     </section>
 
     <!-- SETTINGS -->
-    <section id="nd-panel-settings" class="nd-panel nd-settings" role="tabpanel" aria-labelledby="nd-tab-settings" aria-hidden="true" data-panel="settings" hidden>
+    <section id="nd-panel-settings" class="nd-screen-panel nd-settings" data-screen-panel="settings" hidden>
       <!-- Settings are grouped in cards: a title, one line saying what the card is
            for, then rows of label · control · hint. Element ids are what sidebar.js
            and the tests use; the layout around them is free. -->
@@ -367,7 +420,7 @@
               <button id="nd-accent-save" class="nd-btn-ghost" type="button" data-i18n="accent.save">Save colour</button>
               <button id="nd-accent-reset" class="nd-btn-ghost" type="button" data-i18n="accent.reset">Restore default</button>
             </div>
-            <div class="nd-set-hint" data-i18n="accent.hint">Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.</div>
+            <div class="nd-set-hint" data-i18n="accent.hint">Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.</div>
           </div>
           <div class="nd-set-row" id="nd-tabs-row">
             <div class="nd-set-label" data-i18n="tabs.title">Tabs</div>
@@ -556,16 +609,8 @@
       </section>
     </section>
 
-    <!-- HISTORY OVERLAY -->
-    <div id="nd-history" class="nd-overlay" role="dialog" aria-modal="true" aria-label="Conversations" hidden>
-      <div class="nd-overlay-head">
-        <input id="nd-history-search" data-i18n-ph="history.search" placeholder="Search conversations…" />
-        <button id="nd-history-close" class="nd-iconbtn" title="Close" aria-label="Close" data-i18n-title="modal.close">✕</button>
-      </div>
-      <div id="nd-history-list"></div>
-      <button id="nd-history-clear" class="nd-danger" data-i18n="history.clearAll">Delete all conversations</button>
-    </div>
-    </div><!-- /#nd-body -->
+    </div><!-- /SCREENS -->
+    </div><!-- /#nd-stage -->
 
     <!-- ADD PROMPT MODAL -->
     <div id="nd-prompt-modal" class="nd-modal" role="dialog" aria-modal="true" aria-labelledby="nd-prompt-modal-title" hidden>
@@ -623,6 +668,7 @@
   <script src="chrome://nodus/content/voice.js"></script>
   <script src="chrome://nodus/content/posters.js"></script>
   <script src="chrome://nodus/content/quiz.js"></script>
+  <script src="chrome://nodus/content/concepts.js"></script>
   <script src="chrome://nodus/content/paper-reader.js"></script>
   <script src="chrome://nodus/content/dom-reader.js"></script>
   <script src="chrome://nodus/content/sidebar.js"></script>

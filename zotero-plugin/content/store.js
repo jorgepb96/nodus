@@ -43,8 +43,8 @@
     // The model that writes the poster's text, one per plugin mode (their model lists differ).
     const textModels = { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) };
     return {
-      preset: pick(v.preset, ["summary", "findings", "method", "concepts", "timeline", "quote"], "summary"),
-      style: pick(v.style, ["academic", "infographic", "minimal", "sketchnote", "vintage", "dark"], "academic"),
+      preset: pick(v.preset, ["summary", "findings", "method", "argument", "comparison", "causes", "concepts", "timeline", "actors", "quote"], "summary"),
+      style: pick(v.style, ["auto", "graphical-abstract", "conference", "editorial", "museum", "archive", "evidence", "plate", "blueprint", "notes", "chalkboard", "diorama", "atlas", "zine", "swiss", "warm", "dark"], "auto"),
       orientation: pick(v.orientation, ["portrait", "landscape", "square"], "portrait"),
       scope: pick(v.scope, ["document", "selection"], "document"),
       lang: pick(v.lang, ["auto", "en", "es", "fr", "de", "it", "pt"], "auto"),

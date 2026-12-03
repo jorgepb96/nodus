@@ -3077,43 +3077,51 @@ test('posters: long documents are read in bounded parts on paragraph breaks', ()
   assert.ok(P.planChunks(medium).length >= 2 && P.planChunks(medium).every((x) => x.length >= P.PART_MIN * 0.6));
 });
 
-test('posters: the brief is short faithful JSON; the image model gets the complete poster to draw', () => {
+test('posters: the text model works as an art director: DNA, content, concept, then the image prompt', () => {
   const { NodusPosters: P } = loadModule('posters.js');
   const m = P.briefMessages('Body', 'method', { title: 'T', authors: 'A, B', year: '2024' }, { lang: 'es', extra: 'for students' });
+  // Four steps, faithful and short.
+  assert.match(m.system, /1\. DOCUMENT DNA \(field "dna"\)/); assert.match(m.system, /2\. CONTENT/); assert.match(m.system, /3\. VISUAL CONCEPT \(field "concept"/); assert.match(m.system, /4\. IMAGE PROMPT \(field "imagePrompt"/);
   assert.match(m.system, /Question, Method \(data, sources or approach\), Results, Implications/);
-  assert.match(m.system, /Write every text field in Spanish\./);
-  assert.match(m.system, /no facts, numbers or quotes that it does not contain/);
-  assert.match(m.system, /The image model will letter every word on the poster, so keep the text short/);
-  // The text model writes the image model's prompt: format, layout, style, every text quoted, illustrations.
-  const w = P.briefMessages('Body', 'timeline', { title: 'T' }, { lang: 'es', style: 'vintage', orientation: 'landscape', source: 'Doe (2021) T' });
-  assert.match(w.system, /Then write imagePrompt: the complete instructions an image-generation model needs/);
-  assert.match(w.system, /a horizontal \(landscape, 4:3\) poster/); assert.match(w.system, /the layout: a timeline infographic/); assert.match(w.system, /the visual style: vintage risograph/);
-  assert.match(w.system, /each quoted exactly between double quotes/); assert.match(w.system, /small source line at the bottom: "Doe \(2021\) T"/);
-  assert.match(w.system, /icons, illustrations and simple diagrams that explain the content/);
-  assert.match(w.system, /"imagePrompt":"the complete prompt for the image model/);
-  assert.equal(P.normalizeBrief({ title: 'T', points: ['p'], imagePrompt: 'Draw\n  a poster' }, {}).imagePrompt, 'Draw\n a poster', 'kept with its lines');
+  assert.match(m.system, /no facts, numbers or quotes that the document does not contain/);
+  assert.match(m.system, /keep the whole poster under about 90 words/);
+  assert.match(m.system, /Write every text field in Spanish\./); assert.match(m.system, /The user also asks: for students/);
   assert.match(m.user, /Title: T\nAuthors: A, B\nYear: 2024/);
-  assert.match(P.briefMessages('x', 'summary', {}, {}).system, /language the document is written in/);
-  assert.match(P.notesMessages('part', 2, 5, 'summary', { title: 'T' }).system, /part 3 of 5/);
+  // Auto (the default): choose a concept from the containers, specific to the document; never repeat earlier ones.
+  const auto = P.briefMessages('x', 'timeline', {}, { previousConcepts: ['a museum installation with plinths'] });
+  assert.match(auto.system, /choose the visual concept and art direction that best explain this content/);
+  assert.match(auto.system, /an evidence board with red string/); assert.match(auto.system, /Prefer a concept specific to this document over a generic infographic/);
+  assert.match(auto.system, /Earlier posters of this document used these concepts; choose a clearly different one: a museum installation with plinths\./);
+  // A fixed style is adapted to the DNA; the prompt is an art director's brief with numbered regions and a closed text list.
+  const w = P.briefMessages('Body', 'timeline', { title: 'T' }, { lang: 'es', style: 'archive', orientation: 'landscape', source: 'Doe (2021) T' });
+  assert.match(w.system, /the style is fixed: archival dossier/);
+  assert.match(w.system, /a finished, print-ready horizontal \(landscape, 4:3\) poster/);
+  assert.match(w.system, /numbered regions \(1, 2, 3…\)/); assert.match(w.system, /real places, objects, documents, instruments, data and people's roles/);
+  assert.match(w.system, /name the palette \(3 to 5 colours, each with a meaning\), the type pairing, the materials or textures and the lighting/);
+  assert.match(w.system, /'Text on the poster, each written exactly once, spelled exactly as given, nothing else:'/);
+  assert.match(w.system, /the source line "Doe \(2021\) T"/);
+  assert.match(w.system, /Avoid clichés unless the document is about them: light bulbs, gears, puzzle pieces/);
+  assert.match(w.system, /no invented likenesses of real people/);
+  assert.match(w.system, /"dna":"≤400 characters"/); assert.match(w.system, /"concept":"≤160 characters/); assert.match(w.system, /"imagePrompt":"the complete prompt for the image model/);
+  // The catalogue: ten contents, seventeen styles, auto first; every entry described.
+  assert.deepEqual([...P.PRESETS.map((x) => x.id)], ['summary', 'findings', 'method', 'argument', 'comparison', 'causes', 'concepts', 'timeline', 'actors', 'quote']);
+  assert.equal(P.STYLES[0].id, 'auto'); assert.equal(P.STYLES.length, 17);
+  for (const x of P.PRESETS) assert.ok(x.brief && x.design, x.id);
+  for (const x of P.STYLES) assert.ok(x.look.length > 60, x.id);
+  assert.ok(P.CONCEPTS.length >= 15);
+  // Long documents: the notes also collect what can be drawn.
+  assert.match(P.notesMessages('part', 0, 3, 'summary', {}).system, /"visuals":\["a concrete thing to draw"\]/);
+  // Reply: kept, bounded.
   assert.deepEqual(JSON.parse(JSON.stringify(P.parseJson('```json\n{"a":1,}\n```'))), { a: 1 });
-  assert.equal(P.parseJson('no json'), null);
-  const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' } }, { title: 'Doc' });
-  assert.ok(brief.title.length <= 80 && brief.points.length === 5 && brief.points[1].text.length <= 130, 'at most 5 short points');
-  assert.deepEqual(JSON.parse(JSON.stringify(brief.stats)), [{ value: '42%', label: 'share' }]);
-  assert.equal(P.normalizeBrief({}, { title: 'Doc' }).title, 'Doc', 'the document title is the fallback');
-  // The complete poster: layout of the preset, look of the style, every text exactly, the format.
-  const poster = P.posterPrompt({ title: 'Big', subtitle: 'Sub', points: [{ heading: 'H', text: 'T' }], stats: [{ value: '42%', label: 'share' }], quote: { text: 'Q', page: '9' }, visual: 'ruins at dawn' },
-    'timeline', 'sketchnote', 'square', { source: 'A (2024) T' }, { lang: 'es' });
-  assert.match(poster, /complete, finished square \(1:1\) poster/);
-  assert.match(poster, /Layout: a timeline infographic/); assert.match(poster, /Visual style: hand-drawn sketchnote/);
-  assert.match(poster, /spelled exactly as written/); assert.match(poster, /\(the text is in Spanish\)/);
-  assert.match(poster, /Title: "Big"/); assert.match(poster, /Subtitle: "Sub"/); assert.match(poster, /Point 1 — heading: "H", text: "T"/);
-  assert.match(poster, /Figure: "42%" with the label "share"/); assert.match(poster, /Quote: "Q" \(p\. 9\)/);
-  assert.match(poster, /Small source line at the bottom: "A \(2024\) T"/); assert.match(poster, /Main illustration: ruins at dawn\./);
-  assert.match(poster, /no lorem ipsum, no logos and no watermarks/);
-  for (const o of ['portrait', 'landscape', 'square']) assert.ok(P.orientation(o).aspect, o);
-  for (const p of P.PRESETS) assert.ok(p.design && p.brief, p.id);
-  for (const st of P.STYLES) assert.ok(st.look, st.id);
+  const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' }, concept: 'an archival dossier', dna: 'Spain, 1939–1950, ruins' }, { title: 'Doc' });
+  assert.ok(brief.title.length <= 80 && brief.points.length === 5 && brief.points[1].text.length <= 130);
+  assert.equal(brief.concept, 'an archival dossier'); assert.equal(brief.dna, 'Spain, 1939–1950, ruins');
+  assert.equal(P.normalizeBrief({ title: 'T', points: ['p'], imagePrompt: 'Draw\n  a poster' }, {}).imagePrompt, 'Draw\n a poster', 'kept with its lines');
+  // Fallback prompt (no image prompt came back): concept, numbered regions, closed text list.
+  const fb = P.posterPrompt({ title: 'Big', subtitle: 'Sub', points: [{ heading: 'H', text: 'T' }], stats: [{ value: '42%', label: 'share' }], quote: { text: 'Q' }, concept: 'an evidence board', visual: 'ruins at dawn' }, 'timeline', 'auto', 'square', { source: 'A (2024) T' }, { lang: 'es' });
+  assert.match(fb, /finished, print-ready square \(1:1\) poster about: Big \(Sub\)/); assert.match(fb, /Composition: an evidence board; a chronology/);
+  assert.match(fb, /Region 1: "H" — "T"\./);
+  assert.match(fb, /Text on the poster, each written exactly once, spelled exactly as given, nothing else \(in Spanish\): "Big", "Sub", "H", "T", "42%", "share", "Q", "A \(2024\) T"\./);
 });
 
 test('posters: gallery search and the open document first; the store keeps files under the profile', async () => {
@@ -3227,7 +3235,9 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.ok(!/renderLayout|createElement\("canvas"\)/.test(js.slice(js.indexOf('async function generatePoster'), js.indexOf('async function posterUrl'))), 'nothing is drawn over the image');
   // The text model writes the image prompt; the template only when it wrote none.
   assert.match(js, /const prompt = brief\.imagePrompt\.length >= 200\s*\? brief\.imagePrompt \+ "\\nFormat: a " \+ o\.words \+ " poster\."\s*: NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
-  assert.equal((js.match(/style: prefs\.style, orientation: prefs\.orientation, source: doc\.source \}\);/g) || []).length, 2, 'single pass and merged notes both tell the text model what to draw');
+  assert.equal((js.match(/style: prefs\.style, orientation: prefs\.orientation, source: doc\.source, previousConcepts \}\);/g) || []).length, 2, 'single pass and merged notes both tell the text model what to draw, and what it drew before');
+  assert.match(js, /const previousConcepts = \(posterState\.items \|\| \[\]\)\.filter\(\(x\) => x\.docKey === doc\.key && x\.brief && x\.brief\.concept\)/);
+  assert.match(js, /sub: t\("pt\.styleSub\." \+ s\.id\)/, 'each style says what it looks like');
   assert.match(js, /aspect: o\.aspect, signal: controller\.signal \}\);/);
   // Every poster string in both languages.
   const keys = [...new Set([...js.matchAll(/t\("(pt\.[a-zA-Z.]+)"\)|tf\("(pt\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];

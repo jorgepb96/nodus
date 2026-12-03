@@ -932,10 +932,12 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-pt-v-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px; color: #f3f4f6; border-bottom: 1px solid rgba(255,255,255,0.10); }
 .nd-pt-v-title { max-width: 100%; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .nd-pt-v-tools { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
-.nd-pt-v-tools .nd-iconbtn { color: #e5e7eb; width: 28px; height: 28px; font-size: 16px; }
+.nd-pt-v-tools .nd-iconbtn { color: #e5e7eb; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); width: 28px; height: 28px; font-size: 16px; }
+.nd-pt-v-tools .nd-iconbtn:disabled { color: rgba(229,231,235,0.4); background: transparent; }
 .nd-pt-v-tools .nd-iconbtn:hover { background: rgba(255,255,255,0.12); color: #fff; }
 .nd-pt-v-zoom { min-width: 44px; text-align: center; font-size: 11.5px; font-variant-numeric: tabular-nums; color: #d1d5db; }
-.nd-pt-v-btn { color: #e5e7eb; border-color: rgba(255,255,255,0.25); min-height: 26px; padding: 2px 9px; }
+.nd-pt-v-btn { color: #e5e7eb; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.25); min-height: 28px; padding: 2px 9px; }
+.nd-pt-v-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
 .nd-pt-v-tools .nd-pt-v-danger:hover { background: rgba(220, 38, 38, 0.25); color: #fecaca; }
 .nd-pt-v-stage { position: relative; flex: 1 1 auto; overflow: hidden; cursor: grab; touch-action: none; }
 .nd-pt-v-stage--drag { cursor: grabbing; }

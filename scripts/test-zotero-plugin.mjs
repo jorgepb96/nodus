@@ -3084,6 +3084,14 @@ test('posters: the brief is short faithful JSON; the image model gets the comple
   assert.match(m.system, /Write every text field in Spanish\./);
   assert.match(m.system, /no facts, numbers or quotes that it does not contain/);
   assert.match(m.system, /The image model will letter every word on the poster, so keep the text short/);
+  // The text model writes the image model's prompt: format, layout, style, every text quoted, illustrations.
+  const w = P.briefMessages('Body', 'timeline', { title: 'T' }, { lang: 'es', style: 'vintage', orientation: 'landscape', source: 'Doe (2021) T' });
+  assert.match(w.system, /Then write imagePrompt: the complete instructions an image-generation model needs/);
+  assert.match(w.system, /a horizontal \(landscape, 4:3\) poster/); assert.match(w.system, /the layout: a timeline infographic/); assert.match(w.system, /the visual style: vintage risograph/);
+  assert.match(w.system, /each quoted exactly between double quotes/); assert.match(w.system, /small source line at the bottom: "Doe \(2021\) T"/);
+  assert.match(w.system, /icons, illustrations and simple diagrams that explain the content/);
+  assert.match(w.system, /"imagePrompt":"the complete prompt for the image model/);
+  assert.equal(P.normalizeBrief({ title: 'T', points: ['p'], imagePrompt: 'Draw\n  a poster' }, {}).imagePrompt, 'Draw\n a poster', 'kept with its lines');
   assert.match(m.user, /Title: T\nAuthors: A, B\nYear: 2024/);
   assert.match(P.briefMessages('x', 'summary', {}, {}).system, /language the document is written in/);
   assert.match(P.notesMessages('part', 2, 5, 'summary', { title: 'T' }).system, /part 3 of 5/);
@@ -3217,7 +3225,9 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.match(css, /\.nd-pt-beta \{ margin-left: auto;/);
   for (const key of ['pt.beta', 'pt.betaTip']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
   assert.ok(!/renderLayout|createElement\("canvas"\)/.test(js.slice(js.indexOf('async function generatePoster'), js.indexOf('async function posterUrl'))), 'nothing is drawn over the image');
-  assert.match(js, /const prompt = NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
+  // The text model writes the image prompt; the template only when it wrote none.
+  assert.match(js, /const prompt = brief\.imagePrompt\.length >= 200\s*\? brief\.imagePrompt \+ "\\nFormat: a " \+ o\.words \+ " poster\."\s*: NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
+  assert.equal((js.match(/style: prefs\.style, orientation: prefs\.orientation, source: doc\.source \}\);/g) || []).length, 2, 'single pass and merged notes both tell the text model what to draw');
   assert.match(js, /aspect: o\.aspect, signal: controller\.signal \}\);/);
   // Every poster string in both languages.
   const keys = [...new Set([...js.matchAll(/t\("(pt\.[a-zA-Z.]+)"\)|tf\("(pt\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
@@ -3318,7 +3328,10 @@ test('exam: structured output where the provider takes it, plain JSON otherwise'
   const src = readSource('zotero-plugin/content/providers.js');
   assert.match(src, /if \(opts && opts\.responseFormat\) body\.response_format = opts\.responseFormat;/);
   const js = readSource('zotero-plugin/content/sidebar.js');
-  assert.match(js, /const format = schema && NP\.responseFormatFor \? NP\.responseFormatFor\(ref\.provider, schema\) : null;\s*try \{ await run\(format\); \}\s*catch \(e\) \{[\s\S]{0,260}await run\(null\);/, 'a provider that rejects the schema gets the request again without it');
+  assert.match(js, /let format = schema && NP\.responseFormatFor \? NP\.responseFormatFor\(ref\.provider, schema\) : null;\s*try \{ await run\(format, maxTokens \|\| 4000\); \}\s*catch \(e\) \{[\s\S]{0,260}format = null;\s*await run\(null, maxTokens \|\| 4000\);/, 'a provider that rejects the schema gets the request again without it');
+  // An empty reply (a thinking model that spent the cap) is asked once more with no cap; <think> is not the answer.
+  assert.match(js, /if \(!stripThinking\(out\)\.trim\(\) && !\(signal && signal\.aborted\)\) await run\(format, 0\);/);
+  assert.match(js, /if \(!stripThinking\(out\)\.trim\(\)\) throw new Error\(t\("pt\.emptyReply"\)/);
 });
 
 test('exam: tab for the open document, batches with more on demand, stop, result animation, bank, beta', () => {
@@ -3461,11 +3474,19 @@ test('providers: a model whose reasoning cannot be turned off gets the request a
   };
   const { NodusProviders: NP } = loadModule('providers.js', { fetch, TextDecoder, TextEncoder, ReadableStream });
   let out = '';
-  await NP.chatStream({ provider: 'openrouter', model: 'some/thinking-model' }, { key: 'k', reasoning: 'off', messages: [{ role: 'user', content: 'x' }] }, (d) => { out += d; });
+  await NP.chatStream({ provider: 'openrouter', model: 'some/thinking-model' }, { key: 'k', reasoning: 'off', maxTokens: 2500, messages: [{ role: 'user', content: 'x' }] }, (d) => { out += d; });
   assert.equal(out, '{"questions":[]}');
   assert.equal(calls.length, 2, 'one retry');
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0].reasoning)), { enabled: false });
   assert.equal(calls[1].reasoning, undefined, 'the retry leaves reasoning to the model');
+  assert.equal(calls[0].max_tokens, 2500);
+  assert.equal(calls[1].max_tokens, undefined, 'and drops the cap: the reasoning counts towards it and would use it up');
+  // Reasoning written into the answer does not break the JSON readers.
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const { NodusPosters: PP } = loadModule('posters.js');
+  const reply = '<think>I should return {"draft": 1} maybe</think>{"questions":[],"title":"x"}';
+  assert.deepEqual(JSON.parse(JSON.stringify(Q.parseJson(reply))), { questions: [], title: 'x' });
+  assert.deepEqual(JSON.parse(JSON.stringify(PP.parseJson(reply))), { questions: [], title: 'x' });
   // Other errors are not retried.
   const plain = async () => ({ ok: false, status: 400, body: null, text: async () => '{"error":{"message":"Invalid model"}}' });
   const { NodusProviders: NP2 } = loadModule('providers.js', { fetch: plain, TextDecoder, TextEncoder, ReadableStream });

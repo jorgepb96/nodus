@@ -253,7 +253,9 @@
       const detail = res.ok ? "" : await res.text().catch(() => "");
       // Some models cannot think less ("Reasoning is mandatory for this endpoint and
       // cannot be disabled"): the same request again with the model's own reasoning.
-      if (!res.ok && reasoning === "off" && mandatoryReasoning(detail)) return chatStream(modelRef, { ...opts, reasoning: "default" }, onDelta, signal);
+      // The retry also drops the token cap: the reasoning counts towards it, and a small cap
+      // is spent thinking before any answer is written.
+      if (!res.ok && reasoning === "off" && mandatoryReasoning(detail)) return chatStream(modelRef, { ...opts, reasoning: "default", maxTokens: 0 }, onDelta, signal);
       throw new Error(p.label + " chat HTTP " + res.status + (detail ? " " + detail.slice(0, 200) : ""));
     }
     let finishReason = "";

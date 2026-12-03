@@ -4,7 +4,10 @@
  *  1. a text model writes a "poster brief" (title, key points, figures, a quote, a
  *     visual idea) from the document. Short documents go in whole; long ones are read
  *     in parts (map), whose notes are merged into one brief (reduce);
- *  2. an image model draws the complete poster from the brief: layout, infographic,
+ *     The same reply carries imagePrompt: the text model, which understood the document,
+ *     writes the full instructions for the image model (layout, style, format, every
+ *     word to letter, the illustrations and diagrams that explain the content);
+ *  2. an image model draws the complete poster from that prompt: layout, infographic,
  *     illustrations and all its text. Nothing is added to the image afterwards.
  * Posters are image files plus one index.json under <profile>/nodus-zotero-posters/.
  *
@@ -79,7 +82,7 @@
 
   const LANG_NAMES = { en: "English", es: "Spanish", fr: "French", de: "German", it: "Italian", pt: "Portuguese" };
   const langLine = (lang) => lang && LANG_NAMES[lang] ? "Write every text field in " + LANG_NAMES[lang] + "." : "Write every text field in the language the document is written in.";
-  const BRIEF_SHAPE = '{"title":"≤70 characters","subtitle":"≤110 characters, what the work is about","points":[{"heading":"≤32 characters","text":"≤110 characters"}],"stats":[{"value":"≤12 characters","label":"≤40 characters"}],"quote":{"text":"≤220 characters, copied exactly","page":""},"visual":"one sentence describing a central illustration or visual metaphor, with no text in it"}';
+  const BRIEF_SHAPE = '{"title":"≤70 characters","subtitle":"≤110 characters, what the work is about","points":[{"heading":"≤32 characters","text":"≤110 characters"}],"stats":[{"value":"≤12 characters","label":"≤40 characters"}],"quote":{"text":"≤220 characters, copied exactly","page":""},"visual":"one sentence describing a central illustration or visual metaphor, with no text in it","imagePrompt":"the complete prompt for the image model, 800 to 3500 characters"}';
 
   function notesMessages(part, index, total, p, meta) {
     return {
@@ -103,6 +106,13 @@
         langLine(opts.lang),
         opts.extra ? "The user also asks: " + String(opts.extra).slice(0, 600) : "",
         "The image model will letter every word on the poster, so keep the text short: few words, no long sentences.",
+        "Then write imagePrompt: the complete instructions an image-generation model needs to draw the finished poster in one go, without seeing the document. It must describe:",
+        "- the format: a " + orientation(opts.orientation).words + " poster, ready to print;",
+        "- the layout: " + preset(p).design + ";",
+        "- the visual style: " + style(opts.style).look + ";",
+        "- every text that must appear on it (the title, subtitle, points, figures and quote above), each quoted exactly between double quotes and marked as text to letter" + (opts.source ? ", plus a small source line at the bottom: \"" + String(opts.source).slice(0, 200) + "\"" : "") + ";",
+        "- the icons, illustrations and simple diagrams that explain the content, each placed next to the idea it explains.",
+        "imagePrompt must end by saying: spell every quoted text exactly as written, add no other words, no lorem ipsum, no logos and no watermarks. Write imagePrompt in English, except the quoted poster text, which stays in the poster's language.",
         "Return ONLY JSON with this shape (3 to 5 points, 0 to 3 stats, quote null if none fits): " + BRIEF_SHAPE,
       ].filter(Boolean).join("\n"),
       user: (header ? header + "\n\n" : "") + (opts.fromNotes ? "Notes taken from every part of the document, in order:\n" : "Document text:\n") + source,
@@ -111,7 +121,7 @@
 
   // Lenient JSON: the first {...} block of a reply, with fences and trailing commas tolerated.
   function parseJson(text) {
-    const s = String(text || "").replace(/```(?:json)?/gi, "");
+    const s = String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "");
     const start = s.indexOf("{"), end = s.lastIndexOf("}");
     if (start < 0 || end <= start) return null;
     const body = s.slice(start, end + 1);
@@ -130,6 +140,7 @@
       subtitle: clip(o.subtitle, 130),
       points, stats, quote,
       visual: clip(o.visual, 300),
+      imagePrompt: String(o.imagePrompt == null ? "" : o.imagePrompt).replace(/[ \t]+/g, " ").trim().slice(0, 4000),
     };
   }
   // Merged notes of every part, bounded so the final request stays small.

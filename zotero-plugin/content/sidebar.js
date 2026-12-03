@@ -1581,6 +1581,15 @@ let readingRenderID = 0;
 // The same marks the Reading Status column uses in the library, plus completion.
 const READING_STAT_ICON = { read: "✓", pending: "◷", reading: "▶", paused: "Ⅱ", unstarted: "○", completed: "◉" };
 let readingScopeID;
+// "Mark as read" applies to the document open in the reader, which can change while
+// the tab stays open; the click resolves the item again, this only updates the button.
+function syncReadingMarkButton() {
+  const button = $("#nd-reading-mark-read");
+  if (!button) return;
+  const item = readerDocumentItem();
+  button.disabled = !item;
+  button.title = item ? item.getDisplayTitle() : "";
+}
 async function renderReadingTab() {
   const panel = $("#nd-panel-reading");
   if (!RM?.enabled || !panel || panel.hidden) return;
@@ -1600,6 +1609,7 @@ async function renderReadingTab() {
   bindOpen("#nd-reading-resume", last);
   bindOpen("#nd-reading-next", next);
   $("#nd-reading-undo").disabled = !RM.canUndo;
+  syncReadingMarkButton();
   $("#nd-reading-current").setAttribute("aria-pressed", String(!readingGlobal));
   $("#nd-reading-global").setAttribute("aria-pressed", String(readingGlobal));
   $("#nd-reading-scope").textContent = current ? current.name || t("reading.global") : t("reading.none");
@@ -1651,6 +1661,13 @@ function wireReadingManager() {
   $("#nd-reading-current").onclick = () => { readingGlobal = false; refresh(); };
   $("#nd-reading-global").onclick = () => { readingGlobal = true; refresh(); };
   $("#nd-reading-undo").onclick = () => RM.run(() => RM.undo());
+  $("#nd-reading-mark-read").onclick = () => {
+    const item = readerDocumentItem();
+    if (!item) return;
+    Promise.resolve().then(() => RM.setStatus([item], "read"))
+      .then(() => showToast(t("reading.markedRead")))
+      .catch((error) => { Zotero.logError(error); RM.notice(RM.tr("error")); });
+  };
   const unsubscribe = RM.subscribe(change => {
     if (change.preference) { refreshSettings(); renderTabSettings(); }
     if (change.language) {
@@ -1662,7 +1679,8 @@ function wireReadingManager() {
     if (change.language || change.status || change.queues || change.membership || change.preference || change.last) refresh();
   });
   const timer = setInterval(() => {
-    if (!$("#nd-panel-reading").hidden && RM.scope(activeZoteroPane())?.id !== readingScopeID) refresh();
+    if ($("#nd-panel-reading").hidden) return;
+    if (RM.scope(activeZoteroPane())?.id !== readingScopeID) refresh(); else syncReadingMarkButton();
   }, 700);
   window.addEventListener("unload", () => { clearInterval(timer); unsubscribe(); }, { once: true });
   refreshSettings();
@@ -4142,6 +4160,7 @@ function applyIcons() {
   $$(".nd-lp-tb").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 17); });
   $$(".nd-lp-act").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), e.getAttribute("data-ico") === "square" ? 14 : 15); });
   $$(".nd-lp-markbtn-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 16); });
+  $$(".nd-btn-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 14); });
 }
 // Model preparation belongs to the local library, not the currently selected
 // reading item. Reader/selection refreshes must not cancel it as a chat request.

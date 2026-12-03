@@ -217,9 +217,10 @@
 
     <!-- POSTERS: posters of the document open in the reader, and their gallery -->
     <section id="nd-panel-reading" class="nd-panel nd-reading-panel" role="tabpanel" aria-labelledby="nd-tab-reading" aria-hidden="true" data-panel="reading" hidden>
-      <div class="nd-reading-actions">
-        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" data-i18n="reading.resumeLast" disabled></button>
-        <button id="nd-reading-next" class="nd-btn-ghost" type="button" data-i18n="reading.next" disabled></button>
+      <div class="nd-reading-actions nd-reading-actions--top">
+        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="play" aria-hidden="true"></span><span data-i18n="reading.resumeLast"></span></button>
+        <button id="nd-reading-next" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="chevron-right" aria-hidden="true"></span><span data-i18n="reading.next"></span></button>
+        <button id="nd-reading-mark-read" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="check" aria-hidden="true"></span><span data-i18n="reading.markRead"></span></button>
       </div>
       <section class="nd-reading-card nd-reading-help">
         <h2 data-i18n="readingHelp.title"></h2>

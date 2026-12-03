@@ -929,3 +929,8 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-tabs-eye { width: 26px; height: 26px; }
 .nd-tabs-eye--off { color: var(--nd-muted); }
 .nd-tabs-lock { width: 26px; justify-content: center; }
+
+/* Providers: models load on their own (spinner while they arrive). */
+.nd-prov-loading { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
+.nd-prov-error { padding: 6px 2px; font-size: 12px; color: #b45309; }
+@media (prefers-color-scheme: dark) { .nd-prov-error { color: #fbbf24; } }

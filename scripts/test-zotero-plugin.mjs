@@ -3392,6 +3392,40 @@ test('tabs: Settings → General orders and hides the movable tabs; Providers an
   for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
 });
 
+test('providers: models load on opening, on saving a key and after a pasted key; starred ones first', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const prov = js.slice(js.indexOf('async function renderProviders()'), js.indexOf('// ─────────────────────────────────────────── history + modal'));
+  // 1. Opening a provider loads its models (once per key or base URL).
+  assert.match(prov, /const open = body\.classList\.toggle\("nd-prov-body--open"\);[^\n]*\n\s*if \(open\) loadModels\(\{ auto: true \}\);/);
+  assert.match(prov, /if \(opts\.auto && loadedFor === source && loadedIds\.length\) return;/, 'no reload for the same key');
+  assert.match(prov, /if \(opts\.auto && p\.needsKey && !key && !p\.listNoKey\) \{/, 'no request without a key (OpenRouter lists without one)');
+  // 2. Saving a key (Enter or leaving the field) loads; so does a pasted or typed key once it settles.
+  assert.match(prov, /keySave = saveKey\(value\);\s*await keySave;\s*if \(value\) loadModels\(\{ auto: true \}\);/);
+  assert.match(prov, /inp\.addEventListener\("keydown", \(ev\) => \{ if \(ev\.key === "Enter"\) \{ ev\.preventDefault\(\); commit\(\); \} \}\);/);
+  assert.match(prov, /if \(value\.length >= 16 && !\/\\s\/\.test\(value\)\) typedTimer = setTimeout\(commit, 1200\);/);
+  assert.match(prov, /\/HTTP 40\[13\]\/\.test\(String\(e && e\.message\)\) \? t\("providers\.badKey"\)/, 'a rejected key says so');
+  // 3. Starred models first, in the order they were starred; starring re-sorts at once.
+  assert.match(prov, /const shown = matches\.filter\(\(id\) => starred\.includes\(id\)\)\.sort\(\(a, b\) => starred\.indexOf\(a\) - starred\.indexOf\(b\)\)\s*\.concat\(matches\.filter\(\(id\) => !starred\.includes\(id\)\)\);/);
+  assert.match(prov, /modelRow\(p\.id, id, count, renderLoaded\)/);
+  assert.match(js, /if \(onToggle\) onToggle\(\); \/\/ starred models move to the top of the list/);
+  // A spinner while they arrive; the button stays for reloading by hand.
+  assert.match(prov, /el\("div", "nd-prov-loading"\); busy\.appendChild\(el\("span", "nd-pt-spinner"\)\)/);
+  assert.match(prov, /loadBtn\.addEventListener\("click", \(\) => \{ loadModels\(\{ auto: false \}\); \}\);/);
+  for (const key of ['providers.loadingModels', 'providers.needKey', 'providers.badKey', 'providers.emptyList']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+});
+
+test('i18n: no key is defined twice in a language (a later copy silently wins)', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const lines = js.split('\n');
+  const block = (start) => { const from = lines.findIndex((l) => l === start); const to = lines.findIndex((l, i) => i > from && l === '  },'); return lines.slice(from + 1, to).join('\n'); };
+  for (const lang of ['en', 'es']) {
+    const keys = [...block('  ' + lang + ': {').matchAll(/"([a-zA-Z][\w.-]*)":\s*"/g)].map((m) => m[1]);
+    const dup = keys.filter((k, i) => keys.indexOf(k) !== i);
+    assert.deepEqual([...new Set(dup)], [], lang + ' has duplicated keys');
+    assert.ok(keys.length > 500, lang + ' dictionary found');
+  }
+});
+
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');

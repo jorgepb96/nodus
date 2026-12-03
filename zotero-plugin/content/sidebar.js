@@ -213,7 +213,7 @@ const I18N = {
     "settings.noMatch": "No setting matches “{q}”. Try another word, such as voice, language, colour or connection.", "settings.connection": "Nodus connection", "settings.test": "Test connection",
     "settings.token": "token", "settings.manualHint": "Leave empty to auto-detect from Nodus.",
     "providers.intro": "Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.",
-    "providers.load": "Load models", "providers.loading": "Loading…", "providers.key": "API key", "providers.baseUrl": "Server URL",
+    "providers.load": "Load models", "providers.loading": "Loading…", "providers.loadingModels": "Loading models…", "providers.needKey": "Add a key to load the models.", "providers.badKey": "The provider did not accept this key. Check it and save it again.", "providers.emptyList": "The provider returned no models.", "providers.key": "API key", "providers.baseUrl": "Server URL",
     "providers.saved": "Saved", "providers.noModels": "No models pinned yet — open a provider and pin some.",
     "providers.secureUnavailable": "Zotero's encrypted credential store is unavailable, so the secret was not saved.",
     "providers.sub": "Subscription — sign in through the Nodus app and use it in Link mode.",
@@ -484,7 +484,7 @@ const I18N = {
     "settings.noMatch": "Ningún ajuste coincide con «{q}». Prueba otra palabra, como voz, idioma, color o conexión.", "settings.connection": "Conexión con Nodus", "settings.test": "Probar conexión",
     "settings.token": "token", "settings.manualHint": "Déjalo vacío para detectarlo automáticamente desde Nodus.",
     "providers.intro": "Añade API keys por proveedor, carga sus modelos y fija los que quieras en el menú de modelos. Se usan en modo Autónomo.",
-    "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
+    "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.loadingModels": "Cargando modelos…", "providers.needKey": "Añade una clave para cargar los modelos.", "providers.badKey": "El proveedor no aceptó esta clave. Revísala y guárdala otra vez.", "providers.emptyList": "El proveedor no devolvió ningún modelo.", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
     "providers.saved": "Guardado", "providers.noModels": "Aún no hay modelos fijados — abre un proveedor y fija algunos.",
     "providers.secureUnavailable": "El almacén cifrado de credenciales de Zotero no está disponible; el secreto no se guardó.",
     "providers.sub": "Suscripción — inicia sesión en la app de Nodus y úsala en modo Link.",
@@ -2988,11 +2988,28 @@ async function renderProviders() {
       });
       keyRow.appendChild(delKey);
     }
-    inp.addEventListener("change", async () => {
+    // A saved key (Enter or leaving the field) or base URL loads the models at once: the
+    // provider's answer is what tells a valid key from a wrong one.
+    let typedTimer = null;
+    const commit = async () => {
+      clearTimeout(typedTimer);
+      const value = inp.value.trim();
       if (p.needsKey) {
-        keySave = saveKey(inp.value.trim());
+        if (value === (await NS.getKey(p.id))) return;
+        keySave = saveKey(value);
         await keySave;
-      } else NS.setLocalBase(p.id, inp.value.trim());
+        if (value) loadModels({ auto: true });
+        else { loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = ""; }
+      } else { NS.setLocalBase(p.id, value); loadModels({ auto: true }); }
+    };
+    inp.addEventListener("change", () => { commit(); });
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); commit(); } });
+    // A key pasted or typed in full: save and load once it stops changing.
+    inp.addEventListener("input", () => {
+      clearTimeout(typedTimer);
+      if (!p.needsKey) return;
+      const value = inp.value.trim();
+      if (value.length >= 16 && !/\s/.test(value)) typedTimer = setTimeout(commit, 1200);
     });
     const actions = el("div", "nd-prov-actions");
     const loadBtn = el("button", "nd-btn-ghost", t("providers.load"));
@@ -3002,32 +3019,61 @@ async function renderProviders() {
     const filterInp = el("input", "nd-prov-filter"); filterInp.type = "search";
     filterInp.placeholder = t("providers.filter"); filterInp.setAttribute("aria-label", t("providers.filter")); filterInp.hidden = true;
     let loadedIds = [];
+    let loadedFor = null; // the key or base URL the list was loaded with
+    let loading = null;
+    // Starred models first (in the order they were starred), then the rest as listed.
     const renderLoaded = () => {
       modelsBox.innerHTML = "";
-      const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(loadedIds, filterInp.value, (id) => id + " " + p.id + " " + p.label) : loadedIds;
-      for (const id of shown) modelsBox.appendChild(modelRow(p.id, id, count));
+      const matches = NU && NU.fuzzyFilter ? NU.fuzzyFilter(loadedIds, filterInp.value, (id) => id + " " + p.id + " " + p.label) : loadedIds;
+      const starred = NS.getPinned().filter((m) => m.provider === p.id).map((m) => m.model);
+      const shown = matches.filter((id) => starred.includes(id)).sort((a, b) => starred.indexOf(a) - starred.indexOf(b))
+        .concat(matches.filter((id) => !starred.includes(id)));
+      for (const id of shown) modelsBox.appendChild(modelRow(p.id, id, count, renderLoaded));
       if (loadedIds.length && !shown.length) modelsBox.appendChild(el("div", "nd-muted", t("model.noMatch")));
     };
+    // Loads the provider's models. Automatic loads skip a provider without a key (unless it
+    // lists without one) and a list already loaded with the same key or base URL.
+    async function loadModels(opts) {
+      opts = opts || {};
+      await keySave;
+      const key = p.needsKey ? await NS.getKey(p.id) : "";
+      const source = p.needsKey ? key : NS.getLocalBase(p.id) || p.defaultBase || "";
+      if (opts.auto && p.needsKey && !key && !p.listNoKey) {
+        if (!loadedIds.length) { modelsBox.innerHTML = ""; modelsBox.appendChild(el("div", "nd-muted", t("providers.needKey"))); }
+        return;
+      }
+      if (opts.auto && loadedFor === source && loadedIds.length) return;
+      if (loading) return loading;
+      loadBtn.textContent = t("providers.loading"); loadBtn.disabled = true;
+      if (!loadedIds.length) { modelsBox.innerHTML = ""; const busy = el("div", "nd-prov-loading"); busy.appendChild(el("span", "nd-pt-spinner")); busy.appendChild(el("span", "nd-muted", t("providers.loadingModels"))); modelsBox.appendChild(busy); }
+      loading = (async () => {
+        try {
+          loadedIds = Array.from(await NP.listModels(p.id, { key, localBase: NS.getLocalBase(p.id) }) || []);
+          loadedFor = source;
+          filterInp.hidden = !loadedIds.length;
+          renderLoaded();
+          if (!loadedIds.length) modelsBox.appendChild(el("div", "nd-muted", t("providers.emptyList")));
+          if (loadedIds.length && !opts.auto) filterInp.focus();
+        } catch (e) {
+          loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = "";
+          modelsBox.appendChild(el("div", "nd-prov-error", /HTTP 40[13]/.test(String(e && e.message)) ? t("providers.badKey") : String((e && e.message) || e)));
+        } finally { loadBtn.textContent = t("providers.load"); loadBtn.disabled = false; loading = null; }
+      })();
+      return loading;
+    }
     filterInp.addEventListener("input", renderLoaded);
     filterInp.addEventListener("click", (ev) => ev.stopPropagation());
-    loadBtn.addEventListener("click", async () => {
-      loadBtn.textContent = t("providers.loading"); loadBtn.disabled = true;
-      try {
-        await keySave;
-        loadedIds = Array.from(await NP.listModels(p.id, { key: await NS.getKey(p.id), localBase: NS.getLocalBase(p.id) }) || []);
-        filterInp.hidden = !loadedIds.length;
-        renderLoaded();
-        if (loadedIds.length) filterInp.focus();
-      } catch (e) { loadedIds = []; filterInp.hidden = true; modelsBox.innerHTML = ""; modelsBox.appendChild(el("div", "nd-muted", String(e.message || e))); }
-      finally { loadBtn.textContent = t("providers.load"); loadBtn.disabled = false; }
-    });
+    loadBtn.addEventListener("click", () => { loadModels({ auto: false }); });
     actions.appendChild(loadBtn);
     body.appendChild(keyRow); body.appendChild(actions); body.appendChild(filterInp); body.appendChild(modelsBox);
-    head.addEventListener("click", () => { const open = body.classList.toggle("nd-prov-body--open"); head.setAttribute("aria-expanded", open ? "true" : "false"); });
+    head.addEventListener("click", () => {
+      const open = body.classList.toggle("nd-prov-body--open"); head.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) loadModels({ auto: true });
+    });
     card.appendChild(head); card.appendChild(body); wrap.appendChild(card);
   }
 }
-function modelRow(provider, id, countEl) {
+function modelRow(provider, id, countEl, onToggle) {
   const row = el("div", "nd-model-row");
   const ref = { provider, model: id };
   const star = el("button", "nd-star" + (NS.isPinned(ref) ? " nd-star--on" : "")); star.type = "button"; star.setAttribute("aria-label", (NS.isPinned(ref) ? "Unpin " : "Pin ") + id);
@@ -3039,6 +3085,7 @@ function modelRow(provider, id, countEl) {
     star.innerHTML = ico(NS.isPinned(ref) ? "star" : "star-line");
     if (countEl) countEl.textContent = String(NS.getPinned().filter((m) => m.provider === provider).length || "");
     if (state.mode === "standalone") loadModelsForMode();
+    if (onToggle) onToggle(); // starred models move to the top of the list
   });
   row.appendChild(star); row.appendChild(el("span", "nd-model-id", id));
   return row;

@@ -306,7 +306,7 @@ const I18N = {
     "providers.linkedMsg": "Providers are only used in Standalone mode. In Link mode, models come from Nodus — add or pin models in the Nodus app.",
     "history.privacy": "Conversation history", "history.saveLocal": "Save conversations locally in this Zotero profile",
     "history.days30": "Keep 30 days", "history.days90": "Keep 90 days", "history.days365": "Keep 1 year", "history.forever": "Keep until I delete them",
-    "audit.title": "Citation audit", "audit.summary": "{pct}% cited · {match}% direct lexical match · {weak} low-overlap · {missing} uncited",
+    "audit.title": "Citation audit", "audit.clickHint": "Click for every claim and its passages.", "audit.rejected": "{n} rejected", "audit.legendCovered": "{n} cited, direct match", "audit.legendWeak": "{n} low overlap", "audit.legendMissing": "{n} uncited", "audit.noClaims": "No claims to audit in this answer.", "audit.summary": "{pct}% cited · {match}% direct lexical match · {weak} low-overlap · {missing} uncited",
     "audit.covered": "✓ citation with direct lexical match", "audit.weak": "△ citation present; low lexical overlap", "audit.missing": "○ missing citation",
     "audit.note": "This is a citation-presence and lexical-overlap screen, not a truth or entailment score.",
     "agent.on": "Agent mode ON — Nodus can now propose actions on your Zotero (create notes, highlight, tag). It asks permission each time you chat.",
@@ -577,7 +577,7 @@ const I18N = {
     "providers.linkedMsg": "Los proveedores solo se usan en modo Autónomo. En modo Link, los modelos vienen de Nodus — añade o fija modelos en la app de Nodus.",
     "history.privacy": "Historial de conversaciones", "history.saveLocal": "Guardar conversaciones localmente en este perfil de Zotero",
     "history.days30": "Conservar 30 días", "history.days90": "Conservar 90 días", "history.days365": "Conservar 1 año", "history.forever": "Conservar hasta que las elimine",
-    "audit.title": "Auditoría de citas", "audit.summary": "{pct}% citado · {match}% coincidencia léxica directa · {weak} solapamiento bajo · {missing} sin cita",
+    "audit.title": "Auditoría de citas", "audit.clickHint": "Haz clic para ver cada afirmación y sus pasajes.", "audit.rejected": "{n} rechazadas", "audit.legendCovered": "{n} citadas, coincidencia directa", "audit.legendWeak": "{n} solapamiento bajo", "audit.legendMissing": "{n} sin cita", "audit.noClaims": "No hay afirmaciones que auditar en esta respuesta.", "audit.summary": "{pct}% citado · {match}% coincidencia léxica directa · {weak} solapamiento bajo · {missing} sin cita",
     "audit.covered": "✓ cita con coincidencia léxica directa", "audit.weak": "△ hay cita; solapamiento léxico bajo", "audit.missing": "○ falta cita",
     "audit.note": "Es una comprobación de presencia de citas y solapamiento léxico, no una puntuación de verdad ni de implicación.",
     "agent.on": "Modo agente ACTIVADO — Nodus podrá proponer acciones sobre tu Zotero (crear notas, subrayar, etiquetar). Pedirá permiso cada vez que chatees.",
@@ -2102,6 +2102,8 @@ function attachMessageActions(wrap, role, index, rawText) {
     row.appendChild(note);
   }
   for (const b of row.children) if (b.title && !b.getAttribute("aria-label")) b.setAttribute("aria-label", b.title);
+  // A citation audit drawn before the actions moves into the row, first.
+  const audit = wrap.querySelector(":scope > .nd-audit-btn"); if (audit) row.insertBefore(audit, row.firstChild);
   wrap.appendChild(row);
 }
 // Save ONE assistant answer as a Zotero note, attached to the open item (or
@@ -2382,18 +2384,64 @@ async function goToEvidence(hit) {
     Zotero.launchURL("zotero://open-pdf/" + base + "/items/" + hit.attachmentKey + "?page=" + page);
   } catch (e) {}
 }
+// The citation audit as a small ring in the message's actions: green = claims cited with a
+// direct lexical match, orange = cited with low overlap, red = uncited, each in proportion.
+// Hover: the figures. Click: a sidebar modal with every claim and its passages.
+function auditFigures(audit) {
+  const pct = Math.round((Number(audit.citationCoverage == null ? audit.coverage : audit.citationCoverage) || 0) * 100);
+  const match = Math.round((Number(audit.matchCoverage) || 0) * 100);
+  const covered = Number(audit.covered) || 0, weak = Number(audit.weak) || 0, missing = Number(audit.missing) || 0;
+  const rejected = Array.isArray(audit.invalidCitations) ? audit.invalidCitations.length : 0;
+  return { pct, match, covered, weak, missing, rejected, total: covered + weak + missing };
+}
+function auditSummary(audit) {
+  const f = auditFigures(audit);
+  return tf("audit.summary", { pct: f.pct, match: f.match, weak: f.weak, missing: f.missing }) + (f.rejected ? " · " + tf("audit.rejected", { n: f.rejected }) : "");
+}
+function auditRingStyle(audit) {
+  const f = auditFigures(audit);
+  if (!f.total) return "conic-gradient(var(--nd-border) 0 100%)";
+  const g = (f.covered / f.total) * 100, o = g + (f.weak / f.total) * 100;
+  return "conic-gradient(#16a34a 0 " + g.toFixed(2) + "%, #f59e0b " + g.toFixed(2) + "% " + o.toFixed(2) + "%, #dc2626 " + o.toFixed(2) + "% 100%)";
+}
 function renderEvidenceAudit(bodyEl, audit, evidence) {
   if (!audit) return;
   const wrap = bodyEl.parentNode;
-  const card = el("details", "nd-audit");
-  const summary = el("summary", "nd-audit-summary");
-  const pct = Math.round((Number(audit.citationCoverage == null ? audit.coverage : audit.citationCoverage) || 0) * 100);
-  const matchPct = Math.round((Number(audit.matchCoverage) || 0) * 100);
-  const rejected = Array.isArray(audit.invalidCitations) ? audit.invalidCitations.length : 0;
-  summary.textContent = t("audit.title") + " · " + tf("audit.summary", { pct, match: matchPct, weak: audit.weak, missing: audit.missing }) + (rejected ? " · " + rejected + " ✕" : "");
-  summary.title = t("audit.note");
-  card.appendChild(summary);
-  card.appendChild(el("div", "nd-audit-claim nd-muted", t("audit.note")));
+  const old = wrap.querySelector(".nd-audit-btn"); if (old) old.remove();
+  const btn = el("button", "nd-msg-act nd-audit-btn"); btn.type = "button";
+  const ring = el("span", "nd-audit-ring"); ring.style.background = auditRingStyle(audit); btn.appendChild(ring);
+  const summary = auditSummary(audit);
+  btn.title = t("audit.title") + "\n" + summary + "\n" + t("audit.clickHint");
+  btn.setAttribute("aria-label", t("audit.title") + ": " + summary);
+  btn.addEventListener("click", () => openAuditModal(audit, evidence));
+  // Into the actions row (first, left of copy); the row may come later (attachMessageActions moves it in).
+  const row = wrap.querySelector(":scope > .nd-msg-actions");
+  if (row) row.insertBefore(btn, row.firstChild); else wrap.appendChild(btn);
+}
+function openAuditModal(audit, evidence) {
+  const prior = $("#nd-audit-modal"); if (prior) prior.remove();
+  const previous = document.activeElement;
+  const f = auditFigures(audit);
+  const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-audit-modal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-audit-modal-title");
+  const box = el("div", "nd-modal-box nd-setup-box nd-audit-box");
+  const head = el("div", "nd-setup-head");
+  const ring = el("span", "nd-audit-ring nd-audit-ring--big"); ring.style.background = auditRingStyle(audit); head.appendChild(ring);
+  const heading = el("div", "nd-setup-heading");
+  const title = el("div", "nd-modal-title", t("audit.title")); title.id = "nd-audit-modal-title"; heading.appendChild(title);
+  heading.appendChild(el("div", "nd-setup-intro", auditSummary(audit))); head.appendChild(heading);
+  const close = () => { modal.remove(); try { if (previous && previous.focus) previous.focus(); } catch (e) {} };
+  const x = el("button", "nd-iconbtn nd-setup-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("about.close"); x.setAttribute("aria-label", t("about.close")); x.onclick = close; head.appendChild(x);
+  box.appendChild(head);
+  // Legend with the counts, then the note, then every claim with its passages.
+  const legend = el("div", "nd-audit-legend");
+  for (const [cls, key, n] of [["covered", "audit.legendCovered", f.covered], ["weak", "audit.legendWeak", f.weak], ["missing", "audit.legendMissing", f.missing]]) {
+    const item = el("span", "nd-audit-legend-item nd-audit-legend-item--" + cls);
+    item.appendChild(el("span", "nd-audit-dot")); item.appendChild(el("span", null, tf(key, { n })));
+    legend.appendChild(item);
+  }
+  box.appendChild(legend);
+  box.appendChild(el("div", "nd-set-hint nd-audit-note", t("audit.note")));
+  const list = el("div", "nd-audit-list");
   const refs = NE ? NE.evidenceMap(evidence || []) : new Map();
   for (const claim of audit.claims || []) {
     const row = el("div", "nd-audit-claim nd-audit-claim--" + claim.status);
@@ -2405,12 +2453,20 @@ function renderEvidenceAudit(bodyEl, audit, evidence) {
       const isPdf = String(hit.contentType || "").toLowerCase() === "application/pdf";
       const where = isPdf && hit.pageLabel ? tf("citation.page", { page: hit.pageLabel }) : (hit.section ? "§ " + hit.section : t("source.label"));
       const passage = el("button", "nd-audit-passage", (isCurrentDocument(hit) ? where : (hit.title || t("citation.source")) + " · " + where) + " — " + String(hit.text || "").slice(0, 240));
-      passage.onclick = () => goToEvidence(hit);
+      passage.type = "button";
+      passage.onclick = () => { close(); goToEvidence(hit); };
       row.appendChild(passage);
     }
-    card.appendChild(row);
+    list.appendChild(row);
   }
-  wrap.appendChild(card);
+  if (!(audit.claims || []).length) list.appendChild(el("div", "nd-set-hint", t("audit.noClaims")));
+  box.appendChild(list);
+  const foot = el("div", "nd-modal-actions"); const ok = el("button", "nd-btn-ghost", t("about.close")); ok.type = "button"; ok.onclick = close; foot.appendChild(ok); box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+  $("#nodus-app").appendChild(modal);
+  setTimeout(() => x.focus(), 20);
 }
 async function goToPage(pageLabel) {
   const label = String(pageLabel || "").trim();

@@ -3426,6 +3426,29 @@ test('i18n: no key is defined twice in a language (a later copy silently wins)',
   }
 });
 
+test('citation audit: a coloured ring in the answer actions, figures on hover, every claim in a modal', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const fn = (name) => js.slice(js.indexOf('function ' + name + '('), js.indexOf('\n}\n', js.indexOf('function ' + name + '(')) + 2);
+  const { auditRingStyle, auditFigures } = vm.runInNewContext(fn('auditFigures') + fn('auditRingStyle') + '; ({ auditRingStyle, auditFigures })');
+  // Green = cited with a direct match, orange = low overlap, red = uncited, in proportion.
+  assert.equal(auditRingStyle({ covered: 2, weak: 1, missing: 1 }), 'conic-gradient(#16a34a 0 50.00%, #f59e0b 50.00% 75.00%, #dc2626 75.00% 100%)');
+  assert.equal(auditRingStyle({ covered: 0, weak: 0, missing: 0 }), 'conic-gradient(var(--nd-border) 0 100%)', 'grey with nothing to audit');
+  assert.equal(auditFigures({ citationCoverage: 1, matchCoverage: 0.5, covered: 3, weak: 3, missing: 0 }).pct, 100);
+  // A ring button, first in the actions row (moved in when the row comes later), with a tooltip; no <details> left.
+  assert.match(js, /const btn = el\("button", "nd-msg-act nd-audit-btn"\);/);
+  assert.match(js, /btn\.title = t\("audit\.title"\) \+ "\\n" \+ summary \+ "\\n" \+ t\("audit\.clickHint"\);/);
+  assert.match(js, /if \(row\) row\.insertBefore\(btn, row\.firstChild\); else wrap\.appendChild\(btn\);/);
+  assert.match(js, /const audit = wrap\.querySelector\(":scope > \.nd-audit-btn"\); if \(audit\) row\.insertBefore\(audit, row\.firstChild\);/);
+  assert.ok(!/el\("details", "nd-audit"\)/.test(js), 'the expandable panel is gone');
+  // Click: a modal with the legend, the note and each claim; a passage closes it and goes to the text.
+  assert.match(js, /btn\.addEventListener\("click", \(\) => openAuditModal\(audit, evidence\)\);/);
+  assert.match(js, /function openAuditModal\(audit, evidence\) \{[\s\S]{0,3000}t\("audit\.note"\)[\s\S]{0,1500}passage\.onclick = \(\) => \{ close\(\); goToEvidence\(hit\); \};/);
+  assert.match(js, /modal\.addEventListener\("keydown", \(e\) => \{ if \(e\.key === "Escape"\)/);
+  assert.match(css, /\.nd-audit-ring \{[^}]*mask: radial-gradient/, 'a ring, not a disc');
+  for (const key of ['audit.clickHint', 'audit.legendCovered', 'audit.legendWeak', 'audit.legendMissing', 'audit.noClaims', 'audit.rejected']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+});
+
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');

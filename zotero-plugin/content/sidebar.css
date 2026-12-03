@@ -934,3 +934,26 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-prov-loading { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
 .nd-prov-error { padding: 6px 2px; font-size: 12px; color: #b45309; }
 @media (prefers-color-scheme: dark) { .nd-prov-error { color: #fbbf24; } }
+
+/* Citation audit: a segmented ring in the answer's actions (green cited with a direct
+   match, orange low overlap, red uncited); the details open in a modal. */
+.nd-audit-btn { padding: 3px; }
+.nd-audit-ring { display: inline-block; width: 16px; height: 16px; border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
+.nd-audit-ring--big { width: 34px; height: 34px; flex: 0 0 auto;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6.5px)); }
+.nd-audit-box { max-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+.nd-audit-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0 6px; font-size: 11.5px; }
+.nd-audit-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.nd-audit-dot { width: 9px; height: 9px; border-radius: 50%; }
+.nd-audit-legend-item--covered .nd-audit-dot { background: #16a34a; }
+.nd-audit-legend-item--weak .nd-audit-dot { background: #f59e0b; }
+.nd-audit-legend-item--missing .nd-audit-dot { background: #dc2626; }
+.nd-audit-note { margin-bottom: 6px; }
+.nd-audit-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 1px solid var(--nd-border); border-radius: 9px; font-size: 11.5px; }
+.nd-audit-list .nd-audit-claim:first-child { border-top: 0; }
+@media (prefers-color-scheme: dark) {
+  .nd-audit-claim--covered .nd-audit-status { color: #4ade80; }
+  .nd-audit-claim--weak .nd-audit-status { color: #fbbf24; }
+  .nd-audit-claim--missing .nd-audit-status { color: #f87171; }
+}

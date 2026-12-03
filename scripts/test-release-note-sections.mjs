@@ -29,15 +29,17 @@ test('the modal covers every language available in the interface', async () => {
 test('the current release covers the final changes in twelve languages and three sections', () => {
   assert.equal(current.version, pkg.version);
   assert.equal(current.date, pkg.releaseMetadata.dateReleased);
-  assert.equal(current.version, '5.20.0');
-  assert.equal(current.highlights.length, 4);
+  assert.equal(current.version, '5.20.1');
+  assert.equal(current.highlights.length, 8);
   assert.deepEqual(releaseNoteSections(current).map(section => [section.category, section.highlights.length]),
-    [['new', 2], ['enhancement', 2], ['fix', 0]]);
-  assert.deepEqual(current.highlights.map(h => h.scope), ['zotero', 'zotero', 'zotero', 'zotero']);
-  assert.match(current.highlights[0].en, /^Nodus for Zotero reads answers aloud with the narration voices installed in Nodus/);
-  assert.match(current.highlights[1].en, /^Listen mode reads a PDF aloud in Zotero’s reader/);
-  assert.match(current.highlights[2].en, /^When voices are not available, the plugin shows the steps to set them up/);
-  assert.match(current.highlights[3].en, /^The plugin settings are grouped in sections with a short description each/);
+    [['new', 4], ['enhancement', 2], ['fix', 2]]);
+  for (const highlight of current.highlights) {
+    assert.equal(highlight.scope, 'zotero');
+    for (const lang of languages) assert.match(highlight[lang], /Zotero/, `${lang}: Zotero is named in the text`);
+  }
+  const previousDesktop = RELEASE_NOTES.find(note => note.version === '5.20.0');
+  assert.equal(previousDesktop.highlights.length, 4);
+  assert.match(previousDesktop.highlights[0].en, /^Nodus for Zotero reads answers aloud with the narration voices installed in Nodus/);
   // 5.19.1 fixed Zotero sync after a deleted monitored collection. Its note stays as published.
   assert.match(RELEASE_NOTES.find(note => note.version === '5.19.1').highlights[0].en, /^A monitored Zotero collection that was deleted in Zotero no longer stops synchronization/);
   // 5.19.0 rebuilt the first run. Its notes stay as published.
@@ -117,12 +119,12 @@ test('scope ordering stays inside each section, with stable ties', () => {
 });
 
 test('the generated description is exactly the English modal text in displayed order and rejects drift', async () => {
-  // Independently authored displayed order: two new features, two enhancements and no fixes.
+  // Independently authored displayed order for the 5.20.1 notes.
   const list = indexes => indexes.map(i => `- ${current.highlights[i].en}`).join('\n\n');
   const expected = `# Nodus ${pkg.version}\n\n`
-    + `## New features\n\n${list([0, 1])}\n\n`
-    + `## Enhancements\n\n${list([2, 3])}\n\n`
-    + `## Fixes\n\n${RELEASE_EMPTY_SECTION.en}\n`;
+    + `## New features\n\n${list([0, 1, 2, 3])}\n\n`
+    + `## Enhancements\n\n${list([4, 5])}\n\n`
+    + `## Fixes\n\n${list([6, 7])}\n`;
   assert.equal(await generateReleaseNotes(`v${pkg.version}`), expected);
   await assert.rejects(generateReleaseNotes('v99.0.0'), /does not match/);
   const dir = await mkdtemp(path.join(os.tmpdir(), 'nodus-release-description-'));

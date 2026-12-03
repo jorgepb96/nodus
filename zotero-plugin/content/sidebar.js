@@ -2583,6 +2583,21 @@ async function ocrHitsOnDemand(hits, indexes, signal) {
 
 // ─────────────────────────────────────────── messages + citations
 const messagesEl = () => $("#nd-messages");
+// The chat scroller moves its scrollbar into the panel's right padding (see the
+// margin in sidebar.css), so the messages keep the width of the document card and
+// the composer. The width is platform-dependent: measure it after layout changes.
+let chatScrollbarFrame = 0;
+function syncChatScrollbar() {
+  const panel = $("#nd-panel-chat"), messages = $("#nd-messages");
+  if (!panel || !messages) return;
+  const width = Math.max(0, Number(messages.offsetWidth) - Number(messages.clientWidth));
+  if (panel.style && panel.style.setProperty) panel.style.setProperty("--nd-chat-scrollbar", (Number.isFinite(width) ? width : 0) + "px");
+}
+function scheduleChatScrollbarSync() {
+  if (chatScrollbarFrame) return;
+  const run = () => { chatScrollbarFrame = 0; syncChatScrollbar(); };
+  chatScrollbarFrame = typeof requestAnimationFrame === "function" ? requestAnimationFrame(run) : setTimeout(run, 16);
+}
 // `index` is the message's position in state.conv.messages; when given, a small
 // action row (copy · edit/regenerate) is attached. Streaming/transient bubbles
 // pass no index and get their actions attached on completion.
@@ -8811,6 +8826,7 @@ function switchTab(name) {
     p.classList.toggle("nd-panel--active", selected); p.setAttribute("aria-hidden", selected ? "false" : "true");
     p.hidden = !selected;
   });
+  if (name === "chat") scheduleChatScrollbarSync();
   if (name === "listen") renderListenTab().catch(() => {});
   if (name === "reading") renderReadingTab().catch(Zotero.logError);
   if (name === "posters") renderPostersTab().catch(logPosters);
@@ -8963,7 +8979,12 @@ function wire() {
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}
   wireScrollAnchor();
-  window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); placeMiniPlayer(); });
+  syncChatScrollbar();
+  {
+    const chatMessages = $("#nd-messages");
+    if (chatMessages && typeof MutationObserver === "function") new MutationObserver(scheduleChatScrollbarSync).observe(chatMessages, { childList: true, subtree: true, characterData: true });
+  }
+  window.addEventListener("resize", () => { const h = $("#nd-history"); if (h && !h.hidden) placeHistoryOverlay(); const m = $("#nd-prompt-menu"); if (m && !m.hidden) placePromptMenu(); placeMiniPlayer(); scheduleChatScrollbarSync(); });
   $("#nd-logo").innerHTML = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--nd-logo-1)"/><stop offset=".45" style="stop-color:var(--nd-logo-2)"/><stop offset="1" style="stop-color:var(--nd-accent)"/></linearGradient></defs><path d="M18 48V16L46 48V16" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="16" r="6.5" style="fill:var(--nd-logo-1)"/><circle cx="18" cy="48" r="6.5" style="fill:var(--nd-logo-2)"/><circle cx="46" cy="48" r="6.5" style="fill:var(--nd-logo-3)"/><circle cx="46" cy="16" r="6.5" style="fill:var(--nd-accent)"/></svg>';
   $$(".nd-tab").forEach((b) => {
     b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));

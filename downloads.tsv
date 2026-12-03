@@ -1,6 +1,22 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-03T22:32:37.493Z
+# taken	2026-12-03T23:14:16.303Z
 tag	published	asset	downloads
+v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-amd64.deb	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-x86_64.AppImage	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-x86_64.rpm	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-arm64.dmg	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-arm64.dmg.blockmap	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-arm64.zip	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-arm64.zip.blockmap	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe	2
+v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe.blockmap	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-x86_64.AppImage	0
+v5.21.0	2026-12-03T22:55:28Z	Nodus-x86_64.AppImage.zsync	0
+v5.21.0	2026-12-03T22:55:28Z	latest-linux.yml	0
+v5.21.0	2026-12-03T22:55:28Z	latest-mac.yml	1
+v5.21.0	2026-12-03T22:55:28Z	latest.yml	2
+v5.21.0	2026-12-03T22:55:28Z	nodus-zotero.xpi	3
+v5.21.0	2026-12-03T22:55:28Z	updates.json	3
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	nodus-zotero.xpi	4
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	updates.json	3
 zotero-v5.20.1.7	2026-12-03T19:57:29Z	nodus-zotero.xpi	5
@@ -51,7 +67,7 @@ v5.20.1	2026-12-03T12:14:40Z	nodus-support-app-darwin-x64.json	1
 v5.20.1	2026-12-03T12:14:40Z	nodus-support-app-linux-x64.json	1
 v5.20.1	2026-12-03T12:14:40Z	nodus-support-app-win32-x64.json	1
 v5.20.1	2026-12-03T12:14:40Z	nodus-zotero.xpi	3
-v5.20.1	2026-12-03T12:14:40Z	updates.json	6
+v5.20.1	2026-12-03T12:14:40Z	updates.json	9
 zotero-v5.20.0.14	2026-12-03T11:30:19Z	nodus-zotero.xpi	3
 zotero-v5.20.0.14	2026-12-03T11:30:19Z	updates.json	2
 zotero-v5.20.0.13	2026-12-03T11:18:36Z	nodus-zotero.xpi	5

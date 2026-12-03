@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen", "tab.posters": "Posters", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.quote": "Quote card", "pt.style.academic": "Academic", "pt.style.infographic": "Infographic", "pt.style.minimal": "Minimal", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Dark", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model did not return the poster's text. Try again or choose another chat model.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen", "tab.quiz": "Exam", "qz.new": "New exam", "qz.betaTip": "The exam is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.source": "Questions", "qz.sourceNew": "New", "qz.sourceSaved": "Saved", "qz.count": "How many", "qz.start": "Start", "qz.writing": "Writing questions…", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to be examined on it.", "qz.noSaved": "This document has no saved questions yet: choose New.", "qz.noMoreSaved": "No saved questions left that have not been asked in this exam.", "qz.badQuestions": "The model did not return valid questions. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This exam so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "Questions you are asked on this document are kept here.", "tab.posters": "Posters", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.quote": "Quote card", "pt.style.academic": "Academic", "pt.style.infographic": "Infographic", "pt.style.minimal": "Minimal", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Dark", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model did not return the poster's text. Try again or choose another chat model.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -318,7 +318,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "tab.posters": "Pósters", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.quote": "Cita destacada", "pt.style.academic": "Académico", "pt.style.infographic": "Infografía", "pt.style.minimal": "Minimalista", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Oscuro", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "El modelo no devolvió el texto del póster. Inténtalo otra vez o elige otro modelo de chat.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "tab.quiz": "Examen", "qz.new": "Nuevo examen", "qz.betaTip": "El examen está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.source": "Preguntas", "qz.sourceNew": "Nuevas", "qz.sourceSaved": "Guardadas", "qz.count": "Cuántas", "qz.start": "Empezar", "qz.writing": "Escribiendo preguntas…", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para examinarte sobre él.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: elige Nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en este examen.", "qz.badQuestions": "El modelo no devolvió preguntas válidas. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En este examen: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que te hagan sobre este documento.", "tab.posters": "Pósters", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.quote": "Cita destacada", "pt.style.academic": "Académico", "pt.style.infographic": "Infografía", "pt.style.minimal": "Minimalista", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Oscuro", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "El modelo no devolvió el texto del póster. Inténtalo otra vez o elige otro modelo de chat.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -3232,6 +3232,7 @@ async function setMode(m) {
   await connect({ quiet: true });
   await loadModelsForMode();
   if (postersTabOpen()) renderPosterOptions();
+  if (quizTabOpen() && !quizState.session) renderQuizOptions();
   scheduleConnectionCheck(); // stops the loop in standalone, (re)starts it in link mode
   startNewConversation();
 }
@@ -5737,7 +5738,7 @@ function posterDocument() {
 }
 // One text completion with the chat model: the provider directly (Standalone) or through
 // Nodus with no context attached (Linked).
-async function completeText({ model, system, user, maxTokens, signal }) {
+async function completeText({ model, system, user, maxTokens, signal, schema }) {
   const ref = model || state.model;
   if (!ref) throw new Error(t("pt.noTextModels"));
   let out = "";
@@ -5762,10 +5763,21 @@ async function completeText({ model, system, user, maxTokens, signal }) {
     }
     return out;
   }
-  await NP.chatStream(ref, {
-    system, key: await NS.getKey(ref.provider), localBase: NS.getLocalBase(ref.provider),
-    maxTokens: maxTokens || 4000, reasoning: "off", messages: [{ role: "user", content: user }],
-  }, (delta) => { out += delta; }, signal);
+  // Structured output where the provider takes it; a provider that rejects it gets the
+  // same request once more without it (the prompt already asks for JSON).
+  const run = async (responseFormat) => {
+    out = "";
+    await NP.chatStream(ref, {
+      system, key: await NS.getKey(ref.provider), localBase: NS.getLocalBase(ref.provider),
+      maxTokens: maxTokens || 4000, reasoning: "off", messages: [{ role: "user", content: user }], responseFormat,
+    }, (delta) => { out += delta; }, signal);
+  };
+  const format = schema && NP.responseFormatFor ? NP.responseFormatFor(ref.provider, schema) : null;
+  try { await run(format); }
+  catch (e) {
+    if (!format || (signal && signal.aborted) || !/HTTP 4\d\d|response_format|json_schema|schema|not supported|unsupported/i.test(String((e && e.message) || e))) throw e;
+    await run(null);
+  }
   return out;
 }
 // Image models of every provider with a saved key (OpenAI, Gemini, OpenRouter).
@@ -6151,6 +6163,284 @@ function wirePosters() {
     if (key !== posterState.docKey) { posterState.docKey = key; renderPosterGallery().catch(logPosters); }
   }, 1500);
 }
+// ─────────────────────────────────────────── exam (the open document)
+// Multiple-choice questions on the document open in the reader (quiz.js has the pure
+// parts and the per-document store). Batches of 3, 5 or 10, more on demand with the
+// earlier questions as context; saved questions can be asked again or deleted.
+const NQ = window.NodusQuiz;
+const quizStore = NQ ? NQ.store({ IOUtils, PathUtils }) : null;
+const quizState = { busy: null, data: null, docKey: "", session: null };
+function quizTabOpen() { const p = $("#nd-panel-quiz"); return !!(p && !p.hidden); }
+function quizTextModel() {
+  const saved = NS.getQuizPrefs().textModels[state.mode === "connected" ? "connected" : "standalone"];
+  const models = availableModels() || [];
+  return (saved && models.find((m) => m.provider === saved.provider && m.model === saved.model)) || state.model || models[0] || null;
+}
+function renderQuizTextModel() {
+  const host = $("#nd-qz-textmodel"); if (!host) return;
+  const models = availableModels() || [];
+  const current = quizTextModel();
+  if (!models.length) { host.innerHTML = ""; host.appendChild(el("div", "nd-set-hint", t("pt.noTextModels"))); return; }
+  makePicker(host, {
+    items: models.map((m) => ({ value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, keywords: m.provider })),
+    value: current ? current.provider + "|" + current.model : "",
+    placeholder: t("pt.searchTextModels"),
+    onChange: (v) => {
+      const m = models.find((x) => x.provider + "|" + x.model === v); if (!m) return;
+      NS.setQuizPrefs({ textModels: { ...NS.getQuizPrefs().textModels, [state.mode === "connected" ? "connected" : "standalone"]: { provider: m.provider, model: m.model } } });
+      renderQuizTextModel(); renderQuizBlocker();
+    },
+  });
+}
+async function loadQuizData(force) {
+  const doc = posterDocument();
+  const key = doc ? doc.key : "";
+  if (!key) { quizState.data = null; quizState.docKey = ""; return null; }
+  if (force || key !== quizState.docKey || !quizState.data) { quizState.data = await quizStore.load(key); quizState.docKey = key; }
+  return quizState.data;
+}
+function quizBlocker() {
+  if (!posterDocument()) return t("qz.noDoc");
+  if (!quizTextModel()) return t("pt.noTextModels");
+  const prefs = NS.getQuizPrefs();
+  if (prefs.source === "saved" && !(quizState.data && quizState.data.questions.length)) return t("qz.noSaved");
+  return "";
+}
+function renderQuizBlocker() {
+  const why = quizState.busy || quizState.session ? "" : quizBlocker();
+  const box = $("#nd-qz-blocked"); if (box) { box.hidden = !why; box.textContent = why; }
+  const start = $("#nd-qz-start"); if (start && !quizState.busy) start.disabled = !!why;
+  const doc = posterDocument(); const title = $("#nd-qz-doc-title"); if (title) title.textContent = doc ? doc.title : t("pt.noDocShort");
+}
+function setQuizStartLabel(busy) {
+  const start = $("#nd-qz-start"); if (!start) return;
+  start.innerHTML = ""; start.classList.toggle("nd-pt-go--busy", !!busy); start.setAttribute("aria-busy", busy ? "true" : "false");
+  if (busy) { start.appendChild(el("span", "nd-pt-spinner")); start.appendChild(el("span", null, t("qz.writing"))); return; }
+  const i = el("span", "nd-pt-go-ico"); i.innerHTML = ico("play", 14); start.appendChild(i);
+  start.appendChild(el("span", null, t("qz.start")));
+}
+function renderQuizOptions() {
+  const prefs = NS.getQuizPrefs();
+  renderQuizTextModel();
+  makePicker($("#nd-qz-lang"), { items: ["auto", "en", "es", "fr", "de", "it", "pt"].map((l) => ({ value: l, label: l === "auto" ? t("pt.langAuto") : languageName(l) })), value: prefs.lang, onChange: (v) => { NS.setQuizPrefs({ lang: v }); renderQuizOptions(); } });
+  $$("#nd-qz-source .nd-seg-btn").forEach((b) => { const on = b.dataset.v === prefs.source; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
+  $$("#nd-qz-count .nd-seg-btn").forEach((b) => { const on = Number(b.dataset.v) === prefs.count; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
+  const saved = $('#nd-qz-source .nd-seg-btn[data-v="saved"]');
+  if (saved) saved.textContent = t("qz.sourceSaved") + (quizState.data && quizState.data.questions.length ? " (" + quizState.data.questions.length + ")" : "");
+  if (!quizState.busy) setQuizStartLabel(false);
+  renderQuizBlocker();
+}
+async function renderQuizTab() {
+  if (!NQ || !quizStore) return;
+  await loadQuizData(true);
+  if (!quizState.session) showQuizScreen("setup");
+  renderQuizOptions();
+  renderQuizBank();
+}
+function showQuizScreen(which) {
+  const setup = $("#nd-qz-setup"), run = $("#nd-qz-run"), res = $("#nd-qz-result");
+  if (setup) setup.hidden = which !== "setup";
+  if (run) run.hidden = which !== "run";
+  if (res) res.hidden = which !== "result";
+}
+function setQuizProgress(text, spinning) {
+  const box = $("#nd-qz-progress"), status = $("#nd-qz-status"), spin = $("#nd-qz-spinner");
+  if (box) box.hidden = !text; if (status) status.textContent = text || ""; if (spin) spin.hidden = !spinning;
+}
+// One batch of new questions from the document (the least used part of a long one).
+async function generateQuizBlock(count, signal) {
+  const doc = posterDocument();
+  if (!doc) throw new Error(t("qz.noDoc"));
+  const data = await loadQuizData(false);
+  let text = ""; try { text = String((await doc.att.attachmentText) || ""); } catch (e) {}
+  if (!text.trim()) throw new Error(t("pt.noText"));
+  const parts = NPT && NPT.planChunks ? NPT.planChunks(text.slice(0, 2600000)) : [text.slice(0, NQ.SOURCE_LIMIT)];
+  const index = NQ.pickPart(parts.length, data.usage || {});
+  const previous = data.questions.map((q) => q.question);
+  const prefs = NS.getQuizPrefs();
+  const m = NQ.questionMessages(parts[index], { count, title: doc.title, authors: doc.authors, lang: prefs.lang === "auto" ? "" : prefs.lang, previous, part: parts.length > 1 ? { index: index + 1, total: parts.length } : null });
+  const raw = await completeText({ model: quizTextModel(), system: m.system, user: m.user, maxTokens: 600 + count * 500, signal, schema: NQ.SCHEMA });
+  const questions = NQ.normalizeQuestions(NQ.parseJson(raw), { previous }).slice(0, count);
+  if (!questions.length) throw new Error(t("qz.badQuestions"));
+  quizState.data = await quizStore.addQuestions(doc.key, doc.title, questions, parts.length > 1 ? index : null);
+  renderQuizBank();
+  return questions;
+}
+// The next batch of the session: new questions, or saved ones not asked yet this session.
+async function nextQuizBlock() {
+  const s = quizState.session;
+  // Copies: the session marks them answered without touching the saved questions.
+  if (s.mode === "saved") return NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).map((q) => ({ ...q }));
+  return (await generateQuizBlock(s.count, quizState.busy.signal)).map((q) => ({ ...q }));
+}
+async function startQuiz(more) {
+  if (quizState.busy) return;
+  const prefs = NS.getQuizPrefs();
+  if (!more) {
+    if (quizBlocker()) { renderQuizBlocker(); return; }
+    quizState.session = { mode: prefs.source, count: prefs.count, docKey: quizState.docKey, asked: [], queue: [], index: 0, block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 }, blocks: 0 };
+  }
+  const s = quizState.session;
+  quizState.busy = new AbortController();
+  const fromResult = !!more;
+  if (fromResult) { const mb = $("#nd-qz-more"); if (mb) { mb.disabled = true; mb.innerHTML = ""; mb.appendChild(el("span", "nd-pt-spinner")); mb.appendChild(el("span", null, t("qz.writing"))); } }
+  else { setQuizStartLabel(true); const st = $("#nd-qz-start"); if (st) st.disabled = true; const c = $("#nd-qz-cancel"); if (c) c.hidden = false; setQuizProgress(s.mode === "new" ? t("qz.writing") : "", s.mode === "new"); }
+  try {
+    const questions = await nextQuizBlock();
+    if (!questions.length) throw new Error(t("qz.noMoreSaved"));
+    s.queue = questions; s.index = 0; s.block = { correct: 0, total: 0 }; s.blocks++;
+    setQuizProgress("", false);
+    showQuizScreen("run");
+    showQuizQuestion();
+  } catch (e) {
+    const aborted = quizState.busy.signal.aborted || (e && e.name === "AbortError");
+    if (!aborted) logPosters(e);
+    if (fromResult) { renderQuizResult(); showToast(aborted ? t("pt.cancelled") : tf("qz.failed", { error: friendlyErr(String((e && e.message) || e)) })); }
+    else { quizState.session = null; setQuizProgress(aborted ? t("pt.cancelled") : tf("qz.failed", { error: friendlyErr(String((e && e.message) || e)) }), false); }
+  } finally {
+    quizState.busy = null;
+    const c = $("#nd-qz-cancel"); if (c) c.hidden = true;
+    setQuizStartLabel(false); renderQuizBlocker();
+  }
+}
+function showQuizQuestion() {
+  const s = quizState.session; const q = s.queue[s.index]; if (!q) return;
+  $("#nd-qz-counter").textContent = tf("qz.counter", { n: s.index + 1, total: s.queue.length });
+  $("#nd-qz-score").textContent = s.all.total ? tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total }) : "";
+  $("#nd-qz-bar").style.width = Math.round((s.index / s.queue.length) * 100) + "%";
+  $("#nd-qz-question").textContent = q.question;
+  const box = $("#nd-qz-options"); box.innerHTML = ""; box.setAttribute("aria-label", q.question);
+  q.options.forEach((text, i) => {
+    const b = el("button", "nd-qz-option"); b.type = "button"; b.dataset.i = String(i); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+    b.appendChild(el("span", "nd-qz-letter", "ABCD"[i])); b.appendChild(el("span", null, text));
+    b.addEventListener("click", () => answerQuiz(i));
+    box.appendChild(b);
+  });
+  const fb = $("#nd-qz-feedback"); fb.hidden = true; fb.innerHTML = "";
+  const next = $("#nd-qz-next"); next.hidden = true;
+  setTimeout(() => { const first = box.querySelector(".nd-qz-option"); if (first) first.focus(); }, 20);
+}
+async function answerQuiz(choice) {
+  const s = quizState.session; const q = s && s.queue[s.index]; if (!q || q._answered) return;
+  q._answered = true;
+  const right = choice === q.answer;
+  s.block.total++; s.all.total++; if (right) { s.block.correct++; s.all.correct++; }
+  if (!s.asked.includes(q.id)) s.asked.push(q.id);
+  $$("#nd-qz-options .nd-qz-option").forEach((b) => {
+    const i = Number(b.dataset.i); b.disabled = true;
+    if (i === q.answer) b.classList.add("nd-qz-option--right");
+    else if (i === choice) b.classList.add("nd-qz-option--wrong");
+    b.setAttribute("aria-checked", i === choice ? "true" : "false");
+  });
+  const fb = $("#nd-qz-feedback"); fb.innerHTML = "";
+  fb.appendChild(el("div", "nd-qz-verdict-line nd-qz-verdict-line--" + (right ? "right" : "wrong"), right ? t("qz.right") : tf("qz.wrong", { answer: "ABCD"[q.answer] })));
+  if (q.explanation) fb.appendChild(el("div", null, q.explanation));
+  if (q.quote) fb.appendChild(el("div", "nd-qz-quote", "“" + q.quote + "”"));
+  fb.hidden = false;
+  $("#nd-qz-score").textContent = tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total });
+  $("#nd-qz-bar").style.width = Math.round(((s.index + 1) / s.queue.length) * 100) + "%";
+  const next = $("#nd-qz-next"); next.textContent = s.index + 1 < s.queue.length ? t("qz.next") : t("qz.seeResult"); next.hidden = false; next.focus();
+  try { quizState.data = await quizStore.recordAnswer(s.docKey, q.id, right); renderQuizBank(); } catch (e) { logPosters(e); }
+}
+function nextQuizStep() {
+  const s = quizState.session; if (!s) return;
+  if (s.index + 1 < s.queue.length) { s.index++; showQuizQuestion(); return; }
+  endQuizBlock();
+}
+// End of a batch (or Stop): the batch's count with its animation.
+async function endQuizBlock() {
+  const s = quizState.session; if (!s) return;
+  if (!s.block.total) { finishQuiz(); return; }
+  try { quizState.data = await quizStore.recordSession(s.docKey, s.block.correct, s.block.total); } catch (e) { logPosters(e); }
+  renderQuizResult();
+  showQuizScreen("result");
+}
+function renderQuizResult() {
+  const s = quizState.session; if (!s) return;
+  const r = NQ.result(s.block.correct, s.block.total);
+  const anim = $("#nd-qz-anim"); anim.innerHTML = "";
+  const badge = el("div", "nd-qz-badge nd-qz-badge--" + (r.passed ? "pass" : "fail"));
+  badge.innerHTML = ico(r.passed ? "check" : "x", 40); anim.appendChild(badge);
+  if (r.passed) {
+    const colors = ["#f59e0b", "#16a34a", "#2563eb", "#db2777", "#7c3aed", "#0d9488"];
+    for (let i = 0; i < 16; i++) {
+      const c = el("span", "nd-qz-confetti"); const a = (i / 16) * Math.PI * 2; const d = 52 + (i % 3) * 14;
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px"); c.style.setProperty("--dy", Math.round(Math.sin(a) * d) + "px"); c.style.setProperty("--rot", (i * 47) + "deg");
+      anim.appendChild(c);
+    }
+  }
+  const v = $("#nd-qz-verdict"); v.textContent = t(r.passed ? "qz.passed" : "qz.failedExam"); v.className = "nd-qz-verdict nd-qz-verdict--" + (r.passed ? "pass" : "fail");
+  $("#nd-qz-tally").textContent = tf("qz.tally", { correct: r.correct, total: r.total, percent: r.percent });
+  $("#nd-qz-session").textContent = s.blocks > 1 ? tf("qz.sessionTally", { correct: s.all.correct, total: s.all.total }) : "";
+  const more = $("#nd-qz-more"); more.innerHTML = "";
+  const left = s.mode === "saved" ? NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).length : s.count;
+  more.appendChild(el("span", null, s.mode === "saved" ? tf("qz.moreSaved", { n: left }) : tf("qz.more", { n: s.count })));
+  more.disabled = !left;
+  more.hidden = false;
+}
+function finishQuiz() {
+  quizState.session = null;
+  showQuizScreen("setup");
+  renderQuizOptions(); renderQuizBank();
+}
+function renderQuizBank() {
+  const list = $("#nd-qz-list"); if (!list) return;
+  const questions = (quizState.data && quizState.data.questions) || [];
+  const count = $("#nd-qz-bank-count"); if (count) count.textContent = questions.length ? tf(questions.length === 1 ? "qz.countOne" : "qz.countN", { n: questions.length }) : "";
+  const query = ($("#nd-qz-search") && $("#nd-qz-search").value) || "";
+  const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(questions.slice().reverse(), query, (q) => q.question + " " + q.options.join(" ")) : questions.slice().reverse();
+  list.innerHTML = "";
+  for (const q of shown) {
+    const row = el("div", "nd-qz-item");
+    const txt = el("div", "nd-qz-item-txt");
+    const qline = el("div", "nd-qz-item-q", q.question); qline.title = q.question + "\n✓ " + q.options[q.answer];
+    txt.appendChild(qline);
+    txt.appendChild(el("div", "nd-qz-item-meta", q.asked ? tf("qz.itemStats", { asked: q.asked, correct: q.correct || 0 }) : t("qz.itemNew")));
+    row.appendChild(txt);
+    const del = el("button", "nd-iconbtn nd-qz-item-del"); del.type = "button"; del.innerHTML = ico("trash", 13);
+    del.title = t("qz.delete"); del.setAttribute("aria-label", t("qz.delete") + ": " + q.question.slice(0, 80));
+    del.addEventListener("click", async () => {
+      if (!(await showConfirm(t("qz.deleteConfirm"), t("modal.delete")))) return;
+      await quizStore.removeQuestion(quizState.docKey, q.id);
+      await loadQuizData(true); renderQuizBank(); renderQuizOptions();
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  }
+  const empty = $("#nd-qz-empty");
+  if (empty) { empty.hidden = !!shown.length; empty.textContent = !posterDocument() ? t("qz.noDoc") : questions.length ? t("voice.noMatch") : t("qz.bankEmpty"); }
+}
+function wireQuiz() {
+  if (!NQ || !quizStore) { const tab = $("#nd-tab-quiz"); if (tab) tab.hidden = true; return; }
+  $$("#nd-panel-quiz .nd-pt-head-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
+  $$("#nd-qz-source .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ source: b.dataset.v }); renderQuizOptions(); }));
+  $$("#nd-qz-count .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ count: Number(b.dataset.v) }); renderQuizOptions(); }));
+  const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
+  on("#nd-qz-start", () => startQuiz(false));
+  on("#nd-qz-cancel", () => { if (quizState.busy) quizState.busy.abort(); });
+  on("#nd-qz-next", () => nextQuizStep());
+  on("#nd-qz-stop", () => endQuizBlock());
+  on("#nd-qz-more", () => startQuiz(true));
+  on("#nd-qz-finish", () => finishQuiz());
+  const search = $("#nd-qz-search"); if (search) search.addEventListener("input", renderQuizBank);
+  // Keyboard during a question: 1–4 or A–D answer, Enter goes on.
+  const run = $("#nd-qz-run");
+  if (run) run.addEventListener("keydown", (e) => {
+    const s = quizState.session; if (!s) return;
+    const k = e.key.toLowerCase();
+    const idx = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
+    if (idx >= 0 && !(s.queue[s.index] || {})._answered && !e.metaKey && !e.ctrlKey) { e.preventDefault(); answerQuiz(idx); }
+    else if (e.key === "Enter" && !$("#nd-qz-next").hidden && e.target.id !== "nd-qz-next") { e.preventDefault(); nextQuizStep(); }
+  });
+  // The document can change while the tab is open (between exams).
+  setInterval(() => {
+    if (!quizTabOpen() || quizState.busy || quizState.session) return;
+    const doc = posterDocument(); const key = doc ? doc.key : "";
+    if (key !== quizState.docKey) loadQuizData(true).then(() => { renderQuizOptions(); renderQuizBank(); }).catch(logPosters);
+    else renderQuizBlocker();
+  }, 1500);
+}
 function switchTab(name) {
   // Providers only make sense in Standalone mode; in Link mode models come from Nodus.
   if (name === "providers" && state.mode !== "standalone") { showToast(t("providers.linkedMsg")); return; }
@@ -6167,6 +6457,7 @@ function switchTab(name) {
   if (name === "providers") renderProviders();
   if (name === "listen") renderListenTab().catch(() => {});
   if (name === "posters") renderPostersTab().catch(logPosters);
+  if (name === "quiz") renderQuizTab().catch(logPosters);
   if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(logLocalVoices); }
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
@@ -6195,6 +6486,7 @@ function wire() {
   wireLocalVoices();
   wireAccent();
   wirePosters();
+  wireQuiz();
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");

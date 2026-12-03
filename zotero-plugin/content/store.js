@@ -51,6 +51,18 @@
       model, textModels,
     };
   }
+  // Exam: last options used and the text model per plugin mode.
+  function getQuizPrefs() {
+    const v = PJSON("quizPrefs", {}) || {};
+    const ref = (r) => r && typeof r.provider === "string" && typeof r.model === "string" ? { provider: r.provider, model: r.model } : null;
+    return {
+      source: v.source === "saved" ? "saved" : "new",
+      count: [3, 5, 10].includes(Number(v.count)) ? Number(v.count) : 5,
+      lang: ["auto", "en", "es", "fr", "de", "it", "pt"].includes(v.lang) ? v.lang : "auto",
+      textModels: { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) },
+    };
+  }
+  function setQuizPrefs(v) { SJSON("quizPrefs", Object.assign(getQuizPrefs(), v || {})); }
   function setPosterPrefs(v) { SJSON("posterPrefs", Object.assign(getPosterPrefs(), v || {})); }
   const imageModelKey = (ref) => ref && ref.provider && ref.model ? ref.provider + ":" + ref.model : "";
   function getImageStars() { const v = PJSON("imageStars", []); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 100) : []; }
@@ -838,7 +850,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
-    getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
+    getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

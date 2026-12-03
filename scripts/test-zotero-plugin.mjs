@@ -2506,7 +2506,7 @@ test('tabs: an icon on every tab, the name only on the open one', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  for (const [tab, icon] of [['chat', 'message'], ['posters', 'image'], ['providers', 'key'], ['settings', 'gear']]) {
+  for (const [tab, icon] of [['chat', 'message'], ['posters', 'image'], ['quiz', 'help'], ['providers', 'key'], ['settings', 'gear']]) {
     assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
   }
   assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
@@ -3245,6 +3245,114 @@ test('accent colour: text in the accent is lightened in dark mode until it reads
   const balloon = js.slice(js.indexOf('const READER_PANEL_CSS = `'), js.indexOf('`;', js.indexOf('const READER_PANEL_CSS = `')));
   assert.match(balloon, /@media \(prefers-color-scheme: dark\)\{\.nd-rp\{--a-text:__ATEXT__;/);
   assert.ok(!/(?<![-\w])color:var\(--a\)/.test(balloon), 'the balloon text uses --a-text');
+});
+
+// ─────────────────────────────────────────── exam
+test('exam: questions are valid, shuffled, never repeated; asking for more sends the earlier ones', () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const m = Q.questionMessages('Body text', { count: 5, title: 'T', lang: 'es', previous: ['What is X?', 'Why Y?'], part: { index: 2, total: 4 } });
+  assert.match(m.system, /exactly 5 multiple-choice questions based only on the text/);
+  assert.match(m.system, /exactly 4 options, one of them correct/);
+  assert.match(m.system, /Write everything in Spanish\./);
+  assert.match(m.system, /already asked: do not repeat them[\s\S]*1\. What is X\?\n2\. Why Y\?/);
+  assert.match(m.user, /This is part 2 of 4 of the document\./);
+  assert.equal(Q.questionMessages('x'.repeat(200000), {}).user.length < Q.SOURCE_LIMIT + 200, true, 'the source is bounded');
+  const prev = Array.from({ length: 80 }, (_, i) => 'Q' + i);
+  assert.ok(!Q.questionMessages('x', { previous: prev }).system.includes('Q0\n'), 'only the latest earlier questions');
+  let r = 0; const random = () => { r = (r + 0.37) % 1; return r; };
+  const raw = { questions: [
+    { question: 'What is retrieval practice?', options: ['Rereading', 'Recalling from memory', 'Highlighting', 'Summarising'], answer: 1, explanation: 'Because…', quote: 'recall' },
+    { question: 'Bad', options: ['a', 'b', 'c'], answer: 0 },
+    { question: 'Dup options', options: ['a', 'a', 'b', 'c'], answer: 0 },
+    { question: 'Out of range', options: ['a', 'b', 'c', 'd'], answer: 4 },
+    { question: 'why y?', options: ['1', '2', '3', '4'], answer: 2 },
+  ] };
+  const out = Q.normalizeQuestions(raw, { previous: ['Why Y?'], random });
+  assert.equal(out.length, 1, 'invalid ones and a repeat of an earlier question are dropped');
+  assert.equal(out[0].options[out[0].answer], 'Recalling from memory', 'the answer follows its option through the shuffle');
+  assert.deepEqual([...out[0].options].sort(), ['Highlighting', 'Recalling from memory', 'Rereading', 'Summarising']);
+  assert.equal(out[0].asked, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(Q.SCHEMA.schema.required)), ['questions']);
+  assert.equal(Q.SCHEMA.strict, true);
+});
+
+test('exam: long documents rotate parts; saved questions favour the failed ones; pass mark', () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  assert.equal(Q.pickPart(1, {}), 0);
+  assert.equal(Q.pickPart(4, { 0: 2, 1: 1, 2: 0, 3: 0 }), 2, 'the least used part, the earliest on ties');
+  const qs = [
+    { id: 'a', asked: 4, correct: 4 }, { id: 'b', asked: 3, correct: 0 }, { id: 'c', asked: 0, correct: 0 }, { id: 'd', asked: 2, correct: 1 },
+  ];
+  assert.deepEqual([...Q.pickSaved(qs, 3, { random: () => 0.5 }).map((q) => q.id)], ['c', 'b', 'd'], 'new, then most failed, then the rest');
+  assert.deepEqual([...Q.pickSaved(qs, 5, { exclude: ['c', 'b'], random: () => 0.5 }).map((q) => q.id)], ['d', 'a'], 'questions asked this exam are skipped');
+  assert.equal(Q.result(3, 5).passed, true); assert.equal(Q.result(2, 5).passed, false); assert.equal(Q.result(0, 0).passed, false);
+  assert.equal(Q.result(4, 5).percent, 80);
+});
+
+test('exam: questions are kept per document, answers and exams counted, deleted one by one', async () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const files = new Map();
+  const io = { profileDir: '/p', PathUtils: { join: (...x) => x.join('/') }, IOUtils: {
+    async readUTF8(f) { if (!files.has(f)) throw new Error('missing'); return files.get(f); }, async writeUTF8(f, t) { files.set(f, t); }, async makeDirectory() {} } };
+  const st = Q.store(io);
+  assert.deepEqual([...(await st.load('1:ABCD1234')).questions], []);
+  await st.addQuestions('1:ABCD1234', 'Doc', [{ id: 'q1', question: 'A?' }, { id: 'q2', question: 'B?' }], 2);
+  assert.ok(files.has('/p/nodus-zotero-quiz/1-ABCD1234.json'));
+  await st.recordAnswer('1:ABCD1234', 'q1', true); await st.recordAnswer('1:ABCD1234', 'q1', false);
+  await st.recordSession('1:ABCD1234', 1, 2);
+  let d = await st.load('1:ABCD1234');
+  assert.equal(d.questions[0].asked, 2); assert.equal(d.questions[0].correct, 1); assert.equal(d.usage[2], 1); assert.equal(d.sessions.length, 1);
+  assert.equal(await st.removeQuestion('1:ABCD1234', 'q1'), true);
+  d = await st.load('1:ABCD1234');
+  assert.deepEqual([...d.questions.map((q) => q.id)], ['q2']);
+  await assert.rejects(st.save({ docKey: '../../etc' }), /Invalid document/);
+});
+
+test('exam: structured output where the provider takes it, plain JSON otherwise', async () => {
+  const { NodusProviders: NP } = loadModule('providers.js');
+  const schema = { name: 's', strict: true, schema: {} };
+  assert.deepEqual(JSON.parse(JSON.stringify(NP.responseFormatFor('openai', schema))), { type: 'json_schema', json_schema: schema });
+  assert.deepEqual(JSON.parse(JSON.stringify(NP.responseFormatFor('deepseek', schema))), { type: 'json_object' });
+  assert.equal(NP.responseFormatFor('anthropic', schema), null);
+  assert.equal(NP.responseFormatFor('openai', null), null);
+  const src = readSource('zotero-plugin/content/providers.js');
+  assert.match(src, /if \(opts && opts\.responseFormat\) body\.response_format = opts\.responseFormat;/);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /const format = schema && NP\.responseFormatFor \? NP\.responseFormatFor\(ref\.provider, schema\) : null;\s*try \{ await run\(format\); \}\s*catch \(e\) \{[\s\S]{0,260}await run\(null\);/, 'a provider that rejects the schema gets the request again without it');
+});
+
+test('exam: tab for the open document, batches with more on demand, stop, result animation, bank, beta', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="help"/);
+  assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
+  for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
+    'nd-qz-next', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  }
+  assert.match(html, /<button class="nd-seg-btn" type="button" data-v="3">3<\/button>\s*<button class="nd-seg-btn" type="button" data-v="5">5<\/button>\s*<button class="nd-seg-btn" type="button" data-v="10">10<\/button>/);
+  assert.match(html, /<span data-i18n="qz\.new">New exam<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  // Only the open document; more questions carry the earlier ones; structured output asked.
+  assert.match(js, /if \(!posterDocument\(\)\) return t\("qz\.noDoc"\);/);
+  assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
+  assert.match(js, /completeText\(\{ model: quizTextModel\(\), system: m\.system, user: m\.user, maxTokens: 600 \+ count \* 500, signal, schema: NQ\.SCHEMA \}\)/);
+  assert.match(js, /on\("#nd-qz-more", \(\) => startQuiz\(true\)\);/);
+  // Stop at any time: during generation (Cancel) and during the exam (Stop shows the count).
+  assert.match(js, /on\("#nd-qz-cancel", \(\) => \{ if \(quizState\.busy\) quizState\.busy\.abort\(\); \}\);/);
+  assert.match(js, /on\("#nd-qz-stop", \(\) => endQuizBlock\(\)\);/);
+  // Result: pass and fail animate differently; reduced motion is respected.
+  assert.match(js, /el\("div", "nd-qz-badge nd-qz-badge--" \+ \(r\.passed \? "pass" : "fail"\)\)/);
+  assert.match(js, /if \(r\.passed\) \{[\s\S]{0,200}"nd-qz-confetti"/);
+  assert.match(css, /\.nd-qz-badge--pass \{[^}]*animation: nd-qz-pop/); assert.match(css, /\.nd-qz-badge--fail \{[^}]*nd-qz-shake/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.nd-qz-badge--pass, \.nd-qz-badge--fail, \.nd-qz-confetti \{ animation: none; \}/);
+  // Saved questions: one by one, after a confirmation; answers counted.
+  assert.match(js, /if \(!\(await showConfirm\(t\("qz\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;\s*await quizStore\.removeQuestion\(quizState\.docKey, q\.id\);/);
+  assert.match(js, /quizState\.data = await quizStore\.recordAnswer\(s\.docKey, q\.id, right\);/);
+  assert.match(js, /quizStore\.recordSession\(s\.docKey, s\.block\.correct, s\.block\.total\)/);
+  const keys = [...new Set([...js.matchAll(/t\("(qz\.[a-zA-Z.]+)"\)|tf\("(qz\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
+  for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  assert.match(readSource('zotero-plugin/content/store.js'), /function getQuizPrefs\(\)/);
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

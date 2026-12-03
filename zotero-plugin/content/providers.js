@@ -244,6 +244,8 @@
     // its own (usually larger) default instead of an arbitrary ceiling.
     if (maxTokens) body.max_tokens = outputBudget(maxTokens, reasoning);
     Object.assign(body, reasoningBody(provider, reasoning));
+    // Structured output when the caller asks for it (json_schema or json_object).
+    if (opts && opts.responseFormat) body.response_format = opts.responseFormat;
     const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
     if (!res.ok || !res.body) throw new Error(p.label + " chat HTTP " + res.status + (res.ok ? "" : " " + (await res.text()).slice(0, 200)));
     let finishReason = "";
@@ -301,6 +303,17 @@
     }
     buf += dec.decode();
     if (buf.trim()) processLine(buf);
+  }
+
+  // Which structured output a provider takes: a strict JSON schema, JSON mode, or none
+  // (Anthropic has no response_format; the prompt asks for JSON instead).
+  const JSON_SCHEMA_PROVIDERS = ["openai", "openrouter", "gemini", "lmstudio"];
+  const JSON_OBJECT_PROVIDERS = ["deepseek", "groq", "cerebras", "xiaomi", "opencode-go", "ollama"];
+  function responseFormatFor(provider, schema) {
+    if (!schema) return null;
+    if (JSON_SCHEMA_PROVIDERS.includes(provider)) return { type: "json_schema", json_schema: schema };
+    if (JSON_OBJECT_PROVIDERS.includes(provider)) return { type: "json_object" };
+    return null;
   }
 
   // ── Image generation (Posters) ──
@@ -413,7 +426,7 @@
   }
 
   window.NodusProviders = {
-    IMAGE_PROVIDERS, listImageModels, generateImage, openAiSize, nearestAspect,
+    IMAGE_PROVIDERS, listImageModels, generateImage, openAiSize, nearestAspect, responseFormatFor,
     PROVIDERS, byId, chatBase, localServerBase, listModels, chatStream, embed,
     buildAnthropicBody, withOpenAiImages, withAnthropicImages, imageParts,
     clampMaxTokens, DEFAULT_MAX_TOKENS, reasoningBody, REASONING_LEVELS, isProbablyTruncated, outputBudget,

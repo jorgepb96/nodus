@@ -3449,6 +3449,31 @@ test('citation audit: a coloured ring in the answer actions, figures on hover, e
   for (const key of ['audit.clickHint', 'audit.legendCovered', 'audit.legendWeak', 'audit.legendMissing', 'audit.noClaims', 'audit.rejected']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
 });
 
+test('providers: a model whose reasoning cannot be turned off gets the request again with its own reasoning', async () => {
+  const calls = [];
+  const sse = (text) => new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({ choices: [{ delta: { content: text } }] }) + '\n\ndata: [DONE]\n\n')); c.close(); } });
+  const fetch = async (url, init) => {
+    const body = JSON.parse(init.body); calls.push(body);
+    if (body.reasoning && body.reasoning.enabled === false) {
+      return { ok: false, status: 400, body: null, text: async () => '{"error":{"message":"Reasoning is mandatory for this endpoint and cannot be disabled.","code":400,"metadata":{"provider_name":null}}}' };
+    }
+    return { ok: true, status: 200, body: sse('{"questions":[]}') };
+  };
+  const { NodusProviders: NP } = loadModule('providers.js', { fetch, TextDecoder, TextEncoder, ReadableStream });
+  let out = '';
+  await NP.chatStream({ provider: 'openrouter', model: 'some/thinking-model' }, { key: 'k', reasoning: 'off', messages: [{ role: 'user', content: 'x' }] }, (d) => { out += d; });
+  assert.equal(out, '{"questions":[]}');
+  assert.equal(calls.length, 2, 'one retry');
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0].reasoning)), { enabled: false });
+  assert.equal(calls[1].reasoning, undefined, 'the retry leaves reasoning to the model');
+  // Other errors are not retried.
+  const plain = async () => ({ ok: false, status: 400, body: null, text: async () => '{"error":{"message":"Invalid model"}}' });
+  const { NodusProviders: NP2 } = loadModule('providers.js', { fetch: plain, TextDecoder, TextEncoder, ReadableStream });
+  await assert.rejects(NP2.chatStream({ provider: 'openrouter', model: 'm' }, { key: 'k', reasoning: 'off', messages: [] }, () => {}), /HTTP 400 .*Invalid model/);
+  assert.ok(NP.mandatoryReasoning('Reasoning is mandatory for this endpoint and cannot be disabled.'));
+  assert.ok(!NP.mandatoryReasoning('Rate limit exceeded'));
+});
+
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');

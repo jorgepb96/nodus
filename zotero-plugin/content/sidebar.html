@@ -138,11 +138,10 @@
     <!-- PROVIDERS -->
     <!-- LISTEN: the listen balloon's controls, in the sidebar -->
     <section id="nd-panel-listen" class="nd-panel nd-listen-panel" role="tabpanel" aria-labelledby="nd-tab-listen" aria-hidden="true" data-panel="listen" hidden>
-      <div class="nd-lp-doc">
-        <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
-        <div class="nd-lp-doc-txt">
-          <div class="nd-lp-doc-label" data-i18n="lp.reading">In the reader</div>
-          <div id="nd-lp-doc-title" class="nd-lp-doc-title"></div>
+      <div class="nd-doc-card" id="nd-lp-doc">
+        <div class="nd-item-head">
+          <span class="nd-doc-ico"></span>
+          <div id="nd-lp-doc-title" class="nd-item-title"></div>
         </div>
       </div>
 
@@ -236,14 +235,26 @@
         <p id="nd-reading-empty"></p>
         <button id="nd-reading-undo" class="nd-btn-ghost" type="button" data-i18n="reading.undo" disabled></button>
       </section>
+      <section class="nd-reading-card nd-reading-help">
+        <h2 data-i18n="reading.helpTitle"></h2>
+        <p data-i18n="reading.helpIntro"></p>
+        <ul class="nd-reading-help-list">
+          <li data-i18n="reading.helpStatus"></li>
+          <li data-i18n="reading.helpResume"></li>
+          <li data-i18n="reading.helpQueue"></li>
+          <li data-i18n="reading.helpMove"></li>
+          <li data-i18n="reading.helpGlobal"></li>
+          <li data-i18n="reading.helpUndo"></li>
+        </ul>
+        <p data-i18n="reading.helpTab"></p>
+      </section>
     </section>
 
     <section id="nd-panel-posters" class="nd-panel nd-posters-panel" role="tabpanel" aria-labelledby="nd-tab-posters" aria-hidden="true" data-panel="posters" hidden>
-      <div class="nd-lp-doc">
-        <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
-        <div class="nd-lp-doc-txt">
-          <div class="nd-lp-doc-label" data-i18n="lp.reading">In the reader</div>
-          <div id="nd-pt-doc-title" class="nd-lp-doc-title"></div>
+      <div class="nd-doc-card" id="nd-pt-doc">
+        <div class="nd-item-head">
+          <span class="nd-doc-ico"></span>
+          <div id="nd-pt-doc-title" class="nd-item-title"></div>
         </div>
       </div>
 
@@ -295,6 +306,10 @@
       <div class="nd-pt-card nd-pt-gallery">
         <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="image" aria-hidden="true"></span><span data-i18n="pt.gallery">Gallery</span><span id="nd-pt-count" class="nd-pt-count"></span></div>
         <div class="nd-menu-search nd-pt-search"><input id="nd-pt-search" type="search" data-i18n-ph="pt.search" placeholder="Search posters" /></div>
+        <div id="nd-pt-filter" class="nd-pt-filter" role="group" aria-label="Show posters">
+          <button class="nd-pt-filter-btn" type="button" data-filter="item" aria-pressed="true"><span data-i18n="pt.filterItem">This item</span><span id="nd-pt-filter-item-n" class="nd-pt-filter-n"></span></button>
+          <button class="nd-pt-filter-btn" type="button" data-filter="all" aria-pressed="false"><span data-i18n="pt.filterAll">All</span><span id="nd-pt-filter-all-n" class="nd-pt-filter-n"></span></button>
+        </div>
         <div id="nd-pt-grid" class="nd-pt-thumbs"></div>
         <div id="nd-pt-empty" class="nd-set-hint nd-pt-empty" data-i18n="pt.empty" hidden>Your posters will appear here.</div>
       </div>
@@ -307,11 +322,10 @@
     </section>
 
     <section id="nd-panel-quiz" class="nd-panel nd-posters-panel nd-quiz-panel" role="tabpanel" aria-labelledby="nd-tab-quiz" aria-hidden="true" data-panel="quiz" hidden>
-      <div class="nd-lp-doc">
-        <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
-        <div class="nd-lp-doc-txt">
-          <div class="nd-lp-doc-label" data-i18n="lp.reading">In the reader</div>
-          <div id="nd-qz-doc-title" class="nd-lp-doc-title"></div>
+      <div class="nd-doc-card" id="nd-qz-doc">
+        <div class="nd-item-head">
+          <span class="nd-doc-ico"></span>
+          <div id="nd-qz-doc-title" class="nd-item-title"></div>
         </div>
       </div>
 

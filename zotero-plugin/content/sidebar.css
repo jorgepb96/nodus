@@ -129,7 +129,7 @@ body {
 .nd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 10px; overflow: auto; }
 .nd-panel--active { display: flex; }
 
-#nd-item {
+#nd-item, .nd-doc-card {
   font-size: 12px; padding: 8px 10px; border-radius: 8px; background: var(--nd-card);
   border: 1px solid var(--nd-border); line-height: 1.4;
 }
@@ -154,6 +154,16 @@ body {
 }
 .nd-item-type img, .nd-item-type svg { width: 16px; height: 16px; display: block; }
 .nd-item-type:hover { border-color: var(--nd-border); background: var(--nd-accent-soft); }
+/* The document header of Listen, Visuals and Study is the chat's item card: Zotero's
+   type icon, the title, and the whole block opening the document details. */
+.nd-doc-card { flex: 0 0 auto; }
+.nd-doc-card .nd-item-head { align-items: center; }
+.nd-doc-card .nd-item-type { margin: 0; align-self: center; }
+.nd-doc-card .nd-item-title { font-weight: 600; }
+.nd-doc-card--clickable { cursor: pointer; }
+.nd-doc-card--clickable:hover { border-color: var(--nd-accent-line); }
+.nd-doc-card--empty .nd-item-title { font-weight: 400; color: var(--nd-muted); }
+.nd-doc-card .nd-doc-ico { flex: 0 0 auto; display: inline-flex; }
 .nd-item-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; cursor: default; }
 .nd-item-ico--ok { color: #059669; background: rgba(16,185,129,0.14); }
 .nd-item-ico--muted { color: var(--nd-muted); background: var(--nd-accent-soft); }
@@ -290,7 +300,8 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 .nd-check input[type="checkbox"] { accent-color: var(--nd-accent); width: 15px; height: 15px; margin: 1px 0 0; flex: 0 0 auto; cursor: pointer; }
 .nd-tab--disabled { opacity: 0.4; cursor: not-allowed; }
 .nd-tab--disabled:hover { color: var(--nd-muted); border-bottom-color: transparent; }
-.nd-toast { position: absolute; left: 12px; right: 12px; bottom: 60px; z-index: 8; padding: 9px 12px; border-radius: 8px; font-size: 12px; background: var(--nd-fg); color: var(--nd-bg); box-shadow: 0 6px 24px rgba(0,0,0,0.28); opacity: 0; transition: opacity .18s; pointer-events: none; }
+/* Over the poster viewer (60), below the modals (100): saving from the viewer says so. */
+.nd-toast { position: absolute; left: 12px; right: 12px; bottom: 60px; z-index: 90; padding: 9px 12px; border-radius: 8px; font-size: 12px; background: var(--nd-fg); color: var(--nd-bg); box-shadow: 0 6px 24px rgba(0,0,0,0.28); opacity: 0; transition: opacity .18s; pointer-events: none; }
 .nd-toast--show { opacity: 0.95; }
 .nd-agent-banner { margin: 4px 0 0; padding: 6px 9px; border-radius: 7px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-size: 11px; border: 1px solid var(--nd-accent-line); }
 .nd-muted { color: var(--nd-muted); font-size: 11px; }
@@ -575,6 +586,10 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [role="tab"]:focus-visible, .nd-dd-item:focus-visible {
   outline:2px solid var(--nd-accent); outline-offset:2px;
 }
+/* The tab bar is the exception: it marks the state with its bottom line, never with a
+   box around the whole slot. More also takes the focus back when its menu closes, so
+   the ring used to stay around the button after choosing one of its options. */
+#nd-tabs .nd-tab:focus-visible, #nd-tabs .nd-more:focus-visible { outline: none; border-bottom-color: var(--nd-accent); }
 .nd-action-target { margin-top:5px; font-size:11px; color:var(--nd-muted); }
 .nd-action-preview { margin-top:5px; max-height:120px; overflow:auto; white-space:pre-wrap; padding:6px 8px; border:1px solid var(--nd-border); border-radius:6px; background:var(--nd-accent-soft); font-size:11px; }
 
@@ -699,12 +714,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 /* Listen tab: the listen balloon's controls, in the sidebar's own look. */
 .nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
-.nd-lp-doc { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
-.nd-lp-doc-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--nd-accent-soft); color: var(--nd-accent-text); }
-.nd-lp-doc-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.nd-lp-doc-label { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--nd-muted); }
-.nd-lp-doc-title { font-size: 12.5px; font-weight: 600; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.nd-lp-doc-title--none { font-weight: 400; color: var(--nd-muted); }
+/* This panel is already a card: its header keeps the plain surface. */
+.nd-listen-panel .nd-doc-card { background: var(--nd-bg); }
 .nd-lp-main { display: flex; flex-direction: column; gap: 12px; }
 .nd-lp-main[hidden] { display: none; }
 .nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
@@ -1061,6 +1072,14 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-pt-group { padding: 6px 10px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--nd-muted); }
 /* Gallery */
 .nd-pt-search input { width: 100%; box-sizing: border-box; }
+/* Filter: tag-like chips for the posters of the item open in the reader (default) or all. */
+.nd-pt-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-pt-filter-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 11px; border: 1px solid var(--nd-border); border-radius: 999px; background: transparent; color: var(--nd-muted); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.nd-pt-filter-btn:hover:not(:disabled):not([aria-pressed="true"]) { border-color: var(--nd-accent-line); color: var(--nd-fg); }
+.nd-pt-filter-btn[aria-pressed="true"] { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); color: var(--nd-accent-text); }
+.nd-pt-filter-n { font-variant-numeric: tabular-nums; opacity: .72; }
+.nd-pt-filter-btn:disabled { opacity: .55; cursor: default; }
+.nd-pt-filter-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
 .nd-pt-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; }
 .nd-pt-thumb { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--nd-fg); text-align: left; cursor: pointer; }
 .nd-pt-thumb-img { width: 100%; aspect-ratio: 3 / 4; border-radius: 8px; border: 1px solid var(--nd-border); background: var(--nd-bg) center / cover no-repeat; transition: transform .12s, box-shadow .12s; }
@@ -1455,10 +1474,14 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-card p { color: var(--nd-muted); }
 .nd-reading-card dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; }
 .nd-reading-card dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
-#nd-reading-list { margin: 0; padding-inline-start: 24px; }
+/* The number stays centred on the whole title, also when it wraps to two lines. */
+#nd-reading-list { margin: 0; padding: 0; list-style: none; counter-reset: nd-reading; }
+#nd-reading-list li { display: flex; align-items: center; gap: 8px; counter-increment: nd-reading; }
+#nd-reading-list li::before { content: counter(nd-reading) "."; flex: 0 0 auto; min-width: 18px; text-align: end; font-variant-numeric: tabular-nums; }
 .nd-reading-item {
+  flex: 1 1 auto;
+  min-width: 0;
   display: block;
-  width: 100%;
   padding: 5px;
   border: 0;
   border-radius: 5px;
@@ -1469,4 +1492,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
   overflow-wrap: anywhere;
 }
 .nd-reading-item:hover { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
+/* Short instructions: how the library menu and the queue here work. */
+.nd-reading-help-list { margin: 0; padding-inline-start: 18px; font-size: 12px; line-height: 1.4; }
+.nd-reading-help-list li + li { margin-top: 4px; }
 #nd-reading-settings input { accent-color: var(--nd-accent); }

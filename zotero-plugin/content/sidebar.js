@@ -4042,7 +4042,9 @@ function effectiveVoice() {
 }
 function voiceRequest(text, kind) {
   const v = effectiveVoice();
-  return { text: String(text || ""), kind: kind || "markdown", modelId: v.modelId, voiceId: v.voiceId, language: v.language };
+  // speechText: century numerals said as numbers, plain OCR slips read right.
+  const spoken = NPR && NPR.speechText ? NPR.speechText(String(text || "")) : String(text || "");
+  return { text: spoken, kind: kind || "markdown", modelId: v.modelId, voiceId: v.voiceId, language: v.language };
 }
 // Start (or stop) reading something. key identifies the source (an answer, the sample).
 async function toggleListen(key, text, kind) {

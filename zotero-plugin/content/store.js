@@ -34,6 +34,62 @@
     const voiceLangs = Array.isArray(v.voiceLangs) ? v.voiceLangs.map((l) => String(l || "").trim()).filter((l) => /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
     return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs };
   }
+  // Posters: last options used and the image models marked with a star (shown first).
+  function getPosterPrefs() {
+    const v = PJSON("posterPrefs", {}) || {};
+    const pick = (x, allowed, d) => allowed.includes(x) ? x : d;
+    const ref = (r) => r && typeof r.provider === "string" && typeof r.model === "string" ? { provider: r.provider, model: r.model } : null;
+    const model = ref(v.model);
+    // The model that writes the poster's text, one per plugin mode (their model lists differ).
+    const textModels = { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) };
+    return {
+      preset: pick(v.preset, ["summary", "findings", "method", "concepts", "timeline", "quote"], "summary"),
+      style: pick(v.style, ["academic", "infographic", "minimal", "sketchnote", "vintage", "dark"], "academic"),
+      orientation: pick(v.orientation, ["portrait", "landscape", "square"], "portrait"),
+      scope: pick(v.scope, ["document", "selection"], "document"),
+      lang: pick(v.lang, ["auto", "en", "es", "fr", "de", "it", "pt"], "auto"),
+      model, textModels,
+    };
+  }
+  // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
+  // are fixed at the end and can be neither moved nor hidden.
+  const MOVABLE_TABS = ["chat", "listen", "posters", "quiz"];
+  const FIXED_TABS = ["providers", "settings"];
+  function getTabLayout() {
+    const v = PJSON("tabLayout", {}) || {};
+    const order = [];
+    for (const id of Array.isArray(v.order) ? v.order : []) if (MOVABLE_TABS.includes(id) && !order.includes(id)) order.push(id);
+    for (const id of MOVABLE_TABS) if (!order.includes(id)) order.push(id); // tabs added in a newer version
+    const hidden = (Array.isArray(v.hidden) ? v.hidden : []).filter((id, i, a) => MOVABLE_TABS.includes(id) && a.indexOf(id) === i);
+    return { order, hidden };
+  }
+  function setTabLayout(v) {
+    const cur = getTabLayout();
+    SJSON("tabLayout", { order: Array.isArray(v && v.order) ? v.order : cur.order, hidden: Array.isArray(v && v.hidden) ? v.hidden : cur.hidden });
+    return getTabLayout();
+  }
+  // Exam: last options used and the text model per plugin mode.
+  function getQuizPrefs() {
+    const v = PJSON("quizPrefs", {}) || {};
+    const ref = (r) => r && typeof r.provider === "string" && typeof r.model === "string" ? { provider: r.provider, model: r.model } : null;
+    return {
+      source: v.source === "saved" ? "saved" : "new",
+      count: [3, 5, 10].includes(Number(v.count)) ? Number(v.count) : 5,
+      lang: ["auto", "en", "es", "fr", "de", "it", "pt"].includes(v.lang) ? v.lang : "auto",
+      textModels: { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) },
+    };
+  }
+  function setQuizPrefs(v) { SJSON("quizPrefs", Object.assign(getQuizPrefs(), v || {})); }
+  function setPosterPrefs(v) { SJSON("posterPrefs", Object.assign(getPosterPrefs(), v || {})); }
+  const imageModelKey = (ref) => ref && ref.provider && ref.model ? ref.provider + ":" + ref.model : "";
+  function getImageStars() { const v = PJSON("imageStars", []); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 100) : []; }
+  function isImageStarred(ref) { return getImageStars().includes(imageModelKey(ref)); }
+  function toggleImageStar(ref) {
+    const key = imageModelKey(ref); if (!key) return getImageStars();
+    const list = getImageStars();
+    const next = list.includes(key) ? list.filter((x) => x !== key) : [key].concat(list);
+    SJSON("imageStars", next); return next;
+  }
   // Accent colour of the plugin: Nodus violet by default; presets plus the user's saved colours.
   const DEFAULT_ACCENT = "#7c3aed";
   const ACCENT_PRESETS = [
@@ -811,6 +867,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
+    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

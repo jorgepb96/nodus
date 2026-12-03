@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen", "tab.quiz": "Exam", "qz.new": "New exam", "qz.betaTip": "The exam is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.source": "Questions", "qz.sourceNew": "New", "qz.sourceSaved": "Saved", "qz.count": "How many", "qz.start": "Start", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to be examined on it.", "qz.noSaved": "This document has no saved questions yet: choose New.", "qz.noMoreSaved": "No saved questions left that have not been asked in this exam.", "qz.badQuestions": "The model did not return valid questions. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This exam so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "Questions you are asked on this document are kept here.", "tab.posters": "Posters", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.quote": "Quote card", "pt.style.academic": "Academic", "pt.style.infographic": "Infographic", "pt.style.minimal": "Minimal", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Dark", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model did not return the poster's text. Try again or choose another chat model.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -126,7 +126,7 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language, accent colour and how to update the plugin.", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.", "accent.pick": "Pick a colour", "accent.save": "Save colour", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
+    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Providers and Settings always stay.", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.fixed": "Always shown", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.", "accent.pick": "Pick a colour", "accent.save": "Save colour", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -213,7 +213,7 @@ const I18N = {
     "settings.noMatch": "No setting matches “{q}”. Try another word, such as voice, language, colour or connection.", "settings.connection": "Nodus connection", "settings.test": "Test connection",
     "settings.token": "token", "settings.manualHint": "Leave empty to auto-detect from Nodus.",
     "providers.intro": "Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.",
-    "providers.load": "Load models", "providers.loading": "Loading…", "providers.key": "API key", "providers.baseUrl": "Server URL",
+    "providers.load": "Load models", "providers.loading": "Loading…", "providers.loadingModels": "Loading models…", "providers.needKey": "Add a key to load the models.", "providers.badKey": "The provider did not accept this key. Check it and save it again.", "providers.emptyList": "The provider returned no models.", "providers.key": "API key", "providers.baseUrl": "Server URL",
     "providers.saved": "Saved", "providers.noModels": "No models pinned yet — open a provider and pin some.",
     "providers.secureUnavailable": "Zotero's encrypted credential store is unavailable, so the secret was not saved.",
     "providers.sub": "Subscription — sign in through the Nodus app and use it in Link mode.",
@@ -306,7 +306,7 @@ const I18N = {
     "providers.linkedMsg": "Providers are only used in Standalone mode. In Link mode, models come from Nodus — add or pin models in the Nodus app.",
     "history.privacy": "Conversation history", "history.saveLocal": "Save conversations locally in this Zotero profile",
     "history.days30": "Keep 30 days", "history.days90": "Keep 90 days", "history.days365": "Keep 1 year", "history.forever": "Keep until I delete them",
-    "audit.title": "Citation audit", "audit.summary": "{pct}% cited · {match}% direct lexical match · {weak} low-overlap · {missing} uncited",
+    "audit.title": "Citation audit", "audit.clickHint": "Click for every claim and its passages.", "audit.rejected": "{n} rejected", "audit.legendCovered": "{n} cited, direct match", "audit.legendWeak": "{n} low overlap", "audit.legendMissing": "{n} uncited", "audit.noClaims": "No claims to audit in this answer.", "audit.summary": "{pct}% cited · {match}% direct lexical match · {weak} low-overlap · {missing} uncited",
     "audit.covered": "✓ citation with direct lexical match", "audit.weak": "△ citation present; low lexical overlap", "audit.missing": "○ missing citation",
     "audit.note": "This is a citation-presence and lexical-overlap screen, not a truth or entailment score.",
     "agent.on": "Agent mode ON — Nodus can now propose actions on your Zotero (create notes, highlight, tag). It asks permission each time you chat.",
@@ -318,7 +318,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "tab.quiz": "Examen", "qz.new": "Nuevo examen", "qz.betaTip": "El examen está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.source": "Preguntas", "qz.sourceNew": "Nuevas", "qz.sourceSaved": "Guardadas", "qz.count": "Cuántas", "qz.start": "Empezar", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para examinarte sobre él.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: elige Nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en este examen.", "qz.badQuestions": "El modelo no devolvió preguntas válidas. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En este examen: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que te hagan sobre este documento.", "tab.posters": "Pósters", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.quote": "Cita destacada", "pt.style.academic": "Académico", "pt.style.infographic": "Infografía", "pt.style.minimal": "Minimalista", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Oscuro", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "El modelo no devolvió el texto del póster. Inténtalo otra vez o elige otro modelo de chat.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -397,7 +397,7 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma, color de acento y cómo actualizar el plugin.", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color y guárdalo para tenerlo en la lista.", "accent.pick": "Elegir un color", "accent.save": "Guardar color", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Proveedores y Ajustes siempre se quedan.", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.fixed": "Siempre visible", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color y guárdalo para tenerlo en la lista.", "accent.pick": "Elegir un color", "accent.save": "Guardar color", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -484,7 +484,7 @@ const I18N = {
     "settings.noMatch": "Ningún ajuste coincide con «{q}». Prueba otra palabra, como voz, idioma, color o conexión.", "settings.connection": "Conexión con Nodus", "settings.test": "Probar conexión",
     "settings.token": "token", "settings.manualHint": "Déjalo vacío para detectarlo automáticamente desde Nodus.",
     "providers.intro": "Añade API keys por proveedor, carga sus modelos y fija los que quieras en el menú de modelos. Se usan en modo Autónomo.",
-    "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
+    "providers.load": "Cargar modelos", "providers.loading": "Cargando…", "providers.loadingModels": "Cargando modelos…", "providers.needKey": "Añade una clave para cargar los modelos.", "providers.badKey": "El proveedor no aceptó esta clave. Revísala y guárdala otra vez.", "providers.emptyList": "El proveedor no devolvió ningún modelo.", "providers.key": "API key", "providers.baseUrl": "URL del servidor",
     "providers.saved": "Guardado", "providers.noModels": "Aún no hay modelos fijados — abre un proveedor y fija algunos.",
     "providers.secureUnavailable": "El almacén cifrado de credenciales de Zotero no está disponible; el secreto no se guardó.",
     "providers.sub": "Suscripción — inicia sesión en la app de Nodus y úsala en modo Link.",
@@ -577,7 +577,7 @@ const I18N = {
     "providers.linkedMsg": "Los proveedores solo se usan en modo Autónomo. En modo Link, los modelos vienen de Nodus — añade o fija modelos en la app de Nodus.",
     "history.privacy": "Historial de conversaciones", "history.saveLocal": "Guardar conversaciones localmente en este perfil de Zotero",
     "history.days30": "Conservar 30 días", "history.days90": "Conservar 90 días", "history.days365": "Conservar 1 año", "history.forever": "Conservar hasta que las elimine",
-    "audit.title": "Auditoría de citas", "audit.summary": "{pct}% citado · {match}% coincidencia léxica directa · {weak} solapamiento bajo · {missing} sin cita",
+    "audit.title": "Auditoría de citas", "audit.clickHint": "Haz clic para ver cada afirmación y sus pasajes.", "audit.rejected": "{n} rechazadas", "audit.legendCovered": "{n} citadas, coincidencia directa", "audit.legendWeak": "{n} solapamiento bajo", "audit.legendMissing": "{n} sin cita", "audit.noClaims": "No hay afirmaciones que auditar en esta respuesta.", "audit.summary": "{pct}% citado · {match}% coincidencia léxica directa · {weak} solapamiento bajo · {missing} sin cita",
     "audit.covered": "✓ cita con coincidencia léxica directa", "audit.weak": "△ hay cita; solapamiento léxico bajo", "audit.missing": "○ falta cita",
     "audit.note": "Es una comprobación de presencia de citas y solapamiento léxico, no una puntuación de verdad ni de implicación.",
     "agent.on": "Modo agente ACTIVADO — Nodus podrá proponer acciones sobre tu Zotero (crear notas, subrayar, etiquetar). Pedirá permiso cada vez que chatees.",
@@ -2102,6 +2102,8 @@ function attachMessageActions(wrap, role, index, rawText) {
     row.appendChild(note);
   }
   for (const b of row.children) if (b.title && !b.getAttribute("aria-label")) b.setAttribute("aria-label", b.title);
+  // A citation audit drawn before the actions moves into the row, first.
+  const audit = wrap.querySelector(":scope > .nd-audit-btn"); if (audit) row.insertBefore(audit, row.firstChild);
   wrap.appendChild(row);
 }
 // Save ONE assistant answer as a Zotero note, attached to the open item (or
@@ -2382,18 +2384,64 @@ async function goToEvidence(hit) {
     Zotero.launchURL("zotero://open-pdf/" + base + "/items/" + hit.attachmentKey + "?page=" + page);
   } catch (e) {}
 }
+// The citation audit as a small ring in the message's actions: green = claims cited with a
+// direct lexical match, orange = cited with low overlap, red = uncited, each in proportion.
+// Hover: the figures. Click: a sidebar modal with every claim and its passages.
+function auditFigures(audit) {
+  const pct = Math.round((Number(audit.citationCoverage == null ? audit.coverage : audit.citationCoverage) || 0) * 100);
+  const match = Math.round((Number(audit.matchCoverage) || 0) * 100);
+  const covered = Number(audit.covered) || 0, weak = Number(audit.weak) || 0, missing = Number(audit.missing) || 0;
+  const rejected = Array.isArray(audit.invalidCitations) ? audit.invalidCitations.length : 0;
+  return { pct, match, covered, weak, missing, rejected, total: covered + weak + missing };
+}
+function auditSummary(audit) {
+  const f = auditFigures(audit);
+  return tf("audit.summary", { pct: f.pct, match: f.match, weak: f.weak, missing: f.missing }) + (f.rejected ? " · " + tf("audit.rejected", { n: f.rejected }) : "");
+}
+function auditRingStyle(audit) {
+  const f = auditFigures(audit);
+  if (!f.total) return "conic-gradient(var(--nd-border) 0 100%)";
+  const g = (f.covered / f.total) * 100, o = g + (f.weak / f.total) * 100;
+  return "conic-gradient(#16a34a 0 " + g.toFixed(2) + "%, #f59e0b " + g.toFixed(2) + "% " + o.toFixed(2) + "%, #dc2626 " + o.toFixed(2) + "% 100%)";
+}
 function renderEvidenceAudit(bodyEl, audit, evidence) {
   if (!audit) return;
   const wrap = bodyEl.parentNode;
-  const card = el("details", "nd-audit");
-  const summary = el("summary", "nd-audit-summary");
-  const pct = Math.round((Number(audit.citationCoverage == null ? audit.coverage : audit.citationCoverage) || 0) * 100);
-  const matchPct = Math.round((Number(audit.matchCoverage) || 0) * 100);
-  const rejected = Array.isArray(audit.invalidCitations) ? audit.invalidCitations.length : 0;
-  summary.textContent = t("audit.title") + " · " + tf("audit.summary", { pct, match: matchPct, weak: audit.weak, missing: audit.missing }) + (rejected ? " · " + rejected + " ✕" : "");
-  summary.title = t("audit.note");
-  card.appendChild(summary);
-  card.appendChild(el("div", "nd-audit-claim nd-muted", t("audit.note")));
+  const old = wrap.querySelector(".nd-audit-btn"); if (old) old.remove();
+  const btn = el("button", "nd-msg-act nd-audit-btn"); btn.type = "button";
+  const ring = el("span", "nd-audit-ring"); ring.style.background = auditRingStyle(audit); btn.appendChild(ring);
+  const summary = auditSummary(audit);
+  btn.title = t("audit.title") + "\n" + summary + "\n" + t("audit.clickHint");
+  btn.setAttribute("aria-label", t("audit.title") + ": " + summary);
+  btn.addEventListener("click", () => openAuditModal(audit, evidence));
+  // Into the actions row (first, left of copy); the row may come later (attachMessageActions moves it in).
+  const row = wrap.querySelector(":scope > .nd-msg-actions");
+  if (row) row.insertBefore(btn, row.firstChild); else wrap.appendChild(btn);
+}
+function openAuditModal(audit, evidence) {
+  const prior = $("#nd-audit-modal"); if (prior) prior.remove();
+  const previous = document.activeElement;
+  const f = auditFigures(audit);
+  const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-audit-modal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-audit-modal-title");
+  const box = el("div", "nd-modal-box nd-setup-box nd-audit-box");
+  const head = el("div", "nd-setup-head");
+  const ring = el("span", "nd-audit-ring nd-audit-ring--big"); ring.style.background = auditRingStyle(audit); head.appendChild(ring);
+  const heading = el("div", "nd-setup-heading");
+  const title = el("div", "nd-modal-title", t("audit.title")); title.id = "nd-audit-modal-title"; heading.appendChild(title);
+  heading.appendChild(el("div", "nd-setup-intro", auditSummary(audit))); head.appendChild(heading);
+  const close = () => { modal.remove(); try { if (previous && previous.focus) previous.focus(); } catch (e) {} };
+  const x = el("button", "nd-iconbtn nd-setup-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("about.close"); x.setAttribute("aria-label", t("about.close")); x.onclick = close; head.appendChild(x);
+  box.appendChild(head);
+  // Legend with the counts, then the note, then every claim with its passages.
+  const legend = el("div", "nd-audit-legend");
+  for (const [cls, key, n] of [["covered", "audit.legendCovered", f.covered], ["weak", "audit.legendWeak", f.weak], ["missing", "audit.legendMissing", f.missing]]) {
+    const item = el("span", "nd-audit-legend-item nd-audit-legend-item--" + cls);
+    item.appendChild(el("span", "nd-audit-dot")); item.appendChild(el("span", null, tf(key, { n })));
+    legend.appendChild(item);
+  }
+  box.appendChild(legend);
+  box.appendChild(el("div", "nd-set-hint nd-audit-note", t("audit.note")));
+  const list = el("div", "nd-audit-list");
   const refs = NE ? NE.evidenceMap(evidence || []) : new Map();
   for (const claim of audit.claims || []) {
     const row = el("div", "nd-audit-claim nd-audit-claim--" + claim.status);
@@ -2405,12 +2453,20 @@ function renderEvidenceAudit(bodyEl, audit, evidence) {
       const isPdf = String(hit.contentType || "").toLowerCase() === "application/pdf";
       const where = isPdf && hit.pageLabel ? tf("citation.page", { page: hit.pageLabel }) : (hit.section ? "§ " + hit.section : t("source.label"));
       const passage = el("button", "nd-audit-passage", (isCurrentDocument(hit) ? where : (hit.title || t("citation.source")) + " · " + where) + " — " + String(hit.text || "").slice(0, 240));
-      passage.onclick = () => goToEvidence(hit);
+      passage.type = "button";
+      passage.onclick = () => { close(); goToEvidence(hit); };
       row.appendChild(passage);
     }
-    card.appendChild(row);
+    list.appendChild(row);
   }
-  wrap.appendChild(card);
+  if (!(audit.claims || []).length) list.appendChild(el("div", "nd-set-hint", t("audit.noClaims")));
+  box.appendChild(list);
+  const foot = el("div", "nd-modal-actions"); const ok = el("button", "nd-btn-ghost", t("about.close")); ok.type = "button"; ok.onclick = close; foot.appendChild(ok); box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+  $("#nodus-app").appendChild(modal);
+  setTimeout(() => x.focus(), 20);
 }
 async function goToPage(pageLabel) {
   const label = String(pageLabel || "").trim();
@@ -2988,11 +3044,28 @@ async function renderProviders() {
       });
       keyRow.appendChild(delKey);
     }
-    inp.addEventListener("change", async () => {
+    // A saved key (Enter or leaving the field) or base URL loads the models at once: the
+    // provider's answer is what tells a valid key from a wrong one.
+    let typedTimer = null;
+    const commit = async () => {
+      clearTimeout(typedTimer);
+      const value = inp.value.trim();
       if (p.needsKey) {
-        keySave = saveKey(inp.value.trim());
+        if (value === (await NS.getKey(p.id))) return;
+        keySave = saveKey(value);
         await keySave;
-      } else NS.setLocalBase(p.id, inp.value.trim());
+        if (value) loadModels({ auto: true });
+        else { loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = ""; }
+      } else { NS.setLocalBase(p.id, value); loadModels({ auto: true }); }
+    };
+    inp.addEventListener("change", () => { commit(); });
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); commit(); } });
+    // A key pasted or typed in full: save and load once it stops changing.
+    inp.addEventListener("input", () => {
+      clearTimeout(typedTimer);
+      if (!p.needsKey) return;
+      const value = inp.value.trim();
+      if (value.length >= 16 && !/\s/.test(value)) typedTimer = setTimeout(commit, 1200);
     });
     const actions = el("div", "nd-prov-actions");
     const loadBtn = el("button", "nd-btn-ghost", t("providers.load"));
@@ -3002,32 +3075,61 @@ async function renderProviders() {
     const filterInp = el("input", "nd-prov-filter"); filterInp.type = "search";
     filterInp.placeholder = t("providers.filter"); filterInp.setAttribute("aria-label", t("providers.filter")); filterInp.hidden = true;
     let loadedIds = [];
+    let loadedFor = null; // the key or base URL the list was loaded with
+    let loading = null;
+    // Starred models first (in the order they were starred), then the rest as listed.
     const renderLoaded = () => {
       modelsBox.innerHTML = "";
-      const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(loadedIds, filterInp.value, (id) => id + " " + p.id + " " + p.label) : loadedIds;
-      for (const id of shown) modelsBox.appendChild(modelRow(p.id, id, count));
+      const matches = NU && NU.fuzzyFilter ? NU.fuzzyFilter(loadedIds, filterInp.value, (id) => id + " " + p.id + " " + p.label) : loadedIds;
+      const starred = NS.getPinned().filter((m) => m.provider === p.id).map((m) => m.model);
+      const shown = matches.filter((id) => starred.includes(id)).sort((a, b) => starred.indexOf(a) - starred.indexOf(b))
+        .concat(matches.filter((id) => !starred.includes(id)));
+      for (const id of shown) modelsBox.appendChild(modelRow(p.id, id, count, renderLoaded));
       if (loadedIds.length && !shown.length) modelsBox.appendChild(el("div", "nd-muted", t("model.noMatch")));
     };
+    // Loads the provider's models. Automatic loads skip a provider without a key (unless it
+    // lists without one) and a list already loaded with the same key or base URL.
+    async function loadModels(opts) {
+      opts = opts || {};
+      await keySave;
+      const key = p.needsKey ? await NS.getKey(p.id) : "";
+      const source = p.needsKey ? key : NS.getLocalBase(p.id) || p.defaultBase || "";
+      if (opts.auto && p.needsKey && !key && !p.listNoKey) {
+        if (!loadedIds.length) { modelsBox.innerHTML = ""; modelsBox.appendChild(el("div", "nd-muted", t("providers.needKey"))); }
+        return;
+      }
+      if (opts.auto && loadedFor === source && loadedIds.length) return;
+      if (loading) return loading;
+      loadBtn.textContent = t("providers.loading"); loadBtn.disabled = true;
+      if (!loadedIds.length) { modelsBox.innerHTML = ""; const busy = el("div", "nd-prov-loading"); busy.appendChild(el("span", "nd-pt-spinner")); busy.appendChild(el("span", "nd-muted", t("providers.loadingModels"))); modelsBox.appendChild(busy); }
+      loading = (async () => {
+        try {
+          loadedIds = Array.from(await NP.listModels(p.id, { key, localBase: NS.getLocalBase(p.id) }) || []);
+          loadedFor = source;
+          filterInp.hidden = !loadedIds.length;
+          renderLoaded();
+          if (!loadedIds.length) modelsBox.appendChild(el("div", "nd-muted", t("providers.emptyList")));
+          if (loadedIds.length && !opts.auto) filterInp.focus();
+        } catch (e) {
+          loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = "";
+          modelsBox.appendChild(el("div", "nd-prov-error", /HTTP 40[13]/.test(String(e && e.message)) ? t("providers.badKey") : String((e && e.message) || e)));
+        } finally { loadBtn.textContent = t("providers.load"); loadBtn.disabled = false; loading = null; }
+      })();
+      return loading;
+    }
     filterInp.addEventListener("input", renderLoaded);
     filterInp.addEventListener("click", (ev) => ev.stopPropagation());
-    loadBtn.addEventListener("click", async () => {
-      loadBtn.textContent = t("providers.loading"); loadBtn.disabled = true;
-      try {
-        await keySave;
-        loadedIds = Array.from(await NP.listModels(p.id, { key: await NS.getKey(p.id), localBase: NS.getLocalBase(p.id) }) || []);
-        filterInp.hidden = !loadedIds.length;
-        renderLoaded();
-        if (loadedIds.length) filterInp.focus();
-      } catch (e) { loadedIds = []; filterInp.hidden = true; modelsBox.innerHTML = ""; modelsBox.appendChild(el("div", "nd-muted", String(e.message || e))); }
-      finally { loadBtn.textContent = t("providers.load"); loadBtn.disabled = false; }
-    });
+    loadBtn.addEventListener("click", () => { loadModels({ auto: false }); });
     actions.appendChild(loadBtn);
     body.appendChild(keyRow); body.appendChild(actions); body.appendChild(filterInp); body.appendChild(modelsBox);
-    head.addEventListener("click", () => { const open = body.classList.toggle("nd-prov-body--open"); head.setAttribute("aria-expanded", open ? "true" : "false"); });
+    head.addEventListener("click", () => {
+      const open = body.classList.toggle("nd-prov-body--open"); head.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) loadModels({ auto: true });
+    });
     card.appendChild(head); card.appendChild(body); wrap.appendChild(card);
   }
 }
-function modelRow(provider, id, countEl) {
+function modelRow(provider, id, countEl, onToggle) {
   const row = el("div", "nd-model-row");
   const ref = { provider, model: id };
   const star = el("button", "nd-star" + (NS.isPinned(ref) ? " nd-star--on" : "")); star.type = "button"; star.setAttribute("aria-label", (NS.isPinned(ref) ? "Unpin " : "Pin ") + id);
@@ -3039,6 +3141,7 @@ function modelRow(provider, id, countEl) {
     star.innerHTML = ico(NS.isPinned(ref) ? "star" : "star-line");
     if (countEl) countEl.textContent = String(NS.getPinned().filter((m) => m.provider === provider).length || "");
     if (state.mode === "standalone") loadModelsForMode();
+    if (onToggle) onToggle(); // starred models move to the top of the list
   });
   row.appendChild(star); row.appendChild(el("span", "nd-model-id", id));
   return row;
@@ -3231,6 +3334,8 @@ async function setMode(m) {
   state.connAttempts = 0;
   await connect({ quiet: true });
   await loadModelsForMode();
+  if (postersTabOpen()) renderPosterOptions();
+  if (quizTabOpen() && !quizState.session) renderQuizOptions();
   scheduleConnectionCheck(); // stops the loop in standalone, (re)starts it in link mode
   startNewConversation();
 }
@@ -3856,26 +3961,26 @@ var paperPreparing = false;
 var readerSpeed = null; // this session's speed; starts at the Settings default
 function readerRate() { if (readerSpeed == null) readerSpeed = (NS.getVoicePrefs ? NS.getVoicePrefs().rate : 1.25) || 1.25; return readerSpeed; }
 const READER_PANEL_CSS = `
-.nd-rp{--a:__A__;--a-rgb:__ARGB__;--a-on:__AON__;--a-soft:rgba(var(--a-rgb),.12);--a-line:rgba(var(--a-rgb),.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
+.nd-rp{--a:__A__;--a-text:var(--a);--a-rgb:__ARGB__;--a-on:__AON__;--a-soft:rgba(var(--a-rgb),.12);--a-line:rgba(var(--a-rgb),.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
   position:fixed;z-index:10000;width:304px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;border-radius:12px;background:var(--bg);color:var(--fg);
   border:1px solid var(--border);box-shadow:0 10px 32px rgba(0,0,0,.22);font:13px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:10px}
-@media (prefers-color-scheme: dark){.nd-rp{--bg:#1c1c22;--fg:#e7e6ee;--muted:#9aa0ac;--card:#26262e;--border:rgba(255,255,255,.14)}}
+@media (prefers-color-scheme: dark){.nd-rp{--a-text:__ATEXT__;--bg:#1c1c22;--fg:#e7e6ee;--muted:#9aa0ac;--card:#26262e;--border:rgba(255,255,255,.14)}}
 .nd-rp *{box-sizing:border-box}
 .nd-rp button{font:inherit;color:inherit}
 .nd-rp-head{display:flex;align-items:center;gap:8px}
-.nd-rp-logo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--a-soft);color:var(--a)}
+.nd-rp-logo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--a-soft);color:var(--a-text)}
 .nd-rp-title{flex:1;font-weight:700;font-size:13px}
 .nd-rp-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:var(--muted)}
-.nd-rp-x:hover{background:var(--a-soft);color:var(--a)}
+.nd-rp-x:hover{background:var(--a-soft);color:var(--a-text)}
 .nd-rp-transport{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 2px}
 .nd-rp-tb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:9px;background:transparent;cursor:pointer;color:var(--fg)}
-.nd-rp-tb:hover{background:var(--a-soft);color:var(--a)}
+.nd-rp-tb:hover{background:var(--a-soft);color:var(--a-text)}
 .nd-rp-tb:disabled{opacity:.35;cursor:default;background:transparent;color:var(--fg)}
 .nd-rp-transport .nd-rp-play{width:46px;height:46px;margin:0 4px}
 .nd-rp-player{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
-.nd-rp-mark:hover{color:var(--a)!important;border-color:var(--a-line)!important}
+.nd-rp-mark:hover{color:var(--a-text)!important;border-color:var(--a-line)!important}
 .nd-rp-opt{display:flex;align-items:center;gap:7px;width:100%;padding:6px 2px;border:0;border-top:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--fg);text-align:left}
-.nd-rp-opt-ico{display:inline-flex;color:var(--a)}
+.nd-rp-opt-ico{display:inline-flex;color:var(--a-text)}
 .nd-rp-opt-label{flex:1}
 .nd-rp-opt-chev{display:inline-flex;color:var(--muted);transition:transform .15s}
 .nd-rp-opt[aria-expanded="true"] .nd-rp-opt-chev{transform:rotate(180deg)}
@@ -3893,7 +3998,7 @@ const READER_PANEL_CSS = `
 .nd-rp-bar>span{display:block;height:100%;width:0;background:var(--a);border-radius:999px;transition:width .3s}
 .nd-rp-field{display:flex;flex-direction:column;gap:5px}
 .nd-rp-label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:600}
-.nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
+.nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a-text);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
 .nd-rp-range{width:100%;accent-color:var(--a) !important;margin:2px 0 0}
 .nd-rp button svg{pointer-events:none}
@@ -3905,12 +4010,12 @@ const READER_PANEL_CSS = `
 .nd-rp .nd-mpick-name{flex:1 1 auto;min-width:0}
 .nd-rp .nd-mpick-count{flex:0 0 auto;font-size:10.5px;color:var(--muted)}
 .nd-rp .nd-mpick-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--border)}
-.nd-rp .nd-mpick-clear{border:0;background:transparent;color:var(--a);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
+.nd-rp .nd-mpick-clear{border:0;background:transparent;color:var(--a-text);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
 .nd-rp .nd-mpick-note{font-size:10.5px;color:var(--muted)}
 .nd-rp-scale{position:relative;height:14px;font-size:10px;color:var(--muted)}
 .nd-rp-scale>span{position:absolute;top:0;white-space:nowrap}
 .nd-rp-markrow{display:flex;flex-direction:column;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
-.nd-rp-markbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--a-line);border-radius:9px;background:var(--bg);color:var(--a);font-size:12px;font-weight:700;cursor:pointer}
+.nd-rp-markbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--a-line);border-radius:9px;background:var(--bg);color:var(--a-text);font-size:12px;font-weight:700;cursor:pointer}
 .nd-rp-markbtn:hover:not(:disabled){background:var(--a-soft)}
 .nd-rp-markbtn:disabled{opacity:.45;cursor:default}
 .nd-rp-markbtn>*{pointer-events:none}
@@ -3935,7 +4040,7 @@ const READER_PANEL_CSS = `
 .nd-rp .nd-pick-item-txt{flex:1;min-width:0;display:flex;flex-direction:column}
 .nd-rp .nd-pick-item-title{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nd-rp .nd-pick-item-sub{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nd-rp .nd-src-item-check{display:inline-flex;width:14px;color:var(--a)}
+.nd-rp .nd-src-item-check{display:inline-flex;width:14px;color:var(--a-text)}
 .nd-rp .nd-dd-empty{padding:10px;color:var(--muted);font-size:11px;text-align:center}
 `;
 function readerPanelDoc(reader) { try { return reader._iframeWindow.document; } catch (e) { return null; } }
@@ -4322,6 +4427,18 @@ function onAccent(hex) {
   const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
   return (1.05) / (L + 0.05) >= (L + 0.05) / 0.05 ? "#ffffff" : "#111827";
 }
+// Accent text on the dark panel (#1c1c22): the accent lightened just enough to reach
+// a 4.5:1 contrast (WCAG AA for normal text); already-light accents stay as they are.
+function contrastRatio(a, b) {
+  const lum = (hex) => accentRgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+function darkAccentText(hex, background) {
+  const bg = background || "#1c1c22";
+  for (let amount = 0; amount <= 0.85; amount += 0.05) { const c = mixWhite(hex, amount); if (contrastRatio(c, bg) >= 4.5) return c; }
+  return mixWhite(hex, 0.85);
+}
 function mixWhite(hex, amount) { return "#" + accentRgb(hex).map((c) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0")).join(""); }
 // The Nodus mark's light stops: the exact violets for the default, tints of any other colour.
 function logoShades(hex) {
@@ -4338,7 +4455,7 @@ function markSvg(hex) {
 }
 function readerPanelCss(hex) {
   const a = NS.normalizeHex ? (NS.normalizeHex(hex || (NS.getAccent && NS.getAccent())) || "#7c3aed") : "#7c3aed";
-  return READER_PANEL_CSS.replace("__A__", a).replace("__ARGB__", accentRgb(a).join(",")).replace("__AON__", onAccent(a));
+  return READER_PANEL_CSS.replace("__A__", a).replace("__ARGB__", accentRgb(a).join(",")).replace("__AON__", onAccent(a)).replace("__ATEXT__", darkAccentText(a));
 }
 function applyAccent(color) {
   const hex = (NS.normalizeHex && NS.normalizeHex(color)) || "#7c3aed";
@@ -4347,9 +4464,10 @@ function applyAccent(color) {
   root.setProperty("--nd-accent", hex);
   root.setProperty("--nd-accent-rgb", accentRgb(hex).join(", "));
   root.setProperty("--nd-on-accent", onAccent(hex));
+  root.setProperty("--nd-accent-dark-text", darkAccentText(hex));
   root.setProperty("--nd-logo-1", l1); root.setProperty("--nd-logo-2", l2); root.setProperty("--nd-logo-3", l3);
   const rgb = accentRgb(hex).join(",");
-  try { if (NPR && NPR.setAccent) NPR.setAccent(rgb); } catch (e) {}
+  try { if (NPR && NPR.setAccent) NPR.setAccent(rgb, darkAccentText(hex)); } catch (e) {}
   try { if (window.NodusDomReader && window.NodusDomReader.setAccent) window.NodusDomReader.setAccent(rgb); } catch (e) {}
   // Open readers: the listen balloon's style and the toolbar button.
   try {
@@ -4357,7 +4475,8 @@ function applyAccent(color) {
       const d = (() => { try { return r._iframeWindow.document; } catch (e) { return null; } })();
       if (!d) continue;
       const st = d.getElementById("nodus-rp-style"); if (st) st.textContent = readerPanelCss(hex);
-      const btn = d.getElementById("nodus-read-btn"); if (btn) btn.style.color = hex;
+      const dark = (() => { try { return d.defaultView.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } })();
+      const btn = d.getElementById("nodus-read-btn"); if (btn) btn.style.color = dark ? darkAccentText(hex) : hex;
       const mark = d.getElementById("nodus-reader-btn"); if (mark) mark.innerHTML = markSvg(hex);
     }
   } catch (e) {}
@@ -5534,7 +5653,7 @@ let toastTimer = null;
 const SETTINGS_KEYWORDS = {
   card: {
     connection: "nodus connect connection link linked standalone server port token key api mode offline online status vincular vinculado conectar conexion servidor puerto clave modo autonomo independiente estado desconectado",
-    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta",
+    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta tabs tab order hide show drag reorder pestanas pestana orden ocultar mostrar arrastrar reordenar",
     chat: "chat answer answers response reply length long short tokens citations references history conversations privacy agent tools respuesta respuestas largo corto longitud citas referencias historial conversaciones privacidad agente herramientas",
     context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
     semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
@@ -5691,6 +5810,828 @@ function showToast(msg) {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove("nd-toast--show"), 4500);
 }
+// ─────────────────────────────────────────── posters (the open document)
+// A poster of the document open in the reader: the chat model writes a brief (in parts
+// for long documents), an image model from the saved keys draws, and the result is kept
+// in a gallery under the Zotero profile (posters.js has the pure parts and the store).
+const NPT = window.NodusPosters;
+const posterStore = NPT ? NPT.store({ IOUtils, PathUtils }) : null;
+const posterState = { models: null, loading: null, errors: [], busy: null, items: [], urls: new Map(), viewer: null };
+function logPosters(e) { try { Zotero.logError(e); } catch (x) {} }
+function postersTabOpen() { const p = $("#nd-panel-posters"); return !!(p && !p.hidden); }
+// The document open in the reader (posters are only made of what is open).
+function posterDocument() {
+  const reader = activeReader();
+  if (!reader || !reader.itemID) return null;
+  try {
+    const att = Zotero.Items.get(reader.itemID); if (!att) return null;
+    const parent = att.parentItem || null;
+    const item = parent || att;
+    const title = (item.getDisplayTitle ? item.getDisplayTitle() : item.getField("title")) || att.getField("title") || "";
+    const creators = (() => { try { return item.getCreators ? item.getCreators() : []; } catch (e) { return []; } })();
+    const names = creators.map((c) => c.lastName || c.name || "").filter(Boolean);
+    const authors = names.length > 3 ? names.slice(0, 3).join(", ") + " et al." : names.join(", ");
+    let year = ""; try { year = String((item.getField && item.getField("date")) || "").match(/\d{4}/)?.[0] || ""; } catch (e) {}
+    return {
+      reader, att, parent, title, authors, year,
+      key: Number(att.libraryID) + ":" + att.key,
+      source: [authors, year ? "(" + year + ")" : "", title].filter(Boolean).join(" ").replace(/\s+/g, " "),
+    };
+  } catch (e) { return null; }
+}
+// One text completion with the chat model: the provider directly (Standalone) or through
+// Nodus with no context attached (Linked).
+async function completeText({ model, system, user, maxTokens, signal, schema }) {
+  const ref = model || state.model;
+  if (!ref) throw new Error(t("pt.noTextModels"));
+  let out = "";
+  if (state.mode === "connected") {
+    const payload = {
+      model: ref,
+      messages: [{ role: "user", content: user }],
+      context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: "current", sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: system, extraContext: "", reasoning: "off", maxTokens: maxTokens || 4000 },
+    };
+    const res = await api("/api/z/chat/stream", { method: "POST", body: JSON.stringify(payload), signal });
+    if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let idx;
+      while ((idx = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1); if (!line) continue;
+        let o; try { o = JSON.parse(line); } catch (e) { continue; }
+        if (o.type === "delta") out += o.text;
+        else if (o.type === "error") throw new Error(String(o.error || "error"));
+      }
+    }
+    return out;
+  }
+  // Structured output where the provider takes it; a provider that rejects it gets the
+  // same request once more without it (the prompt already asks for JSON).
+  const run = async (responseFormat) => {
+    out = "";
+    await NP.chatStream(ref, {
+      system, key: await NS.getKey(ref.provider), localBase: NS.getLocalBase(ref.provider),
+      maxTokens: maxTokens || 4000, reasoning: "off", messages: [{ role: "user", content: user }], responseFormat,
+    }, (delta) => { out += delta; }, signal);
+  };
+  const format = schema && NP.responseFormatFor ? NP.responseFormatFor(ref.provider, schema) : null;
+  try { await run(format); }
+  catch (e) {
+    if (!format || (signal && signal.aborted) || !/HTTP 4\d\d|response_format|json_schema|schema|not supported|unsupported/i.test(String((e && e.message) || e))) throw e;
+    await run(null);
+  }
+  return out;
+}
+// Image models of every provider with a saved key (OpenAI, Gemini, OpenRouter).
+async function loadImageModels(force) {
+  if (posterState.models && !force) return posterState.models;
+  if (posterState.loading) return posterState.loading;
+  posterState.loading = (async () => {
+    const models = [], errors = [];
+    let keys = 0;
+    for (const provider of NP.IMAGE_PROVIDERS || []) {
+      const key = await NS.getKey(provider).catch(() => "");
+      if (!key) continue;
+      keys++;
+      try { for (const id of await NP.listImageModels(provider, { key })) models.push({ provider, model: id }); }
+      catch (e) { errors.push((NP.byId(provider) || { label: provider }).label + ": " + friendlyErr(String((e && e.message) || e))); }
+    }
+    posterState.models = models; posterState.errors = errors; posterState.keys = keys;
+    return models;
+  })().finally(() => { posterState.loading = null; });
+  return posterState.loading;
+}
+// The model that writes the poster's text: the one chosen in Posters for this mode if it is
+// still offered, else the chat model.
+function posterTextModel() {
+  const saved = NS.getPosterPrefs().textModels[state.mode === "connected" ? "connected" : "standalone"];
+  const models = availableModels() || [];
+  return (saved && models.find((m) => m.provider === saved.provider && m.model === saved.model)) || state.model || models[0] || null;
+}
+function renderPosterTextModel() {
+  const host = $("#nd-pt-textmodel"); if (!host) return;
+  const models = availableModels() || [];
+  const current = posterTextModel();
+  if (!models.length) { host.innerHTML = ""; host.appendChild(el("div", "nd-set-hint", t("pt.noTextModels"))); return; }
+  makePicker(host, {
+    items: models.map((m) => ({ value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, keywords: m.provider })),
+    value: current ? current.provider + "|" + current.model : "",
+    placeholder: t("pt.searchTextModels"),
+    onChange: (v) => {
+      const m = models.find((x) => x.provider + "|" + x.model === v); if (!m) return;
+      const textModels = { ...NS.getPosterPrefs().textModels, [state.mode === "connected" ? "connected" : "standalone"]: { provider: m.provider, model: m.model } };
+      NS.setPosterPrefs({ textModels }); renderPosterTextModel(); renderPosterBlocker();
+    },
+  });
+}
+function posterModelLabel(ref) { return ref ? ref.model + " · " + ((NP.byId(ref.provider) || { label: ref.provider }).label) : t("pt.pickModel"); }
+// The image model menu: search, a star on each model, starred ones first.
+function renderPosterModelPicker() {
+  const host = $("#nd-pt-model"); if (!host) return;
+  const prefs = NS.getPosterPrefs();
+  const models = posterState.models || [];
+  const current = prefs.model && models.find((m) => m.provider === prefs.model.provider && m.model === prefs.model.model) ? prefs.model : null;
+  host.innerHTML = "";
+  const btn = el("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.appendChild(el("span", "nd-pick-label", current ? posterModelLabel(current) : (models.length ? t("pt.pickModel") : "—")));
+  const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
+  const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
+  const searchBox = el("div", "nd-menu-search"); const search = el("input"); search.type = "search"; search.placeholder = t("pt.searchModels"); search.setAttribute("aria-label", search.placeholder);
+  searchBox.appendChild(search); pop.appendChild(searchBox);
+  const list = el("div", "nd-pick-list"); pop.appendChild(list);
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const renderList = () => {
+    list.innerHTML = "";
+    const stars = NS.getImageStars();
+    const keyOf = (m) => m.provider + ":" + m.model;
+    const matches = NU && NU.fuzzyFilter ? NU.fuzzyFilter(models, search.value, (m) => m.model + " " + m.provider) : models;
+    const ordered = matches.slice().sort((a, b) => {
+      const sa = stars.indexOf(keyOf(a)), sb = stars.indexOf(keyOf(b));
+      if ((sa >= 0) !== (sb >= 0)) return sa >= 0 ? -1 : 1;
+      return sa >= 0 ? sa - sb : 0;
+    });
+    let lastGroup = "";
+    for (const m of ordered) {
+      const starred = stars.includes(keyOf(m));
+      const group = starred ? t("pt.starred") : (NP.byId(m.provider) || { label: m.provider }).label;
+      if (group !== lastGroup) { list.appendChild(el("div", "nd-pt-group", group)); lastGroup = group; }
+      const sel = current && current.provider === m.provider && current.model === m.model;
+      const row = el("div", "nd-pick-item" + (sel ? " nd-pick-item--sel" : "")); row.setAttribute("role", "option"); row.setAttribute("aria-selected", sel ? "true" : "false"); row.tabIndex = 0;
+      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", m.model)); txt.appendChild(el("span", "nd-pick-item-sub", (NP.byId(m.provider) || { label: m.provider }).label));
+      row.appendChild(txt);
+      const star = el("button", "nd-pt-star" + (starred ? " nd-pt-star--on" : "")); star.type = "button";
+      star.innerHTML = ico(starred ? "star" : "star-line", 14); star.title = t(starred ? "pt.starOff" : "pt.starOn"); star.setAttribute("aria-label", star.title + " · " + m.model);
+      star.addEventListener("click", (e) => { e.stopPropagation(); NS.toggleImageStar(m); renderList(); });
+      row.appendChild(star);
+      const choose = () => { close(); NS.setPosterPrefs({ model: { provider: m.provider, model: m.model } }); renderPosterModelPicker(); renderPosterBlocker(); };
+      row.addEventListener("click", choose);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
+      list.appendChild(row);
+    }
+    if (!ordered.length) list.appendChild(el("div", "nd-dd-empty", models.length ? t("voice.noMatch") : t("pt.noImageModels")));
+  };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) { close(); return; }
+    Array.from(document.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    search.value = ""; renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.focus();
+  });
+  search.addEventListener("input", renderList);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); }
+    else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector(".nd-pick-item"); if (first) first.click(); }
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  host.appendChild(btn); host.appendChild(pop);
+  const hint = $("#nd-pt-model-hint");
+  if (hint) hint.textContent = posterState.errors.length ? posterState.errors.join(" · ") : "";
+}
+// What stops a poster now, as a sentence (or "" when it can be made).
+function posterBlocker() {
+  if (!posterDocument()) return t("pt.noDoc");
+  if (posterState.models && !posterState.keys) return t("pt.noImageKey");
+  if (posterState.models && !posterState.models.length) return t("pt.noImageModels");
+  if (!posterTextModel()) return t("pt.noTextModels");
+  const prefs = NS.getPosterPrefs();
+  if (posterState.models && !(prefs.model && posterState.models.some((m) => m.provider === prefs.model.provider && m.model === prefs.model.model))) return t("pt.pickModel");
+  if (prefs.scope === "selection" && !String(state.selection || "").trim()) return t("pt.noSelection");
+  return "";
+}
+function renderPosterBlocker() {
+  const box = $("#nd-pt-blocked"), go = $("#nd-pt-generate");
+  const why = posterState.busy ? "" : posterBlocker();
+  if (box) { box.hidden = !why; box.textContent = why; }
+  if (go) go.disabled = !!why || !!posterState.busy;
+  const doc = posterDocument(); const title = $("#nd-pt-doc-title");
+  if (title) title.textContent = doc ? doc.title : t("pt.noDocShort");
+}
+function renderPosterOptions() {
+  const prefs = NS.getPosterPrefs();
+  renderPosterTextModel();
+  makePicker($("#nd-pt-preset"), { items: NPT.PRESETS.map((p) => ({ value: p.id, label: t("pt.preset." + p.id) })), value: prefs.preset, onChange: (v) => { NS.setPosterPrefs({ preset: v }); renderPosterOptions(); } });
+  makePicker($("#nd-pt-style"), { items: NPT.STYLES.map((s) => ({ value: s.id, label: t("pt.style." + s.id) })), value: prefs.style, onChange: (v) => { NS.setPosterPrefs({ style: v }); renderPosterOptions(); } });
+  makePicker($("#nd-pt-lang"), { items: ["auto", "en", "es", "fr", "de", "it", "pt"].map((l) => ({ value: l, label: l === "auto" ? t("pt.langAuto") : languageName(l) })), value: prefs.lang, onChange: (v) => { NS.setPosterPrefs({ lang: v }); renderPosterOptions(); } });
+  for (const [id, key] of [["#nd-pt-orient", "orientation"], ["#nd-pt-scope", "scope"]]) {
+    $$(id + " .nd-seg-btn").forEach((b) => { const on = b.dataset.v === prefs[key]; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
+  }
+  const sel = $('#nd-pt-scope .nd-seg-btn[data-v="selection"]'); if (sel) sel.disabled = !String(state.selection || "").trim() && prefs.scope !== "selection";
+  renderPosterBlocker();
+}
+async function renderPostersTab() {
+  if (!NPT || !posterStore) return;
+  renderPosterOptions();
+  renderPosterModelPicker();
+  renderPosterGallery().catch(logPosters);
+  const hint = $("#nd-pt-model-hint"); if (!posterState.models && hint) hint.textContent = t("pt.loadingModels");
+  await loadImageModels(false);
+  renderPosterModelPicker(); renderPosterBlocker();
+}
+function setPosterProgress(text, fraction) {
+  const box = $("#nd-pt-progress"), status = $("#nd-pt-status"), fill = $("#nd-pt-progress-fill");
+  if (box) box.hidden = text == null;
+  if (status) status.textContent = text || "";
+  if (fill) fill.style.width = Math.round(Math.max(0.04, Math.min(1, fraction || 0)) * 100) + "%";
+}
+// The spinning circle: on the Generate button (which reads "Generating…") and beside the status.
+function setPosterBusy(on) {
+  const spin = $("#nd-pt-spinner"); if (spin) spin.hidden = !on;
+  const go = $("#nd-pt-generate"); if (!go) return;
+  go.classList.toggle("nd-pt-go--busy", !!on);
+  go.setAttribute("aria-busy", on ? "true" : "false");
+  go.innerHTML = "";
+  if (on) { go.appendChild(el("span", "nd-pt-spinner")); go.appendChild(el("span", null, t("pt.generating"))); }
+  else { const i = el("span", "nd-pt-go-ico"); i.innerHTML = ico("sparkles", 15); go.appendChild(i); go.appendChild(el("span", null, t("pt.generate"))); }
+}
+function base64Bytes(b64) { const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function generatePoster() {
+  if (posterState.busy || posterBlocker()) { renderPosterBlocker(); return; }
+  const prefs = NS.getPosterPrefs();
+  const doc = posterDocument();
+  const controller = new AbortController();
+  posterState.busy = controller;
+  const textModel = posterTextModel();
+  const go = $("#nd-pt-generate"), cancel = $("#nd-pt-cancel");
+  if (go) go.disabled = true; if (cancel) cancel.hidden = false;
+  setPosterBusy(true);
+  try {
+    // 1. The text: the selection, or the whole document (Zotero's full text of the attachment).
+    setPosterProgress(t("pt.stepRead"), 0.05);
+    let text = prefs.scope === "selection" ? String(state.selection || "") : "";
+    if (!text) { try { text = String((await doc.att.attachmentText) || ""); } catch (e) {} }
+    if (!text.trim()) throw new Error(t("pt.noText"));
+    const meta = { title: doc.title, authors: doc.authors, year: doc.year };
+    const lang = prefs.lang === "auto" ? "" : prefs.lang;
+    const extra = ($("#nd-pt-extra") && $("#nd-pt-extra").value.trim()) || "";
+    const parts = NPT.planChunks(text.slice(0, 2600000));
+    let briefRaw;
+    if (parts.length <= 1) {
+      setPosterProgress(t("pt.stepBrief"), 0.2);
+      const m = NPT.briefMessages(parts[0] || text, prefs.preset, meta, { lang, extra });
+      briefRaw = await completeText({ model: textModel, system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
+    } else {
+      // Long document: notes from every part (three at a time), then one brief from them.
+      const notes = new Array(parts.length); let done = 0, next = 0;
+      setPosterProgress(tf("pt.stepPart", { i: 0, n: parts.length }), 0.08);
+      const worker = async () => {
+        while (next < parts.length) {
+          const i = next++;
+          const m = NPT.notesMessages(parts[i], i, parts.length, prefs.preset, meta);
+          notes[i] = NPT.parseJson(await completeText({ model: textModel, system: m.system, user: m.user, maxTokens: 1800, signal: controller.signal })) || {};
+          done++; setPosterProgress(tf("pt.stepPart", { i: done, n: parts.length }), 0.08 + 0.5 * (done / parts.length));
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      setPosterProgress(t("pt.stepBrief"), 0.62);
+      const m = NPT.briefMessages(NPT.mergeNotes(notes), prefs.preset, meta, { lang, extra, fromNotes: true });
+      briefRaw = await completeText({ model: textModel, system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
+    }
+    const brief = NPT.normalizeBrief(NPT.parseJson(briefRaw), meta);
+    if (!brief.title || !brief.points.length) throw new Error(t("pt.badBrief"));
+    // 2. The image: the image model draws the complete poster, text included.
+    const o = NPT.orientation(prefs.orientation);
+    const ref = prefs.model;
+    setPosterProgress(tf("pt.stepDraw", { model: ref.model }), 0.7);
+    const prompt = NPT.posterPrompt(brief, prefs.preset, prefs.style, prefs.orientation, { source: doc.source }, { lang });
+    const image = await NP.generateImage(ref, { key: await NS.getKey(ref.provider), prompt, aspect: o.aspect, signal: controller.signal });
+    const bytes = base64Bytes(image.base64);
+    const ext = /jpe?g/.test(image.mime) ? "jpg" : /webp/.test(image.mime) ? "webp" : "png";
+    const entry = await posterStore.save({
+      id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      createdAt: Date.now(), title: brief.title, docKey: doc.key, docTitle: doc.title, source: doc.source,
+      preset: prefs.preset, style: prefs.style, orientation: prefs.orientation,
+      model: { provider: ref.provider, model: ref.model }, textModel: textModel ? { provider: textModel.provider, model: textModel.model } : null,
+      parts: parts.length, brief,
+    }, bytes, ext);
+    setPosterProgress(t("pt.done"), 1);
+    await renderPosterGallery();
+    openPosterViewer(entry);
+  } catch (e) {
+    const aborted = controller.signal.aborted || (e && e.name === "AbortError");
+    if (!aborted) logPosters(e);
+    setPosterProgress(aborted ? t("pt.cancelled") : tf("pt.failed", { error: friendlyErr(String((e && e.message) || e)) }), 0);
+  } finally {
+    posterState.busy = null;
+    if (cancel) cancel.hidden = true;
+    setPosterBusy(false);
+    renderPosterBlocker();
+  }
+}
+async function posterUrl(entry) {
+  if (posterState.urls.has(entry.id)) return posterState.urls.get(entry.id);
+  const bytes = await posterStore.read(entry);
+  const type = /\.jpg$/.test(entry.file) ? "image/jpeg" : /\.webp$/.test(entry.file) ? "image/webp" : "image/png";
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  posterState.urls.set(entry.id, url);
+  return url;
+}
+async function renderPosterGallery() {
+  const grid = $("#nd-pt-grid"); if (!grid || !posterStore) return;
+  posterState.items = await posterStore.list();
+  const doc = posterDocument();
+  const query = ($("#nd-pt-search") && $("#nd-pt-search").value) || "";
+  const shown = NPT.searchPosters(posterState.items, query, doc && doc.key);
+  grid.innerHTML = "";
+  const count = $("#nd-pt-count"); if (count) count.textContent = posterState.items.length ? tf(posterState.items.length === 1 ? "pt.countOne" : "pt.count", { n: posterState.items.length }) : "";
+  const empty = $("#nd-pt-empty");
+  if (empty) { empty.hidden = !!shown.length; empty.textContent = posterState.items.length ? t("voice.noMatch") : t("pt.empty"); }
+  for (const p of shown) {
+    const here = doc && p.docKey === doc.key;
+    const b = el("button", "nd-pt-thumb" + (here ? " nd-pt-thumb--here" : "")); b.type = "button";
+    b.title = p.title + (p.docTitle ? " — " + p.docTitle : "");
+    const img = el("div", "nd-pt-thumb-img");
+    if (p.orientation === "landscape") img.style.aspectRatio = "4 / 3"; else if (p.orientation === "square") img.style.aspectRatio = "1 / 1";
+    b.appendChild(img);
+    b.appendChild(el("span", "nd-pt-thumb-title", p.title || t("pt.untitled")));
+    b.appendChild(el("span", "nd-pt-thumb-meta", here ? t("pt.thisDoc") : (p.docTitle || "")));
+    b.addEventListener("click", () => openPosterViewer(p));
+    grid.appendChild(b);
+    posterUrl(p).then((url) => { img.style.backgroundImage = 'url("' + url + '")'; }).catch(logPosters);
+  }
+}
+// ── Viewer: zoom with the buttons, the wheel or +/−/0; drag to pan ──
+function openPosterViewer(entry) {
+  const v = $("#nd-pt-viewer"), img = $("#nd-pt-v-img"), stage = $("#nd-pt-v-stage");
+  if (!v || !img || !stage) return;
+  const view = { entry, scale: 1, x: 0, y: 0, fit: 1 };
+  posterState.viewer = view;
+  $("#nd-pt-v-title").textContent = entry.title || t("pt.untitled");
+  const apply = () => { img.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.scale + ")"; $("#nd-pt-v-zoom").textContent = Math.round(view.scale * 100) + "%"; };
+  view.fitNow = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight, iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+    view.fit = Math.min((sw - 24) / iw, (sh - 24) / ih);
+    view.scale = view.fit; view.x = (sw - iw * view.scale) / 2; view.y = (sh - ih * view.scale) / 2; apply();
+  };
+  view.zoom = (factor, cx, cy) => {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const px = cx == null ? sw / 2 : cx, py = cy == null ? sh / 2 : cy;
+    const next = Math.min(8, Math.max(Math.min(view.fit, 0.1), view.scale * factor));
+    view.x = px - (px - view.x) * (next / view.scale); view.y = py - (py - view.y) * (next / view.scale); view.scale = next; apply();
+  };
+  img.onload = () => view.fitNow();
+  posterUrl(entry).then((url) => { img.src = url; }).catch(logPosters);
+  v.hidden = false;
+  setTimeout(() => { const c = $("#nd-pt-v-close"); if (c) c.focus(); }, 30);
+}
+function closePosterViewer() { const v = $("#nd-pt-viewer"); if (v) v.hidden = true; posterState.viewer = null; }
+async function savePosterFile(entry) {
+  const bytes = await posterStore.read(entry);
+  const ext = entry.file.split(".").pop();
+  const name = (entry.title || "poster").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) + "." + ext;
+  try {
+    const { FilePicker } = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
+    const fp = new FilePicker();
+    fp.init(window, t("pt.download"), fp.modeSave);
+    fp.defaultString = name; fp.appendFilter(ext.toUpperCase(), "*." + ext);
+    const rv = await fp.show();
+    if (rv !== fp.returnOK && rv !== fp.returnReplace) return;
+    await IOUtils.write(String(fp.file), bytes);
+    showToast(t("pt.saved"));
+  } catch (e) {
+    // No picker: the Downloads folder.
+    try {
+      const dir = Services.dirsvc.get("DfltDwnld", Components.interfaces.nsIFile).path;
+      const path = PathUtils.join(dir, name); await IOUtils.write(path, bytes); showToast(tf("pt.savedTo", { path }));
+    } catch (x) { showToast(friendlyErr(String((x && x.message) || x))); }
+  }
+}
+async function attachPoster(entry) {
+  const [libraryID, key] = String(entry.docKey || "").split(":");
+  const att = key ? Zotero.Items.getByLibraryAndKey(Number(libraryID), key) : null;
+  const parent = att && att.parentItem;
+  if (!parent) { showToast(t("pt.noParent")); return; }
+  try {
+    await Zotero.Attachments.importFromFile({ file: posterStore.path(entry), parentItemID: parent.id, title: (entry.title || "Poster") + " (Nodus poster)" });
+    showToast(t("pt.attached"));
+  } catch (e) { logPosters(e); showToast(friendlyErr(String((e && e.message) || e))); }
+}
+async function deletePoster(entry) {
+  if (!(await showConfirm(t("pt.deleteConfirm"), t("modal.delete")))) return;
+  await posterStore.remove(entry.id);
+  const url = posterState.urls.get(entry.id); if (url) { URL.revokeObjectURL(url); posterState.urls.delete(entry.id); }
+  closePosterViewer();
+  await renderPosterGallery();
+}
+function wirePosters() {
+  if (!NPT || !posterStore) { const tab = $("#nd-tab-posters"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
+  const set = (sel, name, size) => { const e = $(sel); if (e) e.innerHTML = ico(name, size); };
+  $$(".nd-pt-head-ico, .nd-pt-go-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
+  set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
+  for (const [id, key] of [["#nd-pt-orient", "orientation"], ["#nd-pt-scope", "scope"]]) {
+    $$(id + " .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setPosterPrefs({ [key]: b.dataset.v }); renderPosterOptions(); }));
+  }
+  const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
+  on("#nd-pt-generate", () => generatePoster());
+  on("#nd-pt-cancel", () => { if (posterState.busy) posterState.busy.abort(); });
+  on("#nd-pt-refresh", async () => { const h = $("#nd-pt-model-hint"); if (h) h.textContent = t("pt.loadingModels"); await loadImageModels(true); renderPosterModelPicker(); renderPosterBlocker(); });
+  const search = $("#nd-pt-search"); if (search) search.addEventListener("input", () => renderPosterGallery().catch(logPosters));
+  // Viewer
+  const stage = $("#nd-pt-v-stage");
+  on("#nd-pt-v-in", () => posterState.viewer && posterState.viewer.zoom(1.25));
+  on("#nd-pt-v-out", () => posterState.viewer && posterState.viewer.zoom(0.8));
+  on("#nd-pt-v-fit", () => posterState.viewer && posterState.viewer.fitNow());
+  on("#nd-pt-v-close", () => closePosterViewer());
+  on("#nd-pt-v-save", () => posterState.viewer && savePosterFile(posterState.viewer.entry).catch(logPosters));
+  on("#nd-pt-v-attach", () => posterState.viewer && attachPoster(posterState.viewer.entry).catch(logPosters));
+  on("#nd-pt-v-delete", () => posterState.viewer && deletePoster(posterState.viewer.entry).catch(logPosters));
+  if (stage) {
+    stage.addEventListener("wheel", (e) => {
+      const v = posterState.viewer; if (!v) return; e.preventDefault();
+      const r = stage.getBoundingClientRect(); v.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    let drag = null;
+    stage.addEventListener("pointerdown", (e) => { const v = posterState.viewer; if (!v) return; drag = { x: e.clientX - v.x, y: e.clientY - v.y }; stage.setPointerCapture(e.pointerId); stage.classList.add("nd-pt-v-stage--drag"); });
+    stage.addEventListener("pointermove", (e) => { const v = posterState.viewer; if (!v || !drag) return; v.x = e.clientX - drag.x; v.y = e.clientY - drag.y; $("#nd-pt-v-img").style.transform = "translate(" + v.x + "px," + v.y + "px) scale(" + v.scale + ")"; });
+    const end = () => { drag = null; stage.classList.remove("nd-pt-v-stage--drag"); };
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+  }
+  const viewer = $("#nd-pt-viewer");
+  if (viewer) viewer.addEventListener("keydown", (e) => {
+    const v = posterState.viewer; if (!v) return;
+    if (e.key === "Escape") { e.preventDefault(); closePosterViewer(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); v.zoom(1.25); }
+    else if (e.key === "-") { e.preventDefault(); v.zoom(0.8); }
+    else if (e.key === "0") { e.preventDefault(); v.fitNow(); }
+  });
+  window.addEventListener("resize", () => { if (posterState.viewer) posterState.viewer.fitNow(); });
+  window.addEventListener("unload", () => { for (const url of posterState.urls.values()) { try { URL.revokeObjectURL(url); } catch (e) {} } }, { once: true });
+  // The reader's document and selection change while the tab is open: refresh the status,
+  // the Selection button and the gallery order, never the open menus.
+  setInterval(() => {
+    if (!postersTabOpen()) return;
+    const prefs = NS.getPosterPrefs();
+    const sel = $('#nd-pt-scope .nd-seg-btn[data-v="selection"]'); if (sel) sel.disabled = !String(state.selection || "").trim() && prefs.scope !== "selection";
+    if (!posterState.busy) renderPosterBlocker();
+    const doc = posterDocument(); const key = doc ? doc.key : "";
+    if (key !== posterState.docKey) { posterState.docKey = key; renderPosterGallery().catch(logPosters); }
+  }, 1500);
+}
+// ─────────────────────────────────────────── exam (the open document)
+// Multiple-choice questions on the document open in the reader (quiz.js has the pure
+// parts and the per-document store). Batches of 3, 5 or 10, more on demand with the
+// earlier questions as context; saved questions can be asked again or deleted.
+const NQ = window.NodusQuiz;
+const quizStore = NQ ? NQ.store({ IOUtils, PathUtils }) : null;
+const quizState = { busy: null, data: null, docKey: "", session: null };
+function quizTabOpen() { const p = $("#nd-panel-quiz"); return !!(p && !p.hidden); }
+function quizTextModel() {
+  const saved = NS.getQuizPrefs().textModels[state.mode === "connected" ? "connected" : "standalone"];
+  const models = availableModels() || [];
+  return (saved && models.find((m) => m.provider === saved.provider && m.model === saved.model)) || state.model || models[0] || null;
+}
+function renderQuizTextModel() {
+  const host = $("#nd-qz-textmodel"); if (!host) return;
+  const models = availableModels() || [];
+  const current = quizTextModel();
+  if (!models.length) { host.innerHTML = ""; host.appendChild(el("div", "nd-set-hint", t("pt.noTextModels"))); return; }
+  makePicker(host, {
+    items: models.map((m) => ({ value: m.provider + "|" + m.model, label: m.model, sub: (NP.byId(m.provider) || { label: m.provider }).label, keywords: m.provider })),
+    value: current ? current.provider + "|" + current.model : "",
+    placeholder: t("pt.searchTextModels"),
+    onChange: (v) => {
+      const m = models.find((x) => x.provider + "|" + x.model === v); if (!m) return;
+      NS.setQuizPrefs({ textModels: { ...NS.getQuizPrefs().textModels, [state.mode === "connected" ? "connected" : "standalone"]: { provider: m.provider, model: m.model } } });
+      renderQuizTextModel(); renderQuizBlocker();
+    },
+  });
+}
+async function loadQuizData(force) {
+  const doc = posterDocument();
+  const key = doc ? doc.key : "";
+  if (!key) { quizState.data = null; quizState.docKey = ""; return null; }
+  if (force || key !== quizState.docKey || !quizState.data) { quizState.data = await quizStore.load(key); quizState.docKey = key; }
+  return quizState.data;
+}
+function quizBlocker() {
+  if (!posterDocument()) return t("qz.noDoc");
+  if (!quizTextModel()) return t("pt.noTextModels");
+  const prefs = NS.getQuizPrefs();
+  if (prefs.source === "saved" && !(quizState.data && quizState.data.questions.length)) return t("qz.noSaved");
+  return "";
+}
+function renderQuizBlocker() {
+  const why = quizState.busy || quizState.session ? "" : quizBlocker();
+  const box = $("#nd-qz-blocked"); if (box) { box.hidden = !why; box.textContent = why; }
+  const start = $("#nd-qz-start"); if (start && !quizState.busy) start.disabled = !!why;
+  const doc = posterDocument(); const title = $("#nd-qz-doc-title"); if (title) title.textContent = doc ? doc.title : t("pt.noDocShort");
+}
+function setQuizStartLabel(busy) {
+  const start = $("#nd-qz-start"); if (!start) return;
+  start.innerHTML = ""; start.classList.toggle("nd-pt-go--busy", !!busy); start.setAttribute("aria-busy", busy ? "true" : "false");
+  if (busy) { start.appendChild(el("span", "nd-pt-spinner")); start.appendChild(el("span", null, t("qz.writing"))); return; }
+  const i = el("span", "nd-pt-go-ico"); i.innerHTML = ico("play", 14); start.appendChild(i);
+  start.appendChild(el("span", null, t("qz.start")));
+}
+function renderQuizOptions() {
+  const prefs = NS.getQuizPrefs();
+  renderQuizTextModel();
+  makePicker($("#nd-qz-lang"), { items: ["auto", "en", "es", "fr", "de", "it", "pt"].map((l) => ({ value: l, label: l === "auto" ? t("pt.langAuto") : languageName(l) })), value: prefs.lang, onChange: (v) => { NS.setQuizPrefs({ lang: v }); renderQuizOptions(); } });
+  $$("#nd-qz-source .nd-seg-btn").forEach((b) => { const on = b.dataset.v === prefs.source; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
+  $$("#nd-qz-count .nd-seg-btn").forEach((b) => { const on = Number(b.dataset.v) === prefs.count; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
+  const saved = $('#nd-qz-source .nd-seg-btn[data-v="saved"]');
+  if (saved) saved.textContent = t("qz.sourceSaved") + (quizState.data && quizState.data.questions.length ? " (" + quizState.data.questions.length + ")" : "");
+  if (!quizState.busy) setQuizStartLabel(false);
+  renderQuizBlocker();
+}
+async function renderQuizTab() {
+  if (!NQ || !quizStore) return;
+  await loadQuizData(true);
+  if (!quizState.session) showQuizScreen("setup");
+  renderQuizOptions();
+  renderQuizBank();
+}
+function showQuizScreen(which) {
+  const setup = $("#nd-qz-setup"), run = $("#nd-qz-run"), res = $("#nd-qz-result"), loading = $("#nd-qz-loading");
+  if (loading) loading.hidden = which !== "loading";
+  if (setup) setup.hidden = which !== "setup";
+  if (run) run.hidden = which !== "run";
+  if (res) res.hidden = which !== "result";
+}
+function setQuizProgress(text, spinning) {
+  const box = $("#nd-qz-progress"), status = $("#nd-qz-status"), spin = $("#nd-qz-spinner");
+  if (box) box.hidden = !text; if (status) status.textContent = text || ""; if (spin) spin.hidden = !spinning;
+}
+// One batch of new questions from the document (the least used part of a long one).
+async function generateQuizBlock(count, signal) {
+  const doc = posterDocument();
+  if (!doc) throw new Error(t("qz.noDoc"));
+  const data = await loadQuizData(false);
+  let text = ""; try { text = String((await doc.att.attachmentText) || ""); } catch (e) {}
+  if (!text.trim()) throw new Error(t("pt.noText"));
+  const parts = NPT && NPT.planChunks ? NPT.planChunks(text.slice(0, 2600000)) : [text.slice(0, NQ.SOURCE_LIMIT)];
+  const index = NQ.pickPart(parts.length, data.usage || {});
+  const previous = data.questions.map((q) => q.question);
+  const prefs = NS.getQuizPrefs();
+  const m = NQ.questionMessages(parts[index], { count, title: doc.title, authors: doc.authors, lang: prefs.lang === "auto" ? "" : prefs.lang, previous, part: parts.length > 1 ? { index: index + 1, total: parts.length } : null });
+  const raw = await completeText({ model: quizTextModel(), system: m.system, user: m.user, maxTokens: 600 + count * 500, signal, schema: NQ.SCHEMA });
+  const questions = NQ.normalizeQuestions(NQ.parseJson(raw), { previous }).slice(0, count);
+  if (!questions.length) throw new Error(t("qz.badQuestions"));
+  quizState.data = await quizStore.addQuestions(doc.key, doc.title, questions, parts.length > 1 ? index : null);
+  renderQuizBank();
+  return questions;
+}
+// The next batch of the session: new questions, or saved ones not asked yet this session.
+async function nextQuizBlock() {
+  const s = quizState.session;
+  // Copies: the session marks them answered without touching the saved questions.
+  if (s.mode === "saved") return NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).map((q) => ({ ...q }));
+  return (await generateQuizBlock(s.count, quizState.busy.signal)).map((q) => ({ ...q }));
+}
+async function startQuiz(more) {
+  if (quizState.busy) return;
+  const prefs = NS.getQuizPrefs();
+  if (!more) {
+    if (quizBlocker()) { renderQuizBlocker(); return; }
+    quizState.session = { mode: prefs.source, count: prefs.count, docKey: quizState.docKey, asked: [], queue: [], index: 0, block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 }, blocks: 0 };
+  }
+  const s = quizState.session;
+  quizState.busy = new AbortController();
+  const fromResult = !!more;
+  // New questions take a while: the loading card (large spinner, message, Cancel).
+  if (s.mode === "new") {
+    const sub = $("#nd-qz-loading-sub"); if (sub) sub.textContent = tf("qz.loadingSub", { n: s.count });
+    showQuizScreen("loading");
+  }
+  setQuizProgress("", false);
+  try {
+    const questions = await nextQuizBlock();
+    if (!questions.length) throw new Error(t("qz.noMoreSaved"));
+    s.queue = questions; s.index = 0; s.block = { correct: 0, total: 0 }; s.blocks++;
+    setQuizProgress("", false);
+    showQuizScreen("run");
+    showQuizQuestion();
+  } catch (e) {
+    const aborted = quizState.busy.signal.aborted || (e && e.name === "AbortError");
+    if (!aborted) logPosters(e);
+    const message = aborted ? t("pt.cancelled") : tf("qz.failed", { error: friendlyErr(String((e && e.message) || e)) });
+    if (fromResult) { renderQuizResult(); showQuizScreen("result"); showToast(message); }
+    else { quizState.session = null; showQuizScreen("setup"); setQuizProgress(message, false); }
+  } finally {
+    quizState.busy = null;
+    setQuizStartLabel(false); renderQuizBlocker();
+  }
+}
+function showQuizQuestion() {
+  const s = quizState.session; const q = s.queue[s.index]; if (!q) return;
+  $("#nd-qz-counter").textContent = tf("qz.counter", { n: s.index + 1, total: s.queue.length });
+  $("#nd-qz-score").textContent = s.all.total ? tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total }) : "";
+  $("#nd-qz-bar").style.width = Math.round((s.index / s.queue.length) * 100) + "%";
+  $("#nd-qz-question").textContent = q.question;
+  const box = $("#nd-qz-options"); box.innerHTML = ""; box.setAttribute("aria-label", q.question);
+  q.options.forEach((text, i) => {
+    const b = el("button", "nd-qz-option"); b.type = "button"; b.dataset.i = String(i); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+    b.appendChild(el("span", "nd-qz-letter", "ABCD"[i])); b.appendChild(el("span", null, text));
+    b.addEventListener("click", () => answerQuiz(i));
+    box.appendChild(b);
+  });
+  const fb = $("#nd-qz-feedback"); fb.hidden = true; fb.innerHTML = "";
+  const next = $("#nd-qz-next"); next.hidden = true;
+  setTimeout(() => { const first = box.querySelector(".nd-qz-option"); if (first) first.focus(); }, 20);
+}
+async function answerQuiz(choice) {
+  const s = quizState.session; const q = s && s.queue[s.index]; if (!q || q._answered) return;
+  q._answered = true;
+  const right = choice === q.answer;
+  s.block.total++; s.all.total++; if (right) { s.block.correct++; s.all.correct++; }
+  if (!s.asked.includes(q.id)) s.asked.push(q.id);
+  $$("#nd-qz-options .nd-qz-option").forEach((b) => {
+    const i = Number(b.dataset.i); b.disabled = true;
+    if (i === q.answer) b.classList.add("nd-qz-option--right");
+    else if (i === choice) b.classList.add("nd-qz-option--wrong");
+    b.setAttribute("aria-checked", i === choice ? "true" : "false");
+  });
+  const fb = $("#nd-qz-feedback"); fb.innerHTML = "";
+  fb.appendChild(el("div", "nd-qz-verdict-line nd-qz-verdict-line--" + (right ? "right" : "wrong"), right ? t("qz.right") : tf("qz.wrong", { answer: "ABCD"[q.answer] })));
+  if (q.explanation) fb.appendChild(el("div", null, q.explanation));
+  if (q.quote) fb.appendChild(el("div", "nd-qz-quote", "“" + q.quote + "”"));
+  fb.hidden = false;
+  $("#nd-qz-score").textContent = tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total });
+  $("#nd-qz-bar").style.width = Math.round(((s.index + 1) / s.queue.length) * 100) + "%";
+  const next = $("#nd-qz-next"); next.textContent = s.index + 1 < s.queue.length ? t("qz.next") : t("qz.seeResult"); next.hidden = false; next.focus();
+  try { quizState.data = await quizStore.recordAnswer(s.docKey, q.id, right); renderQuizBank(); } catch (e) { logPosters(e); }
+}
+function nextQuizStep() {
+  const s = quizState.session; if (!s) return;
+  if (s.index + 1 < s.queue.length) { s.index++; showQuizQuestion(); return; }
+  endQuizBlock();
+}
+// End of a batch (or Stop): the batch's count with its animation.
+async function endQuizBlock() {
+  const s = quizState.session; if (!s) return;
+  if (!s.block.total) { finishQuiz(); return; }
+  try { quizState.data = await quizStore.recordSession(s.docKey, s.block.correct, s.block.total); } catch (e) { logPosters(e); }
+  renderQuizResult();
+  showQuizScreen("result");
+}
+function renderQuizResult() {
+  const s = quizState.session; if (!s) return;
+  const r = NQ.result(s.block.correct, s.block.total);
+  const anim = $("#nd-qz-anim"); anim.innerHTML = "";
+  const badge = el("div", "nd-qz-badge nd-qz-badge--" + (r.passed ? "pass" : "fail"));
+  badge.innerHTML = ico(r.passed ? "check" : "x", 40); anim.appendChild(badge);
+  if (r.passed) {
+    const colors = ["#f59e0b", "#16a34a", "#2563eb", "#db2777", "#7c3aed", "#0d9488"];
+    for (let i = 0; i < 16; i++) {
+      const c = el("span", "nd-qz-confetti"); const a = (i / 16) * Math.PI * 2; const d = 52 + (i % 3) * 14;
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px"); c.style.setProperty("--dy", Math.round(Math.sin(a) * d) + "px"); c.style.setProperty("--rot", (i * 47) + "deg");
+      anim.appendChild(c);
+    }
+  }
+  const v = $("#nd-qz-verdict"); v.textContent = t(r.passed ? "qz.passed" : "qz.failedExam"); v.className = "nd-qz-verdict nd-qz-verdict--" + (r.passed ? "pass" : "fail");
+  $("#nd-qz-tally").textContent = tf("qz.tally", { correct: r.correct, total: r.total, percent: r.percent });
+  $("#nd-qz-session").textContent = s.blocks > 1 ? tf("qz.sessionTally", { correct: s.all.correct, total: s.all.total }) : "";
+  const more = $("#nd-qz-more"); more.innerHTML = "";
+  const left = s.mode === "saved" ? NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).length : s.count;
+  more.appendChild(el("span", null, s.mode === "saved" ? tf("qz.moreSaved", { n: left }) : tf("qz.more", { n: s.count })));
+  more.disabled = !left;
+  more.hidden = false;
+}
+function finishQuiz() {
+  quizState.session = null;
+  showQuizScreen("setup");
+  renderQuizOptions(); renderQuizBank();
+}
+function renderQuizBank() {
+  const list = $("#nd-qz-list"); if (!list) return;
+  const questions = (quizState.data && quizState.data.questions) || [];
+  const count = $("#nd-qz-bank-count"); if (count) count.textContent = questions.length ? tf(questions.length === 1 ? "qz.countOne" : "qz.countN", { n: questions.length }) : "";
+  const query = ($("#nd-qz-search") && $("#nd-qz-search").value) || "";
+  const shown = NU && NU.fuzzyFilter ? NU.fuzzyFilter(questions.slice().reverse(), query, (q) => q.question + " " + q.options.join(" ")) : questions.slice().reverse();
+  list.innerHTML = "";
+  for (const q of shown) {
+    const row = el("div", "nd-qz-item");
+    const txt = el("div", "nd-qz-item-txt");
+    const qline = el("div", "nd-qz-item-q", q.question); qline.title = q.question + "\n✓ " + q.options[q.answer];
+    txt.appendChild(qline);
+    txt.appendChild(el("div", "nd-qz-item-meta", q.asked ? tf("qz.itemStats", { asked: q.asked, correct: q.correct || 0 }) : t("qz.itemNew")));
+    row.appendChild(txt);
+    const del = el("button", "nd-iconbtn nd-qz-item-del"); del.type = "button"; del.innerHTML = ico("trash", 13);
+    del.title = t("qz.delete"); del.setAttribute("aria-label", t("qz.delete") + ": " + q.question.slice(0, 80));
+    del.addEventListener("click", async () => {
+      if (!(await showConfirm(t("qz.deleteConfirm"), t("modal.delete")))) return;
+      await quizStore.removeQuestion(quizState.docKey, q.id);
+      await loadQuizData(true); renderQuizBank(); renderQuizOptions();
+    });
+    row.appendChild(del);
+    list.appendChild(row);
+  }
+  const empty = $("#nd-qz-empty");
+  if (empty) { empty.hidden = !!shown.length; empty.textContent = !posterDocument() ? t("qz.noDoc") : questions.length ? t("voice.noMatch") : t("qz.bankEmpty"); }
+}
+function wireQuiz() {
+  if (!NQ || !quizStore) { const tab = $("#nd-tab-quiz"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
+  $$("#nd-panel-quiz .nd-pt-head-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
+  $$("#nd-qz-source .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ source: b.dataset.v }); renderQuizOptions(); }));
+  $$("#nd-qz-count .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ count: Number(b.dataset.v) }); renderQuizOptions(); }));
+  const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
+  on("#nd-qz-start", () => startQuiz(false));
+  on("#nd-qz-loading-cancel", () => { if (quizState.busy) quizState.busy.abort(); });
+  on("#nd-qz-next", () => nextQuizStep());
+  on("#nd-qz-stop", () => endQuizBlock());
+  on("#nd-qz-more", () => startQuiz(true));
+  on("#nd-qz-finish", () => finishQuiz());
+  const search = $("#nd-qz-search"); if (search) search.addEventListener("input", renderQuizBank);
+  // Keyboard during a question: 1–4 or A–D answer, Enter goes on.
+  const run = $("#nd-qz-run");
+  if (run) run.addEventListener("keydown", (e) => {
+    const s = quizState.session; if (!s) return;
+    const k = e.key.toLowerCase();
+    const idx = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
+    if (idx >= 0 && !(s.queue[s.index] || {})._answered && !e.metaKey && !e.ctrlKey) { e.preventDefault(); answerQuiz(idx); }
+    else if (e.key === "Enter" && !$("#nd-qz-next").hidden && e.target.id !== "nd-qz-next") { e.preventDefault(); nextQuizStep(); }
+  });
+  // The document can change while the tab is open (between exams).
+  setInterval(() => {
+    if (!quizTabOpen() || quizState.busy || quizState.session) return;
+    const doc = posterDocument(); const key = doc ? doc.key : "";
+    if (key !== quizState.docKey) loadQuizData(true).then(() => { renderQuizOptions(); renderQuizBank(); }).catch(logPosters);
+    else renderQuizBlocker();
+  }, 1500);
+}
+// ─────────────────────────────────────────── tab bar layout (Settings → General → Tabs)
+// The movable tabs keep the user's order and can be hidden; Providers and Settings stay
+// at the end, always shown. A tab whose module could not load stays out (data-unavailable).
+const TAB_ICONS = { chat: "message", listen: "volume", posters: "image", quiz: "help", providers: "key", settings: "gear" };
+function applyTabLayout() {
+  const nav = $("#nd-tabs"); if (!nav || !NS.getTabLayout) return;
+  const { order, hidden } = NS.getTabLayout();
+  for (const id of order.concat(NS.FIXED_TABS)) {
+    const tab = nav.querySelector('.nd-tab[data-tab="' + id + '"]'); if (!tab) continue;
+    nav.appendChild(tab);
+    tab.hidden = tab.dataset.unavailable === "1" || hidden.includes(id);
+  }
+  // The open tab was just hidden: go to the first one still shown.
+  const active = nav.querySelector(".nd-tab--active");
+  if (active && active.hidden) {
+    const first = $$(".nd-tab").find((t) => !t.hidden && !t.classList.contains("nd-tab--disabled"));
+    switchTab(first ? first.getAttribute("data-tab") : "settings");
+  }
+}
+function moveTab(id, toIndex) {
+  const { order } = NS.getTabLayout();
+  const from = order.indexOf(id); if (from < 0) return;
+  const next = order.slice(); next.splice(from, 1); next.splice(Math.max(0, Math.min(next.length, toIndex)), 0, id);
+  NS.setTabLayout({ order: next }); applyTabLayout(); renderTabSettings(id);
+}
+function renderTabSettings(focusId) {
+  const list = $("#nd-tabs-list"); if (!list || !NS.getTabLayout) return;
+  const { order, hidden } = NS.getTabLayout();
+  list.innerHTML = "";
+  const available = (id) => { const tab = $('.nd-tab[data-tab="' + id + '"]'); return !!tab && tab.dataset.unavailable !== "1"; };
+  order.filter(available).forEach((id, index) => {
+    const off = hidden.includes(id);
+    const name = t("tab." + id);
+    const row = el("div", "nd-tabs-item" + (off ? " nd-tabs-item--hidden" : "")); row.setAttribute("role", "listitem"); row.tabIndex = 0;
+    row.draggable = true; row.dataset.tab = id; row.setAttribute("aria-label", name + (off ? " · " + t("tabs.hiddenState") : ""));
+    const grip = el("span", "nd-tabs-grip"); grip.innerHTML = ico("grip", 14); row.appendChild(grip);
+    const icon = el("span", "nd-tabs-ico"); icon.innerHTML = ico(TAB_ICONS[id], 14); row.appendChild(icon);
+    row.appendChild(el("span", "nd-tabs-name", name));
+    const eye = el("button", "nd-iconbtn nd-tabs-eye" + (off ? " nd-tabs-eye--off" : "")); eye.type = "button";
+    eye.innerHTML = ico(off ? "eye-off" : "eye", 15);
+    eye.title = tf(off ? "tabs.show" : "tabs.hide", { tab: name }); eye.setAttribute("aria-label", eye.title); eye.setAttribute("aria-pressed", off ? "false" : "true");
+    eye.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cur = NS.getTabLayout().hidden;
+      NS.setTabLayout({ hidden: off ? cur.filter((x) => x !== id) : cur.concat(id) });
+      applyTabLayout(); renderTabSettings();
+      const again = $('#nd-tabs-list .nd-tabs-item[data-tab="' + id + '"] .nd-tabs-eye'); if (again) again.focus();
+    });
+    row.appendChild(eye);
+    // Drag and drop: a line shows where it lands (above or below the row under the pointer).
+    row.addEventListener("dragstart", (e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); row.classList.add("nd-tabs-item--dragging"); });
+    row.addEventListener("dragend", () => { row.classList.remove("nd-tabs-item--dragging"); $$(".nd-tabs-item").forEach((r) => r.classList.remove("nd-tabs-item--before", "nd-tabs-item--after")); });
+    row.addEventListener("dragover", (e) => {
+      e.preventDefault(); e.dataTransfer.dropEffect = "move";
+      const r = row.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
+      $$(".nd-tabs-item").forEach((x) => x.classList.remove("nd-tabs-item--before", "nd-tabs-item--after"));
+      row.classList.add(after ? "nd-tabs-item--after" : "nd-tabs-item--before");
+    });
+    row.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const dragged = e.dataTransfer.getData("text/plain"); if (!dragged || dragged === id) return;
+      const r = row.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
+      const cur = NS.getTabLayout().order.filter((x) => x !== dragged);
+      const next = cur.slice(); next.splice(cur.indexOf(id) + (after ? 1 : 0), 0, dragged);
+      NS.setTabLayout({ order: next }); applyTabLayout(); renderTabSettings(dragged);
+    });
+    // Keyboard: Alt+↑ / Alt+↓ move the focused tab.
+    row.addEventListener("keydown", (e) => {
+      if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      e.preventDefault(); moveTab(id, index + (e.key === "ArrowUp" ? -1 : 1));
+    });
+    list.appendChild(row);
+  });
+  for (const id of NS.FIXED_TABS) {
+    const row = el("div", "nd-tabs-item nd-tabs-item--fixed"); row.setAttribute("role", "listitem"); row.dataset.tab = id;
+    row.setAttribute("aria-label", t("tab." + id) + " · " + t("tabs.fixed"));
+    const icon = el("span", "nd-tabs-ico"); icon.innerHTML = ico(TAB_ICONS[id], 14); row.appendChild(icon);
+    row.appendChild(el("span", "nd-tabs-name", t("tab." + id)));
+    const lock = el("span", "nd-tabs-lock"); lock.innerHTML = ico("lock", 13); lock.title = t("tabs.fixed"); row.appendChild(lock);
+    list.appendChild(row);
+  }
+  if (focusId) { const r = list.querySelector('.nd-tabs-item[data-tab="' + focusId + '"]'); if (r) r.focus(); }
+}
 function switchTab(name) {
   // Providers only make sense in Standalone mode; in Link mode models come from Nodus.
   if (name === "providers" && state.mode !== "standalone") { showToast(t("providers.linkedMsg")); return; }
@@ -5706,6 +6647,8 @@ function switchTab(name) {
   });
   if (name === "providers") renderProviders();
   if (name === "listen") renderListenTab().catch(() => {});
+  if (name === "posters") renderPostersTab().catch(logPosters);
+  if (name === "quiz") renderQuizTab().catch(logPosters);
   if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(logLocalVoices); }
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
@@ -5713,7 +6656,7 @@ function switchTab(name) {
 }
 function handleTabKey(event) {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-  const tabs = $$(".nd-tab").filter((tab) => !tab.classList.contains("nd-tab--disabled"));
+  const tabs = $$(".nd-tab").filter((tab) => !tab.hidden && !tab.classList.contains("nd-tab--disabled"));
   if (!tabs.length) return;
   const current = Math.max(0, tabs.indexOf(event.currentTarget));
   const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
@@ -5733,6 +6676,10 @@ function wire() {
   wireAbout();
   wireLocalVoices();
   wireAccent();
+  wirePosters();
+  wireQuiz();
+  applyTabLayout();
+  renderTabSettings();
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");

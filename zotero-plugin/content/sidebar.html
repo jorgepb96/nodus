@@ -20,6 +20,8 @@
     <nav id="nd-tabs" role="tablist" aria-label="Nodus">
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
+      <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Posters"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Posters</span></button>
+      <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Exam"><span class="nd-tab-ico" data-ico="help" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Exam</span></button>
       <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.providers">Providers</span></button>
       <button id="nd-tab-settings" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-settings" tabindex="-1" data-tab="settings" data-i18n-title="tab.settings" title="Settings"><span class="nd-tab-ico" data-ico="gear" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.settings">Settings</span></button>
     </nav>
@@ -168,6 +170,146 @@
       </div>
     </section>
 
+    <!-- POSTERS: posters of the document open in the reader, and their gallery -->
+    <section id="nd-panel-posters" class="nd-panel nd-posters-panel" role="tabpanel" aria-labelledby="nd-tab-posters" aria-hidden="true" data-panel="posters" hidden>
+      <div class="nd-lp-doc">
+        <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
+        <div class="nd-lp-doc-txt">
+          <div class="nd-lp-doc-label" data-i18n="lp.reading">In the reader</div>
+          <div id="nd-pt-doc-title" class="nd-lp-doc-title"></div>
+        </div>
+      </div>
+
+      <div class="nd-pt-card" id="nd-pt-create">
+        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="sparkles" aria-hidden="true"></span><span data-i18n="pt.create">New poster</span><span class="nd-pt-beta" tabindex="0" data-i18n="pt.beta" data-i18n-title="pt.betaTip" title="Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.">Beta</span></div>
+        <div id="nd-pt-blocked" class="nd-pt-blocked" hidden></div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label" data-i18n="pt.textModel">Text model (writes the summary)</div>
+          <div id="nd-pt-textmodel"></div>
+          <div class="nd-set-hint" data-i18n="pt.textModelHint">Reads the document and writes the poster's text: title, points, figures and quote.</div>
+        </div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label"><span data-i18n="pt.imageModel">Image model</span><button id="nd-pt-refresh" class="nd-iconbtn nd-pt-refresh" type="button" data-i18n-title="pt.refresh" title="Reload the image models"></button></div>
+          <div id="nd-pt-model" class="nd-pick nd-pt-model"></div>
+          <div id="nd-pt-model-hint" class="nd-set-hint"></div>
+        </div>
+        <div class="nd-pt-grid2">
+          <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.preset">Content</div><div id="nd-pt-preset"></div></div>
+          <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.style">Style</div><div id="nd-pt-style"></div></div>
+        </div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label" data-i18n="pt.format">Format</div>
+          <div id="nd-pt-orient" class="nd-seg" role="radiogroup">
+            <button class="nd-seg-btn" type="button" data-v="portrait" data-i18n="pt.portrait">Vertical</button>
+            <button class="nd-seg-btn" type="button" data-v="landscape" data-i18n="pt.landscape">Horizontal</button>
+            <button class="nd-seg-btn" type="button" data-v="square" data-i18n="pt.square">Square</button>
+          </div>
+        </div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label" data-i18n="pt.scope">From</div>
+          <div id="nd-pt-scope" class="nd-seg" role="radiogroup">
+            <button class="nd-seg-btn" type="button" data-v="document" data-i18n="pt.scopeDoc">Whole document</button>
+            <button class="nd-seg-btn" type="button" data-v="selection" data-i18n="pt.scopeSel">Selection</button>
+          </div>
+        </div>
+        <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.lang">Language</div><div id="nd-pt-lang"></div></div>
+        <div class="nd-pt-field">
+          <label class="nd-pt-label" for="nd-pt-extra" data-i18n="pt.extra">Extra instructions (optional)</label>
+          <textarea id="nd-pt-extra" class="nd-pt-extra" rows="2" data-i18n-ph="pt.extraPh" placeholder="For example: focus on the methodology, for first-year students"></textarea>
+        </div>
+        <div class="nd-pt-actions">
+          <button id="nd-pt-generate" class="nd-btn-primary nd-pt-go" type="button"><span class="nd-pt-go-ico" data-ico="sparkles" aria-hidden="true"></span><span data-i18n="pt.generate">Generate poster</span></button>
+          <button id="nd-pt-cancel" class="nd-btn-ghost" type="button" data-i18n="pt.cancel" hidden>Cancel</button>
+        </div>
+        <div id="nd-pt-progress" class="nd-pt-progress" hidden><div class="nd-lm-bar"><span id="nd-pt-progress-fill"></span></div><div class="nd-pt-status-row"><span id="nd-pt-spinner" class="nd-pt-spinner" aria-hidden="true" hidden></span><div id="nd-pt-status" class="nd-set-hint" role="status" aria-live="polite"></div></div></div>
+      </div>
+
+      <div class="nd-pt-card nd-pt-gallery">
+        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="image" aria-hidden="true"></span><span data-i18n="pt.gallery">Gallery</span><span id="nd-pt-count" class="nd-pt-count"></span></div>
+        <div class="nd-menu-search nd-pt-search"><input id="nd-pt-search" type="search" data-i18n-ph="pt.search" placeholder="Search posters" /></div>
+        <div id="nd-pt-grid" class="nd-pt-thumbs"></div>
+        <div id="nd-pt-empty" class="nd-set-hint nd-pt-empty" data-i18n="pt.empty" hidden>Your posters will appear here.</div>
+      </div>
+    </section>
+
+    <!-- EXAM: questions on the document open in the reader, and the saved ones -->
+    <section id="nd-panel-quiz" class="nd-panel nd-posters-panel nd-quiz-panel" role="tabpanel" aria-labelledby="nd-tab-quiz" aria-hidden="true" data-panel="quiz" hidden>
+      <div class="nd-lp-doc">
+        <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
+        <div class="nd-lp-doc-txt">
+          <div class="nd-lp-doc-label" data-i18n="lp.reading">In the reader</div>
+          <div id="nd-qz-doc-title" class="nd-lp-doc-title"></div>
+        </div>
+      </div>
+
+      <div class="nd-pt-card" id="nd-qz-setup">
+        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="help" aria-hidden="true"></span><span data-i18n="qz.new">New exam</span><span class="nd-pt-beta" tabindex="0" data-i18n="pt.beta" data-i18n-title="qz.betaTip" title="The exam is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.">Beta</span></div>
+        <div id="nd-qz-blocked" class="nd-pt-blocked" hidden></div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label" data-i18n="qz.textModel">Text model (writes the questions)</div>
+          <div id="nd-qz-textmodel"></div>
+        </div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label" data-i18n="qz.source">Questions</div>
+          <div id="nd-qz-source" class="nd-seg" role="radiogroup">
+            <button class="nd-seg-btn" type="button" data-v="new" data-i18n="qz.sourceNew">New</button>
+            <button class="nd-seg-btn" type="button" data-v="saved" data-i18n="qz.sourceSaved">Saved</button>
+          </div>
+        </div>
+        <div class="nd-pt-field">
+          <div class="nd-pt-label" data-i18n="qz.count">How many</div>
+          <div id="nd-qz-count" class="nd-seg" role="radiogroup">
+            <button class="nd-seg-btn" type="button" data-v="3">3</button>
+            <button class="nd-seg-btn" type="button" data-v="5">5</button>
+            <button class="nd-seg-btn" type="button" data-v="10">10</button>
+          </div>
+        </div>
+        <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.lang">Language</div><div id="nd-qz-lang"></div></div>
+        <div class="nd-pt-actions">
+          <button id="nd-qz-start" class="nd-btn-primary nd-pt-go" type="button"></button>
+        </div>
+        <div id="nd-qz-progress" class="nd-pt-progress" hidden><div class="nd-pt-status-row"><span id="nd-qz-spinner" class="nd-pt-spinner" aria-hidden="true" hidden></span><div id="nd-qz-status" class="nd-set-hint" role="status" aria-live="polite"></div></div></div>
+      </div>
+
+      <div class="nd-pt-card nd-qz-loading" id="nd-qz-loading" role="status" aria-live="polite" hidden>
+        <span class="nd-qz-bigspin" aria-hidden="true"></span>
+        <div id="nd-qz-loading-msg" class="nd-qz-loading-msg" data-i18n="qz.writing">Writing questions…</div>
+        <div id="nd-qz-loading-sub" class="nd-set-hint"></div>
+        <button id="nd-qz-loading-cancel" class="nd-btn-ghost" type="button" data-i18n="pt.cancel">Cancel</button>
+      </div>
+
+      <div class="nd-pt-card nd-qz-run" id="nd-qz-run" hidden>
+        <div class="nd-qz-top">
+          <span id="nd-qz-counter" class="nd-qz-counter"></span>
+          <span id="nd-qz-score" class="nd-qz-score"></span>
+          <button id="nd-qz-stop" class="nd-btn-ghost nd-qz-stop" type="button" data-i18n="qz.stop">Stop</button>
+        </div>
+        <div class="nd-lm-bar"><span id="nd-qz-bar"></span></div>
+        <div id="nd-qz-question" class="nd-qz-question"></div>
+        <div id="nd-qz-options" class="nd-qz-options" role="radiogroup"></div>
+        <div id="nd-qz-feedback" class="nd-qz-feedback" hidden></div>
+        <button id="nd-qz-next" class="nd-btn-primary nd-qz-next" type="button" hidden></button>
+      </div>
+
+      <div class="nd-pt-card nd-qz-result" id="nd-qz-result" hidden>
+        <div id="nd-qz-anim" class="nd-qz-anim" aria-hidden="true"></div>
+        <div id="nd-qz-verdict" class="nd-qz-verdict"></div>
+        <div id="nd-qz-tally" class="nd-qz-tally"></div>
+        <div id="nd-qz-session" class="nd-set-hint nd-qz-session"></div>
+        <div class="nd-pt-actions">
+          <button id="nd-qz-more" class="nd-btn-primary nd-pt-go" type="button"></button>
+          <button id="nd-qz-finish" class="nd-btn-ghost" type="button" data-i18n="qz.finish">Finish</button>
+        </div>
+      </div>
+
+      <div class="nd-pt-card nd-qz-bank">
+        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="book" aria-hidden="true"></span><span data-i18n="qz.bank">Saved questions</span><span id="nd-qz-bank-count" class="nd-pt-count"></span></div>
+        <div class="nd-menu-search nd-pt-search"><input id="nd-qz-search" type="search" data-i18n-ph="qz.search" placeholder="Search questions" /></div>
+        <div id="nd-qz-list" class="nd-qz-list"></div>
+        <div id="nd-qz-empty" class="nd-set-hint nd-pt-empty" hidden></div>
+      </div>
+    </section>
+
     <section id="nd-panel-providers" class="nd-panel" role="tabpanel" aria-labelledby="nd-tab-providers" aria-hidden="true" data-panel="providers" hidden>
       <p class="nd-muted" data-i18n="providers.intro">Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.</p>
       <div id="nd-providers"></div>
@@ -211,7 +353,7 @@
       </section>
 
       <section class="nd-set" data-set="general">
-        <header class="nd-set-head"><span class="nd-set-ico" data-ico="gear" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.general.t">General</h3><p class="nd-set-desc" data-i18n="set.general.d">Language, accent colour and how to update the plugin.</p></div></header>
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="gear" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.general.t">General</h3><p class="nd-set-desc" data-i18n="set.general.d">Language, accent colour, tabs and how to update the plugin.</p></div></header>
         <div class="nd-set-body">
           <div class="nd-set-row">
             <label class="nd-set-label" for="nd-lang" data-i18n="settings.language">Language</label>
@@ -226,6 +368,11 @@
               <button id="nd-accent-reset" class="nd-btn-ghost" type="button" data-i18n="accent.reset">Restore default</button>
             </div>
             <div class="nd-set-hint" data-i18n="accent.hint">Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.</div>
+          </div>
+          <div class="nd-set-row" id="nd-tabs-row">
+            <div class="nd-set-label" data-i18n="tabs.title">Tabs</div>
+            <div id="nd-tabs-list" class="nd-tabs-list" role="list"></div>
+            <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Providers and Settings always stay.</div>
           </div>
           <div class="nd-set-row">
             <div class="nd-set-label" data-i18n="update.title">Updates</div>
@@ -434,6 +581,24 @@
     </div>
 
     <!-- CONFIRM MODAL -->
+    <!-- Poster viewer: zoom, pan, save, delete -->
+    <div id="nd-pt-viewer" class="nd-pt-viewer" role="dialog" aria-modal="true" aria-labelledby="nd-pt-v-title" hidden>
+      <div class="nd-pt-v-bar">
+        <div id="nd-pt-v-title" class="nd-pt-v-title"></div>
+        <div class="nd-pt-v-tools">
+          <button id="nd-pt-v-out" class="nd-iconbtn" type="button" data-i18n-title="pt.zoomOut" title="Zoom out">−</button>
+          <span id="nd-pt-v-zoom" class="nd-pt-v-zoom">100%</span>
+          <button id="nd-pt-v-in" class="nd-iconbtn" type="button" data-i18n-title="pt.zoomIn" title="Zoom in">+</button>
+          <button id="nd-pt-v-fit" class="nd-btn-ghost nd-pt-v-btn" type="button" data-i18n="pt.fit">Fit</button>
+          <button id="nd-pt-v-attach" class="nd-iconbtn" type="button" data-i18n-title="pt.attach" title="Save to the Zotero item"></button>
+          <button id="nd-pt-v-save" class="nd-iconbtn" type="button" data-i18n-title="pt.download" title="Save as file"></button>
+          <button id="nd-pt-v-delete" class="nd-iconbtn nd-pt-v-danger" type="button" data-i18n-title="pt.delete" title="Delete"></button>
+          <button id="nd-pt-v-close" class="nd-iconbtn" type="button" data-i18n-title="about.close" title="Close"></button>
+        </div>
+      </div>
+      <div id="nd-pt-v-stage" class="nd-pt-v-stage"><img id="nd-pt-v-img" alt="" draggable="false" /></div>
+    </div>
+
     <div id="nd-modal" class="nd-modal" role="dialog" aria-modal="true" aria-labelledby="nd-modal-msg" hidden>
       <div class="nd-modal-box">
         <div id="nd-modal-msg"></div>
@@ -456,6 +621,8 @@
   <script src="chrome://nodus/content/markdown.js"></script>
   <script src="chrome://nodus/content/highlighter.js"></script>
   <script src="chrome://nodus/content/voice.js"></script>
+  <script src="chrome://nodus/content/posters.js"></script>
+  <script src="chrome://nodus/content/quiz.js"></script>
   <script src="chrome://nodus/content/paper-reader.js"></script>
   <script src="chrome://nodus/content/dom-reader.js"></script>
   <script src="chrome://nodus/content/sidebar.js"></script>

@@ -244,6 +244,8 @@
     // its own (usually larger) default instead of an arbitrary ceiling.
     if (maxTokens) body.max_tokens = outputBudget(maxTokens, reasoning);
     Object.assign(body, reasoningBody(provider, reasoning));
+    // Structured output when the caller asks for it (json_schema or json_object).
+    if (opts && opts.responseFormat) body.response_format = opts.responseFormat;
     const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal });
     if (!res.ok || !res.body) throw new Error(p.label + " chat HTTP " + res.status + (res.ok ? "" : " " + (await res.text()).slice(0, 200)));
     let finishReason = "";
@@ -303,7 +305,128 @@
     if (buf.trim()) processLine(buf);
   }
 
+  // Which structured output a provider takes: a strict JSON schema, JSON mode, or none
+  // (Anthropic has no response_format; the prompt asks for JSON instead).
+  const JSON_SCHEMA_PROVIDERS = ["openai", "openrouter", "gemini", "lmstudio"];
+  const JSON_OBJECT_PROVIDERS = ["deepseek", "groq", "cerebras", "xiaomi", "opencode-go", "ollama"];
+  function responseFormatFor(provider, schema) {
+    if (!schema) return null;
+    if (JSON_SCHEMA_PROVIDERS.includes(provider)) return { type: "json_schema", json_schema: schema };
+    if (JSON_OBJECT_PROVIDERS.includes(provider)) return { type: "json_object" };
+    return null;
+  }
+
+  // ── Image generation (Posters) ──
+  // Providers whose saved key can draw: OpenAI (gpt-image, DALL·E), Google (Gemini image
+  // models and Imagen) and OpenRouter (models that declare image output).
+  const IMAGE_PROVIDERS = ["openai", "gemini", "openrouter"];
+  const isOpenAiImageModel = (id) => /^(gpt-image|dall-e|chatgpt-image)/i.test(String(id));
+  async function listImageModels(provider, opts) {
+    opts = opts || {};
+    const key = opts.key || "";
+    const f = opts.fetch || fetch;
+    if (provider === "openai") {
+      const res = await f("https://api.openai.com/v1/models", { headers: { Authorization: "Bearer " + key } });
+      if (!res.ok) throw new Error("OpenAI /models HTTP " + res.status);
+      const d = await res.json();
+      return (d.data || []).map((m) => m.id).filter(isOpenAiImageModel).sort();
+    }
+    if (provider === "gemini") {
+      const res = await f("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers: { "x-goog-api-key": key } });
+      if (!res.ok) throw new Error("Gemini /models HTTP " + res.status);
+      const d = await res.json();
+      return (d.models || []).filter((m) => {
+        const name = String(m.name || "");
+        const methods = m.supportedGenerationMethods || [];
+        return (/imagen/i.test(name) && methods.includes("predict")) || (/image/i.test(name) && !/embedding/i.test(name) && methods.includes("generateContent"));
+      }).map((m) => String(m.name).replace(/^models\//, "")).sort();
+    }
+    if (provider === "openrouter") {
+      const res = await f("https://openrouter.ai/api/v1/models", { headers: key ? { Authorization: "Bearer " + key } : {} });
+      if (!res.ok) throw new Error("OpenRouter /models HTTP " + res.status);
+      const d = await res.json();
+      return (d.data || []).filter((m) => {
+        const out = (m.architecture && m.architecture.output_modalities) || [];
+        return Array.isArray(out) && out.includes("image");
+      }).map((m) => m.id).sort();
+    }
+    return [];
+  }
+  // OpenAI sizes for an aspect ratio ("3:4", "16:9"…): the closest of the three it draws.
+  function openAiSize(model, aspect) {
+    const [w, h] = String(aspect || "1:1").split(":").map(Number);
+    const r = w && h ? w / h : 1;
+    if (/^dall-e-3/i.test(model)) return r > 1.15 ? "1792x1024" : r < 0.87 ? "1024x1792" : "1024x1024";
+    if (/^dall-e-2/i.test(model)) return "1024x1024";
+    return r > 1.15 ? "1536x1024" : r < 0.87 ? "1024x1536" : "1024x1024";
+  }
+  // Gemini and Imagen accept these ratios; anything else maps to the nearest.
+  function nearestAspect(aspect) {
+    const allowed = ["1:1", "3:4", "4:3", "9:16", "16:9"];
+    if (allowed.includes(aspect)) return aspect;
+    const [w, h] = String(aspect || "1:1").split(":").map(Number);
+    const r = w && h ? w / h : 1;
+    return allowed.reduce((best, a) => { const [x, y] = a.split(":").map(Number); return Math.abs(x / y - r) < Math.abs(best.r - r) ? { a, r: x / y } : best; }, { a: "1:1", r: 1 }).a;
+  }
+  const dataUrlParts = (url) => { const m = /^data:([^;,]+);base64,(.+)$/s.exec(String(url || "")); return m ? { mime: m[1], base64: m[2] } : null; };
+  // One image from a prompt. Returns { mime, base64 }; throws with the provider's message.
+  async function generateImage(ref, opts) {
+    opts = opts || {};
+    const provider = ref && ref.provider, model = ref && ref.model;
+    const key = opts.key || "";
+    const f = opts.fetch || fetch;
+    const prompt = String(opts.prompt || "");
+    const aspect = opts.aspect || "1:1";
+    const fail = async (label, res) => { let detail = ""; try { const j = await res.json(); detail = (j.error && (j.error.message || j.error.code)) || ""; } catch (e) {} throw new Error(label + " HTTP " + res.status + (detail ? ": " + String(detail).slice(0, 240) : "")); };
+    if (!IMAGE_PROVIDERS.includes(provider)) throw new Error("This provider cannot generate images.");
+    if (provider === "openai") {
+      const body = { model, prompt, n: 1, size: openAiSize(model, aspect) };
+      if (/^dall-e/i.test(model)) body.response_format = "b64_json";
+      const res = await f("https://api.openai.com/v1/images/generations", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body), signal: opts.signal });
+      if (!res.ok) await fail("OpenAI images", res);
+      const d = await res.json();
+      const b64 = d.data && d.data[0] && d.data[0].b64_json;
+      if (!b64) throw new Error("OpenAI returned no image.");
+      return { mime: "image/png", base64: b64 };
+    }
+    if (provider === "gemini") {
+      const base = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model);
+      const headers = { "Content-Type": "application/json", "x-goog-api-key": key };
+      if (/imagen/i.test(model)) {
+        const res = await f(base + ":predict", { method: "POST", headers, body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1, aspectRatio: nearestAspect(aspect) } }), signal: opts.signal });
+        if (!res.ok) await fail("Imagen", res);
+        const d = await res.json();
+        const p = d.predictions && d.predictions[0];
+        if (!p || !p.bytesBase64Encoded) throw new Error("Imagen returned no image (it may have been filtered).");
+        return { mime: p.mimeType || "image/png", base64: p.bytesBase64Encoded };
+      }
+      const body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: nearestAspect(aspect) } } };
+      const res = await f(base + ":generateContent", { method: "POST", headers, body: JSON.stringify(body), signal: opts.signal });
+      if (!res.ok) await fail("Gemini", res);
+      const d = await res.json();
+      const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+      const img = parts.find((p) => p.inlineData && p.inlineData.data);
+      if (!img) throw new Error("Gemini returned no image" + (d.candidates && d.candidates[0] && d.candidates[0].finishReason ? " (" + d.candidates[0].finishReason + ")" : "") + ".");
+      return { mime: img.inlineData.mimeType || "image/png", base64: img.inlineData.data };
+    }
+    // OpenRouter: chat completions with image output.
+    const body = { model, messages: [{ role: "user", content: prompt }], modalities: ["image", "text"], image_config: { aspect_ratio: nearestAspect(aspect) } };
+    const res = await f("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST", signal: opts.signal,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, "HTTP-Referer": "https://github.com/jorgepb96/nodus", "X-Title": "Nodus for Zotero" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) await fail("OpenRouter", res);
+    const d = await res.json();
+    const msg = d.choices && d.choices[0] && d.choices[0].message;
+    const url = msg && msg.images && msg.images[0] && msg.images[0].image_url && msg.images[0].image_url.url;
+    const parts = url && dataUrlParts(url);
+    if (!parts) throw new Error("OpenRouter returned no image.");
+    return parts;
+  }
+
   window.NodusProviders = {
+    IMAGE_PROVIDERS, listImageModels, generateImage, openAiSize, nearestAspect, responseFormatFor,
     PROVIDERS, byId, chatBase, localServerBase, listModels, chatStream, embed,
     buildAnthropicBody, withOpenAiImages, withAnthropicImages, imageParts,
     clampMaxTokens, DEFAULT_MAX_TOKENS, reasoningBody, REASONING_LEVELS, isProbablyTruncated, outputBudget,

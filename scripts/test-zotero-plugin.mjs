@@ -2413,7 +2413,7 @@ test('listen balloon: transport, status, options and keyboard in the reader', ()
   const js = readSource('zotero-plugin/content/sidebar.js');
   const boot = readSource('zotero-plugin/bootstrap.js');
   const icons = readSource('zotero-plugin/content/icons.js');
-  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = accentHex\(\);/, 'the listen button takes the accent colour');
+  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = accentText\(doc\.defaultView\);/, 'the listen button takes the accent colour (lighter in a dark Zotero)');
   for (const kind of ['prevPara', 'prevSent', 'nextSent', 'nextPara']) assert.match(js, new RegExp(`jump\\("${kind}"\\)`));
   assert.match(js, /mark\.onclick = \(\) => markCurrentSentence\(\);/, 'highlight the current sentence');
   assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
@@ -2506,7 +2506,7 @@ test('tabs: an icon on every tab, the name only on the open one', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  for (const [tab, icon] of [['chat', 'message'], ['providers', 'key'], ['settings', 'gear']]) {
+  for (const [tab, icon] of [['chat', 'message'], ['posters', 'image'], ['quiz', 'help'], ['providers', 'key'], ['settings', 'gear']]) {
     assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
   }
   assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
@@ -3059,6 +3059,394 @@ test('listen: Go to current position under the highlight colours, in the tab and
   assert.match(js, /Cu\.cloneInto\(\{ ifNeeded: !center, block: "center" \}, g\)/);
   for (const key of ['rp.locate', 'rp.locateShort']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    locate: '/);
+});
+
+// ─────────────────────────────────────────── posters
+test('posters: long documents are read in bounded parts on paragraph breaks', () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  assert.equal(P.planChunks('').length, 0);
+  assert.equal(P.planChunks('Short paper. '.repeat(100)).length, 1, 'a paper fits one request');
+  const para = ('A sentence of the book that goes on for a while. '.repeat(40) + '\n\n');
+  const book = para.repeat(1200); // ~2.4M characters
+  const parts = P.planChunks(book);
+  assert.ok(parts.length <= P.MAX_PARTS && parts.length > 1, 'at most ' + P.MAX_PARTS + ' parts');
+  assert.ok(parts.every((x) => x.length <= P.PART_MAX), 'no part beyond PART_MAX');
+  assert.ok(parts.slice(0, -1).every((x) => x.length >= P.PART_MIN * 0.6), 'no tiny parts');
+  assert.ok(parts.slice(0, -1).every((x) => /\.$/.test(x)), 'parts end on a paragraph or sentence break');
+  const medium = para.repeat(100); // ~200k
+  assert.ok(P.planChunks(medium).length >= 2 && P.planChunks(medium).every((x) => x.length >= P.PART_MIN * 0.6));
+});
+
+test('posters: the brief is short faithful JSON; the image model gets the complete poster to draw', () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  const m = P.briefMessages('Body', 'method', { title: 'T', authors: 'A, B', year: '2024' }, { lang: 'es', extra: 'for students' });
+  assert.match(m.system, /Question, Method \(data, sources or approach\), Results, Implications/);
+  assert.match(m.system, /Write every text field in Spanish\./);
+  assert.match(m.system, /no facts, numbers or quotes that it does not contain/);
+  assert.match(m.system, /The image model will letter every word on the poster, so keep the text short/);
+  assert.match(m.user, /Title: T\nAuthors: A, B\nYear: 2024/);
+  assert.match(P.briefMessages('x', 'summary', {}, {}).system, /language the document is written in/);
+  assert.match(P.notesMessages('part', 2, 5, 'summary', { title: 'T' }).system, /part 3 of 5/);
+  assert.deepEqual(JSON.parse(JSON.stringify(P.parseJson('```json\n{"a":1,}\n```'))), { a: 1 });
+  assert.equal(P.parseJson('no json'), null);
+  const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' } }, { title: 'Doc' });
+  assert.ok(brief.title.length <= 80 && brief.points.length === 5 && brief.points[1].text.length <= 130, 'at most 5 short points');
+  assert.deepEqual(JSON.parse(JSON.stringify(brief.stats)), [{ value: '42%', label: 'share' }]);
+  assert.equal(P.normalizeBrief({}, { title: 'Doc' }).title, 'Doc', 'the document title is the fallback');
+  // The complete poster: layout of the preset, look of the style, every text exactly, the format.
+  const poster = P.posterPrompt({ title: 'Big', subtitle: 'Sub', points: [{ heading: 'H', text: 'T' }], stats: [{ value: '42%', label: 'share' }], quote: { text: 'Q', page: '9' }, visual: 'ruins at dawn' },
+    'timeline', 'sketchnote', 'square', { source: 'A (2024) T' }, { lang: 'es' });
+  assert.match(poster, /complete, finished square \(1:1\) poster/);
+  assert.match(poster, /Layout: a timeline infographic/); assert.match(poster, /Visual style: hand-drawn sketchnote/);
+  assert.match(poster, /spelled exactly as written/); assert.match(poster, /\(the text is in Spanish\)/);
+  assert.match(poster, /Title: "Big"/); assert.match(poster, /Subtitle: "Sub"/); assert.match(poster, /Point 1 — heading: "H", text: "T"/);
+  assert.match(poster, /Figure: "42%" with the label "share"/); assert.match(poster, /Quote: "Q" \(p\. 9\)/);
+  assert.match(poster, /Small source line at the bottom: "A \(2024\) T"/); assert.match(poster, /Main illustration: ruins at dawn\./);
+  assert.match(poster, /no lorem ipsum, no logos and no watermarks/);
+  for (const o of ['portrait', 'landscape', 'square']) assert.ok(P.orientation(o).aspect, o);
+  for (const p of P.PRESETS) assert.ok(p.design && p.brief, p.id);
+  for (const st of P.STYLES) assert.ok(st.look, st.id);
+});
+
+test('posters: gallery search and the open document first; the store keeps files under the profile', async () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  const list = [
+    { id: 'p1', title: 'Memory and testing', docKey: '1:A', docTitle: 'Learning science', style: 'academic', preset: 'summary', createdAt: 1, brief: { points: [{ heading: 'Retrieval', text: 'beats rereading' }] } },
+    { id: 'p2', title: 'Timeline of the war', docKey: '1:B', docTitle: 'Historia', style: 'vintage', preset: 'timeline', createdAt: 3 },
+    { id: 'p3', title: 'Concepts', docKey: '1:A', docTitle: 'Learning science', style: 'minimal', preset: 'concepts', createdAt: 2 },
+  ];
+  assert.deepEqual([...P.searchPosters(list, '', '1:A').map((p) => p.id)], ['p3', 'p1', 'p2'], 'this document first, newest first');
+  assert.deepEqual([...P.searchPosters(list, 'REREADING', '').map((p) => p.id)], ['p1'], 'searches the poster text, accent- and case-insensitive');
+  assert.deepEqual([...P.searchPosters(list, 'historia vintage', '').map((p) => p.id)], ['p2'], 'every word must match');
+  const files = new Map();
+  const io = {
+    profileDir: '/profile',
+    PathUtils: { join: (...x) => x.join('/') },
+    IOUtils: {
+      async readUTF8(f) { if (!files.has(f)) throw new Error('missing'); return files.get(f); },
+      async writeUTF8(f, t) { files.set(f, t); }, async write(f, b) { files.set(f, b); }, async read(f) { return files.get(f); },
+      async remove(f) { files.delete(f); }, async makeDirectory() {},
+    },
+  };
+  const store = P.store(io);
+  assert.deepEqual([...await store.list()], []);
+  const e = await store.save({ id: 'pabc12345', title: 'T' }, new Uint8Array([1, 2]), 'png');
+  assert.equal(e.file, 'pabc12345.png'); assert.ok(files.has('/profile/nodus-zotero-posters/pabc12345.png'));
+  await store.save({ id: 'pdef67890', title: 'U' }, new Uint8Array([3]), 'exe');
+  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890', 'pabc12345'], 'newest first');
+  assert.equal((await store.list())[0].file, 'pdef67890.png', 'only image extensions');
+  await assert.rejects(store.save({ id: '../evil' }, new Uint8Array([1]), 'png'), /Invalid poster id/);
+  assert.equal(await store.remove('pabc12345'), true);
+  assert.ok(!files.has('/profile/nodus-zotero-posters/pabc12345.png'), 'deleting removes the file');
+  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890']);
+});
+
+test('posters: image models only, from each provider; one image per call', async () => {
+  const { NodusProviders: NP } = loadModule('providers.js');
+  const json = (body, ok = true, status = 200) => ({ ok, status, json: async () => body });
+  const seen = [];
+  const fetch = async (url, init) => {
+    seen.push({ url, init });
+    if (url.includes('api.openai.com/v1/models')) return json({ data: [{ id: 'gpt-4o' }, { id: 'gpt-image-1' }, { id: 'dall-e-3' }, { id: 'whisper-1' }] });
+    if (url.includes('generativelanguage') && url.includes('/models?')) return json({ models: [
+      { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/imagen-4.0-generate-001', supportedGenerationMethods: ['predict'] },
+      { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] }] });
+    if (url.includes('openrouter.ai/api/v1/models')) return json({ data: [{ id: 'google/gemini-2.5-flash-image', architecture: { output_modalities: ['image', 'text'] } }, { id: 'openai/gpt-4o', architecture: { output_modalities: ['text'] } }] });
+    if (url.includes('/images/generations')) return json({ data: [{ b64_json: 'AAA' }] });
+    if (url.includes(':generateContent')) return json({ candidates: [{ content: { parts: [{ text: 'here' }, { inlineData: { mimeType: 'image/png', data: 'BBB' } }] } }] });
+    if (url.includes(':predict')) return json({ predictions: [{ bytesBase64Encoded: 'CCC', mimeType: 'image/png' }] });
+    if (url.includes('openrouter.ai/api/v1/chat/completions')) return json({ choices: [{ message: { images: [{ image_url: { url: 'data:image/webp;base64,DDD' } }] } }] });
+    return json({}, false, 404);
+  };
+  assert.deepEqual([...await NP.listImageModels('openai', { key: 'k', fetch })], ['dall-e-3', 'gpt-image-1']);
+  assert.deepEqual([...await NP.listImageModels('gemini', { key: 'k', fetch })], ['gemini-2.5-flash-image', 'imagen-4.0-generate-001']);
+  assert.deepEqual([...await NP.listImageModels('openrouter', { key: 'k', fetch })], ['google/gemini-2.5-flash-image']);
+  assert.deepEqual([...await NP.listImageModels('anthropic', { key: 'k', fetch })], []);
+  const a = await NP.generateImage({ provider: 'openai', model: 'gpt-image-1' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
+  assert.equal(a.base64, 'AAA'); assert.equal(JSON.parse(seen.at(-1).init.body).size, '1024x1536', 'portrait size');
+  const g = await NP.generateImage({ provider: 'gemini', model: 'gemini-2.5-flash-image' }, { key: 'k', prompt: 'p', aspect: '16:9', fetch });
+  assert.equal(g.base64, 'BBB'); assert.equal(JSON.parse(seen.at(-1).init.body).generationConfig.imageConfig.aspectRatio, '16:9');
+  const i = await NP.generateImage({ provider: 'gemini', model: 'imagen-4.0-generate-001' }, { key: 'k', prompt: 'p', aspect: '4:3', fetch });
+  assert.equal(i.base64, 'CCC');
+  const o = await NP.generateImage({ provider: 'openrouter', model: 'google/gemini-2.5-flash-image' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
+  assert.deepEqual({ ...o }, { mime: 'image/webp', base64: 'DDD' });
+  assert.deepEqual(JSON.parse(seen.at(-1).init.body).modalities, ['image', 'text']);
+  await assert.rejects(NP.generateImage({ provider: 'groq', model: 'x' }, { fetch }), /cannot generate images/);
+  assert.equal(NP.openAiSize('dall-e-3', '9:16'), '1024x1792'); assert.equal(NP.nearestAspect('2:3'), '3:4');
+});
+
+test('posters: tab, options, gallery and viewer wired; only the open document; spinner while generating', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /data-tab="posters" data-i18n-title="tab\.posters"[^>]*><span class="nd-tab-ico" data-ico="image"/);
+  assert.ok(html.indexOf('chrome://nodus/content/posters.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
+  for (const id of ['nd-pt-model', 'nd-pt-preset', 'nd-pt-style', 'nd-pt-orient', 'nd-pt-scope', 'nd-pt-lang', 'nd-pt-extra', 'nd-pt-generate', 'nd-pt-cancel',
+    'nd-pt-search', 'nd-pt-grid', 'nd-pt-viewer', 'nd-pt-v-in', 'nd-pt-v-out', 'nd-pt-v-fit', 'nd-pt-v-delete', 'nd-pt-v-attach', 'nd-pt-v-save', 'nd-pt-spinner']) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  }
+  // Posters are only of the document open in the reader.
+  assert.match(js, /function posterDocument\(\) \{\s*const reader = activeReader\(\);\s*if \(!reader \|\| !reader\.itemID\) return null;/);
+  assert.match(js, /if \(!posterDocument\(\)\) return t\("pt\.noDoc"\);/);
+  // Long documents: notes of every part, three at a time, then one brief.
+  assert.match(js, /await Promise\.all\(\[worker\(\), worker\(\), worker\(\)\]\);[\s\S]{0,200}NPT\.mergeNotes\(notes\)/);
+  // Linked mode: the chat model through Nodus with no context attached.
+  assert.match(js, /async function completeText[\s\S]{0,1400}"\/api\/z\/chat\/stream"/);
+  assert.match(js, /useIdeas: false, useCorpus: false, agentInstructions: system/);
+  // The text model is chosen in Posters (one per mode), defaulting to the chat model, and used for every step.
+  assert.equal((html.match(/id="nd-pt-textmodel"/g) || []).length, 1);
+  assert.ok(html.indexOf('id="nd-pt-textmodel"') < html.indexOf('id="nd-pt-model"'), 'text model before the image model');
+  assert.match(js, /function posterTextModel\(\) \{[\s\S]{0,300}\|\| state\.model \|\| models\[0\] \|\| null;/);
+  assert.equal((js.match(/completeText\(\{ model: textModel,/g) || []).length, 3, 'single pass, every part and the merge use it');
+  assert.match(js, /textModel: textModel \? \{ provider: textModel\.provider, model: textModel\.model \} : null,/);
+  assert.match(readSource('zotero-plugin/content/store.js'), /const textModels = \{ standalone: ref\(v\.textModels && v\.textModels\.standalone\), connected: ref\(v\.textModels && v\.textModels\.connected\) \};/);
+  // Image model menu: stars first; deletion asks first; viewer zooms and pans.
+  assert.match(js, /NS\.toggleImageStar\(m\)/);
+  assert.match(js, /if \(!\(await showConfirm\(t\("pt\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;/);
+  assert.match(js, /stage\.addEventListener\("wheel"/); assert.match(js, /stage\.addEventListener\("pointermove"/);
+  // Spinner while generating, on the button and beside the status.
+  assert.match(js, /function setPosterBusy\(on\) \{[\s\S]{0,400}el\("span", "nd-pt-spinner"\)/);
+  assert.match(js, /setPosterBusy\(true\);/); assert.match(js, /setPosterBusy\(false\);/);
+  assert.match(css, /@keyframes nd-pt-spin \{ to \{ transform: rotate\(360deg\); \} \}/);
+  // The image model draws the whole poster: no text-mode option, no canvas compositing.
+  assert.ok(!/id="nd-pt-mode"|data-v="layout"/.test(html), 'no "text on the poster" option');
+  // Beta tag in the corner of New poster, with a tooltip in each language.
+  assert.match(html, /<span data-i18n="pt\.create">New poster<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="pt\.betaTip"/);
+  assert.match(css, /\.nd-pt-beta \{ margin-left: auto;/);
+  for (const key of ['pt.beta', 'pt.betaTip']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  assert.ok(!/renderLayout|createElement\("canvas"\)/.test(js.slice(js.indexOf('async function generatePoster'), js.indexOf('async function posterUrl'))), 'nothing is drawn over the image');
+  assert.match(js, /const prompt = NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
+  assert.match(js, /aspect: o\.aspect, signal: controller\.signal \}\);/);
+  // Every poster string in both languages.
+  const keys = [...new Set([...js.matchAll(/t\("(pt\.[a-zA-Z.]+)"\)|tf\("(pt\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
+  for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  for (const id of ['summary', 'findings', 'method', 'concepts', 'timeline', 'quote']) assert.equal((js.match(new RegExp(`"pt\\.preset\\.${id}":`, 'g')) || []).length, 2);
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(store, /function toggleImageStar\(ref\)/); assert.match(store, /function getPosterPrefs\(\)/);
+});
+
+test('accent colour: text in the accent is lightened in dark mode until it reads (4.5:1)', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const fn = (name) => js.slice(js.indexOf('function ' + name + '('), js.indexOf('\n}\n', js.indexOf('function ' + name + '(')) + 2);
+  const { darkAccentText, contrastRatio } = vm.runInNewContext(fn('accentRgb') + fn('mixWhite') + fn('contrastRatio') + fn('darkAccentText') + '; ({ darkAccentText, contrastRatio })');
+  for (const c of ['#7c3aed', '#cc2936', '#2563eb', '#475569', '#db2777']) {
+    assert.ok(contrastRatio(c, '#1c1c22') < 4.5, c + ' is too dark on the dark panel');
+    assert.ok(contrastRatio(darkAccentText(c), '#1c1c22') >= 4.5, c + ' gets a readable tint');
+  }
+  assert.equal(darkAccentText('#16a34a'), '#16a34a', 'an accent that already reads is kept');
+  // Text and icons use the text variable; backgrounds and borders keep the accent.
+  assert.ok(!/(?<![-\w])color: ?var\(--nd-accent\)/.test(css), 'no accent text left on the plain accent');
+  assert.match(css, /--nd-accent-text: var\(--nd-accent\);/);
+  assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:root \{[^}]*--nd-accent-text: var\(--nd-accent-dark-text\);/);
+  assert.match(js, /root\.setProperty\("--nd-accent-dark-text", darkAccentText\(hex\)\);/);
+  const balloon = js.slice(js.indexOf('const READER_PANEL_CSS = `'), js.indexOf('`;', js.indexOf('const READER_PANEL_CSS = `')));
+  assert.match(balloon, /@media \(prefers-color-scheme: dark\)\{\.nd-rp\{--a-text:__ATEXT__;/);
+  assert.ok(!/(?<![-\w])color:var\(--a\)/.test(balloon), 'the balloon text uses --a-text');
+});
+
+// ─────────────────────────────────────────── exam
+test('exam: questions are valid, shuffled, never repeated; asking for more sends the earlier ones', () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const m = Q.questionMessages('Body text', { count: 5, title: 'T', lang: 'es', previous: ['What is X?', 'Why Y?'], part: { index: 2, total: 4 } });
+  assert.match(m.system, /exactly 5 multiple-choice questions based only on the text/);
+  assert.match(m.system, /exactly 4 options, one of them correct/);
+  assert.match(m.system, /Write everything in Spanish\./);
+  assert.match(m.system, /already asked: do not repeat them[\s\S]*1\. What is X\?\n2\. Why Y\?/);
+  assert.match(m.user, /This is part 2 of 4 of the document\./);
+  assert.equal(Q.questionMessages('x'.repeat(200000), {}).user.length < Q.SOURCE_LIMIT + 200, true, 'the source is bounded');
+  const prev = Array.from({ length: 80 }, (_, i) => 'Q' + i);
+  assert.ok(!Q.questionMessages('x', { previous: prev }).system.includes('Q0\n'), 'only the latest earlier questions');
+  let r = 0; const random = () => { r = (r + 0.37) % 1; return r; };
+  const raw = { questions: [
+    { question: 'What is retrieval practice?', options: ['Rereading', 'Recalling from memory', 'Highlighting', 'Summarising'], answer: 1, explanation: 'Because…', quote: 'recall' },
+    { question: 'Bad', options: ['a', 'b', 'c'], answer: 0 },
+    { question: 'Dup options', options: ['a', 'a', 'b', 'c'], answer: 0 },
+    { question: 'Out of range', options: ['a', 'b', 'c', 'd'], answer: 4 },
+    { question: 'why y?', options: ['1', '2', '3', '4'], answer: 2 },
+  ] };
+  const out = Q.normalizeQuestions(raw, { previous: ['Why Y?'], random });
+  assert.equal(out.length, 1, 'invalid ones and a repeat of an earlier question are dropped');
+  assert.equal(out[0].options[out[0].answer], 'Recalling from memory', 'the answer follows its option through the shuffle');
+  assert.deepEqual([...out[0].options].sort(), ['Highlighting', 'Recalling from memory', 'Rereading', 'Summarising']);
+  assert.equal(out[0].asked, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(Q.SCHEMA.schema.required)), ['questions']);
+  assert.equal(Q.SCHEMA.strict, true);
+});
+
+test('exam: long documents rotate parts; saved questions favour the failed ones; pass mark', () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  assert.equal(Q.pickPart(1, {}), 0);
+  assert.equal(Q.pickPart(4, { 0: 2, 1: 1, 2: 0, 3: 0 }), 2, 'the least used part, the earliest on ties');
+  const qs = [
+    { id: 'a', asked: 4, correct: 4 }, { id: 'b', asked: 3, correct: 0 }, { id: 'c', asked: 0, correct: 0 }, { id: 'd', asked: 2, correct: 1 },
+  ];
+  assert.deepEqual([...Q.pickSaved(qs, 3, { random: () => 0.5 }).map((q) => q.id)], ['c', 'b', 'd'], 'new, then most failed, then the rest');
+  assert.deepEqual([...Q.pickSaved(qs, 5, { exclude: ['c', 'b'], random: () => 0.5 }).map((q) => q.id)], ['d', 'a'], 'questions asked this exam are skipped');
+  assert.equal(Q.result(3, 5).passed, true); assert.equal(Q.result(2, 5).passed, false); assert.equal(Q.result(0, 0).passed, false);
+  assert.equal(Q.result(4, 5).percent, 80);
+});
+
+test('exam: questions are kept per document, answers and exams counted, deleted one by one', async () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const files = new Map();
+  const io = { profileDir: '/p', PathUtils: { join: (...x) => x.join('/') }, IOUtils: {
+    async readUTF8(f) { if (!files.has(f)) throw new Error('missing'); return files.get(f); }, async writeUTF8(f, t) { files.set(f, t); }, async makeDirectory() {} } };
+  const st = Q.store(io);
+  assert.deepEqual([...(await st.load('1:ABCD1234')).questions], []);
+  await st.addQuestions('1:ABCD1234', 'Doc', [{ id: 'q1', question: 'A?' }, { id: 'q2', question: 'B?' }], 2);
+  assert.ok(files.has('/p/nodus-zotero-quiz/1-ABCD1234.json'));
+  await st.recordAnswer('1:ABCD1234', 'q1', true); await st.recordAnswer('1:ABCD1234', 'q1', false);
+  await st.recordSession('1:ABCD1234', 1, 2);
+  let d = await st.load('1:ABCD1234');
+  assert.equal(d.questions[0].asked, 2); assert.equal(d.questions[0].correct, 1); assert.equal(d.usage[2], 1); assert.equal(d.sessions.length, 1);
+  assert.equal(await st.removeQuestion('1:ABCD1234', 'q1'), true);
+  d = await st.load('1:ABCD1234');
+  assert.deepEqual([...d.questions.map((q) => q.id)], ['q2']);
+  await assert.rejects(st.save({ docKey: '../../etc' }), /Invalid document/);
+});
+
+test('exam: structured output where the provider takes it, plain JSON otherwise', async () => {
+  const { NodusProviders: NP } = loadModule('providers.js');
+  const schema = { name: 's', strict: true, schema: {} };
+  assert.deepEqual(JSON.parse(JSON.stringify(NP.responseFormatFor('openai', schema))), { type: 'json_schema', json_schema: schema });
+  assert.deepEqual(JSON.parse(JSON.stringify(NP.responseFormatFor('deepseek', schema))), { type: 'json_object' });
+  assert.equal(NP.responseFormatFor('anthropic', schema), null);
+  assert.equal(NP.responseFormatFor('openai', null), null);
+  const src = readSource('zotero-plugin/content/providers.js');
+  assert.match(src, /if \(opts && opts\.responseFormat\) body\.response_format = opts\.responseFormat;/);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /const format = schema && NP\.responseFormatFor \? NP\.responseFormatFor\(ref\.provider, schema\) : null;\s*try \{ await run\(format\); \}\s*catch \(e\) \{[\s\S]{0,260}await run\(null\);/, 'a provider that rejects the schema gets the request again without it');
+});
+
+test('exam: tab for the open document, batches with more on demand, stop, result animation, bank, beta', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="help"/);
+  assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
+  for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
+    'nd-qz-next', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  }
+  assert.match(html, /<button class="nd-seg-btn" type="button" data-v="3">3<\/button>\s*<button class="nd-seg-btn" type="button" data-v="5">5<\/button>\s*<button class="nd-seg-btn" type="button" data-v="10">10<\/button>/);
+  assert.match(html, /<span data-i18n="qz\.new">New exam<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  // Only the open document; more questions carry the earlier ones; structured output asked.
+  assert.match(js, /if \(!posterDocument\(\)\) return t\("qz\.noDoc"\);/);
+  assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
+  assert.match(js, /completeText\(\{ model: quizTextModel\(\), system: m\.system, user: m\.user, maxTokens: 600 \+ count \* 500, signal, schema: NQ\.SCHEMA \}\)/);
+  assert.match(js, /on\("#nd-qz-more", \(\) => startQuiz\(true\)\);/);
+  // Stop at any time: while questions are written (the loading card's Cancel) and during the exam (Stop shows the count).
+  assert.match(js, /on\("#nd-qz-loading-cancel", \(\) => \{ if \(quizState\.busy\) quizState\.busy\.abort\(\); \}\);/);
+  // Writing questions shows a large spinning circle, at the start and for more.
+  assert.match(js, /if \(s\.mode === "new"\) \{[\s\S]{0,200}showQuizScreen\("loading"\);/);
+  assert.match(css, /\.nd-qz-bigspin \{[^}]*animation: nd-pt-spin/);
+  // Result buttons centred and the same width.
+  assert.match(css, /\.nd-qz-result \.nd-pt-actions \{ width: 100%; justify-content: center; \}/);
+  assert.match(css, /\.nd-qz-result \.nd-pt-actions > button \{ flex: 1 1 0;/);
+  assert.match(js, /on\("#nd-qz-stop", \(\) => endQuizBlock\(\)\);/);
+  // Result: pass and fail animate differently; reduced motion is respected.
+  assert.match(js, /el\("div", "nd-qz-badge nd-qz-badge--" \+ \(r\.passed \? "pass" : "fail"\)\)/);
+  assert.match(js, /if \(r\.passed\) \{[\s\S]{0,200}"nd-qz-confetti"/);
+  assert.match(css, /\.nd-qz-badge--pass \{[^}]*animation: nd-qz-pop/); assert.match(css, /\.nd-qz-badge--fail \{[^}]*nd-qz-shake/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.nd-qz-badge--pass, \.nd-qz-badge--fail, \.nd-qz-confetti \{ animation: none; \}/);
+  // Saved questions: one by one, after a confirmation; answers counted.
+  assert.match(js, /if \(!\(await showConfirm\(t\("qz\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;\s*await quizStore\.removeQuestion\(quizState\.docKey, q\.id\);/);
+  assert.match(js, /quizState\.data = await quizStore\.recordAnswer\(s\.docKey, q\.id, right\);/);
+  assert.match(js, /quizStore\.recordSession\(s\.docKey, s\.block\.correct, s\.block\.total\)/);
+  const keys = [...new Set([...js.matchAll(/t\("(qz\.[a-zA-Z.]+)"\)|tf\("(qz\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
+  for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  assert.match(readSource('zotero-plugin/content/store.js'), /function getQuizPrefs\(\)/);
+});
+
+test('tabs: Settings → General orders and hides the movable tabs; Providers and Settings stay fixed', () => {
+  const prefs = new Map();
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
+  const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().hidden], []);
+  store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
+  assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
+  assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
+  // The tab bar follows the layout: movable tabs in order, then the fixed ones; hidden tabs out.
+  assert.match(js, /for \(const id of order\.concat\(NS\.FIXED_TABS\)\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
+  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "settings"\);/, 'hiding the open tab moves to the first one shown');
+  assert.match(js, /const tabs = \$\$\("\.nd-tab"\)\.filter\(\(tab\) => !tab\.hidden && !tab\.classList\.contains\("nd-tab--disabled"\)\);/, 'arrow keys skip hidden tabs');
+  // Drag, eye and keyboard on the movable rows; a lock on the fixed ones, which are not draggable.
+  assert.match(js, /row\.draggable = true; row\.dataset\.tab = id;/);
+  assert.match(js, /row\.addEventListener\("drop", \(e\) => \{[\s\S]{0,500}NS\.setTabLayout\(\{ order: next \}\); applyTabLayout\(\);/);
+  assert.match(js, /eye\.innerHTML = ico\(off \? "eye-off" : "eye", 15\);/);
+  assert.match(js, /if \(!e\.altKey \|\| \(e\.key !== "ArrowUp" && e\.key !== "ArrowDown"\)\) return;/);
+  const fixed = js.slice(js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row'), js.indexOf('if (focusId)', js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row')));
+  assert.ok(fixed.includes('ico("lock", 13)') && !fixed.includes('draggable') && !fixed.includes('nd-tabs-eye'), 'fixed tabs: a lock, no drag, no eye');
+  assert.match(js, /wireQuiz\(\);\s*applyTabLayout\(\);\s*renderTabSettings\(\);/, 'applied at start-up');
+  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.fixed']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  const icons = readSource('zotero-plugin/content/icons.js');
+  for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
+});
+
+test('providers: models load on opening, on saving a key and after a pasted key; starred ones first', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const prov = js.slice(js.indexOf('async function renderProviders()'), js.indexOf('// ─────────────────────────────────────────── history + modal'));
+  // 1. Opening a provider loads its models (once per key or base URL).
+  assert.match(prov, /const open = body\.classList\.toggle\("nd-prov-body--open"\);[^\n]*\n\s*if \(open\) loadModels\(\{ auto: true \}\);/);
+  assert.match(prov, /if \(opts\.auto && loadedFor === source && loadedIds\.length\) return;/, 'no reload for the same key');
+  assert.match(prov, /if \(opts\.auto && p\.needsKey && !key && !p\.listNoKey\) \{/, 'no request without a key (OpenRouter lists without one)');
+  // 2. Saving a key (Enter or leaving the field) loads; so does a pasted or typed key once it settles.
+  assert.match(prov, /keySave = saveKey\(value\);\s*await keySave;\s*if \(value\) loadModels\(\{ auto: true \}\);/);
+  assert.match(prov, /inp\.addEventListener\("keydown", \(ev\) => \{ if \(ev\.key === "Enter"\) \{ ev\.preventDefault\(\); commit\(\); \} \}\);/);
+  assert.match(prov, /if \(value\.length >= 16 && !\/\\s\/\.test\(value\)\) typedTimer = setTimeout\(commit, 1200\);/);
+  assert.match(prov, /\/HTTP 40\[13\]\/\.test\(String\(e && e\.message\)\) \? t\("providers\.badKey"\)/, 'a rejected key says so');
+  // 3. Starred models first, in the order they were starred; starring re-sorts at once.
+  assert.match(prov, /const shown = matches\.filter\(\(id\) => starred\.includes\(id\)\)\.sort\(\(a, b\) => starred\.indexOf\(a\) - starred\.indexOf\(b\)\)\s*\.concat\(matches\.filter\(\(id\) => !starred\.includes\(id\)\)\);/);
+  assert.match(prov, /modelRow\(p\.id, id, count, renderLoaded\)/);
+  assert.match(js, /if \(onToggle\) onToggle\(\); \/\/ starred models move to the top of the list/);
+  // A spinner while they arrive; the button stays for reloading by hand.
+  assert.match(prov, /el\("div", "nd-prov-loading"\); busy\.appendChild\(el\("span", "nd-pt-spinner"\)\)/);
+  assert.match(prov, /loadBtn\.addEventListener\("click", \(\) => \{ loadModels\(\{ auto: false \}\); \}\);/);
+  for (const key of ['providers.loadingModels', 'providers.needKey', 'providers.badKey', 'providers.emptyList']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+});
+
+test('i18n: no key is defined twice in a language (a later copy silently wins)', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const lines = js.split('\n');
+  const block = (start) => { const from = lines.findIndex((l) => l === start); const to = lines.findIndex((l, i) => i > from && l === '  },'); return lines.slice(from + 1, to).join('\n'); };
+  for (const lang of ['en', 'es']) {
+    const keys = [...block('  ' + lang + ': {').matchAll(/"([a-zA-Z][\w.-]*)":\s*"/g)].map((m) => m[1]);
+    const dup = keys.filter((k, i) => keys.indexOf(k) !== i);
+    assert.deepEqual([...new Set(dup)], [], lang + ' has duplicated keys');
+    assert.ok(keys.length > 500, lang + ' dictionary found');
+  }
+});
+
+test('citation audit: a coloured ring in the answer actions, figures on hover, every claim in a modal', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const fn = (name) => js.slice(js.indexOf('function ' + name + '('), js.indexOf('\n}\n', js.indexOf('function ' + name + '(')) + 2);
+  const { auditRingStyle, auditFigures } = vm.runInNewContext(fn('auditFigures') + fn('auditRingStyle') + '; ({ auditRingStyle, auditFigures })');
+  // Green = cited with a direct match, orange = low overlap, red = uncited, in proportion.
+  assert.equal(auditRingStyle({ covered: 2, weak: 1, missing: 1 }), 'conic-gradient(#16a34a 0 50.00%, #f59e0b 50.00% 75.00%, #dc2626 75.00% 100%)');
+  assert.equal(auditRingStyle({ covered: 0, weak: 0, missing: 0 }), 'conic-gradient(var(--nd-border) 0 100%)', 'grey with nothing to audit');
+  assert.equal(auditFigures({ citationCoverage: 1, matchCoverage: 0.5, covered: 3, weak: 3, missing: 0 }).pct, 100);
+  // A ring button, first in the actions row (moved in when the row comes later), with a tooltip; no <details> left.
+  assert.match(js, /const btn = el\("button", "nd-msg-act nd-audit-btn"\);/);
+  assert.match(js, /btn\.title = t\("audit\.title"\) \+ "\\n" \+ summary \+ "\\n" \+ t\("audit\.clickHint"\);/);
+  assert.match(js, /if \(row\) row\.insertBefore\(btn, row\.firstChild\); else wrap\.appendChild\(btn\);/);
+  assert.match(js, /const audit = wrap\.querySelector\(":scope > \.nd-audit-btn"\); if \(audit\) row\.insertBefore\(audit, row\.firstChild\);/);
+  assert.ok(!/el\("details", "nd-audit"\)/.test(js), 'the expandable panel is gone');
+  // Click: a modal with the legend, the note and each claim; a passage closes it and goes to the text.
+  assert.match(js, /btn\.addEventListener\("click", \(\) => openAuditModal\(audit, evidence\)\);/);
+  assert.match(js, /function openAuditModal\(audit, evidence\) \{[\s\S]{0,3000}t\("audit\.note"\)[\s\S]{0,1500}passage\.onclick = \(\) => \{ close\(\); goToEvidence\(hit\); \};/);
+  assert.match(js, /modal\.addEventListener\("keydown", \(e\) => \{ if \(e\.key === "Escape"\)/);
+  assert.match(css, /\.nd-audit-ring \{[^}]*mask: radial-gradient/, 'a ring, not a disc');
+  for (const key of ['audit.clickHint', 'audit.legendCovered', 'audit.legendWeak', 'audit.legendMissing', 'audit.noClaims', 'audit.rejected']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

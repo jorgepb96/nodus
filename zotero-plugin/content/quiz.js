@@ -65,7 +65,7 @@
   }
 
   function parseJson(text) {
-    const s = String(text || "").replace(/```(?:json)?/gi, "");
+    const s = String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "");
     const start = s.indexOf("{"), end = s.lastIndexOf("}");
     if (start < 0 || end <= start) return null;
     const body = s.slice(start, end + 1);

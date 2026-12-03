@@ -2549,6 +2549,100 @@ test('paper reader: body paragraphs only, joined across pages, split into senten
     ['Según Lüdtke (p. 12) y et al. 1993, el Sr. García lo dijo.', '¿Y después?', 'Nada.'], 'abbreviations do not cut sentences');
 });
 
+// Line pieces placed by hand: [text, size, y(top), x, opts]. Returns the page and the
+// right edge of every piece, so a test can put one piece right after another.
+function pieceChars(chars, text, size, y, x, opts = {}) {
+  [...text].forEach((c, i) => {
+    if (c === ' ') { if (chars.length) chars[chars.length - 1].spaceAfter = true; return; }
+    const w = size * 0.5;
+    chars.push({ c, fontSize: size, rect: [x, y - size, x + w, y], inlineRect: [x, y - size, x + w, y], rotation: 0 });
+    x += w + (text[i + 1] === ' ' ? size * 0.3 : 0);
+  });
+  const last = chars[chars.length - 1];
+  if (opts.hyphen) last.ignorable = true;
+  last.lineBreakAfter = true;
+  if (opts.para) last.paragraphBreakAfter = true;
+  return x;
+}
+
+test('paper reader: a line piece OCR filed apart is read right after the start of its line', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  const chars = [];
+  pieceChars(chars, 'al amanecer la niebla cubría el valle y el agua del río parecía aparente-', 11, 700, 50);
+  const hostRight = pieceChars(chars, 'mente tranquil', 11, 686, 50);
+  pieceChars(chars, 'hacia el molino viejo, donde los patos esperaban cada mañana su ración de pan', 11, 672, 50, { para: true });
+  pieceChars(chars, 'a, aunque la corriente bajaba rápida y fría', 11, 686, hostRight, { para: true });
+  const plan = R.buildReadingPlan([{ pageIndex: 0, chars, viewBox: [0, 0, 600, 800] }]);
+  assert.deepEqual([...plan.paragraphs.map((p) => p.text)], [
+    'al amanecer la niebla cubría el valle y el agua del río parecía aparentemente tranquila, aunque la corriente bajaba rápida y fría hacia el molino viejo, donde los patos esperaban cada mañana su ración de pan',
+  ], 'the piece follows its line, the unmarked line-end hyphen joins "aparente-mente", no space inside "tranquil|a"');
+  // The sentence highlight skips the chars read out of order instead of covering them.
+  const spans = plan.sentences[plan.sentences.length - 1].spans;
+  assert.ok(spans.length >= 3, 'one span per run of chars read in order');
+  assert.ok(spans.every((sp) => sp.end >= sp.start && sp.pageIndex === 0));
+
+  // Two real columns on the same baselines stay apart: no line crosses the gutter.
+  const cols = [];
+  pieceChars(cols, 'La columna izquierda empieza', 11, 700, 50);
+  pieceChars(cols, 'aquí y sigue en su sitio', 11, 686, 50);
+  pieceChars(cols, 'hasta el final del bloque.', 11, 672, 50, { para: true });
+  pieceChars(cols, 'La columna derecha va', 11, 700, 320);
+  pieceChars(cols, 'después de la izquierda', 11, 686, 320);
+  pieceChars(cols, 'y termina también aquí.', 11, 672, 320, { para: true });
+  const colTexts = R.buildReadingPlan([{ pageIndex: 0, chars: cols, viewBox: [0, 0, 600, 800] }]).paragraphs.map((p) => p.text);
+  assert.deepEqual([...colTexts], ['La columna izquierda empieza aquí y sigue en su sitio hasta el final del bloque.', 'La columna derecha va después de la izquierda y termina también aquí.']);
+});
+
+test('paper reader: words split at a line end are one word; a paragraph cut after a full line is read in one go', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  // "Mun-" closes a structured paragraph and its hyphen is not marked ignorable.
+  const p0 = synthPage(0, [
+    ['los estudios sobre la comunica-', 11, 700, { para: true }],
+    ['ción entre abejas muestran que la danza indica la distancia.', 11, 686, { para: true }],
+    ['los dos caminos llegaban al mismo puerto, como muestra el cuadro El muelle al alba pintado por Elena Varga', 11, 640, { para: true }],
+    ['Soto en 1871.', 11, 626, { para: true }],
+    ['Introducción', 11, 580, { para: true }],
+    ['La huerta da tomates y pimientos durante todo el verano.', 11, 566, { para: true }],
+  ]);
+  const texts = R.buildReadingPlan([p0]).paragraphs.map((p) => p.text);
+  assert.ok(texts.includes('los estudios sobre la comunicación entre abejas muestran que la danza indica la distancia.'), 'hyphen at a paragraph break glued');
+  assert.ok(texts.some((t) => t.endsWith('pintado por Elena Varga Soto en 1871.')), 'a full line without punctuation continues into a capital');
+  assert.ok(texts.includes('Introducción') && texts.includes('La huerta da tomates y pimientos durante todo el verano.'), 'a heading never fills its line, so it stays apart');
+
+  // A paragraph broken by a page break, with footnotes OCR put in the same block
+  // after a clear gap, and the next page opening with the running head.
+  const chars = [];
+  pieceChars(chars, 'Además, las colmenas del huerto de la abuela estaban constan-', 11, 120, 50, { hyphen: true });
+  pieceChars(chars, '52 M. Rivas, Manual del apicultor, p. 103.', 8, 75, 50, { para: true });
+  const page0 = { pageIndex: 0, chars, viewBox: [0, 0, 600, 800] };
+  const page1 = synthPage(1, [
+    ['REVISTA DE BOTÁNICA APLICADA 47', 10, 790],
+    ['temente llenas de miel en primavera.', 11, 760, { para: true }],
+  ]);
+  const page2 = synthPage(2, [['48 REVISTA DE BOTÁNICA APLICADA', 10, 790, { para: true }], ['Otro párrafo del cuerpo que se lee entero.', 11, 760, { para: true }]]);
+  const joined = R.buildReadingPlan([page0, page1, page2]).paragraphs.map((p) => p.text);
+  assert.equal(joined[0], 'Además, las colmenas del huerto de la abuela estaban constantemente llenas de miel en primavera.', 'footnote and running head left out, split word joined across the page');
+  assert.ok(R.isReferencesHeading('BIBLIOCRAFÍA') && R.isReferencesHeading('Bibliografia') && !R.isReferencesHeading('Bibliotecario'), 'a references heading one OCR letter off still stops reading');
+});
+
+test('paper reader: the voice says Spanish centuries as numbers and reads past plain OCR slips', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  const say = R.speechText;
+  assert.equal(say('a principios del siglo XIX, pues'), 'a principios del siglo diecinueve, pues');
+  assert.equal(say('En el siglo xx, los barcos'), 'En el siglo veinte, los barcos', 'small caps');
+  assert.equal(say('en el s. XVII y en los ss. XV-XVI'), 'en el siglo diecisiete y en los siglos quince al dieciséis');
+  assert.equal(say('los siglos XVI, XVII y XVIII'), 'los siglos dieciséis, diecisiete y dieciocho');
+  assert.equal(say('del siglo V y del siglo XXI'), 'del siglo quinto y del siglo veintiuno');
+  assert.equal(say('a finales del XIX y el III milenio'), 'a finales del diecinueve y el tercer milenio');
+  for (const ocr of ['xıx', 'xIx', 'xrK', 'XlX']) assert.equal(say('en el siglo ' + ocr + ' la imprenta'), 'en el siglo diecinueve la imprenta', ocr);
+  assert.equal(say('en el siglo xXx.'), 'en el siglo veinte.', 'a stray letter in small caps');
+  assert.equal(say('el siglo XX a mi juicio'), 'el siglo veinte a mi juicio');
+  for (const keep of ['un siglo largo', 'el siglo 11 de la era', 'siglo civil', 'los tiempos modernos- podían coexistir', 'NaCl y Cl en 33 cl de agua', 'el 3,5 por ciento']) assert.equal(say(keep), keep);
+  assert.equal(say('construido por cl vecino en l859 para su hija lnés'), 'construido por el vecino en 1859 para su hija Inés');
+  assert.equal(say('los vecinos,se vieron'), 'los vecinos, se vieron');
+  assert.match(readSource('zotero-plugin/content/sidebar.js'), /NPR\.speechText\(String\(text \|\| ""\)\)/, 'every spoken request goes through speechText');
+});
+
 test('paper reader: toolbar button, sidebar session and margin speakers are wired', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const js = readSource('zotero-plugin/content/sidebar.js');

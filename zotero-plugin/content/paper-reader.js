@@ -50,54 +50,232 @@
     for (const [k, n] of counts) if (n > bestN) { best = k; bestN = n; }
     return best;
   }
+  // One-word headings misread by OCR ("BIBLIOCRAFÍA") still count: one letter off.
+  const REFERENCE_WORDS = ["references", "bibliography", "referencias", "bibliografia", "bibliographie", "literaturverzeichnis"];
+  function oneEditApart(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  }
   function isReferencesHeading(text) {
     const t = String(text || "").trim();
-    return t.length <= 48 && REFERENCES_RE.test(t);
+    if (t.length > 48) return false;
+    if (REFERENCES_RE.test(t)) return true;
+    const word = t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/^\d+[.)]?\s*/, "").replace(/[.:]$/, "");
+    return /^[a-z]{9,}$/.test(word) && REFERENCE_WORDS.some((w) => oneEditApart(word, w));
+  }
+
+  // ── Reading order inside a page ──
+  // OCR sometimes cuts a line at a blank stretch and files the right-hand piece in
+  // a block of its own, read after the whole column ("el agua parecía aparente-
+  // / mente tranquil" … later "a, aunque la corriente…"). A line piece
+  // that sits on the same baseline right after another one, in a column whose
+  // neighbouring lines run across that gap, is the rest of that line: it is read
+  // right after it. Two real columns never have a neighbouring line crossing the
+  // gutter, so they are left alone.
+  const HYPHEN_RE = /^[-‐‑¬\u00ad]$/;
+  function charFlags(ch) { return { space: !!ch.spaceAfter, line: !!ch.lineBreakAfter, para: !!ch.paragraphBreakAfter, glue: false }; }
+  function readingOrder(chars) {
+    const lines = [];
+    let cur = null;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (!ch) continue;
+      if (!cur) cur = { idx: [], left: Infinity, right: -Infinity, top: -Infinity, bottom: Infinity };
+      cur.idx.push(i);
+      if (ch.rect && ch.c && !/\s/.test(ch.c)) {
+        const r = norm4(ch.rect);
+        cur.left = Math.min(cur.left, r[0]); cur.right = Math.max(cur.right, r[2]);
+        cur.top = Math.max(cur.top, r[3]); cur.bottom = Math.min(cur.bottom, r[1]);
+      }
+      if (ch.lineBreakAfter || ch.paragraphBreakAfter) { lines.push(cur); cur = null; }
+    }
+    if (cur) lines.push(cur);
+    const plain = { order: null, flags: null };
+    if (lines.length < 3) return plain;
+    const ok = (l) => Number.isFinite(l.left) && l.top > l.bottom;
+    const height = (l) => l.top - l.bottom;
+    // Does a line near `a` in the sequence run across the gap between a and b,
+    // covering most of both pieces? (OCR lines of one column can poke a little
+    // into the next one; that is not a bridge.)
+    const bridged = (ai, a, b, h) => {
+      for (let k = Math.max(0, ai - 3); k <= Math.min(lines.length - 1, ai + 3); k++) {
+        const n = lines[k];
+        if (k === ai || n === b || !ok(n) || Math.abs(height(n) - h) > h * 0.4) continue;
+        const dy = Math.abs((n.top + n.bottom) / 2 - (a.top + a.bottom) / 2);
+        if (dy < h * 0.6 || dy > h * 2.8) continue;
+        if (n.left <= (a.left + a.right) / 2 && n.right >= (b.left + b.right) / 2) return true;
+      }
+      return false;
+    };
+    // A piece with a wide line right above or below it in the sequence, starting
+    // where it starts (not reaching back across the gap), is part of a column of
+    // its own, not a stray piece of someone else's line.
+    const inColumn = (bi, b, h) => {
+      for (const k of [bi - 1, bi + 1]) {
+        const n = lines[k];
+        if (!n || !ok(n)) continue;
+        const dy = Math.abs((n.top + n.bottom) / 2 - (b.top + b.bottom) / 2);
+        const overlap = Math.min(n.right, b.right) - Math.max(n.left, b.left);
+        if (dy >= h * 0.6 && dy <= h * 1.8 && n.left > b.left - h * 2 && overlap > (b.right - b.left) * 0.5 && (n.right - n.left) > (b.right - b.left) * 0.6) return true;
+      }
+      return false;
+    };
+    const tail = new Map(), host = new Map();
+    lines.forEach((a, ai) => {
+      if (!ok(a)) return;
+      let best = null, bestGap = Infinity;
+      for (let bi = 0; bi < lines.length; bi++) {
+        const b = lines[bi];
+        if (b === a || !ok(b) || host.has(b)) continue;
+        const h = Math.min(height(a), height(b));
+        if (Math.abs(height(a) - height(b)) > Math.max(height(a), height(b)) * 0.35) continue;
+        const overlap = Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom);
+        if (overlap < h * 0.6) continue;
+        const gap = b.left - a.right;
+        if (gap < -h * 0.3 || gap >= bestGap) continue;
+        if (!bridged(ai, a, b, h) || inColumn(bi, b, h)) continue;
+        best = b; bestGap = gap;
+      }
+      if (best) { tail.set(a, best); host.set(best, a); }
+    });
+    if (!tail.size) return plain;
+    const order = [], flags = new Map(), done = new Set();
+    const last = (l) => l.idx[l.idx.length - 1];
+    lines.forEach((l, li) => {
+      if (host.has(l)) {
+        // The piece leaves its block: if it closed a paragraph, the line before it does now.
+        const before = lines[li - 1];
+        if (chars[last(l)].paragraphBreakAfter && before && !host.has(before) && !tail.has(before)) flags.set(last(before), Object.assign(flags.get(last(before)) || charFlags(chars[last(before)]), { para: true }));
+        return;
+      }
+      const end = charFlags(chars[last(l)]);
+      for (let x = l; x && !done.has(x); x = tail.get(x)) {
+        done.add(x);
+        for (const i of x.idx) order.push(i);
+        const next = tail.get(x);
+        if (next && !done.has(next)) {
+          const h = Math.min(height(x), height(next));
+          flags.set(last(x), { space: next.left - x.right > h * 0.2, line: false, para: false, glue: next.left - x.right <= h * 0.2 });
+        } else {
+          flags.set(last(x), end);
+        }
+      }
+    });
+    // Pieces no chain reached (a cycle guard) are read at the end, as before.
+    for (const l of lines) if (!done.has(l) && host.has(l)) for (const i of l.idx) order.push(i);
+    return { order, flags };
   }
 
   // One page → paragraphs with their text and a per-text-char map back to chars.
   function pageParagraphs(page, body) {
     const chars = page.chars || [];
     const out = [];
+    const { order, flags } = readingOrder(chars);
+    const seq = order || chars.map((_, i) => i);
+    const flagsOf = (i) => (flags && flags.get(i)) || charFlags(chars[i]);
     let cur = null;
-    const start = () => ({ pageIndex: page.pageIndex, text: "", locs: [], sizes: [], top: -Infinity, bottom: Infinity, left: Infinity, right: -Infinity, first: -1, last: -1, leadMarker: false });
+    // lineLeft/lineRight: extent of the paragraph's last line (joinContinuations).
+    // firstLineEnd/firstLineBottom/restTop: where the first line ends, so a running
+    // head that OCR put in the same block as the text below can be cut off.
+    const start = () => ({ pageIndex: page.pageIndex, text: "", locs: [], sizes: [], top: -Infinity, bottom: Infinity, left: Infinity, right: -Infinity, first: -1, last: -1, leadMarker: false, lineLeft: Infinity, lineRight: -Infinity, newLine: true, hyphenEnd: false, firstLineEnd: -1, firstLineBottom: Infinity, restTop: -Infinity });
+    // An ignorable line-end hyphen was the last thing read: the word goes on in
+    // whatever paragraph comes next.
+    let hyphenPending = false;
     const flush = () => {
+      if (cur && hyphenPending) cur.hyphenEnd = true;
+      hyphenPending = false;
       if (cur && cur.text.trim()) {
         cur.text = cur.text.replace(/\s+$/, "");
         cur.locs.length = cur.text.length;
         cur.size = modeSize(cur.sizes);
-        delete cur.sizes;
+        delete cur.sizes; delete cur.newLine;
         out.push(cur);
       }
       cur = null;
     };
-    for (let i = 0; i < chars.length; i++) {
+    // The next character read after position `pos` is a lowercase letter.
+    const nextIsLower = (pos) => {
+      for (let k = pos + 1; k < seq.length; k++) {
+        const c = chars[seq[k]] && String(chars[seq[k]].c != null ? chars[seq[k]].c : chars[seq[k]].u || "");
+        if (!c || /^\s+$/.test(c)) continue;
+        return /^\p{Ll}/u.test(c);
+      }
+      return false;
+    };
+    // Each line's type size (the commonest size of its letters) and vertical
+    // extent, keyed by the position of its first char. Footnotes that OCR filed in
+    // the same block as the text above them start a paragraph of their own: the
+    // size changes between body and small text AND there is a clear vertical gap.
+    // OCR sizes wobble from line to line, so the size alone proves nothing.
+    const lineInfo = new Map();
+    for (let pos = 0, from = 0, sizes = [], top = -Infinity, bottom = Infinity; pos < seq.length; pos++) {
+      const ch = chars[seq[pos]];
+      if (!ch) continue;
+      if (ch.fontSize && /\p{L}/u.test(ch.c || "")) sizes.push(Number(ch.fontSize));
+      if (ch.rect && (ch.c || "").trim()) { const r = norm4(ch.rect); top = Math.max(top, r[3]); bottom = Math.min(bottom, r[1]); }
+      const f = flagsOf(seq[pos]);
+      if (f.line || f.para || pos === seq.length - 1) {
+        if (sizes.length && top > bottom) lineInfo.set(from, { size: modeSize(sizes), top, bottom });
+        from = pos + 1; sizes = []; top = -Infinity; bottom = Infinity;
+      }
+    }
+    const small = (size) => !!(body && size && size < body * 0.85);
+    let prevLine = null;
+    for (let pos = 0; pos < seq.length; pos++) {
+      const i = seq[pos];
       const ch = chars[i];
       if (!ch) continue;
+      const line = lineInfo.get(pos);
+      if (line) {
+        if (cur && cur.text.trim() && prevLine && small(line.size) !== small(prevLine.size) && prevLine.bottom - line.top > body * 0.8) flush();
+        prevLine = line;
+      }
       if (!cur) cur = start();
+      const f = flagsOf(i);
       const size = Number(ch.fontSize) || 0;
-      // Line-end hyphen of a split word: drop it and join the halves.
-      const marker = body && size && size < body * 0.75 && /^[0-9*†‡§¹²³⁴⁵⁶⁷⁸⁹⁰]+$/.test(ch.c || "");
+      const c = String(ch.c != null ? ch.c : ch.u || "");
       // Superscript note markers: much smaller than the body text. One that opens
       // a paragraph marks it as a footnote ("¹ Alfaya, Javier, …").
+      const marker = body && size && size < body * 0.75 && /^[0-9*†‡§¹²³⁴⁵⁶⁷⁸⁹⁰]+$/.test(ch.c || "");
       if (marker && !cur.text.trim()) cur.leadMarker = true;
-      const skip = ch.ignorable || marker;
+      // Line-end hyphen of a split word ("Mun-" | "dial"): Zotero marks it ignorable,
+      // but not always (OCR text); one before a lowercase letter on the next line
+      // is dropped too, and the halves are joined. At a paragraph break it stays,
+      // and the joins below glue the halves.
+      const splitHyphen = !ch.ignorable && f.line && !f.para && HYPHEN_RE.test(c) && /\p{L}$/u.test(cur.text) && nextIsLower(pos);
+      const skip = ch.ignorable || marker || splitHyphen;
+      if (ch.ignorable && HYPHEN_RE.test(c)) hyphenPending = true;
+      else if (!skip && c.trim()) hyphenPending = false;
       if (!skip) {
-        const c = String(ch.c != null ? ch.c : ch.u || "");
         for (let k = 0; k < c.length; k++) { cur.text += c[k]; cur.locs.push(i); }
         if (size) cur.sizes.push(size);
         if (ch.rect) {
           const r = norm4(ch.rect);
           cur.top = Math.max(cur.top, r[3]); cur.bottom = Math.min(cur.bottom, r[1]);
           cur.left = Math.min(cur.left, r[0]); cur.right = Math.max(cur.right, r[2]);
+          if (cur.firstLineEnd >= 0) cur.restTop = Math.max(cur.restTop, r[3]);
+          if (c.trim()) {
+            if (cur.newLine) { cur.lineLeft = r[0]; cur.lineRight = r[2]; cur.newLine = false; }
+            else { cur.lineLeft = Math.min(cur.lineLeft, r[0]); cur.lineRight = Math.max(cur.lineRight, r[2]); }
+          }
         }
         if (cur.first < 0) cur.first = i;
         cur.last = i;
       }
-      if (ch.paragraphBreakAfter) { flush(); continue; }
+      if (f.para) { flush(); continue; }
+      if (f.line) {
+        cur.newLine = true;
+        if (cur.firstLineEnd < 0 && cur.text.trim()) { cur.firstLineEnd = cur.text.length; cur.firstLineBottom = cur.bottom; }
+      }
       // A dropped note marker still ends its word ("diaria.¹ Las"); a dropped
       // line-end hyphen joins the two halves, so it adds no space.
-      if (!ch.ignorable && (ch.spaceAfter || ch.lineBreakAfter) && cur.text && !/\s$/.test(cur.text)) { cur.text += " "; cur.locs.push(null); }
+      if (!ch.ignorable && !splitHyphen && !f.glue && (f.space || f.line) && cur.text && !/\s$/.test(cur.text)) { cur.text += " "; cur.locs.push(null); }
     }
     flush();
     return out;
@@ -113,32 +291,71 @@
     const height = (vb[3] - vb[1]) || 792;
     return p.bottom > vb[1] + height * 0.85 || p.top < vb[1] + height * 0.12;
   }
+  // The first line of a paragraph, when it sits in the top band of the page.
+  function topFirstLine(p, vb) {
+    if (!(p.firstLineEnd > 0) || p.firstLineEnd >= p.text.length) return "";
+    const height = (vb[3] - vb[1]) || 792;
+    return p.firstLineBottom > vb[1] + height * 0.88 ? p.text.slice(0, p.firstLineEnd).trim() : "";
+  }
   function repeatedHeads(perPage) {
     const seen = new Map();
+    const note = (text, pageIndex) => {
+      const key = headKey(text); if (key.length < 3) return;
+      if (!seen.has(key)) seen.set(key, new Set());
+      seen.get(key).add(pageIndex);
+    };
     for (const { page, paras } of perPage) {
       const vb = page.viewBox || [0, 0, 612, 792];
       for (const p of paras) {
         const text = p.text.trim();
-        if (text.length > 140 || !inHeadZone(p, vb)) continue;
-        const key = headKey(text); if (key.length < 3) continue;
-        if (!seen.has(key)) seen.set(key, new Set());
-        seen.get(key).add(page.pageIndex);
+        if (text.length <= 140 && inHeadZone(p, vb)) note(text, page.pageIndex);
+        const line = topFirstLine(p, vb);
+        if (line && line.length <= 140) note(line, page.pageIndex);
       }
     }
     const out = new Set();
     for (const [key, set] of seen) if (set.size >= 2) out.add(key);
     return out;
   }
+  // A running head OCR filed in the same block as the first lines of the page
+  // ("REVISTA DE BOTÁNICA APLICADA 31 la floración del almendro…"): the first line goes
+  // when it repeats on other pages, or is a short line in capitals with the page
+  // number at one end.
+  function withoutHeadLine(p, vb, heads) {
+    const line = topFirstLine(p, vb);
+    if (!line || line.length > 140) return p;
+    const letters = line.replace(/[^\p{L}]/gu, "");
+    const capitals = letters && letters.replace(/[^\p{Lu}]/gu, "").length / letters.length >= 0.7;
+    const isHead = heads.has(headKey(line)) || (capitals && /^\d{1,4}\s+\S|\S\s+\d{1,4}$/.test(line) && !/[.!?:]$/.test(line));
+    if (!isHead) return p;
+    let cut = p.firstLineEnd;
+    while (cut < p.text.length && /\s/.test(p.text[cut])) cut++;
+    const locs = p.locs.slice(cut);
+    const kept = locs.filter((x) => x != null);
+    return Object.assign({}, p, {
+      text: p.text.slice(cut), locs,
+      top: Number.isFinite(p.restTop) ? p.restTop : p.top,
+      first: kept.length ? kept.reduce((a, b) => Math.min(a, b), Infinity) : p.first,
+      leadMarker: false, firstLineEnd: -1,
+    });
+  }
   function bodyParagraphs(pages, body) {
     const kept = [];
+    let keptChars = 0;
     const perPage = pages.map((page) => ({ page, paras: pageParagraphs(page, body) }));
     const heads = perPage.length > 1 ? repeatedHeads(perPage) : new Set();
     for (const { page, paras } of perPage) {
       const vb = page.viewBox || [0, 0, 612, 792];
       const height = (vb[3] - vb[1]) || 792;
-      for (const p of paras) {
+      for (const raw of paras) {
+        const p = withoutHeadLine(raw, vb, heads);
         const text = p.text.trim();
+        // The heading alone, or, once body text has been read (not on a cover page
+        // such as JSTOR's "REFERENCES / Linked references are available…"), as the
+        // first line of a block OCR merged with the first entries ("BIBLIOGRAFÍA" +
+        // "ALBURQUERQUE, L. (2006)…").
         if (isReferencesHeading(text)) return kept;
+        if (p.firstLineEnd > 0 && keptChars > 2000 && isReferencesHeading(p.text.slice(0, p.firstLineEnd))) return kept;
         if (/^[\divxlcIVXLC.\s–-]+$/.test(text)) continue;
         if (body && p.size && p.size < body * 0.9) continue;
         // Footnotes: in the lower half of the page and either a little smaller than
@@ -163,6 +380,7 @@
         const topZone = p.bottom > vb[1] + height * 0.85;
         if (!continues && topZone && text.length < 100 && /^\d{1,4}\s+\S|\S\s+\d{1,4}$/.test(text) && !/[.!?:]$/.test(text)) continue;
         kept.push(p);
+        keptChars += p.text.length;
       }
     }
     return kept;
@@ -189,24 +407,48 @@
     return out;
   }
 
+  // A word split at the end of a piece ("Mun-" | "dial…") whose hyphen survived,
+  // or was dropped right at the break: the halves join with no space or hyphen.
+  const OPEN_END = /[.!?:»”"')\]]$/;
+  function splitWordEnd(prev, p) {
+    return (prev.hyphenEnd || /\p{L}[-‐‑¬\u00ad]$/u.test(prev.text)) && /^\p{Ll}/u.test(p.text);
+  }
+  // prev's text and locs without a trailing hyphen.
+  function dropTrailingHyphen(text, locs) {
+    if (!/[-‐‑¬\u00ad]$/.test(text)) return { text, locs };
+    return { text: text.slice(0, -1), locs: locs.slice(0, -1) };
+  }
+
   // Zotero's structured text sometimes ends a paragraph in the middle of a line
   // run ("… del Estado. Por" | "ello, este artículo…"), often around italics. A
   // piece that starts in lowercase, right below the previous one, in the same
   // column, after a piece with no closing punctuation, is the same paragraph.
+  // So is one that starts in capitals or digits ("… pintado por Elena" | "Varga
+  // Soto en 1871") when the previous piece ends on a full line (its last line
+  // reaches the column's right edge, so the text wrapped) and the next line sits
+  // at the usual line spacing: a heading never fills its line.
   function joinContinuations(paragraphs, body) {
     const out = [];
     for (const p of paragraphs) {
       const prev = out[out.length - 1];
-      if (prev && prev.pageIndex === p.pageIndex && !/[.!?:»”"')\]]$/.test(prev.text) && /^[a-záéíóúüñàèìòùçäöß]/.test(p.text)) {
+      if (prev && prev.pageIndex === p.pageIndex && !OPEN_END.test(prev.text)) {
         const size = prev.size || body || 10;
         const gap = prev.bottom - p.top;
         const sameColumn = p.left < prev.right && p.right > prev.left;
-        if (sameColumn && gap > -size && gap < size * 2.5) {
+        const lower = /^[a-záéíóúüñàèìòùçäöß]/.test(p.text);
+        const wrapped = !lower && prev.text.length >= 40 && Number.isFinite(prev.lineRight)
+          && prev.lineRight >= Math.max(prev.right, p.right) - size * 1.5
+          && (!p.size || Math.abs(p.size - size) <= size * 0.15)
+          && /^[\p{Lu}\p{N}(«“"¿¡—–]/u.test(p.text);
+        if (sameColumn && gap > -size && (lower ? gap < size * 2.5 : wrapped && gap < size * 0.9)) {
+          const glue = splitWordEnd(prev, p);
+          const head = glue ? dropTrailingHyphen(prev.text, prev.locs) : { text: prev.text + " ", locs: prev.locs.concat([null]) };
           out[out.length - 1] = Object.assign({}, prev, {
-            text: prev.text + " " + p.text, locs: prev.locs.concat([null], p.locs),
+            text: head.text + p.text, locs: head.locs.concat(p.locs),
             top: Math.max(prev.top, p.top), bottom: Math.min(prev.bottom, p.bottom),
             left: Math.min(prev.left, p.left), right: Math.max(prev.right, p.right),
             first: Math.min(prev.first, p.first), last: Math.max(prev.last, p.last),
+            lineLeft: p.lineLeft, lineRight: p.lineRight, hyphenEnd: !!p.hyphenEnd,
           });
           continue;
         }
@@ -222,13 +464,24 @@
     for (const p of paragraphs) {
       const prev = out[out.length - 1];
       if (prev && prev.pageIndex !== p.pageIndex && prev.lastPage !== p.pageIndex
-        && !/[.!?:»”"')\]]$/.test(prev.text) && /^[a-záéíóúüñàèìòùçäöß(«“"]/.test(p.text)) {
-        prev.parts.push({ pageIndex: p.pageIndex, offset: prev.text.length + 1, locs: p.locs, first: p.first, last: p.last });
-        prev.text += " " + p.text;
+        && !OPEN_END.test(prev.text) && /^[a-záéíóúüñàèìòùçäöß(«“"]/.test(p.text)) {
+        if (splitWordEnd(prev, p)) {
+          const tailPart = prev.parts[prev.parts.length - 1];
+          if (/[-‐‑¬\u00ad]$/.test(prev.text) && tailPart.locs.length && tailPart.offset + tailPart.locs.length === prev.text.length) {
+            tailPart.locs = tailPart.locs.slice(0, -1);
+            prev.text = prev.text.slice(0, -1);
+          }
+          prev.parts.push({ pageIndex: p.pageIndex, offset: prev.text.length, locs: p.locs, first: p.first, last: p.last });
+          prev.text += p.text;
+        } else {
+          prev.parts.push({ pageIndex: p.pageIndex, offset: prev.text.length + 1, locs: p.locs, first: p.first, last: p.last });
+          prev.text += " " + p.text;
+        }
         prev.lastPage = p.pageIndex;
+        prev.hyphenEnd = !!p.hyphenEnd;
         continue;
       }
-      out.push({ pageIndex: p.pageIndex, lastPage: p.pageIndex, text: p.text, top: p.top, left: p.left, right: p.right, size: p.size, parts: [{ pageIndex: p.pageIndex, offset: 0, locs: p.locs, first: p.first, last: p.last }] });
+      out.push({ pageIndex: p.pageIndex, lastPage: p.pageIndex, text: p.text, top: p.top, left: p.left, right: p.right, size: p.size, hyphenEnd: !!p.hyphenEnd, parts: [{ pageIndex: p.pageIndex, offset: 0, locs: p.locs, first: p.first, last: p.last }] });
     }
     return out;
   }
@@ -272,12 +525,21 @@
   }
 
   // Char spans [{pageIndex,start,end}] covered by text offsets [a,b) of a paragraph.
+  // A run of chars is cut where the reading jumps (a line piece read out of the
+  // PDF's order, a dropped running head), so the highlight never covers the chars
+  // in between; a few skipped chars (note markers, line-end hyphens) do not cut it.
+  const SPAN_SKIP = 6;
   function spansFor(paragraph, a, b) {
     const spans = [];
     for (const part of paragraph.parts) {
       const from = Math.max(a, part.offset), to = Math.min(b, part.offset + part.locs.length);
       let lo = Infinity, hi = -Infinity;
-      for (let o = from; o < to; o++) { const ci = part.locs[o - part.offset]; if (ci != null) { lo = Math.min(lo, ci); hi = Math.max(hi, ci); } }
+      for (let o = from; o < to; o++) {
+        const ci = part.locs[o - part.offset];
+        if (ci == null) continue;
+        if (hi >= lo && (ci < lo || ci > hi + SPAN_SKIP)) { spans.push({ pageIndex: part.pageIndex, start: lo, end: hi }); lo = Infinity; hi = -Infinity; }
+        lo = Math.min(lo, ci); hi = Math.max(hi, ci);
+      }
       if (hi >= lo) spans.push({ pageIndex: part.pageIndex, start: lo, end: hi });
     }
     return spans;
@@ -301,6 +563,104 @@
   function firstParagraphFrom(plan, pageIndex) {
     const p = plan.paragraphs.find((x) => x.lastPage >= pageIndex);
     return p ? p.index : 0;
+  }
+
+  // ───────────────────────────── pure: speech text ─────────────────────────────
+  // What the voice is sent; the highlight keeps the page's own text.
+  //  - Roman numerals of centuries and millennia are read as numbers in Spanish:
+  //    "siglo XIX" → "siglo diecinueve", "s. xvii" (small caps) → "siglo
+  //    diecisiete", "siglos XVI-XVIII" → "siglos dieciséis al dieciocho",
+  //    "finales del XIX", "III milenio" → "tercer milenio". Engines otherwise spell
+  //    them as letters or as a word ("six"). OCR often misreads small-caps
+  //    numerals ("xıx", "xIx", "xrK", "xXx"): after "siglo" they are read as the
+  //    century they can only be.
+  //  - A few OCR misreadings that can only be one thing: "cl" for "el", "l859"
+  //    for "1859", "lnés" for "Inés", a dotless "ı", "vecinos,se".
+  const ROMAN_FORM = /^M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/;
+  const ROMAN_DIGIT = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  function romanValue(token) {
+    const tok = String(token || "");
+    if (!tok || (tok !== tok.toUpperCase() && tok !== tok.toLowerCase())) return 0;
+    const t = tok.toUpperCase();
+    if (!ROMAN_FORM.test(t)) return 0;
+    let n = 0;
+    for (let i = 0; i < t.length; i++) { const a = ROMAN_DIGIT[t[i]], b = ROMAN_DIGIT[t[i + 1]] || 0; n += a < b ? -a : a; }
+    return n;
+  }
+  const ES_UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+  const ES_ORDINALS = ["", "primero", "segundo", "tercero", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
+  // Centuries up to the tenth are said as ordinals ("siglo quinto"), later ones as cardinals.
+  const spanishCentury = (n) => (n <= 10 ? ES_ORDINALS[n] : ES_UNITS[n]);
+  const MAX_CENTURY = 21;
+  // A numeral after "siglo", "s.", "finales del"…, read through OCR slips: ı, í, l,
+  // 1, |, ! and r stand for i, k for x, and case is mixed. Only i, v and x can be
+  // left, the value must be a century (I–XXI), and a numeral that is one stray
+  // letter too long ("xxx" for small-caps "xx") loses it. A lone small letter, or
+  // a token with no letter at all ("siglo 11"), is not a numeral.
+  function centuryValue(token) {
+    const tok = String(token || "");
+    if (!/\p{L}/u.test(tok)) return 0;
+    if (tok.length === 1 && !/^[IVX]$/.test(tok)) return 0;
+    const t = tok.replace(/[ıíìlL1|!rR]/g, "i").replace(/[kK]/g, "x").toLowerCase();
+    if (!/^[ivx]+$/.test(t)) return 0;
+    const ok = (x) => { const n = romanValue(x); return n >= 1 && n <= MAX_CENTURY ? n : 0; };
+    const direct = ok(t);
+    if (direct) return direct;
+    if (t.length < 3) return 0;
+    for (let i = 0; i < t.length; i++) { const n = ok(t.slice(0, i) + t.slice(i + 1)); if (n) return n; }
+    return 0;
+  }
+  function centuryWord(token) { const n = centuryValue(token); return n ? spanishCentury(n) : null; }
+  const CENTURY_TOKEN = "[IVXivxıíìlL1|!rRkK]+";
+  const ROMAN_TOKEN = "(?:[IVXLCDM]+|[ivxlcdm]+)";
+  const CENTURY_SEP = "(?:\\s*[,/\\-–—]\\s*|\\s+(?:y|e|o|u|al|a)\\s+)";
+  const CENTURY_LIST_RE = new RegExp("(?<![\\p{L}\\p{N}])(siglos?|centurias?|ss?\\.)(\\s+)(" + CENTURY_TOKEN + "(?:" + CENTURY_SEP + CENTURY_TOKEN + ")*)(?![\\p{L}\\p{N}_])", "giu");
+  const CENTURY_PHRASE_RE = new RegExp("(?<![\\p{L}\\p{N}])((?:finales|principios|mediados|comienzos|fines|inicios)\\s+del?\\s+)(" + CENTURY_TOKEN + ")(?![\\p{L}\\p{N}])", "giu");
+  const MILLENNIUM_RE = new RegExp("(?<![\\p{L}\\p{N}])(" + ROMAN_TOKEN + ")(\\s+milenios?)(?![\\p{L}\\p{N}])", "gu");
+  const MILLENNIUM_ORDINALS = ["", "primer", "segundo", "tercer", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
+  function speakCenturies(text) {
+    let out = String(text || "");
+    out = out.replace(CENTURY_LIST_RE, (whole, word, space, list) => {
+      const pieces = list.split(new RegExp("(" + CENTURY_SEP + ")", "i"));
+      // Numerals are said one by one; at the first that is not a century ("siglo
+      // XX a mi juicio") the rest stays as written.
+      let spoken = "";
+      for (let i = 0; i < pieces.length; i += 2) {
+        const said = centuryWord(pieces[i]);
+        if (!said) {
+          if (i === 0) return whole;
+          spoken += pieces.slice(i - 1).join("");
+          break;
+        }
+        if (i) spoken += /[-–—/]/.test(pieces[i - 1]) ? " al " : pieces[i - 1];
+        spoken += said;
+      }
+      const noun = /^ss\./i.test(word) ? "siglos" : /^s\./i.test(word) ? "siglo" : word;
+      return noun + space + spoken;
+    });
+    out = out.replace(CENTURY_PHRASE_RE, (whole, lead, token) => { const said = centuryWord(token); return said ? lead + said : whole; });
+    out = out.replace(MILLENNIUM_RE, (whole, token, rest) => {
+      const n = romanValue(token);
+      return n && n <= 10 && token === token.toUpperCase() ? MILLENNIUM_ORDINALS[n] + rest : whole;
+    });
+    return out;
+  }
+  // OCR misreadings with a single possible reading. Turkish text keeps its "ı".
+  function fixOcrSlips(text) {
+    let out = String(text || "");
+    if (!/[ğşĞŞİ]/.test(out)) out = out.replace(/ı/g, "i");
+    return out
+      // "cl" is no word; after a number it is centilitres ("Cl", chlorine, stays).
+      .replace(/(?<![\p{L}\p{N}])(?<!\p{N}\s{0,2})cl(?=\s+\p{L})/gu, "el")
+      // A year or number with l or I for 1: "l859", "19l3".
+      .replace(/(?<![\p{L}\p{N}])(?=[\dlI]*\d)(?=[\dlI]*[lI])[\dlI]{3,4}(?![\p{L}\p{N}])/gu, (m) => m.replace(/[lI]/g, "1"))
+      // No word starts with l and a consonant other than l: "lnés", "ltinerario".
+      .replace(/(?<![\p{L}\p{M}\p{N}])l(?=[bcdfghjkmnpqrstvwxzñ]\p{Ll}{2})/gu, "I")
+      // A comma glued to the next word: "vecinos,se", "Arroyo,Molino".
+      .replace(/(\p{L}),(?=\p{L})/gu, "$1, ");
+  }
+  function speechText(text) {
+    return speakCenturies(fixOcrSlips(text));
   }
 
   // ───────────────────────────── reader overlays ─────────────────────────────
@@ -469,7 +829,7 @@
   window.NodusPaperReader = {
     setAccent,
     // pure (tested)
-    bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition, joinContinuations, twoColumnPage, headKey,
+    bodyFontSize, pageParagraphs, bodyParagraphs, joinAcrossPages, splitSentences, spansFor, buildReadingPlan, firstParagraphFrom, isReferencesHeading, readingColors, readerScheme, mergeDropCaps, speakerPosition, joinContinuations, twoColumnPage, headKey, speechText, romanValue, centuryValue,
     // reader
     readerDoc, highlight, drawParagraphButtons, clearAll, setToolbarState, readerNotice,
   };

@@ -83,6 +83,15 @@ export function TreeView({
     void reload();
   }, [reload]);
 
+  // An MCP client (an agent keeping the tree up to date) can change persons and kinship
+  // while this view is open; reload when the main process says so.
+  useEffect(() => {
+    const off = window.nodus.onRecordsChanged?.(() => void reload());
+    return () => {
+      if (typeof off === 'function') off();
+    };
+  }, [reload]);
+
   const personById = useMemo(() => new Map(persons.map((p) => [p.personId, p])), [persons]);
   const adoptiveSet = useMemo(
     () => new Set(rels.filter((r) => r.type === 'parent' && r.subtype === 'adoptive').map((r) => `${r.fromPerson}->${r.toPerson}`)),

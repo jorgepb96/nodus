@@ -1988,7 +1988,15 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
-  assert.match(readSource('zotero-plugin/content/sidebar.css'), /#nd-composer \{ display: flex; gap: 6px; align-items: center;/, 'side buttons centred on the message box');
+  // The message box: the text on top, a bar with prompts, model, thinking and send.
+  assert.match(css, /#nd-composer \{ display: flex; flex-direction: column;/);
+  const composer = html.slice(html.indexOf('<div id="nd-composer">'), html.indexOf('</section>', html.indexOf('<div id="nd-composer">')));
+  const bar = composer.slice(composer.indexOf('<div id="nd-composer-bar">'));
+  for (const id of ['nd-prompt-btn', 'nd-model-dd', 'nd-think-dd', 'nd-stop', 'nd-send']) assert.ok(bar.includes(`id="${id}"`), id + ' in the composer bar');
+  assert.ok(composer.indexOf('id="nd-input"') < composer.indexOf('id="nd-composer-bar"'), 'text first, bar below');
+  const chatbar = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
+  assert.ok(!chatbar.includes('nd-model-dd') && !chatbar.includes('nd-think-dd'), 'the selectors left the top bar');
+  assert.match(css, /#nd-composer \.nd-dd-menu \{ top: auto; bottom: calc\(100% \+ 8px\); \}/, 'their menus open upwards');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
   assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
@@ -2502,14 +2510,16 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   assert.match(js, /hlMode\.addEventListener\("change"[\s\S]{0,200}NS\.setVoicePrefs\(\{ highlight: custom \? hlColor\.value : "" \}\)/);
 });
 
-test('tabs: an icon on every tab, the name only on the open one', () => {
+test('tabs: an icon with a small name under it on every tab', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  for (const [tab, icon] of [['chat', 'message'], ['posters', 'image'], ['quiz', 'help'], ['providers', 'key'], ['settings', 'gear']]) {
-    assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
+  for (const [tab, icon, label] of [['chat', 'message', 'tab.chat'], ['listen', 'volume', 'tab.listen'], ['posters', 'image', 'tab.posters'], ['quiz', 'exam', 'tab.quiz'], ['providers', 'key', 'tabShort.providers'], ['settings', 'gear', 'tab.settings']]) {
+    assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="${label.replace('.', '\\.')}">`));
   }
-  assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
+  assert.ok(!/\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/.test(css), 'every tab shows its name');
+  assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
   assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
   assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
 });
@@ -3222,6 +3232,10 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.match(js, /NS\.toggleImageStar\(m\)/);
   assert.match(js, /if \(!\(await showConfirm\(t\("pt\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;/);
   assert.match(js, /stage\.addEventListener\("wheel"/); assert.match(js, /stage\.addEventListener\("pointermove"/);
+  // The viewer starts under the Nodus header, centres its tools and closes when another tab opens.
+  assert.match(js, /const header = \$\("#nd-header"\); v\.style\.top = header \? Math\.round\(header\.getBoundingClientRect\(\)\.bottom\) \+ "px" : "0";/);
+  assert.match(css, /\.nd-pt-v-tools \{ display: flex; align-items: center; justify-content: center;/);
+  assert.match(js, /function switchTab\(name\) \{\s*\/\/[^\n]*\n\s*if \(name !== "posters" && typeof closePosterViewer === "function" && posterState\.viewer\) closePosterViewer\(\);/);
   // Spinner while generating, on the button and beside the status.
   assert.match(js, /function setPosterBusy\(on\) \{[\s\S]{0,400}el\("span", "nd-pt-spinner"\)/);
   assert.match(js, /setPosterBusy\(true\);/); assert.match(js, /setPosterBusy\(false\);/);
@@ -3348,7 +3362,7 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="help"/);
+  assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="exam"/);
   assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
   for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
     'nd-qz-next', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
@@ -3503,6 +3517,29 @@ test('providers: a model whose reasoning cannot be turned off gets the request a
   await assert.rejects(NP2.chatStream({ provider: 'openrouter', model: 'm' }, { key: 'k', reasoning: 'off', messages: [] }, () => {}), /HTTP 400 .*Invalid model/);
   assert.ok(NP.mandatoryReasoning('Reasoning is mandatory for this endpoint and cannot be disabled.'));
   assert.ok(!NP.mandatoryReasoning('Rate limit exceeded'));
+});
+
+test('chat welcome: setup with a button when there is no model, quick actions when there is', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const fn = js.slice(js.indexOf('function renderChatWelcome() {'), js.indexOf('\n}\n', js.indexOf('function renderChatWelcome() {')) + 2);
+  // No model in Standalone: the explanation and one button to Providers.
+  assert.match(fn, /if \(!models\.length\) \{[\s\S]{0,900}btn\(t\("welcome\.setupBtn"\), \(\) => switchTab\("providers"\), true\);/);
+  // Linked without Nodus: retry, or switch to Standalone.
+  assert.match(fn, /btn\(t\("welcome\.retry"\)[\s\S]{0,120}btn\(t\("welcome\.useStandalone"\), \(\) => \{ setMode\("standalone"\)/);
+  // With models: the sources and six quick actions; Visual overview opens Posters, the rest ask.
+  assert.match(js, /const WELCOME_ACTIONS = \[\s*\{ id: "summarize"[\s\S]{0,300}\{ id: "critique", icon: "book" \},\s*\];/);
+  assert.match(fn, /if \(a\.id === "visual"\) \{ switchTab\("posters"\); return; \}[\s\S]{0,80}send\(t\("welcome\.q\." \+ a\.id\)\);/);
+  // It replaces the old hint everywhere and follows models, connection and sources.
+  assert.ok(!/h\.textContent = t\("chat\.hint"\)/.test(js), 'no bare hint left');
+  assert.match(js, /if \(!state\.conv \|\| !state\.conv\.messages\.length\) \{ renderChatWelcome\(\); return; \}/);
+  assert.match(js, /updateSendEnabled\(\);\s*refreshWelcome\(\);/);
+  assert.match(js, /function renderConn\(\) \{\n  setTimeout\(refreshWelcome, 0\);/);
+  assert.match(js, /async function refreshItem\(force\) \{\n  setTimeout\(refreshWelcome, 0\);/);
+  const keys = [...new Set([...js.matchAll(/t\("(welcome\.[a-zA-Z.]+)"\)/g)].map((m) => m[1]))];
+  for (const id of ['summarize', 'insights', 'connections', 'evidence', 'visual', 'critique']) keys.push('welcome.a.' + id, 'welcome.s.' + id);
+  for (const id of ['summarize', 'insights', 'connections', 'evidence', 'critique']) keys.push('welcome.q.' + id);
+  for (const key of new Set(keys)) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    lines: '/);
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

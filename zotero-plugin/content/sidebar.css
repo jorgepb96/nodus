@@ -65,11 +65,10 @@ body {
   color: var(--nd-muted); font-weight: 600; font-size: 12px; border-bottom: 2px solid transparent;
 }
 .nd-tab--active { color: var(--nd-accent-text); border-bottom-color: var(--nd-accent); }
-/* Every tab shows its icon; only the open one adds its name (the others say it in
-   their tooltip). */
-.nd-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Every tab: its icon with a small name under it (the tooltip has the full name). */
+.nd-tab { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px 2px 5px; }
 .nd-tab-ico { display: inline-flex; flex: 0 0 auto; }
-.nd-tab:not(.nd-tab--active) .nd-tab-label { display: none; }
+.nd-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; line-height: 1.2; }
 .nd-tab:not(.nd-tab--active):not(.nd-tab--disabled):hover { color: var(--nd-fg); }
 
 .nd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 10px; overflow: auto; }
@@ -162,8 +161,21 @@ body {
 #nd-selection .nd-sel-clear { float: right; cursor: pointer; color: var(--nd-muted); }
 
 /* The prompts and send buttons stay centred on the message box as it grows or shrinks. */
-#nd-composer { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
-#nd-input { flex: 1 1 auto; resize: none; min-height: 38px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--nd-border); background: var(--nd-bg); color: var(--nd-fg); font: inherit; box-sizing: border-box; }
+/* The message box: the text on top, a bar with prompts, model, thinking and send below. */
+#nd-composer { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; padding: 6px 7px 6px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); }
+#nd-composer:focus-within { border-color: var(--nd-accent-line); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
+#nd-input { width: 100%; resize: none; min-height: 40px; padding: 4px 4px 2px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-fg); font: inherit; box-sizing: border-box; outline: none; }
+#nd-composer-bar { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nd-composer-spacer { flex: 1 1 auto; }
+#nd-composer-bar .nd-dd { flex: 0 1 auto; min-width: 0; max-width: 58%; }
+#nd-composer-bar .nd-dd-btn { width: auto; max-width: 100%; padding: 3px 7px; border-color: transparent; background: transparent; color: var(--nd-muted); font-size: 11.5px; border-radius: 7px; }
+#nd-composer-bar .nd-dd-btn:hover, #nd-composer-bar .nd-dd-btn[aria-expanded="true"] { background: var(--nd-accent-soft); color: var(--nd-fg); }
+#nd-composer-bar .nd-think-btn { height: 26px; color: var(--nd-muted); }
+#nd-composer-bar #nd-prompt-btn { width: 26px; height: 26px; }
+#nd-composer-bar .nd-sendbtn { width: 30px; height: 30px; }
+/* In the message box the menus open upwards. */
+#nd-composer .nd-dd-menu { top: auto; bottom: calc(100% + 8px); }
+#nd-composer .nd-dd-menu:not(.nd-dd-menu--think) { min-width: 260px; }
 .nd-sendbtn { flex: 0 0 auto; width: 34px; height: 34px; border: none; border-radius: 50%; cursor: pointer; background: var(--nd-accent); color: var(--nd-on-accent); font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
 .nd-sendbtn:disabled { opacity: 0.45; cursor: default; }
 .nd-stopbtn { background: #ef4444; font-size: 16px; }
@@ -840,11 +852,12 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-pt-thumb--here .nd-pt-thumb-img { border-color: var(--nd-accent-line); }
 .nd-pt-empty[hidden] { display: none; }
 /* Viewer */
-.nd-pt-viewer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: rgba(10, 10, 14, 0.94); }
+/* Starts under the Nodus header (top set when it opens), so the header stays visible. */
+.nd-pt-viewer { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 60; display: flex; flex-direction: column; background: rgb(14, 14, 18); }
 .nd-pt-viewer[hidden] { display: none; }
-.nd-pt-v-bar { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; color: #f3f4f6; border-bottom: 1px solid rgba(255,255,255,0.10); }
-.nd-pt-v-title { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nd-pt-v-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nd-pt-v-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px; color: #f3f4f6; border-bottom: 1px solid rgba(255,255,255,0.10); }
+.nd-pt-v-title { max-width: 100%; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.nd-pt-v-tools { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .nd-pt-v-tools .nd-iconbtn { color: #e5e7eb; width: 28px; height: 28px; font-size: 16px; }
 .nd-pt-v-tools .nd-iconbtn:hover { background: rgba(255,255,255,0.12); color: #fff; }
 .nd-pt-v-zoom { min-width: 44px; text-align: center; font-size: 11.5px; font-variant-numeric: tabular-nums; color: #d1d5db; }
@@ -957,3 +970,31 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
   .nd-audit-claim--weak .nd-audit-status { color: #fbbf24; }
   .nd-audit-claim--missing .nd-audit-status { color: #f87171; }
 }
+
+/* Chat welcome (empty thread): setup or the current sources and quick actions. */
+.nd-hint.nd-welcome { font-style: normal; color: var(--nd-fg); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 2px 8px; text-align: center; }
+.nd-welcome-mark { display: inline-flex; width: 34px; height: 34px; margin-bottom: 4px; }
+.nd-welcome-mark svg { width: 100%; height: 100%; }
+.nd-welcome-title { font-size: 16px; font-weight: 750; }
+.nd-welcome-sub { font-size: 12.5px; color: var(--nd-muted); margin-bottom: 10px; }
+.nd-welcome-doc { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 12px; border-radius: 12px; background: var(--nd-card); text-align: left; }
+.nd-welcome-doc-ico { display: inline-flex; color: var(--nd-accent-text); }
+.nd-welcome-doc-label { font-size: 11.5px; color: var(--nd-muted); }
+.nd-welcome-doc-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+.nd-welcome-doc-count { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #16a34a; }
+.nd-welcome-doc-count--none { color: var(--nd-muted); }
+.nd-welcome-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+@media (prefers-color-scheme: dark) { .nd-welcome-doc-count { color: #4ade80; } .nd-welcome-doc-count--none { color: var(--nd-muted); } }
+.nd-welcome-actions { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+@media (max-width: 300px) { .nd-welcome-actions { grid-template-columns: minmax(0, 1fr); } }
+.nd-welcome-action { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 11px 12px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
+.nd-welcome-action:hover, .nd-welcome-action:focus-visible { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); outline: none; }
+.nd-welcome-action-ico { display: inline-flex; color: var(--nd-accent-text); margin-bottom: 2px; }
+.nd-welcome-action-title { font-size: 12.5px; font-weight: 650; }
+.nd-welcome-action-sub { font-size: 11.5px; color: var(--nd-muted); line-height: 1.35; }
+.nd-welcome-setup { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px; border: 1px solid var(--nd-accent-line); border-radius: 12px; background: var(--nd-accent-soft); }
+.nd-welcome-setup-ico { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--nd-bg); color: var(--nd-accent-text); }
+.nd-welcome-setup-title { font-size: 13.5px; font-weight: 700; }
+.nd-welcome-setup-text { font-size: 12px; line-height: 1.5; color: var(--nd-fg); }
+.nd-welcome-setup-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+.nd-welcome-setup-btns .nd-btn-primary { min-height: 34px; padding: 6px 16px; }

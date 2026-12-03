@@ -21,8 +21,8 @@
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Posters"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Posters</span></button>
-      <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Exam"><span class="nd-tab-ico" data-ico="help" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Exam</span></button>
-      <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.providers">Providers</span></button>
+      <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Exam"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Exam</span></button>
+      <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tabShort.providers">Providers</span></button>
       <button id="nd-tab-settings" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-settings" tabindex="-1" data-tab="settings" data-i18n-title="tab.settings" title="Settings"><span class="nd-tab-ico" data-ico="gear" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.settings">Settings</span></button>
     </nav>
 
@@ -34,19 +34,6 @@
         <button id="nd-save-note" class="nd-iconbtn" data-i18n-title="chat.saveNote" title="Save chat as note">📝</button>
         <button id="nd-highlight-btn" class="nd-iconbtn" data-i18n-title="hl.btn" title="Auto-highlight document">🖍️</button>
         <button id="nd-agent-btn" class="nd-iconbtn" data-i18n-title="agent.mode" title="Agent mode">🛠</button>
-        <div id="nd-model-dd" class="nd-dd">
-          <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
-          <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
-            <div class="nd-dd-search"><input id="nd-model-search" data-i18n-ph="model.search" placeholder="Search models…" /></div>
-            <div id="nd-model-list" class="nd-dd-list"></div>
-          </div>
-        </div>
-        <div id="nd-think-dd" class="nd-dd nd-dd--think">
-          <button id="nd-reasoning-btn" class="nd-iconbtn nd-think-btn" data-i18n-title="reasoning.title" title="Thinking" aria-haspopup="listbox" aria-expanded="false"><span class="nd-think-ico" aria-hidden="true"></span><span id="nd-think-lvl" class="nd-think-lvl"></span></button>
-          <div id="nd-think-menu" class="nd-dd-menu nd-dd-menu--think" role="listbox" hidden>
-            <div id="nd-think-list" class="nd-dd-list"></div>
-          </div>
-        </div>
       </div>
       <div id="nd-item"></div>
       <aside id="nd-onboarding" class="nd-onboarding" hidden>
@@ -95,11 +82,28 @@
       <div id="nd-mode-bar" class="nd-mode-bar">
         <button id="nd-mode-chip" class="nd-mode-chip" type="button" data-i18n-title="mode.chipTitle" title="Answer mode of this chat. Click to change it."><span class="nd-mode-chip-ico" aria-hidden="true"></span><span id="nd-mode-chip-label" class="nd-mode-chip-label"></span></button>
       </div>
+      <!-- The message box: text on top; prompts, model, thinking and send in its bar. -->
       <div id="nd-composer">
-        <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
         <textarea id="nd-input" rows="2" data-i18n-ph="composer.placeholder" placeholder="Ask about this document…"></textarea>
-        <button id="nd-stop" class="nd-sendbtn nd-stopbtn" title="Stop" data-i18n-title="chat.stop" hidden>■</button>
-        <button id="nd-send" class="nd-sendbtn" title="Send" data-i18n-title="composer.send">➤</button>
+        <div id="nd-composer-bar">
+          <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
+          <div id="nd-model-dd" class="nd-dd">
+            <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
+            <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
+              <div class="nd-dd-search"><input id="nd-model-search" data-i18n-ph="model.search" placeholder="Search models…" /></div>
+              <div id="nd-model-list" class="nd-dd-list"></div>
+            </div>
+          </div>
+          <div id="nd-think-dd" class="nd-dd nd-dd--think">
+            <button id="nd-reasoning-btn" class="nd-iconbtn nd-think-btn" data-i18n-title="reasoning.title" title="Thinking" aria-haspopup="listbox" aria-expanded="false"><span class="nd-think-ico" aria-hidden="true"></span><span id="nd-think-lvl" class="nd-think-lvl"></span></button>
+            <div id="nd-think-menu" class="nd-dd-menu nd-dd-menu--think" role="listbox" hidden>
+              <div id="nd-think-list" class="nd-dd-list"></div>
+            </div>
+          </div>
+          <span class="nd-composer-spacer"></span>
+          <button id="nd-stop" class="nd-sendbtn nd-stopbtn" title="Stop" data-i18n-title="chat.stop" hidden>■</button>
+          <button id="nd-send" class="nd-sendbtn" title="Send" data-i18n-title="composer.send">➤</button>
+        </div>
       </div>
     </section>
 
@@ -243,7 +247,7 @@
       </div>
 
       <div class="nd-pt-card" id="nd-qz-setup">
-        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="help" aria-hidden="true"></span><span data-i18n="qz.new">New exam</span><span class="nd-pt-beta" tabindex="0" data-i18n="pt.beta" data-i18n-title="qz.betaTip" title="The exam is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.">Beta</span></div>
+        <div class="nd-pt-head"><span class="nd-pt-head-ico" data-ico="exam" aria-hidden="true"></span><span data-i18n="qz.new">New exam</span><span class="nd-pt-beta" tabindex="0" data-i18n="pt.beta" data-i18n-title="qz.betaTip" title="The exam is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.">Beta</span></div>
         <div id="nd-qz-blocked" class="nd-pt-blocked" hidden></div>
         <div class="nd-pt-field">
           <div class="nd-pt-label" data-i18n="qz.textModel">Text model (writes the questions)</div>

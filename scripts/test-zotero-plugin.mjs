@@ -2804,8 +2804,8 @@ test('tabs: an icon with a small name under it on every tab', () => {
   assert.ok(!/\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/.test(css), 'every tab shows its name');
   assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
-  // Narrow sidebar: icons only, decided by the real room per visible tab, live.
-  assert.match(js, /const each = nav\.clientWidth \/ tabs\.length;[\s\S]{0,240}nav\.classList\.toggle\("nd-tabs--compact", each < TAB_LABEL_MIN \|\| cut\);/);
+  // Narrow sidebar: icons only, decided by the real room per visible slot, live.
+  assert.match(js, /const shown = more && !more\.hidden \? tabs\.concat\(more\) : tabs;[\s\S]{0,240}const each = nav\.clientWidth \/ shown\.length;[\s\S]{0,160}nav\.classList\.toggle\("nd-tabs--compact", each < TAB_LABEL_MIN \|\| cut\);/);
   assert.match(js, /new ResizeObserver\(\(\) => fitTabLabels\(\)\)\.observe\(nav\)/);
   assert.match(css, /#nd-tabs\.nd-tabs--compact \.nd-tab-label \{ display: none; \}/);
   assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
@@ -3954,10 +3954,14 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const js = readSource('zotero-plugin/content/sidebar.js');
   const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
   assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
-  // The tab bar follows the layout: the tools in order; hidden tabs out.
-  assert.match(js, /for \(const id of order\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\) \|\| \(id === "reading" && !RM\?\.enabled\);/);
-  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "chat"\);/, 'hiding the open tab moves to the first one shown');
-  assert.match(js, /if \(!off && order\.filter\(available\)\.filter\(\(x\) => !cur\.includes\(x\) && x !== id\)\.length === 0\) \{ showToast\(t\("tabs\.lastOne"\)\); return; \}/, 'the last tab shown cannot be hidden');
+  // The tab bar follows the layout: four tabs in the header, the rest under More.
+  assert.match(js, /const HEADER_TABS_MAX = 4;/);
+  assert.match(js, /const head = available\.filter\(\(id\) => !hidden\.includes\(id\)\)\.slice\(0, HEADER_TABS_MAX\);/);
+  assert.match(js, /const more = available\.filter\(\(id\) => !head\.includes\(id\)\);/);
+  assert.match(js, /for \(const id of plan\.order\) \{[\s\S]{0,220}nav\.insertBefore\(tab, moreBtn\);\s*tab\.hidden = !plan\.head\.includes\(id\);/, 'More stays last; only the header tabs are shown');
+  assert.match(js, /if \(active && active\.hidden && !plan\.more\.includes\(active\.getAttribute\("data-tab"\)\)\) \{[\s\S]{0,160}if \(first\) switchTab\(first\);/, 'a tool with no place in the bar moves to the first tab in the header');
+  // Every tab can be hidden now: it stays reachable under More, which is always shown.
+  assert.ok(!js.includes('tabs.lastOne'), 'every tab can be hidden: More keeps them reachable');
   assert.match(js, /const tabs = \$\$\("\.nd-tab"\)\.filter\(\(tab\) => !tab\.hidden && !tab\.classList\.contains\("nd-tab--disabled"\)\);/, 'arrow keys skip hidden tabs');
   // Drag, eye and keyboard on every row; Providers and Settings are not listed.
   assert.match(js, /row\.draggable = true; row\.dataset\.tab = id;/);
@@ -3966,11 +3970,54 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   assert.match(js, /if \(!e\.altKey \|\| \(e\.key !== "ArrowUp" && e\.key !== "ArrowDown"\)\) return;/);
   const list = js.slice(js.indexOf('function renderTabSettings('), js.indexOf('function switchTab('));
   assert.ok(!list.includes('FIXED_TABS') && !list.includes('nd-tabs-item--fixed'), 'no fixed Providers/Settings rows in the list');
+  assert.ok(!list.includes('data-tab="more"'), 'More is not a hideable row in Settings');
+  assert.ok(!store.MOVABLE_TABS.includes('more'), 'More is never stored as a movable tab, so it cannot be hidden');
   assert.match(js, /wireQuiz\(\);\s*applyTabLayout\(\);\s*renderTabSettings\(\);/, 'applied at start-up');
   assert.ok(!js.includes('"tabs.fixed"'), 'the "always shown" label is gone');
-  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.lastOne']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.more', 'tabs.moreTip']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
   const icons = readSource('zotero-plugin/content/icons.js');
   for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
+});
+
+test('tabs: the header keeps four tools plus More; hidden or overflowing tools live under More', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  // The bar: the tabs, then More (a button, not a tab), then its balloon menu.
+  assert.match(html, /<div id="nd-tabs-wrap" class="nd-tabs-wrap">\s*<nav id="nd-tabs" role="tablist"/);
+  assert.match(html, /id="nd-more" class="nd-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="nd-more-menu"[^>]*data-i18n-title="tabs\.moreTip"[^>]*><span class="nd-tab-ico" data-ico="more"[^>]*><\/span><span class="nd-tab-label" data-i18n="tabs\.more">More<\/span><\/button>/);
+  assert.match(html, /<div id="nd-more-menu" class="nd-more-menu" role="menu"[^>]*hidden><\/div>/);
+  assert.ok(html.indexOf('id="nd-more"') > html.lastIndexOf('class="nd-tab"'), 'More is the fifth and last slot');
+  // Four tabs + More at most; the menu lists the overflow and the deliberately hidden ones.
+  assert.match(js, /const head = available\.filter\(\(id\) => !hidden\.includes\(id\)\)\.slice\(0, HEADER_TABS_MAX\);/);
+  assert.match(js, /const more = available\.filter\(\(id\) => !head\.includes\(id\)\);/);
+  assert.match(js, /if \(moreBtn\) moreBtn\.hidden = plan\.more\.length === 0;/, 'More appears when it has something to show');
+  // The balloon hangs below the bar, above the panels.
+  assert.match(css, /\.nd-tabs-wrap \{ position: relative; flex: 0 0 auto; \}/);
+  assert.match(css, /\.nd-more-menu \{\s*position: absolute; top: calc\(100% \+ 6px\); right: 6px; z-index: 30;/);
+  assert.match(css, /\.nd-more-menu\[hidden\] \{ display: none; \}/);
+  assert.match(css, /@keyframes nd-more-in/);
+  // Each item names its tool, marks the current one and flags the ones hidden in Settings.
+  assert.match(js, /menu\.setAttribute\("aria-label", t\("tabs\.moreTip"\)\);/);
+  assert.match(js, /const item = el\("button", "nd-more-item" \+ \(off \? " nd-more-item--hidden" : ""\) \+ \(id === activeId \? " nd-more-item--current" : ""\)\);/);
+  assert.match(js, /item\.setAttribute\("role", "menuitem"\);/);
+  assert.match(js, /if \(off\) \{ const state = el\("span", "nd-more-state"\); state\.innerHTML = ico\("eye-off", 13\); item\.appendChild\(state\); \}/);
+  assert.match(js, /item\.addEventListener\("click", \(\) => \{ closeMoreMenu\(\); switchTab\(id\); \}\);/);
+  // Button and menu keyboard: arrows open and walk, Escape returns to More.
+  assert.match(js, /moreBtn\.addEventListener\("click", \(e\) => \{ e\.stopPropagation\(\); toggleMoreMenu\(\); \}\);/);
+  assert.match(js, /btn\.setAttribute\("aria-expanded", "true"\);/);
+  assert.match(js, /try \{ first\.focus\(\{ preventScroll: true \}\); \} catch \(e\) \{\}/);
+  assert.match(js, /if \(event\.key === "Escape"\) \{ event\.preventDefault\(\); closeMoreMenu\(\); return; \}/);
+  assert.match(js, /if \(event\.key === "Tab"\) \{ closeMoreMenu\(\{ focus: false \}\); return; \}/);
+  // Dismissal: outside press, Escape, another tool and opening a header screen.
+  assert.match(js, /if \(!moreMenu\.contains\(e\.target\) && !\(e\.target\.closest && e\.target\.closest\("#nd-more"\)\)\) closeMoreMenu\(\{ focus: false \}\);/);
+  assert.match(js, /closeMoreMenu\(\{ focus: false \}\);\s*\/\/ A poster open in the viewer/);
+  assert.match(js, /try \{ closeMoreMenu\(\{ focus: false \}\); \} catch \(e\) \{\}/);
+  // More shows the open tool when it lives under it.
+  assert.match(js, /btn\.classList\.toggle\("nd-more--active", !!id && !btn\.hidden && tabPlan\(\)\.more\.includes\(id\)\);/);
+  assert.match(css, /\.nd-more\[aria-expanded="true"\], \.nd-more--active \{ color: var\(--nd-accent-text\); border-bottom-color: var\(--nd-accent\); \}/);
+  // The menu's names follow the language too.
+  assert.match(js, /const moreMenu = \$\("#nd-more-menu"\); if \(moreMenu && !moreMenu\.hidden\) renderMoreMenu\(\);/);
 });
 
 test('providers: models load on opening, on saving a key and after a pasted key; starred ones first', () => {

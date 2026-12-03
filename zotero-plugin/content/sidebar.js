@@ -135,7 +135,7 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Info, Providers and Settings live in the header.", "tabs.lastOne": "One tab always stays visible.", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
+    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. The header shows 4 tabs and More: anything hidden or beyond 4 waits under More, which is always shown.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -407,7 +407,7 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Info, Proveedores y Ajustes están en la cabecera.", "tabs.lastOne": "Siempre queda una pestaña visible.", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. La cabecera muestra 4 pestañas y Más: lo que ocultes o no quepa queda en Más, que siempre está visible.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -6168,6 +6168,7 @@ function applyI18n() {
   $$(".nd-hbtn[data-i18n-title]").forEach((n) => n.setAttribute("aria-label", n.getAttribute("title")));
   if (screenState.open) $("#nd-screen-title").textContent = t(SCREENS[screenState.open].title);
   renderPromptMenu();
+  const moreMenu = $("#nd-more-menu"); if (moreMenu && !moreMenu.hidden) renderMoreMenu();
   renderReasoningSelect();
   renderEmbeddingActiveModel();
   renderSourcePicker();
@@ -6300,6 +6301,7 @@ function closeAllPopovers() {
   const menu = $("#nd-prompt-menu"); if (menu && !menu.hidden) togglePromptMenu(false);
   try { closeSourceMenu(false); closeContextMenu(false); closeModelMenu(); } catch (e) {}
   try { if (typeof closeThinkMenu === "function") closeThinkMenu(); } catch (e) {}
+  try { closeMoreMenu({ focus: false }); } catch (e) {}
 }
 // Edit and delete buttons for a template or mode the user wrote.
 function rowActions(kind, onEdit, onDelete) {
@@ -6547,7 +6549,7 @@ let toastTimer = null;
 const SETTINGS_KEYWORDS = {
   card: {
     connection: "nodus connect connection link linked standalone server port token key api mode offline online status vincular vinculado conectar conexion servidor puerto clave modo autonomo independiente estado desconectado",
-    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta tabs tab order hide show drag reorder pestanas pestana orden ocultar mostrar arrastrar reordenar",
+    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta tabs tab order hide show drag reorder more mas overflow pestanas pestana orden ocultar mostrar arrastrar reordenar desbordamiento",
     chat: "chat answer answers response reply length long short tokens citations references history conversations privacy agent tools respuesta respuestas largo corto longitud citas referencias historial conversaciones privacidad agente herramientas",
     context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
     semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
@@ -8475,37 +8477,139 @@ async function gradeFlashcard(g) {
 }
 
 // ─────────────────────────────────────────── tab bar layout (Settings → General → Tabs)
-// The tabs keep the user's order and can be hidden (one always stays). Info, Providers and
-// Settings are header buttons, not tabs. A tab whose module could not load stays out
+// The tabs keep the user's order. The header holds at most four; the fifth slot is
+// always More, which gathers the ones beyond the fourth and the ones hidden in
+// Settings, in the same order. More cannot be hidden. Info, Providers and Settings
+// are header buttons, not tabs. A tab whose module could not load stays out
 // (data-unavailable).
+const HEADER_TABS_MAX = 4;
 const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", posters: "image", concepts: "library", quiz: "exam", providers: "key", settings: "gear" };
+function tabAvailable(id) {
+  const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
+  return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || !!(RM && RM.enabled));
+}
+// head: the tabs drawn in the header. more: everything that lives under More,
+// whether because it is hidden in Settings or because it does not fit. Both keep
+// the user's order.
+function tabPlan() {
+  const { order, hidden } = NS.getTabLayout();
+  const available = order.filter(tabAvailable);
+  const head = available.filter((id) => !hidden.includes(id)).slice(0, HEADER_TABS_MAX);
+  const more = available.filter((id) => !head.includes(id));
+  return { order, available, head, more, hidden };
+}
 function applyTabLayout() {
   const nav = $("#nd-tabs"); if (!nav || !NS.getTabLayout) return;
-  const { order, hidden } = NS.getTabLayout();
-  for (const id of order) {
+  const plan = tabPlan();
+  const moreBtn = $("#nd-more");
+  for (const id of plan.order) {
     const tab = nav.querySelector('.nd-tab[data-tab="' + id + '"]'); if (!tab) continue;
-    nav.appendChild(tab);
-    tab.hidden = tab.dataset.unavailable === "1" || hidden.includes(id) || (id === "reading" && !RM?.enabled);
+    nav.insertBefore(tab, moreBtn);
+    tab.hidden = !plan.head.includes(id);
   }
-  if (!nav.querySelector(".nd-tab:not([hidden])")) $("#nd-tab-chat").hidden = false;
+  if (moreBtn) moreBtn.hidden = plan.more.length === 0;
+  if (moreBtn && plan.more.length === 0) closeMoreMenu({ focus: false });
+  renderMoreMenu();
   fitTabLabels();
-  // The open tab was just hidden: go to the first one still shown.
+  syncMoreActive();
+  // The open tool stays open even when its tab moves under More: hiding a tab only
+  // takes it out of the header, and More marks where it is. Only a tool that is
+  // nowhere in the bar any more (the Reading Manager was turned off, a module could
+  // not load) gives way to the first tab still in the header.
   const active = nav.querySelector(".nd-tab--active");
-  if (active && active.hidden) {
-    const first = $$(".nd-tab").find((t) => !t.hidden && !t.classList.contains("nd-tab--disabled"));
-    switchTab(first ? first.getAttribute("data-tab") : "chat");
+  if (active && active.hidden && !plan.more.includes(active.getAttribute("data-tab"))) {
+    const first = plan.head[0];
+    if (first) switchTab(first);
   }
 }
-// Tab names show only when every visible tab has room for its whole name (and at least
-// 56 px); otherwise icons only. Follows the sidebar's width and the tabs shown.
+// More is a plain button, not a tab: it marks the active state only when the open
+// tool lives under it, so the bar always shows where the user is.
+function syncMoreActive() {
+  const btn = $("#nd-more"); if (!btn || !NS.getTabLayout) return;
+  const active = $("#nd-tabs .nd-tab--active");
+  const id = active ? active.getAttribute("data-tab") : "";
+  btn.classList.toggle("nd-more--active", !!id && !btn.hidden && tabPlan().more.includes(id));
+}
+function renderMoreMenu() {
+  const menu = $("#nd-more-menu"); if (!menu || !NS.getTabLayout) return;
+  const plan = tabPlan();
+  const active = $("#nd-tabs .nd-tab--active");
+  const activeId = active ? active.getAttribute("data-tab") : "";
+  menu.innerHTML = "";
+  menu.setAttribute("aria-label", t("tabs.moreTip"));
+  for (const id of plan.more) {
+    const off = plan.hidden.includes(id);
+    const name = t(id === "reading" ? "reading.tab" : "tab." + id);
+    const item = el("button", "nd-more-item" + (off ? " nd-more-item--hidden" : "") + (id === activeId ? " nd-more-item--current" : ""));
+    item.type = "button"; item.tabIndex = -1; item.dataset.tab = id;
+    item.setAttribute("role", "menuitem");
+    if (id === activeId) item.setAttribute("aria-current", "page");
+    if (off) item.setAttribute("aria-label", name + " · " + t("tabs.hiddenState"));
+    const icon = el("span", "nd-more-ico"); icon.innerHTML = ico(TAB_ICONS[id], 15); item.appendChild(icon);
+    item.appendChild(el("span", "nd-more-name", name));
+    if (off) { const state = el("span", "nd-more-state"); state.innerHTML = ico("eye-off", 13); item.appendChild(state); }
+    if (id === activeId) { const check = el("span", "nd-more-check"); check.innerHTML = ico("check", 14); item.appendChild(check); }
+    // Close first (and give the focus back to More), then open the tool.
+    item.addEventListener("click", () => { closeMoreMenu(); switchTab(id); });
+    menu.appendChild(item);
+  }
+}
+function toggleMoreMenu(show) {
+  const menu = $("#nd-more-menu"), btn = $("#nd-more");
+  if (!menu || !btn || btn.hidden) return;
+  const willShow = show === undefined ? menu.hidden : !!show;
+  if (!willShow) { closeMoreMenu(); return; }
+  renderMoreMenu();
+  const first = menu.querySelector(".nd-more-item--current") || menu.querySelector(".nd-more-item");
+  if (!first) return;
+  menu.hidden = false;
+  btn.setAttribute("aria-expanded", "true");
+  try { first.focus({ preventScroll: true }); } catch (e) {}
+}
+function closeMoreMenu(opts) {
+  const menu = $("#nd-more-menu"); if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  const btn = $("#nd-more"); if (btn) btn.setAttribute("aria-expanded", "false");
+  if (!opts || opts.focus !== false) { try { if (btn) btn.focus({ preventScroll: true }); } catch (e) {} }
+}
+// Arrow keys open the menu and hand the focus to its first (or last) item.
+// Enter and Space are the button's own click.
+function handleMoreKey(event) {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Escape") return;
+  event.preventDefault();
+  if (event.key === "Escape") { closeMoreMenu(); return; }
+  toggleMoreMenu(true);
+  if (event.key !== "ArrowUp") return;
+  const items = $$("#nd-more-menu .nd-more-item");
+  if (items.length) items[items.length - 1].focus();
+}
+// Arrow keys walk the menu; Escape goes back to More; Tab leaves it. Enter and
+// Space are the buttons' own click.
+function handleMoreMenuKey(event) {
+  const items = $$("#nd-more-menu .nd-more-item");
+  if (!items.length) return;
+  if (event.key === "Escape") { event.preventDefault(); closeMoreMenu(); return; }
+  if (event.key === "Tab") { closeMoreMenu({ focus: false }); return; }
+  if (event.key === "Home" || event.key === "End") { event.preventDefault(); items[event.key === "Home" ? 0 : items.length - 1].focus(); return; }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  const from = items.indexOf(document.activeElement);
+  const next = from < 0 ? 0 : (from + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+  items[next].focus();
+}
+// Tab names show only when every slot has room for its whole name (and at least
+// 56 px); otherwise icons only. Follows the sidebar's width and the slots shown
+// (the tabs plus More when it is there).
 const TAB_LABEL_MIN = 56;
 function fitTabLabels() {
   const nav = $("#nd-tabs"); if (!nav) return;
   const tabs = $$(".nd-tab").filter((tab) => !tab.hidden);
-  if (!tabs.length) return;
+  const more = $("#nd-more");
+  const shown = more && !more.hidden ? tabs.concat(more) : tabs;
+  if (!shown.length) return;
   nav.classList.remove("nd-tabs--compact");
-  const each = nav.clientWidth / tabs.length;
-  const cut = tabs.some((tab) => { const l = tab.querySelector(".nd-tab-label"); return l && l.scrollWidth > l.clientWidth + 1; });
+  const each = nav.clientWidth / shown.length;
+  const cut = shown.some((tab) => { const l = tab.querySelector(".nd-tab-label"); return l && l.scrollWidth > l.clientWidth + 1; });
   nav.classList.toggle("nd-tabs--compact", each < TAB_LABEL_MIN || cut);
 }
 function moveTab(id, toIndex) {
@@ -8518,11 +8622,7 @@ function renderTabSettings(focusId) {
   const list = $("#nd-tabs-list"); if (!list || !NS.getTabLayout) return;
   const { order, hidden } = NS.getTabLayout();
   list.innerHTML = "";
-  const available = (id) => {
-    const tab = $('.nd-tab[data-tab="' + id + '"]');
-    return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || RM?.enabled);
-  };
-  order.filter(available).forEach((id, index) => {
+  order.filter(tabAvailable).forEach((id, index) => {
     const off = hidden.includes(id);
     const name = t(id === "reading" ? "reading.tab" : "tab." + id);
     const row = el("div", "nd-tabs-item" + (off ? " nd-tabs-item--hidden" : "")); row.setAttribute("role", "listitem"); row.tabIndex = 0;
@@ -8536,8 +8636,8 @@ function renderTabSettings(focusId) {
     eye.addEventListener("click", (e) => {
       e.stopPropagation();
       const cur = NS.getTabLayout().hidden;
-      // The bar never empties: the last tab shown cannot be hidden.
-      if (!off && order.filter(available).filter((x) => !cur.includes(x) && x !== id).length === 0) { showToast(t("tabs.lastOne")); return; }
+      // Hiding only takes the tab out of the header: it moves under More, which
+      // keeps every tool reachable and is never hidden itself.
       NS.setTabLayout({ hidden: off ? cur.filter((x) => x !== id) : cur.concat(id) });
       applyTabLayout(); renderTabSettings();
       const again = $('#nd-tabs-list .nd-tabs-item[data-tab="' + id + '"] .nd-tabs-eye'); if (again) again.focus();
@@ -8574,6 +8674,7 @@ function switchTab(name) {
   if (SCREENS[name]) { openScreen(name); return; }
   // Picking a tool (from code or the tab bar) closes any screen first.
   if (screenState.open) closeScreen({ focus: false });
+  closeMoreMenu({ focus: false });
   // A poster open in the viewer closes when another tab opens.
   if (name !== "posters" && typeof closePosterViewer === "function" && posterState.viewer) closePosterViewer();
   $$(".nd-tab").forEach((b) => {
@@ -8591,6 +8692,7 @@ function switchTab(name) {
   if (name === "posters") renderPostersTab().catch(logPosters);
   if (name === "quiz") renderQuizTab().catch(logPosters);
   if (name === "concepts") renderConceptsTab().catch(logPosters);
+  syncMoreActive();
 }
 function handleTabKey(event) {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -8626,6 +8728,7 @@ function openScreen(name, opts) {
   if (typeof closePosterViewer === "function" && posterState.viewer) closePosterViewer();
   const history = $("#nd-history"); if (history && !history.hidden) closeHistory();
   if (typeof closeEvidencePop === "function") closeEvidencePop();
+  closeMoreMenu({ focus: false });
   const was = screenState.open;
   if (was) { const p = $("#nd-panel-" + was); if (p) screenState.scroll[was] = p.scrollTop; }
   else {
@@ -8741,6 +8844,20 @@ function wire() {
     b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
     b.addEventListener("keydown", handleTabKey);
   });
+  // More: the fifth slot of the bar and the home of every tool that does not fit.
+  const moreBtn = $("#nd-more");
+  if (moreBtn) {
+    moreBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMoreMenu(); });
+    moreBtn.addEventListener("keydown", handleMoreKey);
+  }
+  const moreMenu = $("#nd-more-menu");
+  if (moreMenu) {
+    moreMenu.addEventListener("keydown", handleMoreMenuKey);
+    document.addEventListener("mousedown", (e) => {
+      if (moreMenu.hidden) return;
+      if (!moreMenu.contains(e.target) && !(e.target.closest && e.target.closest("#nd-more"))) closeMoreMenu({ focus: false });
+    }, true);
+  }
   $$("#nd-mode-seg .nd-seg-btn").forEach((b) => b.addEventListener("click", () => setMode(b.getAttribute("data-mode"))));
   $("#nd-send").addEventListener("click", () => { const v = $("#nd-input").value; $("#nd-input").value = ""; send(v); });
   $("#nd-stop").addEventListener("click", stopStreaming);

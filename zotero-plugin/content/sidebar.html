@@ -24,6 +24,7 @@
 
     <div id="nd-stage">
     <div id="nd-body">
+    <div id="nd-tabs-wrap" class="nd-tabs-wrap">
     <nav id="nd-tabs" role="tablist" aria-label="Nodus">
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
@@ -31,7 +32,12 @@
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
       <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
       <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
+      <!-- The fifth slot: everything that does not fit in the header, or that the
+           user hid in Settings. It cannot be hidden. Its menu opens downwards. -->
+      <button id="nd-more" class="nd-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="nd-more-menu" data-i18n-title="tabs.moreTip" title="More sections" hidden><span class="nd-tab-ico" data-ico="more" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tabs.more">More</span></button>
     </nav>
+    <div id="nd-more-menu" class="nd-more-menu" role="menu" aria-label="More sections" hidden></div>
+    </div>
 
     <!-- CHAT -->
     <section id="nd-panel-chat" class="nd-panel nd-panel--active" role="tabpanel" aria-labelledby="nd-tab-chat" aria-hidden="false" data-panel="chat">
@@ -464,7 +470,7 @@
           <div class="nd-set-row" id="nd-tabs-row">
             <div class="nd-set-label" data-i18n="tabs.title">Tabs</div>
             <div id="nd-tabs-list" class="nd-tabs-list" role="list"></div>
-            <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Providers and Settings always stay.</div>
+            <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. The header shows 4 tabs and More: anything hidden or beyond 4 waits under More, which is always shown.</div>
           </div>
           <div class="nd-set-row" id="nd-reading-settings">
             <div class="nd-set-label" data-i18n="reading.title"></div>

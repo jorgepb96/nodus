@@ -77,6 +77,8 @@ body {
 .nd-conn--off { background: rgba(239,68,68,0.15); color: #dc2626; }
 
 #nd-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* The bar keeps the menu aligned under the More button without affecting the layout. */
+.nd-tabs-wrap { position: relative; flex: 0 0 auto; }
 #nd-tabs { display: flex; border-bottom: 1px solid var(--nd-border); }
 .nd-tab {
   flex: 1; padding: 8px 10px; background: transparent; border: none; cursor: pointer;
@@ -89,8 +91,40 @@ body {
 .nd-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; line-height: 1.2; }
 /* Too little room for the names (fitTabLabels): icons only, never squeezed text. */
 #nd-tabs.nd-tabs--compact .nd-tab-label { display: none; }
-#nd-tabs.nd-tabs--compact .nd-tab { padding: 9px 2px; }
+#nd-tabs.nd-tabs--compact .nd-tab, #nd-tabs.nd-tabs--compact .nd-more { padding: 9px 2px; }
 .nd-tab:not(.nd-tab--active):not(.nd-tab--disabled):hover { color: var(--nd-fg); }
+/* The fifth slot: same shape as a tab, always visible, opens the overflow menu. */
+.nd-more {
+  flex: 1 1 0; min-width: 0; padding: 6px 2px 5px; background: transparent; border: none;
+  border-bottom: 2px solid transparent; color: var(--nd-muted); font: inherit; font-weight: 600;
+  font-size: 12px; cursor: pointer; display: inline-flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+}
+.nd-more:hover, .nd-more:focus-visible { color: var(--nd-fg); }
+.nd-more[aria-expanded="true"], .nd-more--active { color: var(--nd-accent-text); border-bottom-color: var(--nd-accent); }
+/* A balloon hanging below the header, right-aligned with the More button. */
+.nd-more-menu {
+  position: absolute; top: calc(100% + 6px); right: 6px; z-index: 30;
+  min-width: 200px; max-width: calc(100% - 12px); max-height: 60vh; overflow: auto;
+  padding: 4px; background: var(--nd-bg); border: 1px solid var(--nd-border);
+  border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,0.24);
+  animation: nd-more-in 120ms ease-out;
+}
+.nd-more-menu[hidden] { display: none; }
+.nd-more-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;
+  padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--nd-fg);
+  font: inherit; font-size: 12.5px; font-weight: 600; text-align: start; cursor: pointer;
+}
+.nd-more-item:hover, .nd-more-item:focus-visible { background: var(--nd-accent-soft); outline: none; }
+.nd-more-item--current { color: var(--nd-accent-text); }
+.nd-more-ico { display: inline-flex; flex: 0 0 auto; color: var(--nd-accent-text); }
+.nd-more-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-more-state, .nd-more-check { display: inline-flex; flex: 0 0 auto; }
+.nd-more-state { color: var(--nd-muted); }
+.nd-more-check { color: var(--nd-accent-text); }
+.nd-more-item--hidden .nd-more-ico, .nd-more-item--hidden .nd-more-name { opacity: .55; }
+@keyframes nd-more-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 .nd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 10px; overflow: auto; }
 .nd-panel--active { display: flex; }

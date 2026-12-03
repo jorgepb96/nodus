@@ -144,6 +144,11 @@ body {
 .nd-item-head .nd-item-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .nd-item-icons { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; margin: 0 -2px -2px 0; }
 .nd-item-icons:empty { display: none; }
+/* The chat card uses the document-card metrics of the other tabs: a centred icon
+   row and the same height, with the status icons kept in that row. */
+#nd-item .nd-item-head { align-items: center; }
+#nd-item .nd-item-type { margin: 0; align-self: center; }
+#nd-item .nd-item-ico, #nd-item .nd-item-act { width: 22px; height: 22px; }
 /* Zotero's own item-type icon before the title (book, thesis, journal article…);
    it opens the metadata modal. */
 .nd-item-type {
@@ -214,8 +219,8 @@ body {
 }
 .nd-chip:hover { background: var(--nd-accent-soft); }
 
-.nd-panel[data-panel="chat"] { overflow: hidden; }
-#nd-messages { flex: 1 1 auto; min-height: 0; overflow: auto; overflow-anchor: none; display: flex; flex-direction: column; gap: 10px; }
+#nd-panel-chat { padding: 12px; overflow: hidden; }
+#nd-messages { flex: 1 1 auto; min-height: 0; overflow: auto; overflow-anchor: none; display: flex; flex-direction: column; gap: 10px; margin-right: calc(-1 * var(--nd-chat-scrollbar, 0px)); }
 .nd-msg { padding: 8px 10px; border-radius: 10px; white-space: pre-wrap; word-wrap: break-word; }
 .nd-msg--user { background: var(--nd-accent-soft); align-self: flex-end; max-width: 92%; }
 .nd-msg--assistant { background: var(--nd-card); border: 1px solid var(--nd-border); }
@@ -713,12 +718,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-range::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--nd-accent); }
 
 /* Listen tab: the listen balloon's controls, in the sidebar's own look. */
-.nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
-/* This panel is already a card: its header keeps the plain surface. */
-.nd-listen-panel .nd-doc-card { background: var(--nd-bg); }
+.nd-listen-panel { gap: 12px; padding: 12px; }
+.nd-lp-card { background: var(--nd-card); }
 .nd-lp-main { display: flex; flex-direction: column; gap: 12px; }
 .nd-lp-main[hidden] { display: none; }
-.nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
+.nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-card); flex: 0 0 auto; }
 .nd-lp-transport { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .nd-lp-tb { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--nd-fg); cursor: pointer; }
 .nd-lp-tb:hover:not(:disabled) { background: var(--nd-accent-soft); color: var(--nd-accent-text); }
@@ -741,7 +745,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-lp-scale { position: relative; height: 14px; font-size: 10px; color: var(--nd-muted); }
 .nd-scale > span { position: absolute; top: 0; white-space: nowrap; }
 .nd-lp-hint { margin: 0; padding: 0 2px; font-size: 11px; line-height: 1.45; color: var(--nd-muted); }
-.nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); text-align: center; }
+.nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-card); text-align: center; }
 .nd-lp-blocked[hidden] { display: none; }
 .nd-lp-blocked-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--nd-accent-soft); color: var(--nd-accent-text); }
 .nd-lp-blocked-msg { margin: 0; font-size: 12px; line-height: 1.45; }
@@ -932,7 +936,7 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 /* Mini-player while a chat answer is read aloud: a drawer below the document
    card. The dock grows from 0 to its height (grid rows 0fr → 1fr) while
    the drawer slides down from behind the card; closing plays it in reverse. */
-.nd-mini-dock { display: grid; grid-template-rows: 0fr; margin: -10px 8px 0; position: relative; z-index: 1;
+.nd-mini-dock { display: grid; grid-template-rows: 0fr; margin: -10px 0 0; position: relative; z-index: 1;
   transition: grid-template-rows .2s ease-out; }
 .nd-mini-dock--open { grid-template-rows: 1fr; }
 .nd-mini-drawer { min-height: 0; min-width: 0; overflow: hidden; }
@@ -941,7 +945,7 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 2px 6px 3px 8px;
+  padding: 2px 8px 3px;
   border: 1px solid var(--nd-border);
   border-top: 0;
   border-radius: 0 0 8px 8px;
@@ -1474,6 +1478,17 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-card p { color: var(--nd-muted); }
 .nd-reading-card dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; }
 .nd-reading-card dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+/* Status marks in the reading statistics, matching the library's Reading Status column. */
+.nd-reading-stat { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.nd-reading-stat-ico { flex: 0 0 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--nd-muted); }
+.nd-reading-stat-ico--read, .nd-reading-stat-ico--completed { color: #23734e; }
+.nd-reading-stat-ico--reading { color: #2563ab; }
+.nd-reading-stat-ico--paused { color: #956000; }
+@media (prefers-color-scheme: dark) {
+  .nd-reading-stat-ico--read, .nd-reading-stat-ico--completed { color: #73cfa1; }
+  .nd-reading-stat-ico--reading { color: #7cb7fa; }
+  .nd-reading-stat-ico--paused { color: #efb95e; }
+}
 /* The number stays centred on the whole title, also when it wraps to two lines. */
 #nd-reading-list { margin: 0; padding: 0; list-style: none; counter-reset: nd-reading; }
 #nd-reading-list li { display: flex; align-items: center; gap: 8px; counter-increment: nd-reading; }

@@ -1989,16 +1989,27 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /ico\("note-add", 14\)[\s\S]{0,80}t\("msg\.saveNote"\)/);
   assert.match(js, /tool: "create_note"[^}]*body, standalone: !cur\.item/);
   assert.match(html, /id="nd-composer-resizer"[^>]*role="separator"/);
-  // The message box: the text on top, a bar with prompts, model, thinking and send.
+  // The message box: the text on top, and the model, thinking and send on its right.
   assert.match(css, /#nd-composer \{ display: flex; flex-direction: column;/);
   const composer = html.slice(html.indexOf('<div id="nd-composer">'), html.indexOf('</section>', html.indexOf('<div id="nd-composer">')));
   const bar = composer.slice(composer.indexOf('<div id="nd-composer-bar">'));
-  for (const id of ['nd-prompt-btn', 'nd-model-dd', 'nd-think-dd', 'nd-stop', 'nd-send']) assert.ok(bar.includes(`id="${id}"`), id + ' in the composer bar');
+  const spacer = bar.indexOf('class="nd-composer-spacer"');
+  assert.ok(spacer >= 0 && spacer < bar.indexOf('id="nd-model-dd"'), 'the spacer comes first: the controls sit on the right');
+  for (const id of ['nd-model-dd', 'nd-think-dd', 'nd-stop', 'nd-send']) assert.ok(bar.includes(`id="${id}"`), id + ' in the composer bar');
+  assert.ok(!bar.includes('id="nd-prompt-btn"'), 'the prompt menu moved to the top row');
+  assert.match(css, /#nd-composer-bar \.nd-dd-btn \{[^}]*border-color: var\(--nd-border\)/, 'the model selector has a button outline');
+  assert.match(css, /#nd-composer #nd-model-dd \.nd-dd-menu \{ left: auto; right: 0; \}/, 'its menu opens towards the left');
   assert.ok(composer.indexOf('id="nd-input"') < composer.indexOf('id="nd-composer-bar"'), 'text first, bar below');
+  // A very narrow sidebar stacks the chip and keeps the actions centred.
+  assert.match(css, /@media \(max-width: 370px\) \{[\s\S]*?\.nd-mode-bar \{ display: flex; flex-wrap: wrap; justify-content: center; \}/, 'the narrow top row centres the actions');
+  assert.match(css, /\.nd-mode-bar::after \{ content: ""; order: 0; flex: 0 0 100%; height: 0; \}/, 'a zero-height separator keeps the chip on its own line');
+  // Native selects share the custom pickers' chevron instead of the platform arrow.
+  assert.match(css, /\.nd-settings select, #nd-lp-hl-mode \{\s*appearance: none; -moz-appearance: none;/, 'native selects get the app look');
+  assert.match(css, /background-image: url\("data:image\/svg\+xml,/, 'with the same chevron as the custom pickers');
   const chatbar = html.slice(html.indexOf('<div id="nd-mode-bar"'), html.indexOf('<div id="nd-composer">'));
   const chip = chatbar.indexOf('id="nd-mode-chip"');
   assert.ok(html.indexOf('id="nd-item"') < html.indexOf('id="nd-messages"'), 'the document title is above the conversation');
-  for (const id of ['nd-new', 'nd-history-btn', 'nd-save-note', 'nd-highlight-btn']) {
+  for (const id of ['nd-new', 'nd-history-btn', 'nd-save-note', 'nd-highlight-btn', 'nd-prompt-btn']) {
     const position = chatbar.indexOf(`id="${id}"`);
     assert.ok(position >= 0 && position < chip, id + ' is left of the mode');
   }
@@ -2016,6 +2027,60 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(js, /wireEvidencePill\(\);/);
   assert.match(css, /\.nd-pt-beta \{[^}]*cursor: default; \}/, 'Beta: the styled tooltip, no question-mark cursor');
   assert.match(js, /class="nd-menu-search"|"nd-menu-search"/, 'prompt templates have a search box');
+});
+
+test('document card: Zotero item-type icon and the metadata modal (order + write-back)', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(html, /id="nd-meta-modal"[^>]*role="dialog"[^>]*aria-labelledby="nd-meta-title"/);
+  for (const id of ['nd-meta-list', 'nd-meta-close', 'nd-meta-title', 'nd-meta-hint', 'nd-meta-status', 'nd-meta-save', 'nd-meta-cancel']) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  }
+  assert.match(js, /head\.appendChild\(itemTypeButton\(cur\.item\)\)/, 'the document card starts with the item-type icon');
+  assert.match(js, /Zotero\.ItemTypes\.getImageSrc/, 'the icon is Zotero\'s own for the item type');
+  assert.match(js, /item\.setField\(field, value\);/, 'the modal writes the edited field');
+  assert.match(js, /await item\.saveTx\(\);/, 'and commits it to Zotero');
+  assert.match(js, /NS\.setMetaOrder\(keys\.concat\(rest\)/, 'the dragged field order is remembered');
+  assert.match(css, /\.nd-meta-row \{ display: grid;/, 'metadata rows are a compact grid');
+  assert.match(css, /\.nd-meta-input \{ width: 100%; box-sizing: border-box;/, 'fields are editable inputs');
+  assert.match(css, /\.nd-meta-title-input \{ display: block;/, 'the title is editable too');
+  assert.match(css, /#nd-modal \{ z-index: 110; \}/, 'the discard confirmation paints above the metadata modal');
+
+  // Behaviour: rows carry stable keys, the stored order is applied and creators/tags stay read-only.
+  const start = js.indexOf('// ── Document metadata:');
+  const end = js.indexOf('// Clean-copy state and actions', start);
+  assert.ok(start > 0 && end > start, 'the metadata helpers are one block');
+  const ctx = {
+    Zotero: {
+      getString: () => '',
+      ItemTypes: { getName: () => 'journalArticle', getImageSrc: () => 'chrome://zotero/skin/item-type/16/light/journal-article.svg' },
+      ItemFields: {
+        getItemTypeFields: () => [1, 2, 3, 4],
+        getName: (id) => ['title', 'abstractNote', 'publicationTitle', 'DOI'][id - 1],
+        getLocalizedString: (id) => ['Title', 'Abstract', 'Publication', 'DOI'][id - 1],
+      },
+    },
+    NS: { getMetaOrder: () => ['field:DOI', 'creator:author'], setMetaOrder() {} },
+    t: (k) => k, el: () => ({}), ico: () => '', $: () => null,
+    document: { createElement: () => ({ appendChild() {}, addEventListener() {}, setAttribute() {}, style: {}, dataset: {} }), createTextNode: () => ({}) },
+    state: {}, refreshItem: async () => {}, showConfirm: async () => true, showToast() {}, tf: (k) => k,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(js.slice(start, end), ctx, { filename: 'metadata.js' });
+  const item = {
+    itemTypeID: 1, itemType: 'journalArticle', libraryID: 1, key: 'ABCD1234',
+    getCreators: () => [{ lastName: 'Pérez', firstName: 'Ana', creatorType: 'author' }],
+    getField: (id) => ({ 2: 'El artículo analiza…', 3: 'Hispania', 4: '10.3989/x' })[id] || '',
+    getTags: () => [{ tag: 'memoria' }, { tag: 'guerra' }],
+  };
+  const rows = ctx.itemMetadataRows(item);
+  assert.deepEqual([...rows.map((r) => r.key)], ['field:DOI', 'creator:author', 'field:abstractNote', 'field:publicationTitle', 'tags']);
+  assert.equal(rows[0].field, 'DOI', 'fields know their Zotero name');
+  assert.equal(rows[1].field, '', 'creators are displayed but not written as a text field');
+  assert.equal(rows.find((r) => r.key === 'field:abstractNote').value, 'El artículo analiza…');
+  assert.equal(rows.at(-1).value, 'memoria, guerra', 'tags share one row');
+  assert.equal(ctx.itemTypeIconSrc(item), 'chrome://zotero/skin/item-type/16/light/journal-article.svg');
 });
 
 test('markdown: ```chart and ```svg blocks become images, never live DOM', () => {
@@ -3181,13 +3246,15 @@ test('posters: gallery search and the open document first; the store keeps files
   assert.deepEqual([...await store.list()], []);
   const e = await store.save({ id: 'pabc12345', title: 'T' }, new Uint8Array([1, 2]), 'png');
   assert.equal(e.file, 'pabc12345.png'); assert.ok(files.has('/profile/nodus-zotero-posters/pabc12345.png'));
+  const svg = await store.save({ id: 'pghi13579', title: 'Vector' }, new Uint8Array([4]), 'svg');
+  assert.equal(svg.file, 'pghi13579.svg', 'vector posters keep their SVG');
   await store.save({ id: 'pdef67890', title: 'U' }, new Uint8Array([3]), 'exe');
-  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890', 'pabc12345'], 'newest first');
+  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890', 'pghi13579', 'pabc12345'], 'newest first');
   assert.equal((await store.list())[0].file, 'pdef67890.png', 'only image extensions');
   await assert.rejects(store.save({ id: '../evil' }, new Uint8Array([1]), 'png'), /Invalid poster id/);
   assert.equal(await store.remove('pabc12345'), true);
   assert.ok(!files.has('/profile/nodus-zotero-posters/pabc12345.png'), 'deleting removes the file');
-  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890']);
+  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890', 'pghi13579']);
 });
 
 test('posters: image models only, from each provider; one image per call', async () => {
@@ -3202,16 +3269,22 @@ test('posters: image models only, from each provider; one image per call', async
       { name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/imagen-4.0-generate-001', supportedGenerationMethods: ['predict'] },
       { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] }] });
-    if (url.includes('openrouter.ai/api/v1/models')) return json({ data: [{ id: 'google/gemini-2.5-flash-image', architecture: { output_modalities: ['image', 'text'] } }, { id: 'openai/gpt-4o', architecture: { output_modalities: ['text'] } }] });
+    // The image catalogue is its own list: FLUX, Seedream and friends are not in /models.
+    if (url.includes('openrouter.ai/api/v1/images/models')) return json({ data: [
+      { id: 'black-forest-labs/flux-3-image', architecture: { output_modalities: ['image'] } },
+      { id: 'bytedance-seed/seedream-5-5' },
+      { id: 'google/gemini-2.5-flash-image', architecture: { output_modalities: ['image', 'text'] } },
+      { id: 'openai/gpt-4o', architecture: { output_modalities: ['text'] } }] });
+    if (url.includes('openrouter.ai/api/v1/images')) return json({ created: 1, data: [{ b64_json: 'DDD', media_type: 'image/webp' }] });
     if (url.includes('/images/generations')) return json({ data: [{ b64_json: 'AAA' }] });
     if (url.includes(':generateContent')) return json({ candidates: [{ content: { parts: [{ text: 'here' }, { inlineData: { mimeType: 'image/png', data: 'BBB' } }] } }] });
     if (url.includes(':predict')) return json({ predictions: [{ bytesBase64Encoded: 'CCC', mimeType: 'image/png' }] });
-    if (url.includes('openrouter.ai/api/v1/chat/completions')) return json({ choices: [{ message: { images: [{ image_url: { url: 'data:image/webp;base64,DDD' } }] } }] });
     return json({}, false, 404);
   };
   assert.deepEqual([...await NP.listImageModels('openai', { key: 'k', fetch })], ['dall-e-3', 'gpt-image-1']);
   assert.deepEqual([...await NP.listImageModels('gemini', { key: 'k', fetch })], ['gemini-2.5-flash-image', 'imagen-4.0-generate-001']);
-  assert.deepEqual([...await NP.listImageModels('openrouter', { key: 'k', fetch })], ['google/gemini-2.5-flash-image']);
+  assert.deepEqual([...await NP.listImageModels('openrouter', { key: 'k', fetch })],
+    ['black-forest-labs/flux-3-image', 'bytedance-seed/seedream-5-5', 'google/gemini-2.5-flash-image'], 'the whole image catalogue, text-only models dropped');
   assert.deepEqual([...await NP.listImageModels('anthropic', { key: 'k', fetch })], []);
   const a = await NP.generateImage({ provider: 'openai', model: 'gpt-image-1' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
   assert.equal(a.base64, 'AAA'); assert.equal(JSON.parse(seen.at(-1).init.body).size, '1024x1536', 'portrait size');
@@ -3219,9 +3292,12 @@ test('posters: image models only, from each provider; one image per call', async
   assert.equal(g.base64, 'BBB'); assert.equal(JSON.parse(seen.at(-1).init.body).generationConfig.imageConfig.aspectRatio, '16:9');
   const i = await NP.generateImage({ provider: 'gemini', model: 'imagen-4.0-generate-001' }, { key: 'k', prompt: 'p', aspect: '4:3', fetch });
   assert.equal(i.base64, 'CCC');
-  const o = await NP.generateImage({ provider: 'openrouter', model: 'google/gemini-2.5-flash-image' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
+  const o = await NP.generateImage({ provider: 'openrouter', model: 'black-forest-labs/flux-3-image' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
   assert.deepEqual({ ...o }, { mime: 'image/webp', base64: 'DDD' });
-  assert.deepEqual(JSON.parse(seen.at(-1).init.body).modalities, ['image', 'text']);
+  assert.ok(seen.at(-1).url.endsWith('openrouter.ai/api/v1/images'), 'OpenRouter draws with its images endpoint');
+  assert.deepEqual(JSON.parse(seen.at(-1).init.body), { model: 'black-forest-labs/flux-3-image', prompt: 'p', n: 1, aspect_ratio: '3:4' });
+  await NP.generateImage({ provider: 'openrouter', model: 'black-forest-labs/flux-3-image' }, { key: 'k', prompt: 'p', aspect: 'auto', fetch });
+  assert.equal(JSON.parse(seen.at(-1).init.body).aspect_ratio, '1:1', 'a non-ratio falls back to square');
   await assert.rejects(NP.generateImage({ provider: 'groq', model: 'x' }, { fetch }), /cannot generate images/);
   assert.equal(NP.openAiSize('dall-e-3', '9:16'), '1024x1792'); assert.equal(NP.nearestAspect('2:3'), '3:4');
 });

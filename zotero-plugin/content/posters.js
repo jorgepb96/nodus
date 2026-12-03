@@ -251,7 +251,7 @@
     }
     async function save(meta, bytes, ext) {
       const id = safeId(meta.id); if (!id) throw new Error("Invalid poster id");
-      const e = /^(png|jpg|webp)$/.test(ext) ? ext : "png";
+      const e = /^(png|jpg|webp|svg)$/.test(ext) ? ext : "png";
       await IO.makeDirectory(dir(), { createAncestors: true, ignoreExisting: true });
       const file = id + "." + e;
       await IO.write(PU.join(dir(), file), bytes);

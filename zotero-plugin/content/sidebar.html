@@ -58,6 +58,7 @@
           <button id="nd-history-btn" class="nd-iconbtn" data-i18n-title="chat.history" title="Conversations">🕑</button>
           <button id="nd-save-note" class="nd-iconbtn" data-i18n-title="chat.saveNote" title="Save chat as note">📝</button>
           <button id="nd-highlight-btn" class="nd-iconbtn" data-i18n-title="hl.btn" title="Auto-highlight document">🖍️</button>
+          <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
         </div>
         <button id="nd-mode-chip" class="nd-mode-chip" type="button" data-i18n-title="mode.chipTitle" title="Answer mode of this chat. Click to change it."><span class="nd-mode-chip-ico" aria-hidden="true"></span><span id="nd-mode-chip-label" class="nd-mode-chip-label"></span></button>
         <div class="nd-chat-actions nd-chat-actions--end">
@@ -103,11 +104,11 @@
           </div>
         </div>
       </div>
-      <!-- The message box: text on top; prompts, model, thinking and send in its bar. -->
+      <!-- The message box: text on top; model, thinking and send on its right. -->
       <div id="nd-composer">
         <textarea id="nd-input" rows="2" data-i18n-ph="composer.placeholder" placeholder="Ask about this document…"></textarea>
         <div id="nd-composer-bar">
-          <button id="nd-prompt-btn" class="nd-iconbtn" title="Prompts" data-i18n-title="chat.prompts" aria-haspopup="menu" aria-expanded="false">✦</button>
+          <span class="nd-composer-spacer"></span>
           <div id="nd-model-dd" class="nd-dd">
             <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
             <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
@@ -121,7 +122,6 @@
               <div id="nd-think-list" class="nd-dd-list"></div>
             </div>
           </div>
-          <span class="nd-composer-spacer"></span>
           <button id="nd-stop" class="nd-sendbtn nd-stopbtn" title="Stop" data-i18n-title="chat.stop" hidden>■</button>
           <button id="nd-send" class="nd-sendbtn" title="Send" data-i18n-title="composer.send">➤</button>
         </div>
@@ -666,6 +666,26 @@
         <div class="nd-modal-actions">
           <button id="nd-modal-cancel" class="nd-btn-ghost" data-i18n="modal.cancel">Cancel</button>
           <button id="nd-modal-ok" class="nd-danger" data-i18n="modal.delete">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metadata of the open document or of the selected items. Opened from the
+         item-type icon in the document card; fields can be dragged to reorder them. -->
+    <div id="nd-meta-modal" class="nd-modal" role="dialog" aria-modal="true" aria-labelledby="nd-meta-title" hidden>
+      <div class="nd-modal-box nd-meta-box">
+        <div class="nd-meta-head">
+          <div class="nd-meta-heading">
+            <div id="nd-meta-title" class="nd-modal-title" data-i18n="meta.title">Document details</div>
+            <div id="nd-meta-hint" class="nd-meta-hint" data-i18n="meta.hint" hidden></div>
+          </div>
+          <button id="nd-meta-close" class="nd-iconbtn" type="button" data-i18n-title="meta.close" title="Close">×</button>
+        </div>
+        <div id="nd-meta-list" class="nd-meta-list"></div>
+        <div class="nd-meta-actions">
+          <span id="nd-meta-status" class="nd-meta-status" role="status" aria-live="polite"></span>
+          <button id="nd-meta-cancel" class="nd-btn-ghost" type="button" data-i18n="modal.cancel">Cancel</button>
+          <button id="nd-meta-save" class="nd-btn-primary" type="button" data-i18n="meta.save">Save changes</button>
         </div>
       </div>
     </div>

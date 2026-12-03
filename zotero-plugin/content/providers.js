@@ -328,7 +328,7 @@
 
   // ── Image generation (Posters) ──
   // Providers whose saved key can draw: OpenAI (gpt-image, DALL·E), Google (Gemini image
-  // models and Imagen) and OpenRouter (models that declare image output).
+  // models and Imagen) and OpenRouter (its own image catalogue: FLUX, Seedream, Recraft…).
   const IMAGE_PROVIDERS = ["openai", "gemini", "openrouter"];
   const isOpenAiImageModel = (id) => /^(gpt-image|dall-e|chatgpt-image)/i.test(String(id));
   async function listImageModels(provider, opts) {
@@ -352,13 +352,15 @@
       }).map((m) => String(m.name).replace(/^models\//, "")).sort();
     }
     if (provider === "openrouter") {
-      const res = await f("https://openrouter.ai/api/v1/models", { headers: key ? { Authorization: "Bearer " + key } : {} });
-      if (!res.ok) throw new Error("OpenRouter /models HTTP " + res.status);
+      // The general /models list only carries chat models that can also return an image
+      // (mostly Gemini). The image catalogue is a different, much larger list.
+      const res = await f("https://openrouter.ai/api/v1/images/models", { headers: key ? { Authorization: "Bearer " + key } : {} });
+      if (!res.ok) throw new Error("OpenRouter /images/models HTTP " + res.status);
       const d = await res.json();
       return (d.data || []).filter((m) => {
-        const out = (m.architecture && m.architecture.output_modalities) || [];
-        return Array.isArray(out) && out.includes("image");
-      }).map((m) => m.id).sort();
+        const out = m.architecture && m.architecture.output_modalities;
+        return !Array.isArray(out) || out.includes("image");
+      }).map((m) => m.id).filter(Boolean).sort();
     }
     return [];
   }
@@ -378,7 +380,6 @@
     const r = w && h ? w / h : 1;
     return allowed.reduce((best, a) => { const [x, y] = a.split(":").map(Number); return Math.abs(x / y - r) < Math.abs(best.r - r) ? { a, r: x / y } : best; }, { a: "1:1", r: 1 }).a;
   }
-  const dataUrlParts = (url) => { const m = /^data:([^;,]+);base64,(.+)$/s.exec(String(url || "")); return m ? { mime: m[1], base64: m[2] } : null; };
   // One image from a prompt. Returns { mime, base64 }; throws with the provider's message.
   async function generateImage(ref, opts) {
     opts = opts || {};
@@ -419,20 +420,20 @@
       if (!img) throw new Error("Gemini returned no image" + (d.candidates && d.candidates[0] && d.candidates[0].finishReason ? " (" + d.candidates[0].finishReason + ")" : "") + ".");
       return { mime: img.inlineData.mimeType || "image/png", base64: img.inlineData.data };
     }
-    // OpenRouter: chat completions with image output.
-    const body = { model, messages: [{ role: "user", content: prompt }], modalities: ["image", "text"], image_config: { aspect_ratio: nearestAspect(aspect) } };
-    const res = await f("https://openrouter.ai/api/v1/chat/completions", {
+    // OpenRouter: its images endpoint draws with every model of its image catalogue;
+    // the chat endpoint only returns images for a few multimodal models.
+    const ratio = /^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/.test(String(aspect || "")) ? String(aspect) : "1:1";
+    const body = { model, prompt, n: 1, aspect_ratio: ratio };
+    const res = await f("https://openrouter.ai/api/v1/images", {
       method: "POST", signal: opts.signal,
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, "HTTP-Referer": "https://github.com/jorgepb96/nodus", "X-Title": "Nodus for Zotero" },
       body: JSON.stringify(body),
     });
     if (!res.ok) await fail("OpenRouter", res);
     const d = await res.json();
-    const msg = d.choices && d.choices[0] && d.choices[0].message;
-    const url = msg && msg.images && msg.images[0] && msg.images[0].image_url && msg.images[0].image_url.url;
-    const parts = url && dataUrlParts(url);
-    if (!parts) throw new Error("OpenRouter returned no image.");
-    return parts;
+    const item = d.data && d.data[0];
+    if (!item || !item.b64_json) throw new Error("OpenRouter returned no image.");
+    return { mime: item.media_type || "image/png", base64: item.b64_json };
   }
 
   window.NodusProviders = {

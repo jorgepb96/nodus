@@ -90,6 +90,49 @@
     const next = list.includes(key) ? list.filter((x) => x !== key) : [key].concat(list);
     SJSON("imageStars", next); return next;
   }
+  // Prices published by the providers, cached so the model menus can show them
+  // before a catalogue is loaded again. A catalogue load overwrites its provider.
+  const PRICE_CACHE_MAX = 2000;
+  const priceMap = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  function getModelPrices(provider) { return priceMap(priceMap(PJSON("modelPrices", {}))[provider]); }
+  function getModelPricesAt(provider) {
+    const at = priceMap(PJSON("modelPricesAt", {}));
+    const n = Number(at[provider]);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function setModelPrices(provider, prices) {
+    const all = priceMap(PJSON("modelPrices", {}));
+    const keep = {};
+    let n = 0;
+    for (const id of Object.keys(priceMap(prices))) {
+      if (n++ >= PRICE_CACHE_MAX) break;
+      const p = prices[id];
+      if (p && typeof p === "object") keep[id] = p;
+    }
+    all[provider] = keep;
+    SJSON("modelPrices", all);
+    const at = priceMap(PJSON("modelPricesAt", {}));
+    at[provider] = Date.now();
+    SJSON("modelPricesAt", at);
+    return keep;
+  }
+  function getImagePrices() { return priceMap(PJSON("imagePrices", {})); }
+  function setImagePrices(prices) {
+    // Merged (not replaced): a failed lookup in a refresh must not wipe a price
+    // that is still published.
+    const all = priceMap(PJSON("imagePrices", {}));
+    let n = 0;
+    for (const key of Object.keys(priceMap(prices))) {
+      if (n++ >= PRICE_CACHE_MAX) break;
+      const p = prices[key];
+      if (!p || typeof p !== "object") continue;
+      const amount = Number(p.amount);
+      if (!Number.isFinite(amount) || amount < 0) continue;
+      all[key] = { unit: String(p.unit || ""), amount, variant: p.variant ? String(p.variant) : null };
+    }
+    SJSON("imagePrices", all);
+    return all;
+  }
   // Accent colour of the plugin: Nodus violet by default; presets plus the user's saved colours.
   const DEFAULT_ACCENT = "#7c3aed";
   const ACCENT_PRESETS = [
@@ -871,7 +914,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
-    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
+    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

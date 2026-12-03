@@ -9,7 +9,7 @@
 /* eslint-disable no-undef */
 
 var chromeHandle;
-var Nodus = { rootURI: null, readerToolbarListener: null, selectionListener: null };
+var Nodus = { rootURI: null, readerToolbarListener: null, selectionListener: null, accentObserver: null };
 
 const PLUGIN_ID = "nodus-zotero@nodus.app";
 const BTN_ID = "nodus-tb-button";
@@ -23,15 +23,17 @@ const READ_ICON =
 const SIDEBAR_ID = "nodus-sidebar";
 const SPLITTER_ID = "nodus-splitter";
 const LIB_TOOLBAR_ID = "zotero-toolbar-item-tree";
-const LIB_INSERT_BEFORE = "zotero-tb-search-spinner";
+const LIB_GROUP_ID = "zotero-items-toolbar";
+const LIB_INSERT_AFTER = "zotero-tb-note-add";
 
 // The Nodus mark in the accent colour: the exact violets for the default, tints of any
 // other accent (the sidebar's logoShades does the same for its header).
-function markSvg() {
+function markSvg(size) {
   const a = accentHex();
   const mix = (amount) => "#" + [0, 1, 2].map((i) => { const c = parseInt(a.substr(1 + i * 2, 2), 16); return Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0"); }).join("");
   const [l1, l2, l3] = a === "#7c3aed" ? ["#ddd6fe", "#a78bfa", "#8b5cf6"] : [mix(0.78), mix(0.45), mix(0.18)];
-  return '<svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+  const px = Number(size) > 0 ? Math.round(Number(size)) : 16;
+  return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
     '<defs><linearGradient id="ng" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">' +
     '<stop offset="0" stop-color="' + l1 + '"/><stop offset="0.45" stop-color="' + l2 + '"/><stop offset="1" stop-color="' + a + '"/>' +
     '</linearGradient></defs>' +
@@ -39,6 +41,8 @@ function markSvg() {
     '<circle cx="18" cy="16" r="6.5" fill="' + l1 + '"/><circle cx="18" cy="48" r="6.5" fill="' + l2 + '"/>' +
     '<circle cx="46" cy="48" r="6.5" fill="' + l3 + '"/><circle cx="46" cy="16" r="6.5" fill="' + a + '"/></svg>';
 }
+// Zotero's toolbar buttons take their icon through list-style-image.
+function markDataUri(size) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markSvg(size)); }
 
 function log(m) { try { Zotero.debug("[Nodus] " + m); } catch (e) {} }
 
@@ -116,6 +120,10 @@ async function startup({ id, version, rootURI, resourceURI }) {
   registerReaderToolbarButton();
   registerSelectionPopup();
   eachMainWindow((w) => { injectSidebar(w); addLibraryButton(w); });
+  try {
+    Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
+    refreshLibraryButtonIcons();
+  } catch (e) { log("accent observer: " + e); }
   log("startup complete v" + version);
 }
 
@@ -134,6 +142,10 @@ async function shutdown(data, reason) {
   if (Nodus.databases) await Nodus.databases.shutdown();
   if (Nodus.localTTS) { try { await Nodus.localTTS.shutdown(); } catch (e) {} Nodus.localTTS = null; }
   try { eachMainWindow((w) => { removeLibraryButton(w); removeSidebar(w); }); } catch (e) {}
+  if (Nodus.accentObserver) {
+    try { Zotero.Prefs.unregisterObserver(Nodus.accentObserver); } catch (e) {}
+    Nodus.accentObserver = null;
+  }
   if (Nodus.readerToolbarListener) {
     try { Zotero.Reader.unregisterEventListener("renderToolbar", Nodus.readerToolbarListener); } catch (e) {}
     Nodus.readerToolbarListener = null;
@@ -258,24 +270,38 @@ function sendToSidebar(window, message) {
 function addLibraryButton(window) {
   const doc = window.document;
   if (doc.getElementById(BTN_ID)) return;
-  const toolbar = doc.getElementById(LIB_TOOLBAR_ID);
-  if (!toolbar) { log("library toolbar not found"); return; }
+  // Inside #zotero-items-toolbar, not the surrounding toolbar: the native
+  // sizing/hover rules target `#zotero-items-toolbar toolbarbutton` (28×28,
+  // 4px gaps). Outside it the button fell back to a 24px-wide, 40px-tall box.
+  const group = doc.getElementById(LIB_GROUP_ID) || doc.getElementById(LIB_TOOLBAR_ID);
+  if (!group) { log("library toolbar not found"); return; }
   const btn = doc.createXULElement("toolbarbutton");
   btn.id = BTN_ID;
   btn.setAttribute("tooltiptext", "Nodus");
   btn.setAttribute("aria-label", "Nodus");
+  btn.setAttribute("tabindex", "-1");
   btn.classList.add("zotero-tb-button");
-  btn.style.setProperty("list-style-image", 'url("' + Nodus.rootURI + 'icons/nodus.svg")');
-  // Only WIDEN the button so it isn't a tall/narrow vertical rectangle. Do NOT
-  // set height — the native class already sizes it to the toolbar row and
-  // centres it vertically; forcing a height overflowed the items bar.
-  btn.style.minWidth = "24px";
-  // Breathing room so it doesn't sit flush against the search bar.
-  btn.style.marginInlineStart = "6px";
+  // Same 40×28 footprint, 4px gap and hover square as the new-item buttons
+  // beside it (Zotero's icon-only width is 28; the extra room is padding, so the
+  // mark stays centred). Height and margins stay native.
+  btn.style.width = "40px";
+  btn.style.paddingInline = "10px";
+  btn.style.listStyleImage = 'url("' + markDataUri(20) + '")';
   btn.addEventListener("command", () => toggleSidebar(window));
-  const ref = doc.getElementById(LIB_INSERT_BEFORE);
-  if (ref && ref.parentNode === toolbar) toolbar.insertBefore(btn, ref);
-  else toolbar.appendChild(btn);
+  // Last of the new-item group (new item, lookup, attachment, note), before the
+  // flexible spacer and the search box.
+  const after = doc.getElementById(LIB_INSERT_AFTER);
+  if (after && after.parentNode === group) group.insertBefore(btn, after.nextSibling);
+  else group.appendChild(btn);
+}
+
+// The mark follows Settings → General while Zotero is open.
+function refreshLibraryButtonIcons() {
+  const icon = 'url("' + markDataUri(20) + '")';
+  eachMainWindow((w) => {
+    const b = w.document.getElementById(BTN_ID);
+    if (b) b.style.listStyleImage = icon;
+  });
 }
 
 function removeLibraryButton(window) {

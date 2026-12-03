@@ -40,7 +40,67 @@
     return p.base;
   }
 
-  async function listModels(provider, opts) {
+  // ── Model prices ──
+  // Only some providers publish a price in their models response: OpenRouter
+  // (`pricing`, USD per token) and OpenCode Go (`cost`, USD per million tokens).
+  // Local servers have no per-use price, and no other provider exposes one, so
+  // those models stay unpriced instead of receiving a guess.
+  const PER_MILLION = 1_000_000;
+  function priceNumber(value) {
+    if (value == null || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  function perMillionPrice(value) {
+    const n = priceNumber(value);
+    return n == null ? null : n * PER_MILLION;
+  }
+  function normalizeChatPricing(provider, entry) {
+    if (provider === "openrouter") {
+      const raw = entry && entry.pricing;
+      if (!raw) return null;
+      const input = perMillionPrice(raw.prompt);
+      const output = perMillionPrice(raw.completion);
+      const cached = perMillionPrice(raw.input_cache_read);
+      const request = priceNumber(raw.request);
+      if (input == null && output == null && request == null) return null;
+      return {
+        inputPerMillion: input,
+        outputPerMillion: output,
+        cachedInputPerMillion: cached,
+        requestUsd: request,
+        free: input === 0 && output === 0 && (request == null || request === 0),
+      };
+    }
+    if (provider === "opencode-go") {
+      const cost = entry && entry.cost;
+      const text = cost && cost.text;
+      if (!text) return null;
+      const input = priceNumber(text.input && text.input.price);
+      const output = priceNumber(text.output && text.output.price);
+      const cached = priceNumber(text.input && text.input.cache && text.input.cache.read);
+      // Some models cost more at peak hours; the base price is shown and the
+      // multiplier is kept for the tooltip.
+      const factors = Array.isArray(cost.multipliers)
+        ? cost.multipliers.map((m) => priceNumber(m && m.factor)).filter((n) => n != null && n > 1)
+        : [];
+      if (input == null && output == null) return null;
+      return {
+        inputPerMillion: input,
+        outputPerMillion: output,
+        cachedInputPerMillion: cached,
+        maxMultiplier: factors.length ? Math.max(...factors) : null,
+        free: input === 0 && output === 0,
+      };
+    }
+    return null;
+  }
+  const byIdOrder = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  // Every model with the price its provider publishes, when it publishes one.
+  // The shape is [{ id, pricing }] with pricing null, { local: true } or
+  // { inputPerMillion, outputPerMillion, cachedInputPerMillion, requestUsd,
+  // maxMultiplier, free }.
+  async function listModelCatalog(provider, opts) {
     opts = opts || {};
     const p = byId(provider);
     if (!p) return [];
@@ -51,7 +111,7 @@
       });
       if (!res.ok) throw new Error("Anthropic /models HTTP " + res.status);
       const d = await res.json();
-      return (d.data || []).map((m) => m.id).filter(Boolean).sort();
+      return (d.data || []).map((m) => m.id).filter(Boolean).sort().map((id) => ({ id, pricing: null }));
     }
     if (provider === "gemini") {
       const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers: { "x-goog-api-key": key } });
@@ -60,14 +120,14 @@
       return (d.models || [])
         .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
         .map((m) => String(m.name || "").replace(/^models\//, ""))
-        .filter(Boolean).sort();
+        .filter(Boolean).sort().map((id) => ({ id, pricing: null }));
     }
     if (provider === "ollama") {
       const base = localServerBase(opts.localBase, p.defaultBase);
       const res = await fetch(base + "/api/tags");
       if (!res.ok) throw new Error("Ollama /api/tags HTTP " + res.status);
       const d = await res.json();
-      return (d.models || []).map((m) => m.name).filter(Boolean).sort();
+      return (d.models || []).map((m) => m.name).filter(Boolean).sort().map((id) => ({ id, pricing: { local: true } }));
     }
     // OpenAI-compatible /models
     const base = chatBase(provider, opts.localBase);
@@ -77,7 +137,17 @@
     const res = await fetch(url, { headers });
     if (!res.ok) throw new Error(p.label + " /models HTTP " + res.status);
     const d = await res.json();
-    return (d.data || []).map((m) => m.id).filter(Boolean).sort();
+    return (d.data || [])
+      .map((m) => {
+        if (!m || !m.id) return null;
+        return { id: m.id, pricing: p.local ? { local: true } : normalizeChatPricing(provider, m) };
+      })
+      .filter(Boolean)
+      .sort(byIdOrder);
+  }
+  // Plain ids: the shape the plugin used before prices, kept for its callers.
+  async function listModels(provider, opts) {
+    return (await listModelCatalog(provider, opts)).map((m) => m.id);
   }
 
   const DEFAULT_MAX_TOKENS = 8192;
@@ -364,6 +434,51 @@
     }
     return [];
   }
+  // ── Image generation prices ──
+  // OpenRouter publishes the price of each image model (and endpoint) in a
+  // second request, in unlike units: per image, per request, per megapixel or
+  // per image token. A direct per-image price wins; otherwise the narrowest
+  // unit OpenRouter gives is shown. OpenAI and Gemini expose no price in their
+  // models API, so their models stay unpriced instead of printing a static
+  // table that would age.
+  const imagePricingCache = new Map();
+  const IMAGE_PRICE_UNITS = ["image", "request", "megapixel", "token"];
+  function pickImagePrice(lines) {
+    const entries = (lines || []).filter((line) => line && line.billable === "output_image");
+    for (const unit of IMAGE_PRICE_UNITS) {
+      let best = null;
+      for (const line of entries) {
+        if (String(line.unit || "") !== unit) continue;
+        const raw = Number(line.cost_usd);
+        if (!Number.isFinite(raw) || raw < 0) continue;
+        const amount = unit === "token" ? raw * PER_MILLION : raw;
+        if (!best || amount < best.amount) best = { unit, amount, variant: line.variant || null };
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+  async function imageModelPricing(provider, model, opts) {
+    opts = opts || {};
+    const cacheKey = provider + ":" + model;
+    if (imagePricingCache.has(cacheKey)) return imagePricingCache.get(cacheKey);
+    const f = opts.fetch || fetch;
+    let price = null;
+    if (provider === "openrouter" && model) {
+      try {
+        const path = String(model).split("/").map(encodeURIComponent).join("/");
+        const headers = opts.key ? { Authorization: "Bearer " + opts.key } : {};
+        const res = await f("https://openrouter.ai/api/v1/images/models/" + path + "/endpoints", { headers });
+        if (res.ok) {
+          const d = await res.json();
+          price = pickImagePrice((d.endpoints || []).flatMap((endpoint) => (endpoint && endpoint.pricing) || []));
+        }
+      } catch (e) { price = null; }
+    }
+    imagePricingCache.set(cacheKey, price);
+    return price;
+  }
+  function clearImagePricingCache() { imagePricingCache.clear(); }
   // OpenAI sizes for an aspect ratio ("3:4", "16:9"…): the closest of the three it draws.
   function openAiSize(model, aspect) {
     const [w, h] = String(aspect || "1:1").split(":").map(Number);
@@ -433,12 +548,16 @@
     const d = await res.json();
     const item = d.data && d.data[0];
     if (!item || !item.b64_json) throw new Error("OpenRouter returned no image.");
-    return { mime: item.media_type || "image/png", base64: item.b64_json };
+    // OpenRouter reports what the generation actually cost, when it knows it.
+    const out = { mime: item.media_type || "image/png", base64: item.b64_json };
+    const cost = d.usage ? Number(d.usage.cost) : NaN;
+    if (Number.isFinite(cost) && cost >= 0) out.costUsd = cost;
+    return out;
   }
 
   window.NodusProviders = {
-    IMAGE_PROVIDERS, listImageModels, generateImage, openAiSize, nearestAspect, responseFormatFor, mandatoryReasoning,
-    PROVIDERS, byId, chatBase, localServerBase, listModels, chatStream, embed,
+    IMAGE_PROVIDERS, listImageModels, imageModelPricing, clearImagePricingCache, generateImage, openAiSize, nearestAspect, responseFormatFor, mandatoryReasoning,
+    PROVIDERS, byId, chatBase, localServerBase, listModels, listModelCatalog, chatStream, embed,
     buildAnthropicBody, withOpenAiImages, withAnthropicImages, imageParts,
     clampMaxTokens, DEFAULT_MAX_TOKENS, reasoningBody, REASONING_LEVELS, isProbablyTruncated, outputBudget,
   };

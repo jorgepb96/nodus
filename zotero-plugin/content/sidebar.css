@@ -1514,4 +1514,15 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 /* Short instructions: how the library menu and the queue here work. */
 .nd-reading-help-list { margin: 0; padding-inline-start: 18px; font-size: 12px; line-height: 1.4; }
 .nd-reading-help-list li + li { margin-top: 4px; }
+/* Reading: the tags applied automatically when an item is marked as read. */
+.nd-reading-tagpick { display: flex; flex-direction: column; gap: 7px; }
+.nd-reading-tagpick .nd-pick { position: relative; }
+.nd-reading-tagpick .nd-pick-menu { max-height: 260px; }
+.nd-reading-tagchips { display: flex; flex-wrap: wrap; gap: 5px; }
+.nd-reading-tagchips:empty { display: none; }
+.nd-reading-tagchip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 4px 2px 9px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-size: 11.5px; line-height: 1.5; }
+.nd-reading-tagchip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-reading-tagchip-x { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.nd-reading-tagchip-x:hover { background: var(--nd-accent-line); color: var(--nd-fg); }
+.nd-reading-tagcheck { flex: 0 0 auto; display: inline-flex; justify-content: flex-end; width: 16px; color: var(--nd-accent-text); }
 #nd-reading-settings input { accent-color: var(--nd-accent); }

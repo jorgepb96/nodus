@@ -11,6 +11,16 @@ const PREFIX = "nodus.reading.";
 const defaults = { enabled: true, automatic: true, removeRead: true };
 const prefs = (key) => Zotero.Prefs.get(PREFIX + key) ?? defaults[key];
 const tr = (key, values) => readingText(Zotero.Prefs.get("nodus.lang"), key, values);
+// Tags chosen in the sidebar's Reading tab and added when an item is marked as read.
+function readTags() {
+  try {
+    const raw = Zotero.Prefs.get(PREFIX + "readTags");
+    const list = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return Array.isArray(list) ? [...new Set(list.map((tag) => tag == null ? "" : String(tag).trim()).filter(Boolean))] : [];
+  } catch (error) {
+    return [];
+  }
+}
 const history = [];
 const listeners = new Set();
 const preferenceObservers = [];
@@ -118,8 +128,29 @@ function replaceQueue(scope, next, expected = getQueue(scope).order) {
   return dirty({ queues: true }).then(() => true);
 }
 
+async function applyReadTags(items) {
+  const tags = readTags();
+  if (!tags.length) return;
+  const list = [...new Map((items || []).filter((item) => reference(item)).map((item) => [item.id, item])).values()];
+  if (!list.length) return;
+  await Zotero.DB.executeTransaction(async () => {
+    for (const item of list) {
+      const have = new Set((item.getTags() || []).map((tag) => tag.tag));
+      let changed = false;
+      for (const tag of tags) {
+        if (have.has(tag)) continue;
+        item.addTag(tag); have.add(tag); changed = true;
+      }
+      if (changed) await item.save();
+    }
+  });
+}
+
 function editRecords(items, update, completing = false) {
   if (!manager.enabled) return;
+  // Marking read applies the tags configured in the Reading tab, whatever the entry
+  // point: the item context menu, the reader or the sidebar action.
+  if (completing) applyReadTags(items).catch(Zotero.logError);
   const keys = [...new Set(items.map(itemKey))];
   const before = [];
   for (const key of keys) {

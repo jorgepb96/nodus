@@ -896,6 +896,16 @@
     }
   }
   function newId() { return "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); }
+  // Tags added automatically when an item is marked as read in the Reading Manager.
+  function getReadTags() {
+    const list = PJSON("reading.readTags", []);
+    return Array.isArray(list) ? [...new Set(list.map((tag) => tag == null ? "" : String(tag).trim()).filter(Boolean))] : [];
+  }
+  function setReadTags(tags) {
+    const list = [...new Set((Array.isArray(tags) ? tags : []).map((tag) => tag == null ? "" : String(tag).trim()).filter(Boolean))].slice(0, 200);
+    SJSON("reading.readTags", list);
+    return list;
+  }
 
   window.NodusStore = {
     getEmbeddingModel: () => P("embeddingModel", ""),
@@ -908,6 +918,7 @@
       if (!list.includes(String(fingerprint))) { list.push(String(fingerprint)); S("embeddingCached", JSON.stringify(list.slice(-12))); }
     },
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
+    getReadTags, setReadTags,
     ZOTERO_COLORS, getMarkColor, setMarkColor,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,
     getKey, setKey, getSecretStorageStatus, getLocalBase, setLocalBase, getPinned, setPinned, isPinned, togglePinned, getMetaOrder, setMetaOrder,

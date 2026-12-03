@@ -771,6 +771,17 @@ test('store: local history defaults on and respects an explicit opt-out', () => 
   assert.equal(store.getHistoryEnabled(), true);
 });
 
+test('store: reading tags are trimmed, deduplicated and persisted', () => {
+  const prefs = new Map();
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
+  const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(store.getReadTags()), [], 'no tags configured yet');
+  store.setReadTags(['  Historia cultural ', 'Historia cultural', 'Nacionalismo', '', null]);
+  assert.deepEqual(plain(store.getReadTags()), ['Historia cultural', 'Nacionalismo'], 'trimmed and without duplicates');
+  assert.equal(prefs.get('nodus.reading.readTags'), JSON.stringify(['Historia cultural', 'Nacionalismo']), 'stored where the Reading Manager reads it');
+});
+
 test('store: published prices round-trip so the model menus can show them', () => {
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };

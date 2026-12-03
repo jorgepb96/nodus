@@ -126,7 +126,7 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language, accent colour and how to update the plugin.", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.", "accent.pick": "Pick a colour", "accent.save": "Save colour", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
+    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Providers and Settings always stay.", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.fixed": "Always shown", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.", "accent.pick": "Pick a colour", "accent.save": "Save colour", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -397,7 +397,7 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma, color de acento y cómo actualizar el plugin.", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color y guárdalo para tenerlo en la lista.", "accent.pick": "Elegir un color", "accent.save": "Guardar color", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Proveedores y Ajustes siempre se quedan.", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.fixed": "Siempre visible", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color y guárdalo para tenerlo en la lista.", "accent.pick": "Elegir un color", "accent.save": "Guardar color", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -5550,7 +5550,7 @@ let toastTimer = null;
 const SETTINGS_KEYWORDS = {
   card: {
     connection: "nodus connect connection link linked standalone server port token key api mode offline online status vincular vinculado conectar conexion servidor puerto clave modo autonomo independiente estado desconectado",
-    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta",
+    general: "general language idioma lengua interface interfaz update updates version install plugin actualizar actualizacion version instalar complemento accent colour color theme appearance red zotero purple violet blue green custom palette acento color tema apariencia rojo morado violeta azul verde personalizado paleta tabs tab order hide show drag reorder pestanas pestana orden ocultar mostrar arrastrar reordenar",
     chat: "chat answer answers response reply length long short tokens citations references history conversations privacy agent tools respuesta respuestas largo corto longitud citas referencias historial conversaciones privacidad agente herramientas",
     context: "context document documents fulltext full text pages ocr scanned images library ideas corpus contexto documento documentos texto completo paginas escaneado imagenes biblioteca ideas",
     semantic: "semantic search embeddings embedding vector vectors index indexing rag passages model storage disk space cache delete semantica busqueda indice indexar pasajes modelo almacenamiento disco espacio borrar",
@@ -6110,7 +6110,7 @@ async function deletePoster(entry) {
   await renderPosterGallery();
 }
 function wirePosters() {
-  if (!NPT || !posterStore) { const tab = $("#nd-tab-posters"); if (tab) tab.hidden = true; return; }
+  if (!NPT || !posterStore) { const tab = $("#nd-tab-posters"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
   const set = (sel, name, size) => { const e = $(sel); if (e) e.innerHTML = ico(name, size); };
   $$(".nd-pt-head-ico, .nd-pt-go-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
   set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
@@ -6417,7 +6417,7 @@ function renderQuizBank() {
   if (empty) { empty.hidden = !!shown.length; empty.textContent = !posterDocument() ? t("qz.noDoc") : questions.length ? t("voice.noMatch") : t("qz.bankEmpty"); }
 }
 function wireQuiz() {
-  if (!NQ || !quizStore) { const tab = $("#nd-tab-quiz"); if (tab) tab.hidden = true; return; }
+  if (!NQ || !quizStore) { const tab = $("#nd-tab-quiz"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
   $$("#nd-panel-quiz .nd-pt-head-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
   $$("#nd-qz-source .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ source: b.dataset.v }); renderQuizOptions(); }));
   $$("#nd-qz-count .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ count: Number(b.dataset.v) }); renderQuizOptions(); }));
@@ -6446,6 +6446,89 @@ function wireQuiz() {
     else renderQuizBlocker();
   }, 1500);
 }
+// ─────────────────────────────────────────── tab bar layout (Settings → General → Tabs)
+// The movable tabs keep the user's order and can be hidden; Providers and Settings stay
+// at the end, always shown. A tab whose module could not load stays out (data-unavailable).
+const TAB_ICONS = { chat: "message", listen: "volume", posters: "image", quiz: "help", providers: "key", settings: "gear" };
+function applyTabLayout() {
+  const nav = $("#nd-tabs"); if (!nav || !NS.getTabLayout) return;
+  const { order, hidden } = NS.getTabLayout();
+  for (const id of order.concat(NS.FIXED_TABS)) {
+    const tab = nav.querySelector('.nd-tab[data-tab="' + id + '"]'); if (!tab) continue;
+    nav.appendChild(tab);
+    tab.hidden = tab.dataset.unavailable === "1" || hidden.includes(id);
+  }
+  // The open tab was just hidden: go to the first one still shown.
+  const active = nav.querySelector(".nd-tab--active");
+  if (active && active.hidden) {
+    const first = $$(".nd-tab").find((t) => !t.hidden && !t.classList.contains("nd-tab--disabled"));
+    switchTab(first ? first.getAttribute("data-tab") : "settings");
+  }
+}
+function moveTab(id, toIndex) {
+  const { order } = NS.getTabLayout();
+  const from = order.indexOf(id); if (from < 0) return;
+  const next = order.slice(); next.splice(from, 1); next.splice(Math.max(0, Math.min(next.length, toIndex)), 0, id);
+  NS.setTabLayout({ order: next }); applyTabLayout(); renderTabSettings(id);
+}
+function renderTabSettings(focusId) {
+  const list = $("#nd-tabs-list"); if (!list || !NS.getTabLayout) return;
+  const { order, hidden } = NS.getTabLayout();
+  list.innerHTML = "";
+  const available = (id) => { const tab = $('.nd-tab[data-tab="' + id + '"]'); return !!tab && tab.dataset.unavailable !== "1"; };
+  order.filter(available).forEach((id, index) => {
+    const off = hidden.includes(id);
+    const name = t("tab." + id);
+    const row = el("div", "nd-tabs-item" + (off ? " nd-tabs-item--hidden" : "")); row.setAttribute("role", "listitem"); row.tabIndex = 0;
+    row.draggable = true; row.dataset.tab = id; row.setAttribute("aria-label", name + (off ? " · " + t("tabs.hiddenState") : ""));
+    const grip = el("span", "nd-tabs-grip"); grip.innerHTML = ico("grip", 14); row.appendChild(grip);
+    const icon = el("span", "nd-tabs-ico"); icon.innerHTML = ico(TAB_ICONS[id], 14); row.appendChild(icon);
+    row.appendChild(el("span", "nd-tabs-name", name));
+    const eye = el("button", "nd-iconbtn nd-tabs-eye" + (off ? " nd-tabs-eye--off" : "")); eye.type = "button";
+    eye.innerHTML = ico(off ? "eye-off" : "eye", 15);
+    eye.title = tf(off ? "tabs.show" : "tabs.hide", { tab: name }); eye.setAttribute("aria-label", eye.title); eye.setAttribute("aria-pressed", off ? "false" : "true");
+    eye.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const cur = NS.getTabLayout().hidden;
+      NS.setTabLayout({ hidden: off ? cur.filter((x) => x !== id) : cur.concat(id) });
+      applyTabLayout(); renderTabSettings();
+      const again = $('#nd-tabs-list .nd-tabs-item[data-tab="' + id + '"] .nd-tabs-eye'); if (again) again.focus();
+    });
+    row.appendChild(eye);
+    // Drag and drop: a line shows where it lands (above or below the row under the pointer).
+    row.addEventListener("dragstart", (e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", id); row.classList.add("nd-tabs-item--dragging"); });
+    row.addEventListener("dragend", () => { row.classList.remove("nd-tabs-item--dragging"); $$(".nd-tabs-item").forEach((r) => r.classList.remove("nd-tabs-item--before", "nd-tabs-item--after")); });
+    row.addEventListener("dragover", (e) => {
+      e.preventDefault(); e.dataTransfer.dropEffect = "move";
+      const r = row.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
+      $$(".nd-tabs-item").forEach((x) => x.classList.remove("nd-tabs-item--before", "nd-tabs-item--after"));
+      row.classList.add(after ? "nd-tabs-item--after" : "nd-tabs-item--before");
+    });
+    row.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const dragged = e.dataTransfer.getData("text/plain"); if (!dragged || dragged === id) return;
+      const r = row.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2;
+      const cur = NS.getTabLayout().order.filter((x) => x !== dragged);
+      const next = cur.slice(); next.splice(cur.indexOf(id) + (after ? 1 : 0), 0, dragged);
+      NS.setTabLayout({ order: next }); applyTabLayout(); renderTabSettings(dragged);
+    });
+    // Keyboard: Alt+↑ / Alt+↓ move the focused tab.
+    row.addEventListener("keydown", (e) => {
+      if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      e.preventDefault(); moveTab(id, index + (e.key === "ArrowUp" ? -1 : 1));
+    });
+    list.appendChild(row);
+  });
+  for (const id of NS.FIXED_TABS) {
+    const row = el("div", "nd-tabs-item nd-tabs-item--fixed"); row.setAttribute("role", "listitem"); row.dataset.tab = id;
+    row.setAttribute("aria-label", t("tab." + id) + " · " + t("tabs.fixed"));
+    const icon = el("span", "nd-tabs-ico"); icon.innerHTML = ico(TAB_ICONS[id], 14); row.appendChild(icon);
+    row.appendChild(el("span", "nd-tabs-name", t("tab." + id)));
+    const lock = el("span", "nd-tabs-lock"); lock.innerHTML = ico("lock", 13); lock.title = t("tabs.fixed"); row.appendChild(lock);
+    list.appendChild(row);
+  }
+  if (focusId) { const r = list.querySelector('.nd-tabs-item[data-tab="' + focusId + '"]'); if (r) r.focus(); }
+}
 function switchTab(name) {
   // Providers only make sense in Standalone mode; in Link mode models come from Nodus.
   if (name === "providers" && state.mode !== "standalone") { showToast(t("providers.linkedMsg")); return; }
@@ -6470,7 +6553,7 @@ function switchTab(name) {
 }
 function handleTabKey(event) {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-  const tabs = $$(".nd-tab").filter((tab) => !tab.classList.contains("nd-tab--disabled"));
+  const tabs = $$(".nd-tab").filter((tab) => !tab.hidden && !tab.classList.contains("nd-tab--disabled"));
   if (!tabs.length) return;
   const current = Math.max(0, tabs.indexOf(event.currentTarget));
   const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
@@ -6492,6 +6575,8 @@ function wire() {
   wireAccent();
   wirePosters();
   wireQuiz();
+  applyTabLayout();
+  renderTabSettings();
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");

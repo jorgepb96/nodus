@@ -912,3 +912,20 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-qz-item-meta { font-size: 10.5px; color: var(--nd-muted); }
 .nd-qz-item-del { flex: 0 0 auto; width: 24px; height: 24px; }
 .nd-qz-item-del:hover { color: #dc2626; }
+
+/* Settings → General → Tabs: drag to reorder, the eye shows or hides. */
+.nd-tabs-list { display: flex; flex-direction: column; gap: 5px; }
+.nd-tabs-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-bg); font-size: 12.5px; user-select: none; }
+.nd-tabs-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
+.nd-tabs-item[draggable="true"] { cursor: grab; }
+.nd-tabs-item--dragging { opacity: .45; }
+.nd-tabs-item--before { box-shadow: inset 0 3px 0 var(--nd-accent); }
+.nd-tabs-item--after { box-shadow: inset 0 -3px 0 var(--nd-accent); }
+.nd-tabs-item--hidden .nd-tabs-name, .nd-tabs-item--hidden .nd-tabs-ico { opacity: .45; }
+.nd-tabs-item--fixed { background: var(--nd-card); }
+.nd-tabs-grip, .nd-tabs-ico, .nd-tabs-lock { display: inline-flex; flex: 0 0 auto; color: var(--nd-muted); }
+.nd-tabs-ico { color: var(--nd-accent-text); }
+.nd-tabs-name { flex: 1 1 auto; min-width: 0; }
+.nd-tabs-eye { width: 26px; height: 26px; }
+.nd-tabs-eye--off { color: var(--nd-muted); }
+.nd-tabs-lock { width: 26px; justify-content: center; }

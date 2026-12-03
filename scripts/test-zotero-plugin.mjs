@@ -3361,6 +3361,37 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(readSource('zotero-plugin/content/store.js'), /function getQuizPrefs\(\)/);
 });
 
+test('tabs: Settings → General orders and hides the movable tabs; Providers and Settings stay fixed', () => {
+  const prefs = new Map();
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
+  const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().hidden], []);
+  store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
+  assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
+  assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
+  // The tab bar follows the layout: movable tabs in order, then the fixed ones; hidden tabs out.
+  assert.match(js, /for \(const id of order\.concat\(NS\.FIXED_TABS\)\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
+  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "settings"\);/, 'hiding the open tab moves to the first one shown');
+  assert.match(js, /const tabs = \$\$\("\.nd-tab"\)\.filter\(\(tab\) => !tab\.hidden && !tab\.classList\.contains\("nd-tab--disabled"\)\);/, 'arrow keys skip hidden tabs');
+  // Drag, eye and keyboard on the movable rows; a lock on the fixed ones, which are not draggable.
+  assert.match(js, /row\.draggable = true; row\.dataset\.tab = id;/);
+  assert.match(js, /row\.addEventListener\("drop", \(e\) => \{[\s\S]{0,500}NS\.setTabLayout\(\{ order: next \}\); applyTabLayout\(\);/);
+  assert.match(js, /eye\.innerHTML = ico\(off \? "eye-off" : "eye", 15\);/);
+  assert.match(js, /if \(!e\.altKey \|\| \(e\.key !== "ArrowUp" && e\.key !== "ArrowDown"\)\) return;/);
+  const fixed = js.slice(js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row'), js.indexOf('if (focusId)', js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row')));
+  assert.ok(fixed.includes('ico("lock", 13)') && !fixed.includes('draggable') && !fixed.includes('nd-tabs-eye'), 'fixed tabs: a lock, no drag, no eye');
+  assert.match(js, /wireQuiz\(\);\s*applyTabLayout\(\);\s*renderTabSettings\(\);/, 'applied at start-up');
+  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.fixed']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  const icons = readSource('zotero-plugin/content/icons.js');
+  for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
+});
+
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');

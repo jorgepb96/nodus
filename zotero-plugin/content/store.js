@@ -51,6 +51,23 @@
       model, textModels,
     };
   }
+  // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
+  // are fixed at the end and can be neither moved nor hidden.
+  const MOVABLE_TABS = ["chat", "listen", "posters", "quiz"];
+  const FIXED_TABS = ["providers", "settings"];
+  function getTabLayout() {
+    const v = PJSON("tabLayout", {}) || {};
+    const order = [];
+    for (const id of Array.isArray(v.order) ? v.order : []) if (MOVABLE_TABS.includes(id) && !order.includes(id)) order.push(id);
+    for (const id of MOVABLE_TABS) if (!order.includes(id)) order.push(id); // tabs added in a newer version
+    const hidden = (Array.isArray(v.hidden) ? v.hidden : []).filter((id, i, a) => MOVABLE_TABS.includes(id) && a.indexOf(id) === i);
+    return { order, hidden };
+  }
+  function setTabLayout(v) {
+    const cur = getTabLayout();
+    SJSON("tabLayout", { order: Array.isArray(v && v.order) ? v.order : cur.order, hidden: Array.isArray(v && v.hidden) ? v.hidden : cur.hidden });
+    return getTabLayout();
+  }
   // Exam: last options used and the text model per plugin mode.
   function getQuizPrefs() {
     const v = PJSON("quizPrefs", {}) || {};
@@ -850,7 +867,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
-    getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
+    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

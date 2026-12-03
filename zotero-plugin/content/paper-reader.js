@@ -19,7 +19,7 @@
   "use strict";
 
   // Accent colour of the plugin ("r,g,b"), set by the sidebar from Settings → General.
-  let ACCENT = "124,58,237", ACCENT_DARK_TEXT = "#9d6bf2";
+  let ACCENT = "204,41,54", ACCENT_DARK_TEXT = "#e37982";
   // rgb "r,g,b"; darkText: the accent lightened for text in a dark reader (sidebar.js).
   function setAccent(rgb, darkText) {
     if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(String(rgb))) ACCENT = String(rgb);

@@ -27,6 +27,7 @@
     <nav id="nd-tabs" role="tablist" aria-label="Nodus">
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
+      <button id="nd-tab-reading" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-reading" tabindex="-1" data-tab="reading" data-i18n-title="reading.tab" hidden><span class="nd-tab-ico" data-ico="book" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="reading.tab"></span></button>
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
       <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
       <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
@@ -108,7 +109,7 @@
       <div id="nd-composer">
         <textarea id="nd-input" rows="2" data-i18n-ph="composer.placeholder" placeholder="Ask about this document…"></textarea>
         <div id="nd-composer-bar">
-          <span class="nd-composer-spacer"></span>
+          <div class="nd-composer-spacer"><span id="nd-chat-finishing" role="status" hidden></span></div>
           <div id="nd-model-dd" class="nd-dd">
             <button id="nd-model-btn" class="nd-dd-btn" title="Model" aria-haspopup="listbox" aria-expanded="false"><span id="nd-model-label">—</span><span class="nd-dd-chev" aria-hidden="true"></span></button>
             <div id="nd-model-menu" class="nd-dd-menu" role="listbox" hidden>
@@ -210,6 +211,27 @@
     </section>
 
     <!-- POSTERS: posters of the document open in the reader, and their gallery -->
+    <section id="nd-panel-reading" class="nd-panel nd-reading-panel" role="tabpanel" aria-labelledby="nd-tab-reading" aria-hidden="true" data-panel="reading" hidden>
+      <div class="nd-reading-actions">
+        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" data-i18n="reading.resumeLast" disabled></button>
+        <button id="nd-reading-next" class="nd-btn-ghost" type="button" data-i18n="reading.next" disabled></button>
+      </div>
+      <section class="nd-reading-card">
+        <h2 data-i18n="reading.stats"></h2>
+        <p id="nd-reading-scope"></p>
+        <dl id="nd-reading-stats"></dl>
+      </section>
+      <section class="nd-reading-card">
+        <div class="nd-reading-actions">
+          <button id="nd-reading-current" class="nd-btn-ghost" type="button" data-i18n="reading.current" aria-pressed="true"></button>
+          <button id="nd-reading-global" class="nd-btn-ghost" type="button" data-i18n="reading.global" aria-pressed="false"></button>
+        </div>
+        <ol id="nd-reading-list"></ol>
+        <p id="nd-reading-empty"></p>
+        <button id="nd-reading-undo" class="nd-btn-ghost" type="button" data-i18n="reading.undo" disabled></button>
+      </section>
+    </section>
+
     <section id="nd-panel-posters" class="nd-panel nd-posters-panel" role="tabpanel" aria-labelledby="nd-tab-posters" aria-hidden="true" data-panel="posters" hidden>
       <div class="nd-lp-doc">
         <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
@@ -433,7 +455,7 @@
             <div class="nd-set-label" data-i18n="accent.title">Accent colour</div>
             <div id="nd-accent-swatches" class="nd-swatches nd-accent-swatches" role="radiogroup"></div>
             <div class="nd-accent-tools">
-              <input type="color" id="nd-accent-picker" value="#7c3aed" data-i18n-title="accent.pick" title="Pick a colour" />
+            <input type="color" id="nd-accent-picker" value="#cc2936" data-i18n-title="accent.pick" title="Pick a colour" />
               <button id="nd-accent-save" class="nd-btn-ghost" type="button" data-i18n="accent.save">Save colour</button>
               <button id="nd-accent-reset" class="nd-btn-ghost" type="button" data-i18n="accent.reset">Restore default</button>
             </div>
@@ -443,6 +465,13 @@
             <div class="nd-set-label" data-i18n="tabs.title">Tabs</div>
             <div id="nd-tabs-list" class="nd-tabs-list" role="list"></div>
             <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Providers and Settings always stay.</div>
+          </div>
+          <div class="nd-set-row" id="nd-reading-settings">
+            <div class="nd-set-label" data-i18n="reading.title"></div>
+            <label><input id="nd-reading-enable" type="checkbox" /> <span data-i18n="reading.enabled"></span></label>
+            <label><input id="nd-reading-automatic" type="checkbox" /> <span data-i18n="reading.automatic"></span></label>
+            <label><input id="nd-reading-remove" type="checkbox" /> <span data-i18n="reading.removeRead"></span></label>
+            <div class="nd-set-hint" data-i18n="reading.local"></div>
           </div>
           <div class="nd-set-row">
             <div class="nd-set-label" data-i18n="update.title">Updates</div>

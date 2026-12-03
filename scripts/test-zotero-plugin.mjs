@@ -13,6 +13,9 @@ import vm from 'node:vm';
 import AdmZip from 'adm-zip';
 import { buildXpi } from './build-zotero-xpi.mjs';
 import { checkPluginTag, compareVersions, mergeUpdates, notesProblems, parsePluginOnlyVersion, pluginVersionAllowed } from './zotero-plugin-release.mjs';
+import { EMPTY_READING, bookmarkKey, changeProgress, changeStatus, moveInQueue, recordPosition } from '../zotero-plugin/content/reading-state.sys.mjs';
+import { readingText } from '../zotero-plugin/content/reading-strings.sys.mjs';
+import { cleanDefinition, matchesFilter, normalizeFilter, normalizeValue, pruneValue, readSuggestion, sortKey } from '../zotero-plugin/content/custom-properties-model.sys.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -1908,7 +1911,7 @@ test('composer: Enter sends and Alt+Enter keeps the textarea newline', () => {
   const src = readSource('zotero-plugin/content/sidebar.js');
   assert.match(
     src,
-    /e\.key === "Enter" && !e\.altKey\)\s*\{\s*e\.preventDefault\(\);/,
+    /if \(e\.key !== "Enter" \|\| e\.altKey \|\| e\.isComposing\) return;\s*e\.preventDefault\(\);\s*if \(state\.busy\) return;/,
     'plain Enter is intercepted for sending while Alt+Enter keeps its default newline',
   );
   assert.doesNotMatch(
@@ -2647,14 +2650,14 @@ test('paper reader: toolbar button, sidebar session and margin speakers are wire
   const boot = readSource('zotero-plugin/bootstrap.js');
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
-  assert.match(boot, /event\.append\(makeReaderGroup\(doc\)\);/, 'read button next to the Nodus button, in one append');
+  assert.match(boot, /event\.append\(makeReaderGroup\(doc, event\.reader\)\);/, 'reader buttons share one toolbar group');
   assert.match(boot, /try \{ openListenBalloon\(Zotero\.getMainWindow\(\)\); \}/, 'the toolbar button opens the balloon directly');
   assert.match(boot, /if \(api\) \{ api\.toggleReaderPanel\(\); return; \}\s*toggleSidebar\(win, true\);/, 'a sidebar that never loaded is shown once, then the balloon opens');
   assert.match(boot, /w\.document\.readyState === "complete" && w\.NodusSidebar/);
   assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely \};/);
   assert.match(js, /NPR\.readerNotice\(reader, tf\("voice\.failed"/, 'a failure is shown in the reader, never silent');
   assert.match(js, /e\.data\.type === "nodus-read-paper" && \(e\.source === window\.parent \|\| e\.source == null\)\) \{ openReaderPanelSafely\(\); return; \}/, 'the old message path still opens the listen balloon');
-  assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi\)/, 'a margin speaker continues from its paragraph');
+  assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi, null, reader\)/, 'a margin speaker continues from its paragraph');
   assert.match(js, /prefetch: 3/, 'three sentences generated ahead');
   assert.match(js, /request: voiceRequest\(s\.text, "plain"\)/);
   assert.match(html, /<script src="chrome:\/\/nodus\/content\/paper-reader\.js"><\/script>/);
@@ -2701,7 +2704,7 @@ test('listen balloon: transport, status, options and keyboard in the reader', ()
   const icons = readSource('zotero-plugin/content/icons.js');
   assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = accentText\(doc\.defaultView\);/, 'the listen button takes the accent colour (lighter in a dark Zotero)');
   for (const kind of ['prevPara', 'prevSent', 'nextSent', 'nextPara']) assert.match(js, new RegExp(`jump\\("${kind}"\\)`));
-  assert.match(js, /mark\.onclick = \(\) => markCurrentSentence\(\);/, 'highlight the current sentence');
+  assert.match(js, /mark\.onclick = \(\) => markCurrentSentence\(reader\);/, 'highlight the current sentence in this reader');
   assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
   assert.match(js, /range\.min = "0\.5"; range\.max = "4"; range\.step = "0\.05";/, 'speed 0.50–4.00 in 0.05 steps');
   assert.match(js, /voicePlayer\.setRate\(readerSpeed\)/, 'speed applies while reading');
@@ -2884,7 +2887,7 @@ test('listen tab: the balloon controls in the sidebar, kept in sync with it', ()
   assert.match(panel, /id="nd-lp-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05"/);
   // One source of truth for both: play/pause, speed, pickers and the status.
   assert.match(js, /play\.onclick = \(\) => playPausePaper\(reader\);/);
-  assert.match(js, /on\("#nd-lp-play", \(\) => \{\s*if \(paperSession && voicePlayer && voicePlayer\.isActive\(paperSession\.key\)\) \{ playPausePaper\(paperSession\.reader\); return; \}[\s\S]{0,160}playPausePaper\(reader\);/, 'a reading in progress pauses wherever it runs');
+  assert.match(js, /on\("#nd-lp-play", \(\) => \{\s*const reader = activeReader\(\);[^\n]*\n\s*playPausePaper\(reader\);/, 'Listen controls the current reader');
   assert.match(js, /function setReaderSpeed\(value\)[\s\S]{0,200}voicePlayer\.setRate\(readerSpeed\)[\s\S]{0,40}refreshReaderPanel\(\);/);
   assert.match(js, /function refreshReaderPanel\(\) \{\s*refreshListenTab\(\);/, 'every player change repaints the tab');
   assert.match(js, /function syncListenPickers\(\)[\s\S]{0,400}nodus-rp-model/, 'a voice chosen in one place shows in the other');
@@ -3297,15 +3300,45 @@ test('standalone TTS: local voice model names follow the interface language', ()
   assert.equal((js.match(/label: voiceModelName\(m\), sub:/g) || []).length, 2, 'both voice model pickers use the translated names');
 });
 
-test('accent colour: presets with Zotero red, saved colours, default violet, applied everywhere', () => {
+test('reading manager: queue moves keep the order of unaffected entries and the selected block', () => {
+  const queue = ['a', 'b', 'c', 'd', 'e'];
+  assert.deepEqual(moveInQueue(queue, ['d'], 2, 'swap'), ['a', 'd', 'c', 'b', 'e']);
+  assert.deepEqual(moveInQueue(queue, ['d'], 2), ['a', 'd', 'b', 'c', 'e']);
+  assert.deepEqual(moveInQueue(queue, ['d', 'b'], 5), ['a', 'c', 'e', 'b', 'd']);
+  assert.deepEqual(queue, ['a', 'b', 'c', 'd', 'e']);
+});
+
+test('reading manager: only an explicit status change completes a reading', () => {
+  const finalPage = { type: 'pdf', pageIndex: 9, left: 12, top: 24 };
+  const finishedPage = recordPosition(EMPTY_READING, '1:ATTACH01', finalPage, 100);
+  assert.equal(finishedPage.status, 'reading');
+  const marked = changeStatus(finishedPage, 'read');
+  const revisiting = recordPosition(marked, '1:ATTACH01', { ...finalPage, pageIndex: 2 }, 30);
+  assert.equal(revisiting.status, 'read');
+  assert.equal(revisiting.progress, 100);
+  assert.equal(revisiting.point.pageIndex, 2);
+  assert.equal(changeProgress(marked, 25), marked);
+  const paused = changeStatus(finishedPage, 'paused');
+  assert.equal(recordPosition(paused, '1:ATTACH01', finalPage, 45).status, 'paused');
+});
+
+test('reading manager: bookmarks and native labels use their supported location granularity and Nodus language', () => {
+  assert.equal(bookmarkKey({ type: 'pdf', pageIndex: 4, top: 10 }), bookmarkKey({ type: 'pdf', pageIndex: 4, top: 30 }));
+  assert.notEqual(bookmarkKey({ type: 'epub', cfi: '/6/2', offset: 10 }), bookmarkKey({ type: 'epub', cfi: '/6/2', offset: 30 }));
+  assert.equal(readingText('es', 'status'), 'Estado de lectura');
+  assert.equal(readingText('en', 'queue'), 'Reading Queue');
+  assert.equal(readingText('es', 'pageOf', { page: 2, total: 5 }), 'Página 2 de 5');
+});
+
+test('accent colour: Zotero red is the default and Nodus violet remains selectable', () => {
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.equal(store.getAccent(), '#7c3aed', 'Nodus violet by default');
+  assert.equal(store.getAccent(), '#cc2936', 'Zotero red by default');
   assert.ok(store.ACCENT_PRESETS.some((p) => p.id === 'zotero' && p.color === '#cc2936'), 'Zotero red is a preset');
-  assert.equal(store.ACCENT_PRESETS[0].color, store.DEFAULT_ACCENT, 'the default violet is the first preset');
-  store.setAccent('#CC2936'); assert.equal(store.getAccent(), '#cc2936');
-  store.setAccent('not a colour'); assert.equal(store.getAccent(), '#7c3aed', 'an invalid value restores the default');
+  assert.equal(store.ACCENT_PRESETS[0].color, store.DEFAULT_ACCENT, 'the default red is the first preset');
+  store.setAccent('#7C3AED'); assert.equal(store.getAccent(), '#7c3aed');
+  store.setAccent('not a colour'); assert.equal(store.getAccent(), '#cc2936', 'an invalid value restores the default');
   assert.deepEqual([...store.addCustomAccent('#123ABC')], ['#123abc']);
   assert.deepEqual([...store.addCustomAccent('#cc2936')], ['#123abc'], 'a preset is not saved twice');
   assert.deepEqual([...store.addCustomAccent('#00ff00')], ['#00ff00', '#123abc'], 'newest first');
@@ -3318,7 +3351,7 @@ test('accent colour: presets with Zotero red, saved colours, default violet, app
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   for (const id of ['nd-accent-swatches', 'nd-accent-picker', 'nd-accent-save', 'nd-accent-reset']) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
-  assert.match(js, /reset\.addEventListener\("click", \(\) => chooseAccent\(NS\.DEFAULT_ACCENT\)\)/, 'Restore default goes back to the violet');
+  assert.match(js, /reset\.addEventListener\("click", \(\) => chooseAccent\(NS\.DEFAULT_ACCENT\)\)/, 'Restore default goes back to Zotero red');
   for (const key of ['accent.title', 'accent.save', 'accent.reset', 'accent.p.zotero', 'accent.p.nodus']) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
   // Text on the accent stays readable: white on dark accents, dark on light ones.
   const fn = (name) => js.slice(js.indexOf('function ' + name + '('), js.indexOf('\n}\n', js.indexOf('function ' + name + '(')) + 2);
@@ -3346,12 +3379,12 @@ test('listen: Go to current position under the highlight colours, in the tab and
   assert.ok(html.slice(colorsAt, locateAt).split('</div>').length === 2, 'inside the same block, right after the colours');
   assert.match(js, /markRow\.appendChild\(colors\);\n  const locate = mk\("button", "nd-rp-markbtn"\);[^\n]*id = "nodus-rp-locate"[\s\S]{0,200}markRow\.appendChild\(locate\);/, 'and so does the balloon button');
   assert.match(js, /on\("#nd-lp-locate", \(\) => goToReadingPoint\(\)\);/);
-  assert.match(js, /locate\.onclick = \(\) => goToReadingPoint\(\);/);
+  assert.match(js, /locate\.onclick = \(\) => goToReadingPoint\(reader\);/);
   // Enabled once something has been read; one function serves following and jumping back.
   assert.match(js, /const locate = \$\("#nd-lp-locate"\); if \(locate\) locate\.disabled = !s\.canNavigate;/);
   assert.match(js, /const locate = doc\.getElementById\("nodus-rp-locate"\); if \(locate\) locate\.disabled = !s\.canNavigate;/);
   assert.match(js, /revealReading\(session, false\); \/\/ only scrolls when it is out of view/, 'reading still only scrolls when the sentence left the screen');
-  assert.match(js, /function goToReadingPoint\(\) \{[\s\S]{0,300}tabs\.select\(s\.reader\.tabID\)[\s\S]{0,60}revealReading\(s, true\);/, 'the button opens the reading tab and centres the sentence');
+  assert.match(js, /function goToReadingPoint\(reader = activeReader\(\)\) \{[\s\S]{0,340}tabs\.select\(s\.reader\.tabID\)[\s\S]{0,60}revealReading\(s, true\);/, 'the button centres the sentence of the active reader');
   assert.match(js, /Cu\.cloneInto\(\{ ifNeeded: !center, block: "center" \}, g\)/);
   for (const key of ['rp.locate', 'rp.locateShort']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    locate: '/);
@@ -3911,10 +3944,10 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'concepts', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'posters', 'concepts', 'quiz'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   const html = readSource('zotero-plugin/content/sidebar.html');
@@ -3922,7 +3955,7 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
   assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
   // The tab bar follows the layout: the tools in order; hidden tabs out.
-  assert.match(js, /for \(const id of order\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
+  assert.match(js, /for \(const id of order\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\) \|\| \(id === "reading" && !RM\?\.enabled\);/);
   assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "chat"\);/, 'hiding the open tab moves to the first one shown');
   assert.match(js, /if \(!off && order\.filter\(available\)\.filter\(\(x\) => !cur\.includes\(x\) && x !== id\)\.length === 0\) \{ showToast\(t\("tabs\.lastOne"\)\); return; \}/, 'the last tab shown cannot be hidden');
   assert.match(js, /const tabs = \$\$\("\.nd-tab"\)\.filter\(\(tab\) => !tab\.hidden && !tab\.classList\.contains\("nd-tab--disabled"\)\);/, 'arrow keys skip hidden tabs');
@@ -4597,4 +4630,120 @@ test('automatic preparation: an explicit model switch cancels automatic warmup b
     assert.equal(saved, 'granite-97m');
     assert.equal(sidebar.embeddings.MODEL.key, 'granite-97m');
   } finally { await sidebar.close(); }
+});
+
+test('Listen follows the active reader while another document has a paused session', () => {
+  const ui = readSource('zotero-plugin/content/sidebar.js');
+  const source = ui.slice(ui.indexOf('function paperSessionFor('), ui.indexOf('// Repaint the sentence', ui.indexOf('function paperSessionFor(')))
+    + ui.slice(ui.indexOf('function listenState('), ui.indexOf('// ── Listen tab:', ui.indexOf('function listenState(')));
+  const previous = { page: 10 };
+  const current = { page: 2 };
+  const context = {
+    paperSession: { reader: previous, key: 'first', current: 0, plan: { sentences: [{ spans: [{ pageIndex: 10 }] }] } },
+    paperPreparing: null, voicePlayer: { isActive: key => key === 'first', state: { paused: true } },
+    NH: { getReaderPdf: () => ({}) }, NV: { currentPageIndex: reader => reader.page },
+    t: key => key, tf: (key, values) => key + ':' + values.page,
+  };
+  const listen = vm.runInNewContext(source + '\nlistenState;', context);
+  assert.equal(listen(previous).status, 'rp.paused:11');
+  assert.equal(listen(current).status, 'rp.ready:3');
+  assert.equal(listen(current).fill, 0);
+  assert.equal(listen(current).canStop, false);
+  assert.equal(listen(null).canNavigate, false);
+  context.paperPreparing = { reader: previous };
+  assert.equal(listen(current).preparing, false);
+});
+
+test('custom properties validate dates, URLs, booleans and numeric sorting', () => {
+  assert.equal(normalizeValue({ type: 'date' }, '2024-02-29'), '2024-02-29');
+  assert.throws(() => normalizeValue({ type: 'date' }, '2025-02-29'));
+  assert.throws(() => normalizeValue({ type: 'url' }, 'javascript:void(0)'));
+  assert.equal(normalizeValue({ type: 'checkbox' }, false), false);
+  assert.equal(normalizeValue({ type: 'number' }, '0'), 0);
+  const number = { type: 'number' };
+  const values = [10, 2, -3, 0, -0.5, 1.25, -100];
+  assert.deepEqual(values.sort((a, b) => sortKey(number, a).localeCompare(sortKey(number, b))),
+    [-100, -3, -0.5, 0, 1.25, 2, 10]);
+});
+
+test('custom properties preserve selected option IDs and validate generated and filter values', () => {
+  const field = cleanDefinition({ id: 'a', name: 'Theme', type: 'multi', options: [
+    { id: 'history', label: 'History', color: 'green' }, { id: 'ethics', label: 'Ethics', color: 'orange' },
+  ] });
+  assert.deepEqual(normalizeValue(field, ['ethics', 'history', 'history']), ['history', 'ethics']);
+  assert.deepEqual(pruneValue(field, { ...field, options: [field.options[1]] }, ['history', 'ethics']), ['ethics']);
+  assert.deepEqual(readSuggestion(field, '{"value":["history"]}'), ['history']);
+  assert.throws(() => readSuggestion(field, '{"value":["invented"]}'));
+  const check = { id: 'approved', type: 'checkbox' };
+  const off = normalizeFilter(check, 'equals', false);
+  assert.equal(matchesFilter(check, false, off), true);
+  assert.equal(matchesFilter(check, null, off), false);
+  const url = { id: 'source', type: 'url' };
+  const host = normalizeFilter(url, 'contains', 'example.com');
+  assert.equal(matchesFilter(url, 'https://example.com/paper', host), true);
+});
+
+test('providers: terminal SSE frames complete an answer even if the socket stays open', async () => {
+  for (const [provider, lines, finishReason] of [
+    ['openrouter', ['{"choices":[{"delta":{"content":"Ready"}}]}', '[DONE]'], ''],
+    ['openrouter', ['{"choices":[{"delta":{"content":"Ready"},"finish_reason":"stop"}]}'], 'stop'],
+    ['anthropic', ['{"type":"content_block_delta","delta":{"text":"Ready"}}',
+      '{"type":"message_delta","delta":{"stop_reason":"end_turn"}}', '{"type":"message_stop"}'], 'end_turn'],
+  ]) {
+    let cancelled = false;
+    const body = new ReadableStream({
+      start(controller) { controller.enqueue(new TextEncoder().encode(lines.map(line => 'data: ' + line + '\n\n').join(''))); },
+      cancel() { cancelled = true; },
+    });
+    const { NodusProviders } = loadModule('providers.js', { TextDecoder, fetch: async () => ({ ok: true, body }) });
+    let text = '';
+    const result = await NodusProviders.chatStream({ provider, model: 'test' }, { messages: [] }, delta => { text += delta; });
+    assert.equal(text, 'Ready');
+    assert.equal(result.finishReason, finishReason);
+    assert.equal(cancelled, true);
+    assert.equal(body.locked, false);
+  }
+});
+
+test('linked chat completion respects the done event without waiting for EOF', async () => {
+  const ui = readSource('zotero-plugin/content/sidebar.js');
+  const source = ui.slice(ui.indexOf('async function streamConnected('), ui.indexOf('// Concepts named'));
+  let cancelled = false;
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode('{"type":"delta","text":"Done"}\n{"type":"done"}\n')); },
+    cancel() { cancelled = true; },
+  });
+  const result = await vm.runInNewContext(source + '\nstreamConnected({}, {});', {
+    TextDecoder, api: async () => ({ ok: true, body }), state: {}, renderStreamingRich() {},
+  });
+  assert.equal(result, 'Done');
+  assert.equal(cancelled, true);
+  assert.equal(body.locked, false);
+});
+
+test('chat hides Stop after the last text and restores Send when finalization finishes', async () => {
+  let entered, finish;
+  const saving = new Promise(resolve => { entered = resolve; });
+  const sidebar = conversationSidebar({
+    providers: { chatStream: async (_model, _opts, onDelta) => onDelta('Finished answer') },
+  });
+  await sidebar.library([sidebar.item('A')]);
+  sidebar.store.saveConversations = async list => {
+    if (list[0].messages.at(-1).role === 'assistant') {
+      entered();
+      await new Promise(resolve => { finish = resolve; });
+    }
+    return true;
+  };
+  const send = sidebar.run('send("Test")');
+  try {
+    await saving;
+    assert.equal(sidebar.doc.querySelector('#nd-stop').hidden, true);
+    assert.equal(sidebar.doc.querySelector('#nd-send').hidden, false);
+    assert.equal(sidebar.doc.querySelector('#nd-send').disabled, true);
+    assert.equal(sidebar.doc.querySelector('#nd-chat-finishing').textContent, 'Finishing response…');
+  } finally { finish?.(); }
+  await send;
+  assert.equal(sidebar.doc.querySelector('#nd-send').disabled, false);
+  assert.equal(sidebar.doc.querySelector('#nd-chat-finishing').hidden, true);
 });

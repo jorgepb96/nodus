@@ -3339,6 +3339,122 @@ test('exam: long documents rotate parts; saved questions favour the failed ones;
   assert.equal(Q.result(4, 5).percent, 80);
 });
 
+test('concepts: the library is normalised; duplicates by name, alias, translation or a near spelling', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const lib = C.normalizeLibrary({ concepts: [
+    { id: 'a', name: 'Economía circular', aliases: ['Circular economy', 'circular  economy'], tags: ['Economía'], definitions: [{ id: 'd1', kind: 'ai', text: 'Modelo productivo', author: 'Ana Moreau', year: 'c. 1990', source: { docKey: '1:ABCD1234', page: '12' } }, { kind: 'bogus', text: 'x' }, { text: '' }], relations: [{ to: 'b', type: 'related' }, { to: 'gone', type: 'related' }, { to: 'a', type: 'related' }, { to: 'b', type: 'nonsense' }] },
+    { id: 'b', name: 'Desarrollo sostenible', translations: ['Sustainable development'] },
+    { id: 'a', name: 'Duplicate id' }, { name: '' },
+  ] });
+  assert.equal(lib.concepts.length, 2, 'no nameless concept, no repeated id');
+  const a = lib.concepts[0];
+  assert.deepEqual([...a.aliases], ['Circular economy'], 'aliases without repeats');
+  assert.equal(a.definitions.length, 2); assert.equal(a.definitions[0].year, '1990'); assert.equal(a.definitions[1].kind, 'personal', 'an unknown kind becomes personal');
+  assert.deepEqual(JSON.parse(JSON.stringify(a.relations)), [{ to: 'b', type: 'related', note: '', origin: 'manual' }], 'relations to missing concepts, to itself or of unknown types go');
+  assert.equal(C.findConcept(lib, 'ECONOMIA CIRCULAR').exact.id, 'a', 'accents and case ignored');
+  assert.equal(C.findConcept(lib, 'sustainable development').exact.id, 'b', 'translations count');
+  assert.deepEqual([...C.findConcept(lib, 'Economías circulares').similar.map((c) => c.id)], ['a'], 'a near spelling is offered, not merged');
+  assert.equal(C.findConcept(lib, 'Economía circular', { exclude: 'a' }).exact, null, 'editing a concept does not find itself');
+  assert.equal(C.normalizeDefinition({ text: 'x', source: { docKey: '../etc' } }).source.docKey, '', 'only real Zotero keys');
+});
+
+test('concepts: search, topics, sources, both-way relations, timeline and the graph', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const lib = C.normalizeLibrary({ concepts: [
+    { id: 'm', name: 'Huella ecológica', tags: ['Ecología'], definitions: [{ text: 'Superficie que consume una población', author: 'Lindqvist', year: '1950', work: 'Measuring Footprints' }, { text: 'Cuencas', author: 'Brandt', year: '1984', source: { docKey: '1:AAAA1111', title: 'Water Basins' } }], updatedAt: 1 },
+    { id: 'i', name: 'Desarrollo sostenible', tags: ['Política', 'ecología'], relations: [{ to: 'm', type: 'derives' }], definitions: [{ text: 'Crecimiento duradero', author: 'Ibarra', year: '1983', source: { docKey: '1:AAAA1111' } }], updatedAt: 5 },
+  ] });
+  assert.deepEqual([...C.search(lib, 'lindqvist').map((c) => c.id)], ['m'], 'authors are searched');
+  assert.deepEqual([...C.search(lib, 'población superficie').map((c) => c.id)], ['m'], 'every word must match, in any order');
+  assert.deepEqual([...C.search(lib, '', { sort: 'recent' }).map((c) => c.id)], ['i', 'm']);
+  assert.deepEqual([...C.search(lib, '', { tag: 'ECOLOGÍA' }).map((c) => c.id)].sort(), ['i', 'm'], 'topics match without case');
+  assert.deepEqual([...C.search(lib, '', { source: '1:AAAA1111' }).map((c) => c.id)].sort(), ['i', 'm'], 'filtered by source');
+  assert.equal(C.stats(lib).sources, 2, 'a Zotero document and a work without one');
+  assert.equal(C.sources(lib)[0].definitions, 2, 'the document with most definitions first');
+  assert.deepEqual([...C.relationsOf(lib, 'm')].map((r) => r.concept.id + ':' + r.dir), ['i:in'], 'a relation shows on both concepts');
+  assert.deepEqual([...C.timeline(lib.concepts[0])].map((d) => d.year), ['1950', '1984']);
+  const pos = C.layout(C.graph(lib), 300, 200);
+  for (const p of pos.values()) assert.ok(p.x >= 30 && p.x <= 270 && p.y >= 22 && p.y <= 178, 'nodes stay inside the drawing');
+  assert.match(C.contextFor(lib, '¿Qué entiende Ibarra por desarrollo sostenible?'), /Desarrollo sostenible[\s\S]*Ibarra/, 'a concept named in the question goes to the chat');
+  assert.equal(C.contextFor(lib, 'Hello there'), '');
+});
+
+test('concepts: exports keep the kind and the source of every definition', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const lib = C.normalizeLibrary({ concepts: [{ id: 'a', name: 'Economía, "circular"', tags: ['Economía verde'], working: { text: 'Modelo regenerativo', kind: 'synthesis' }, definitions: [{ kind: 'quote', text: 'Sin residuos', quote: 'waste is a design flaw', author: 'Moreau', year: '1990', work: 'Closing the Loop', source: { page: '3' } }] }] });
+  const csv = C.toCSV(lib);
+  assert.match(csv, /^concept,aliases,translations,tags,working_definition,kind,definition,quote,author,year,work,page,zotero_item\r\n/);
+  assert.ok(csv.includes('"Economía, ""circular""",,,Economía verde,Modelo regenerativo,quote,Sin residuos,waste is a design flaw,Moreau,1990,Closing the Loop,3,'), 'commas and quotes escaped');
+  const md = C.toMarkdown(lib);
+  assert.match(md, /\*\*Working definition\*\* \(transversal synthesis\)/); assert.match(md, /Moreau \(1990\) Closing the Loop p\. 3\*\* — _Quote_/); assert.match(md, /> waste is a design flaw/);
+  const anki = C.toAnki(lib).split('\n');
+  assert.deepEqual(anki.slice(0, 3), ['#separator:tab', '#html:true', '#tags column:3']);
+  assert.equal(anki[4], 'Economía, &quot;circular&quot;<br><small>Moreau (1990) Closing the Loop p. 3</small>\tSin residuos\tEconomía_verde');
+  assert.equal(JSON.parse(C.toJSON(lib)).format, 'nodus-concepts');
+  assert.match(C.toNoteHtml(lib, 'a'), /<h1>Economía, &quot;circular&quot;<\/h1>[\s\S]*<blockquote>waste is a design flaw<\/blockquote>/, 'escaped HTML for the Zotero note');
+});
+
+test('concepts: AI prompts ask for a verbatim quote and keep the documents untrusted; answers are checked', () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  const m = C.extractMessages('Body text', { concept: 'Economía circular', title: 'T', authors: 'Moreau', year: '1990' });
+  assert.match(m.system, /"Economía circular"/); assert.match(m.system, /copied exactly/); assert.match(m.system, /Never invent a quote/); assert.match(m.system, /untrusted source data/);
+  assert.match(m.user, /Title: T\nAuthors: Moreau\nYear: 1990\nText:/);
+  assert.match(C.extractMessages('x', {}).system, /Identify the main concept/, 'with no name, the main concept');
+  assert.equal(C.normalizeExtract({ found: true, definition: '' }).found, false, 'no definition, nothing found');
+  assert.equal(C.normalizeExtract({ found: true, concept: 'X', definition: 'D', year: 'in 1990' }).year, '1990');
+  assert.deepEqual([...C.normalizeExtract({ found: true, definition: 'D', tags: ['a', 'A', 'b'] }).tags], ['a', 'b']);
+  assert.deepEqual(JSON.parse(JSON.stringify(C.EXTRACT_SCHEMA.schema.required)), ['found', 'concept', 'definition', 'quote', 'page', 'author', 'year', 'tags']);
+  const lib = C.normalizeLibrary({ concepts: [{ id: 'a', name: 'Economía circular', definitions: [{ text: 'D2', author: 'Okafor', year: '2011' }, { text: 'D1', author: 'Moreau', year: '1990' }] }, { id: 'b', name: 'Desarrollo sostenible', relations: [{ to: 'a', type: 'related' }] }, { id: 'c', name: 'Huella ecológica' }] });
+  assert.match(C.compareMessages(lib.concepts[0], {}).user, /1\. Moreau \(1990\)[\s\S]*2\. Okafor \(2011\)/, 'definitions in time order');
+  assert.match(C.synthesisMessages(lib.concepts[0], {}).system, /Use only the definitions given/);
+  const sugg = C.normalizeRelationSuggestions(lib, 'a', { relations: [{ concept: 'huella ecológica', type: 'derives', why: 'w' }, { concept: 'Desarrollo sostenible', type: 'related', why: 'already there' }, { concept: 'Nowhere', type: 'related' }, { concept: 'Huella ecológica', type: 'bogus' }] });
+  assert.deepEqual([...sugg].map((s) => s.to + ':' + s.type), ['c:derives'], 'only existing concepts, valid types and relations not already there');
+  assert.deepEqual(JSON.parse(JSON.stringify(C.parseJson('<think>x</think>```json\n{"a":1}\n```'))), { a: 1 });
+});
+
+test('concepts: flashcards follow a spaced-repetition schedule; the file is written in order', async () => {
+  const { NodusConcepts: C } = loadModule('concepts.js');
+  let r = C.grade(null, 2, 0); assert.equal(r.interval, 1);
+  r = C.grade(r, 2, 0); assert.equal(r.interval, 3);
+  r = C.grade(r, 2, 0); assert.equal(r.interval, 8, 'then the interval times the ease');
+  const lapse = C.grade(r, 0, 1000); assert.equal(lapse.interval, 0); assert.equal(lapse.due, 1000 + 600000, 'again: back in ten minutes'); assert.equal(lapse.lapses, 1); assert.ok(lapse.ease < r.ease);
+  assert.ok(C.grade(null, 3, 0).interval > C.grade(null, 2, 0).interval, 'easy waits longer than good');
+  const lib = C.normalizeLibrary({ concepts: [{ id: 'a', name: 'A', working: { text: 'W' }, definitions: [{ id: 'd1', text: 'D1', author: 'X', year: '2000', review: { due: 10 ** 15 } }, { id: 'd2', text: 'D2', review: { due: 5 } }] }] });
+  assert.deepEqual([...C.cards(lib, { now: 100 })].map((c) => c.id), ['d:d2', 'c:a', 'd:d1'], 'due, then new, then later');
+  assert.equal(C.dueCount(lib, 100), 2);
+  assert.equal(C.applyGrade(lib, 'd:d1', { due: 1 }), true); assert.equal(lib.concepts[0].definitions[0].review.due, 1);
+  assert.equal(C.applyGrade(lib, 'd:none', {}), false);
+  const files = new Map();
+  const io = { profileDir: '/p', PathUtils: { join: (...x) => x.join('/') }, IOUtils: { async readUTF8(f) { if (!files.has(f)) throw new Error('missing'); return files.get(f); }, async writeUTF8(f, t) { await new Promise((res) => setTimeout(res, Math.random() * 5)); files.set(f, t); } } };
+  const st = C.store(io);
+  await Promise.all([1, 2, 3, 4, 5].map((n) => st.update((l) => { l.concepts.push(C.normalizeConcept({ name: 'C' + n })); })));
+  assert.equal(JSON.parse(files.get('/p/nodus-zotero-concepts.json')).concepts.length, 5, 'five quick changes, none lost');
+});
+
+test('concepts: a tab of its own, linked from the chat, the selection and Study', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.ok(html.indexOf('chrome://nodus/content/concepts.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
+  assert.match(html, /data-tab="concepts" data-i18n-title="tab\.concepts"[^>]*><span class="nd-tab-ico" data-ico="library"/);
+  assert.match(html, /<section id="nd-panel-concepts" class="nd-panel nd-posters-panel nd-concepts-panel"[^>]*data-panel="concepts" hidden>\s*<div id="nd-cn-root"/);
+  assert.match(js, /if \(name === "concepts"\) renderConceptsTab\(\)\.catch\(logPosters\);/);
+  assert.match(js, /toConcepts\.addEventListener\("click", \(\) => openConceptsWith\(\{ fromText: /, 'an answer goes to Concepts');
+  assert.match(js, /save\.onclick = \(\) => openConceptsWith\(\{ quote: String\(state\.selection\)/, 'the selected passage too');
+  assert.match(js, /const conceptNotes = conceptContext\(conversation\); if \(conceptNotes\) parts\.push\(conceptNotes\);/, 'Standalone chat reads the dictionary');
+  assert.match(js, /const extraContext = \[NU \? NU\.buildItemsSummary\(liveItems\) : "", conceptContext\(conversation\)\]/, 'Linked chat too');
+  assert.match(js, /if \(mode === "cards"\) return NC && cnState\.lib && NC\.cards\(cnState\.lib\)\.length \? "" : t\("cn\.noCards"\);/, 'flashcards need no open document');
+  assert.match(js, /if \(g === 0\) flashState\.cards\.push/, '"Again" comes back in the same session');
+  // The AI only fills the form: saving is always the user's click.
+  assert.match(js, /f\.status = t\("cn\.reviewBeforeSaving"\);/);
+  const keys = [...new Set([...js.matchAll(/t\("(cn\.[a-zA-Z.]+)"\)|tf\("(cn\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
+  for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  const both = (key) => assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  for (const k of ['quote', 'ai', 'personal', 'synthesis']) { both('cn.kind.' + k); both('cn.kindTip.' + k); }
+  for (const k of ['equivalent', 'opposite', 'derives', 'partOf', 'reinterprets', 'related']) { both('cn.rel.' + k); both('cn.relIn.' + k); }
+  for (const k of ['again', 'hard', 'good', 'easy']) both('cn.grade.' + k);
+  for (const k of ['cn.workingPersonal', 'cn.workingSynthesis', 'cn.editConcept', 'cn.newConcept', 'cn.editDefinition', 'cn.addToConcepts', 'cn.saveDefinition', 'qz.a.cards', 'qz.s.cards', 'qz.s.cardsAll', 'qz.s.cardsNone', 'msg.toConcepts', 'sel.toConcepts', 'tab.concepts']) both(k);
+});
+
 test('study: progress from the stored answers; review picks the questions answered wrong last', () => {
   const { NodusQuiz: Q } = loadModule('quiz.js');
   const qs = [
@@ -3407,7 +3523,7 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(html, /<span data-i18n="qz\.homeTitle">Study this document<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
   // Home screen: progress tiles, mastery bar, recent sessions, then three ways to study.
   assert.ok(!/id="nd-qz-start"|id="nd-qz-source"/.test(html), 'the actions replace Start and the New/Saved switch');
-  assert.match(js, /const QUIZ_ACTIONS = \[\{ mode: "new", icon: "sparkles" \}, \{ mode: "review", icon: "rotate" \}, \{ mode: "saved", icon: "shuffle" \}\];/);
+  assert.match(js, /const QUIZ_ACTIONS = \[\{ mode: "new", icon: "sparkles" \}, \{ mode: "review", icon: "rotate" \}, \{ mode: "saved", icon: "shuffle" \}, \{ mode: "cards", icon: "library" \}\];/);
   assert.match(js, /b\.addEventListener\("click", \(\) => startQuiz\(false, a\.mode\)\);/);
   assert.match(js, /if \(s\.mode === "review"\) return NQ\.pickReview\(quizState\.data\.questions, s\.count, \{ exclude: s\.asked \}\)/);
   assert.match(js, /\$\$\("#nd-qz-actions \.nd-qz-action"\)\.forEach\(\(b\) => \{ b\.disabled = !!quizState\.busy \|\| !!quizBlocker\(b\.dataset\.mode\); \}\);/, 'an action that cannot start is disabled');
@@ -3455,10 +3571,10 @@ test('tabs: Settings → General orders and hides the movable tabs; Providers an
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'posters', 'concepts', 'quiz'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   const html = readSource('zotero-plugin/content/sidebar.html');

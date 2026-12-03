@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tabShort.providers": "API", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "qz.homeTitle": "Study this document", "qz.statQuestions": "Questions", "qz.statAccuracy": "Accuracy", "qz.statReview": "To review", "qz.mastered": "Mastered", "qz.learning": "Learning", "qz.fresh": "Not asked", "qz.recent": "Recent sessions", "qz.lastSession": "Last:", "qz.sessionBar": "{correct}/{total} right · {percent}% · {date}", "qz.homeEmpty": "Answer a few questions and your progress on this document will show up here.", "qz.a.new": "New questions", "qz.s.new": "Generate new questions from the document", "qz.a.review": "Review mistakes", "qz.s.review": "Practise the questions you got wrong", "qz.s.reviewNone": "No mistakes to review", "qz.a.saved": "Practise saved questions", "qz.s.saved": "Go through your question bank", "qz.s.savedNone": "No saved questions yet", "qz.prefs": "Session options", "qz.noReview": "No mistakes to review on this document.", "qz.moreReview": "{n} more to review", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.count": "How many", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: start with new questions.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Visuals", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tabShort.providers": "API", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "tab.concepts": "Concepts", "cn.title": "Concept library", "cn.sub": "Your personal academic dictionary", "cn.new": "New concept", "cn.statConcepts": "Concepts", "cn.statDefinitions": "Definitions", "cn.statSources": "Sources", "cn.dictionary": "Dictionary", "cn.sources": "Sources", "cn.network": "Network", "cn.search": "Search concepts, definitions, authors…", "cn.allTopics": "All topics", "cn.sortAz": "A–Z", "cn.sortRecent": "Recently changed", "cn.sortDefinitions": "Most definitions", "cn.cards": "Cards", "cn.list": "List", "cn.foundOne": "1 concept found", "cn.foundN": "{n} concepts found", "cn.defOne": "1 definition", "cn.defN": "{n} definitions", "cn.srcOne": "1 source", "cn.srcN": "{n} sources", "cn.conceptOne": "1 concept", "cn.conceptN": "{n} concepts", "cn.fromSource": "From: {source}", "cn.clearFilter": "Show all concepts", "cn.emptyTitle": "Your dictionary is empty", "cn.emptyText": "Save concepts and how each author defines them: from the open document, a selected passage, a chat answer or by hand. They stay linked to their source.", "cn.extract": "Extract from document", "cn.export": "Export", "cn.nothingToExport": "There are no concepts to export yet.", "cn.noSources": "Definitions linked to a document or a work appear here, grouped by source.", "cn.untitledSource": "Untitled source", "cn.showConcepts": "Show its concepts", "cn.openSource": "Open source", "cn.noNetwork": "Add concepts and relate them to see the network.", "cn.noRelationsYet": "No relations yet: add them on each concept's page.", "cn.rel.equivalent": "Equivalent to", "cn.rel.opposite": "Opposed to", "cn.rel.derives": "Derives from", "cn.rel.partOf": "Part of", "cn.rel.reinterprets": "Reinterprets", "cn.rel.related": "Related to", "cn.relIn.equivalent": "Equivalent to", "cn.relIn.opposite": "Opposed to", "cn.relIn.derives": "Gives rise to", "cn.relIn.partOf": "Includes", "cn.relIn.reinterprets": "Reinterpreted by", "cn.relIn.related": "Related to", "cn.star": "Star", "cn.unstar": "Remove star", "cn.edit": "Edit", "cn.toNote": "Save as a Zotero note", "cn.noteSaved": "Saved as a note in My Library.", "cn.delete": "Delete concept", "cn.deleteConfirm": "Delete “{name}” with all its definitions, notes and relations? This cannot be undone.", "cn.working": "Working definition", "cn.editWorking": "Edit the working definition", "cn.workingPh": "Your own definition of the concept, as you use it in your research", "cn.noWorking": "No working definition yet: write your own, or generate a transversal synthesis from the definitions.", "cn.workingPersonal": "Personal synthesis · Editable", "cn.workingSynthesis": "Transversal synthesis (AI-assisted) · Editable", "cn.tabDefinitions": "Definitions", "cn.tabNotes": "Notes", "cn.tabRelations": "Relations", "cn.tabTimeline": "Timeline", "cn.perspectives": "Definitions & perspectives", "cn.add": "Add", "cn.noDefinitions": "No definitions yet: add one by hand or let the AI find it in the open document.", "cn.unattributed": "Unattributed", "cn.kind.quote": "Quote", "cn.kind.ai": "AI-assisted", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Synthesis", "cn.kindTip.quote": "The author's own words, verbatim", "cn.kindTip.ai": "A paraphrase written with AI from the source: check it", "cn.kindTip.personal": "Your own contribution", "cn.kindTip.synthesis": "A transversal synthesis of several definitions", "cn.copied": "Copied.", "cn.deleteDefinition": "Delete definition", "cn.deleteDefinitionConfirm": "Delete this definition? This cannot be undone.", "cn.compare": "Compare definitions with AI", "cn.comparing": "Comparing…", "cn.compareNeedsTwo": "Needs at least two definitions", "cn.compareTitle": "How the definitions compare", "cn.synthesis": "Generate transversal synthesis", "cn.synthesizing": "Writing the synthesis…", "cn.synthesisTitle": "Transversal synthesis", "cn.synthesisHint": "Written by the AI from your definitions only. Edit it before using it.", "cn.dismiss": "Dismiss", "cn.saveAsNote": "Save as note", "cn.noteAdded": "Added to the concept's notes.", "cn.useAsWorking": "Use as working definition", "cn.aiFailed": "The AI step failed: {error}", "cn.practice": "Practise in Study", "cn.notePh": "A reflection, a question, a link to your argument…", "cn.addNote": "Add note", "cn.noNotes": "Your notes on this concept appear here.", "cn.deleteNote": "Delete note", "cn.deleteNoteConfirm": "Delete this note? This cannot be undone.", "cn.noRelations": "No relations yet.", "cn.relByAi": "Suggested by the AI", "cn.removeRelation": "Remove relation", "cn.addRelation": "New relation", "cn.suggest": "Suggest with AI", "cn.suggesting": "Looking for relations…", "cn.suggestions": "Suggested relations", "cn.noSuggestions": "The AI found no clear relation with your other concepts.", "cn.accept": "Add this relation", "cn.sourceMissing": "The source document is no longer in your library.", "cn.editConcept": "Edit concept", "cn.newConcept": "New concept", "cn.editDefinition": "Edit definition", "cn.addToConcepts": "Add to Concepts", "cn.name": "Concept", "cn.namePh": "For example: Collective memory", "cn.aliases": "Synonyms", "cn.aliasesPh": "Separated by commas", "cn.translations": "Translations", "cn.translationsPh": "For example: Mémoire collective, Kollektives Gedächtnis", "cn.tags": "Tags", "cn.tagsPh": "Topics, separated by commas", "cn.alreadyExists": "A concept with this name already exists.", "cn.openExisting": "Open {name}", "cn.save": "Save", "cn.saveDefinition": "Save definition", "cn.saved": "Saved in Concepts.", "cn.concept": "Concept", "cn.existingConcept": "Existing concept", "cn.newConceptBadge": "New concept", "cn.useSimilar": "Use “{name}”", "cn.fillFromDocument": "Find it in the open document (AI)", "cn.fillFromAnswer": "Take it from the chat answer (AI)", "cn.extracting": "Reading…", "cn.useSelection": "Use the selected passage", "cn.contentType": "Content type", "cn.definition": "Definition", "cn.definitionPh": "The definition, paraphrased or in your words", "cn.quote": "Original passage", "cn.quotePh": "The verbatim passage that supports it", "cn.author": "Author", "cn.authorPh": "Surname, or Surname & Surname", "cn.year": "Year", "cn.work": "Work", "cn.workPh": "Title of the work", "cn.page": "Page", "cn.source": "Source", "cn.linkedItem": "Linked Zotero item", "cn.unlinkSource": "Unlink the source", "cn.noDocument": "Open a document in the reader, select a passage or write the definition yourself.", "cn.notFound": "The AI did not find a definition of “{name}” in the document. Try a synonym or write it yourself.", "cn.notFoundAny": "The AI did not find a defined concept in the text.", "cn.reviewBeforeSaving": "Filled in by the AI: check it against the passage before saving.", "cn.flashcards": "Concept flashcards", "cn.conceptLabel": "Concept", "cn.according": "According to {by}", "cn.flip": "Click to flip", "cn.grade.again": "Again", "cn.grade.hard": "Hard", "cn.grade.good": "Good", "cn.grade.easy": "Easy", "cn.inMinutes": "in 10 min", "cn.inOneDay": "in 1 day", "cn.inDays": "in {n} days", "cn.flashKeys": "Space flips the card; 1–4 rate it.", "cn.flashDone": "Session complete", "cn.flashReviewed": "{n} cards reviewed. The next ones come back when they are due.", "cn.noCards": "Add definitions in Concepts to study them as flashcards.", "qz.a.cards": "Concept flashcards", "qz.s.cards": "{n} due from your concept dictionary", "qz.s.cardsAll": "Review your concept dictionary", "qz.s.cardsNone": "Add definitions in Concepts first", "msg.toConcepts": "Add to Concepts", "sel.toConcepts": "Save to Concepts", "qz.homeTitle": "Study this document", "qz.statQuestions": "Questions", "qz.statAccuracy": "Accuracy", "qz.statReview": "To review", "qz.mastered": "Mastered", "qz.learning": "Learning", "qz.fresh": "Not asked", "qz.recent": "Recent sessions", "qz.lastSession": "Last:", "qz.sessionBar": "{correct}/{total} right · {percent}% · {date}", "qz.homeEmpty": "Answer a few questions and your progress on this document will show up here.", "qz.a.new": "New questions", "qz.s.new": "Generate new questions from the document", "qz.a.review": "Review mistakes", "qz.s.review": "Practise the questions you got wrong", "qz.s.reviewNone": "No mistakes to review", "qz.a.saved": "Practise saved questions", "qz.s.saved": "Go through your question bank", "qz.s.savedNone": "No saved questions yet", "qz.prefs": "Session options", "qz.noReview": "No mistakes to review on this document.", "qz.moreReview": "{n} more to review", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.count": "How many", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: start with new questions.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Visuals", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -318,7 +318,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tabShort.providers": "API", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "qz.homeTitle": "Estudia este documento", "qz.statQuestions": "Preguntas", "qz.statAccuracy": "Aciertos", "qz.statReview": "Por repasar", "qz.mastered": "Dominadas", "qz.learning": "Aprendiendo", "qz.fresh": "Sin hacer", "qz.recent": "Sesiones recientes", "qz.lastSession": "Última:", "qz.sessionBar": "{correct}/{total} aciertos · {percent}% · {date}", "qz.homeEmpty": "Responde unas preguntas y aquí verás tu progreso en este documento.", "qz.a.new": "Preguntas nuevas", "qz.s.new": "Genera preguntas nuevas a partir del documento", "qz.a.review": "Repasar errores", "qz.s.review": "Practica las preguntas que fallaste", "qz.s.reviewNone": "No hay errores que repasar", "qz.a.saved": "Practicar las guardadas", "qz.s.saved": "Recorre tu banco de preguntas", "qz.s.savedNone": "Aún no hay preguntas guardadas", "qz.prefs": "Opciones de la sesión", "qz.noReview": "No hay errores que repasar en este documento.", "qz.moreReview": "{n} más por repasar", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.count": "Cuántas", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: empieza con preguntas nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Visuales", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tabShort.providers": "API", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "tab.concepts": "Conceptos", "cn.title": "Biblioteca de conceptos", "cn.sub": "Tu diccionario académico personal", "cn.new": "Nuevo concepto", "cn.statConcepts": "Conceptos", "cn.statDefinitions": "Definiciones", "cn.statSources": "Fuentes", "cn.dictionary": "Diccionario", "cn.sources": "Fuentes", "cn.network": "Red", "cn.search": "Busca conceptos, definiciones, autores…", "cn.allTopics": "Todos los temas", "cn.sortAz": "A–Z", "cn.sortRecent": "Cambiados hace poco", "cn.sortDefinitions": "Más definiciones", "cn.cards": "Tarjetas", "cn.list": "Lista", "cn.foundOne": "1 concepto", "cn.foundN": "{n} conceptos", "cn.defOne": "1 definición", "cn.defN": "{n} definiciones", "cn.srcOne": "1 fuente", "cn.srcN": "{n} fuentes", "cn.conceptOne": "1 concepto", "cn.conceptN": "{n} conceptos", "cn.fromSource": "De: {source}", "cn.clearFilter": "Ver todos los conceptos", "cn.emptyTitle": "Tu diccionario está vacío", "cn.emptyText": "Guarda conceptos y cómo los define cada autor: desde el documento abierto, un pasaje seleccionado, una respuesta del chat o a mano. Quedan enlazados a su fuente.", "cn.extract": "Extraer del documento", "cn.export": "Exportar", "cn.nothingToExport": "Aún no hay conceptos que exportar.", "cn.noSources": "Aquí aparecen las definiciones enlazadas a un documento o una obra, agrupadas por fuente.", "cn.untitledSource": "Fuente sin título", "cn.showConcepts": "Ver sus conceptos", "cn.openSource": "Abrir la fuente", "cn.noNetwork": "Añade conceptos y relaciónalos para ver la red.", "cn.noRelationsYet": "Aún no hay relaciones: añádelas en la ficha de cada concepto.", "cn.rel.equivalent": "Equivale a", "cn.rel.opposite": "Se opone a", "cn.rel.derives": "Deriva de", "cn.rel.partOf": "Forma parte de", "cn.rel.reinterprets": "Reinterpreta", "cn.rel.related": "Relacionado con", "cn.relIn.equivalent": "Equivale a", "cn.relIn.opposite": "Se opone a", "cn.relIn.derives": "Da lugar a", "cn.relIn.partOf": "Incluye", "cn.relIn.reinterprets": "Reinterpretado por", "cn.relIn.related": "Relacionado con", "cn.star": "Marcar con estrella", "cn.unstar": "Quitar la estrella", "cn.edit": "Editar", "cn.toNote": "Guardar como nota de Zotero", "cn.noteSaved": "Guardado como nota en Mi biblioteca.", "cn.delete": "Borrar concepto", "cn.deleteConfirm": "¿Borrar «{name}» con todas sus definiciones, notas y relaciones? No se puede deshacer.", "cn.working": "Definición de trabajo", "cn.editWorking": "Editar la definición de trabajo", "cn.workingPh": "Tu propia definición del concepto, tal como lo usas en tu investigación", "cn.noWorking": "Aún no hay definición de trabajo: escribe la tuya o genera una síntesis transversal a partir de las definiciones.", "cn.workingPersonal": "Síntesis personal · Editable", "cn.workingSynthesis": "Síntesis transversal (con IA) · Editable", "cn.tabDefinitions": "Definiciones", "cn.tabNotes": "Notas", "cn.tabRelations": "Relaciones", "cn.tabTimeline": "Cronología", "cn.perspectives": "Definiciones y perspectivas", "cn.add": "Añadir", "cn.noDefinitions": "Aún no hay definiciones: añade una a mano o deja que la IA la busque en el documento abierto.", "cn.unattributed": "Sin atribuir", "cn.kind.quote": "Cita", "cn.kind.ai": "Con IA", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Síntesis", "cn.kindTip.quote": "Las palabras del autor, literales", "cn.kindTip.ai": "Una paráfrasis escrita con IA a partir de la fuente: revísala", "cn.kindTip.personal": "Una aportación tuya", "cn.kindTip.synthesis": "Una síntesis transversal de varias definiciones", "cn.copied": "Copiado.", "cn.deleteDefinition": "Borrar definición", "cn.deleteDefinitionConfirm": "¿Borrar esta definición? No se puede deshacer.", "cn.compare": "Comparar definiciones con IA", "cn.comparing": "Comparando…", "cn.compareNeedsTwo": "Hacen falta al menos dos definiciones", "cn.compareTitle": "Cómo se comparan las definiciones", "cn.synthesis": "Generar síntesis transversal", "cn.synthesizing": "Escribiendo la síntesis…", "cn.synthesisTitle": "Síntesis transversal", "cn.synthesisHint": "La escribe la IA solo a partir de tus definiciones. Edítala antes de usarla.", "cn.dismiss": "Descartar", "cn.saveAsNote": "Guardar como nota", "cn.noteAdded": "Añadido a las notas del concepto.", "cn.useAsWorking": "Usar como definición de trabajo", "cn.aiFailed": "Falló el paso de IA: {error}", "cn.practice": "Practicar en Estudio", "cn.notePh": "Una reflexión, una pregunta, un enlace con tu argumento…", "cn.addNote": "Añadir nota", "cn.noNotes": "Aquí aparecen tus notas sobre este concepto.", "cn.deleteNote": "Borrar nota", "cn.deleteNoteConfirm": "¿Borrar esta nota? No se puede deshacer.", "cn.noRelations": "Aún no hay relaciones.", "cn.relByAi": "Sugerida por la IA", "cn.removeRelation": "Quitar la relación", "cn.addRelation": "Nueva relación", "cn.suggest": "Sugerir con IA", "cn.suggesting": "Buscando relaciones…", "cn.suggestions": "Relaciones sugeridas", "cn.noSuggestions": "La IA no encontró ninguna relación clara con tus otros conceptos.", "cn.accept": "Añadir esta relación", "cn.sourceMissing": "El documento de origen ya no está en tu biblioteca.", "cn.editConcept": "Editar concepto", "cn.newConcept": "Nuevo concepto", "cn.editDefinition": "Editar definición", "cn.addToConcepts": "Añadir a Conceptos", "cn.name": "Concepto", "cn.namePh": "Por ejemplo: Memoria colectiva", "cn.aliases": "Sinónimos", "cn.aliasesPh": "Separados por comas", "cn.translations": "Traducciones", "cn.translationsPh": "Por ejemplo: Collective memory, Mémoire collective", "cn.tags": "Etiquetas", "cn.tagsPh": "Temas, separados por comas", "cn.alreadyExists": "Ya existe un concepto con este nombre.", "cn.openExisting": "Abrir {name}", "cn.save": "Guardar", "cn.saveDefinition": "Guardar definición", "cn.saved": "Guardado en Conceptos.", "cn.concept": "Concepto", "cn.existingConcept": "Concepto existente", "cn.newConceptBadge": "Concepto nuevo", "cn.useSimilar": "Usar «{name}»", "cn.fillFromDocument": "Buscarla en el documento abierto (IA)", "cn.fillFromAnswer": "Sacarla de la respuesta del chat (IA)", "cn.extracting": "Leyendo…", "cn.useSelection": "Usar el pasaje seleccionado", "cn.contentType": "Tipo de contenido", "cn.definition": "Definición", "cn.definitionPh": "La definición, parafraseada o con tus palabras", "cn.quote": "Pasaje original", "cn.quotePh": "El pasaje literal que la respalda", "cn.author": "Autor", "cn.authorPh": "Apellido, o Apellido y Apellido", "cn.year": "Año", "cn.work": "Obra", "cn.workPh": "Título de la obra", "cn.page": "Página", "cn.source": "Fuente", "cn.linkedItem": "Elemento de Zotero enlazado", "cn.unlinkSource": "Desenlazar la fuente", "cn.noDocument": "Abre un documento en el lector, selecciona un pasaje o escribe tú la definición.", "cn.notFound": "La IA no encontró una definición de «{name}» en el documento. Prueba con un sinónimo o escríbela tú.", "cn.notFoundAny": "La IA no encontró ningún concepto definido en el texto.", "cn.reviewBeforeSaving": "Rellenado por la IA: compáralo con el pasaje antes de guardar.", "cn.flashcards": "Tarjetas de conceptos", "cn.conceptLabel": "Concepto", "cn.according": "Según {by}", "cn.flip": "Pulsa para darle la vuelta", "cn.grade.again": "Otra vez", "cn.grade.hard": "Difícil", "cn.grade.good": "Bien", "cn.grade.easy": "Fácil", "cn.inMinutes": "en 10 min", "cn.inOneDay": "en 1 día", "cn.inDays": "en {n} días", "cn.flashKeys": "Espacio da la vuelta a la tarjeta; 1–4 la puntúan.", "cn.flashDone": "Sesión completada", "cn.flashReviewed": "{n} tarjetas repasadas. Las siguientes volverán cuando toque.", "cn.noCards": "Añade definiciones en Conceptos para estudiarlas como tarjetas.", "qz.a.cards": "Tarjetas de conceptos", "qz.s.cards": "{n} pendientes de tu diccionario de conceptos", "qz.s.cardsAll": "Repasa tu diccionario de conceptos", "qz.s.cardsNone": "Primero añade definiciones en Conceptos", "msg.toConcepts": "Añadir a Conceptos", "sel.toConcepts": "Guardar en Conceptos", "qz.homeTitle": "Estudia este documento", "qz.statQuestions": "Preguntas", "qz.statAccuracy": "Aciertos", "qz.statReview": "Por repasar", "qz.mastered": "Dominadas", "qz.learning": "Aprendiendo", "qz.fresh": "Sin hacer", "qz.recent": "Sesiones recientes", "qz.lastSession": "Última:", "qz.sessionBar": "{correct}/{total} aciertos · {percent}% · {date}", "qz.homeEmpty": "Responde unas preguntas y aquí verás tu progreso en este documento.", "qz.a.new": "Preguntas nuevas", "qz.s.new": "Genera preguntas nuevas a partir del documento", "qz.a.review": "Repasar errores", "qz.s.review": "Practica las preguntas que fallaste", "qz.s.reviewNone": "No hay errores que repasar", "qz.a.saved": "Practicar las guardadas", "qz.s.saved": "Recorre tu banco de preguntas", "qz.s.savedNone": "Aún no hay preguntas guardadas", "qz.prefs": "Opciones de la sesión", "qz.noReview": "No hay errores que repasar en este documento.", "qz.moreReview": "{n} más por repasar", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.count": "Cuántas", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: empieza con preguntas nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Visuales", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -2103,6 +2103,11 @@ function attachMessageActions(wrap, role, index, rawText) {
       finally { note.disabled = false; }
     });
     row.appendChild(note);
+    if (NC) {
+      const toConcepts = el("button", "nd-msg-act"); toConcepts.innerHTML = ico("library", 14); toConcepts.title = t("msg.toConcepts");
+      toConcepts.addEventListener("click", () => openConceptsWith({ fromText: String(rawText || "").slice(0, 60000), kind: "ai" }));
+      row.appendChild(toConcepts);
+    }
   }
   for (const b of row.children) if (b.title && !b.getAttribute("aria-label")) b.setAttribute("aria-label", b.title);
   // A citation audit drawn before the actions moves into the row, first.
@@ -2940,7 +2945,7 @@ async function sendConnected(bodyEl, signal, docInfo, conversation) {
     return streamConnected(payload, bodyEl, signal);
   }
   const liveItems = state.sourceScope === "selection" ? getSelectedItemInfos() : state.items;
-  const extraContext = NU ? NU.buildItemsSummary(liveItems) : "";
+  const extraContext = [NU ? NU.buildItemsSummary(liveItems) : "", conceptContext(conversation)].filter(Boolean).join("\n\n");
   const sourceKeys = await scopedSourceKeys();
   if (signal && signal.aborted) throw new DOMException("Aborted", "AbortError");
   const liveCurrent = getCurrentItem();
@@ -3005,6 +3010,12 @@ async function streamConnected(payload, bodyEl, signal, retried) {
   return acc;
 }
 
+// Concepts named in the latest question, from the user's dictionary (cached library).
+function conceptContext(conversation) {
+  if (!NC || !cnState.lib || !conversation) return "";
+  const last = [...(conversation.messages || [])].reverse().find((m) => m.role === "user");
+  return last ? NC.contextFor(cnState.lib, last.content) : "";
+}
 async function sendStandalone(bodyEl, signal, docInfo, conversation) {
   if (NS.getContext().noContext) return sendStandaloneNoContext(bodyEl, signal, conversation);
   const parts = [];
@@ -3012,6 +3023,7 @@ async function sendStandalone(bodyEl, signal, docInfo, conversation) {
   const itemsSummary = NU ? NU.buildItemsSummary(state.items) : "";
   if (itemsSummary) parts.push(itemsSummary);
   if (state.selection) parts.push('The user highlighted this passage (focus on it):\n"""\n' + state.selection + '\n"""');
+  const conceptNotes = conceptContext(conversation); if (conceptNotes) parts.push(conceptNotes);
   if (docInfo && docInfo.text) parts.push(docInfo.text);
   // Pin the reply language: some models (e.g. deepseek) otherwise drift to their
   // training language even for an English/Spanish question.
@@ -5776,7 +5788,13 @@ function showSelection() {
   if (!state.selection) { box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false; box.innerHTML = "";
   const clr = el("button", "nd-conv-del"); clr.type = "button"; clr.innerHTML = ico("x", 13); clr.appendChild(document.createTextNode(" " + t("sel.clear"))); clr.style.float = "right"; clr.onclick = () => { state.selection = ""; state.selectionDraft = null; showSelection(); renderPromptMenu(); };
-  box.appendChild(clr); box.appendChild(el("div", null, "“" + state.selection.slice(0, 400) + (state.selection.length > 400 ? "…" : "") + "”"));
+  box.appendChild(clr);
+  if (NC) {
+    const save = el("button", "nd-conv-del nd-sel-concept"); save.type = "button"; save.innerHTML = ico("library", 13); save.appendChild(document.createTextNode(" " + t("sel.toConcepts"))); save.style.float = "right";
+    save.onclick = () => openConceptsWith({ quote: String(state.selection).trim().slice(0, 4000), kind: "quote" });
+    box.appendChild(save);
+  }
+  box.appendChild(el("div", null, "“" + state.selection.slice(0, 400) + (state.selection.length > 400 ? "…" : "") + "”"));
 }
 let toastTimer = null;
 // ─────────────────────────────────────────── settings search
@@ -6456,6 +6474,8 @@ async function loadQuizData(force) {
 // Why a way of studying cannot start: no document; new questions need a text model;
 // saved ones need questions; review needs a question answered wrong.
 function quizBlocker(mode) {
+  // Flashcards come from the concept dictionary: no document needed.
+  if (mode === "cards") return NC && cnState.lib && NC.cards(cnState.lib).length ? "" : t("cn.noCards");
   if (!posterDocument()) return t("qz.noDoc");
   if (mode === "new" && !quizTextModel()) return t("pt.noTextModels");
   if (mode === "saved" && !(quizState.data && quizState.data.questions.length)) return t("qz.noSaved");
@@ -6469,7 +6489,7 @@ function renderQuizBlocker() {
   const doc = posterDocument(); const title = $("#nd-qz-doc-title"); if (title) title.textContent = doc ? doc.title : t("pt.noDocShort");
 }
 // ── Study home: the progress kept for this document and the three ways to study ──
-const QUIZ_ACTIONS = [{ mode: "new", icon: "sparkles" }, { mode: "review", icon: "rotate" }, { mode: "saved", icon: "shuffle" }];
+const QUIZ_ACTIONS = [{ mode: "new", icon: "sparkles" }, { mode: "review", icon: "rotate" }, { mode: "saved", icon: "shuffle" }, { mode: "cards", icon: "library" }];
 function renderQuizHome() {
   const st = NQ.stats(quizState.data);
   const stats = $("#nd-qz-stats");
@@ -6526,14 +6546,17 @@ function renderQuizHome() {
   if (actions) {
     actions.innerHTML = "";
     for (const a of QUIZ_ACTIONS) {
+      if (a.mode === "cards" && !NC) continue;
       const b = el("button", "nd-qz-action"); b.type = "button"; b.dataset.mode = a.mode;
       const i = el("span", "nd-qz-action-ico"); i.innerHTML = ico(a.icon, 17); b.appendChild(i);
       const txt = el("span", "nd-qz-action-txt");
       txt.appendChild(el("span", "nd-qz-action-title", t("qz.a." + a.mode)));
-      const empty = (a.mode === "review" && !st.toReview) || (a.mode === "saved" && !st.questions);
-      txt.appendChild(el("span", "nd-qz-action-sub", t("qz.s." + a.mode + (empty ? "None" : ""))));
+      const due = a.mode === "cards" && cnState.lib ? NC.dueCount(cnState.lib) : 0;
+      const cardsTotal = a.mode === "cards" && cnState.lib ? NC.cards(cnState.lib).length : 0;
+      const empty = (a.mode === "review" && !st.toReview) || (a.mode === "saved" && !st.questions) || (a.mode === "cards" && !cardsTotal);
+      txt.appendChild(el("span", "nd-qz-action-sub", a.mode === "cards" && !empty ? (due ? tf("qz.s.cards", { n: due }) : t("qz.s.cardsAll")) : t("qz.s." + a.mode + (empty ? "None" : ""))));
       b.appendChild(txt);
-      const n = a.mode === "review" ? st.toReview : a.mode === "saved" ? st.questions : 0;
+      const n = a.mode === "review" ? st.toReview : a.mode === "saved" ? st.questions : a.mode === "cards" ? due : 0;
       if (n) b.appendChild(el("span", "nd-qz-action-n", String(n)));
       const chev = el("span", "nd-qz-action-chev"); chev.innerHTML = ico("chevron-right", 16); b.appendChild(chev);
       b.addEventListener("click", () => startQuiz(false, a.mode));
@@ -6551,6 +6574,7 @@ function renderQuizOptions() {
 }
 async function renderQuizTab() {
   if (!NQ || !quizStore) return;
+  if (NC && conceptStore) { try { cnState.lib = await conceptStore.load(); } catch (e) { logPosters(e); } }
   await loadQuizData(true);
   if (!quizState.session) showQuizScreen("setup");
   renderQuizOptions();
@@ -6562,6 +6586,7 @@ function showQuizScreen(which) {
   if (setup) setup.hidden = which !== "setup";
   if (run) run.hidden = which !== "run";
   if (res) res.hidden = which !== "result";
+  const cards = $("#nd-qz-cards"); if (cards) cards.hidden = which !== "cards";
   // Saved questions belong to the initial menu, not to a session in progress.
   const bank = $("#nd-qz-bank"); if (bank) bank.hidden = which !== "setup";
 }
@@ -6598,6 +6623,7 @@ async function nextQuizBlock() {
 }
 async function startQuiz(more, mode) {
   if (quizState.busy) return;
+  if (!more && mode === "cards") { startFlashcards(); return; }
   const prefs = NS.getQuizPrefs();
   if (!more) {
     mode = mode || "new";
@@ -6776,6 +6802,13 @@ function wireQuiz() {
   on("#nd-qz-more", () => startQuiz(true));
   on("#nd-qz-finish", () => finishQuiz());
   const search = $("#nd-qz-search"); if (search) search.addEventListener("input", renderQuizBank);
+  // Flashcards: Space flips, 1–4 rate.
+  const cardsBox = $("#nd-qz-cards");
+  if (cardsBox) cardsBox.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const idx = "1234".indexOf(e.key);
+    if (idx >= 0 && flashState.flipped) { e.preventDefault(); gradeFlashcard(idx); }
+  });
   // Keyboard during a question: 1–4 or A–D answer, Enter goes on.
   const run = $("#nd-qz-run");
   if (run) run.addEventListener("keydown", (e) => {
@@ -6794,10 +6827,797 @@ function wireQuiz() {
     else renderQuizBlocker();
   }, 1500);
 }
+// ─────────────────────────────────────────── concepts (personal academic dictionary)
+// One library for the whole Zotero library (concepts.js keeps the data). The tab shows
+// the dictionary (cards or list), its sources and the network of relations; a concept's
+// page has its working definition, definitions by author, notes, relations and timeline.
+// Definitions come from the open document (the AI finds them), from a selected passage,
+// from a chat answer or are written by hand; the AI never saves anything on its own.
+const NC = window.NodusConcepts;
+const conceptStore = NC ? NC.store({ IOUtils, PathUtils }) : null;
+const cnState = { lib: null, view: "library", sub: "dictionary", id: "", tab: "definitions", query: "", tag: "", sort: "az", layout: "cards", source: "", form: null, compare: null, synthesis: null, suggestions: null, busy: "", abort: null };
+const CN_KIND_ICON = { quote: "quote", ai: "sparkles", personal: "pencil", synthesis: "network" };
+function conceptsTabOpen() { const p = $("#nd-panel-concepts"); return !!(p && !p.hidden); }
+function conceptModel() { return quizTextModel(); }
+function cnConcept(id) { return cnState.lib && cnState.lib.concepts.find((c) => c.id === (id || cnState.id)) || null; }
+async function renderConceptsTab() {
+  if (!NC || !conceptStore) return;
+  cnState.lib = await conceptStore.load();
+  renderConcepts();
+}
+// A change to the library: stored first, then shown.
+async function cnUpdate(fn) {
+  try {
+    const out = await conceptStore.update((lib) => fn(lib));
+    cnState.lib = await conceptStore.load();
+    return out;
+  } catch (e) { logPosters(e); showToast(friendlyErr(String((e && e.message) || e))); return null; }
+}
+function cnButton(label, icon, cls, onClick) {
+  const b = el("button", cls || "nd-btn-ghost"); b.type = "button";
+  if (icon) { const i = el("span", "nd-cn-btn-ico"); i.innerHTML = ico(icon, 14); b.appendChild(i); }
+  if (label) b.appendChild(el("span", null, label));
+  if (onClick) b.addEventListener("click", onClick);
+  return b;
+}
+function cnIconButton(icon, title, onClick, cls) {
+  const b = el("button", "nd-iconbtn nd-cn-ib" + (cls ? " " + cls : "")); b.type = "button"; b.innerHTML = ico(icon, 15);
+  b.title = title; b.setAttribute("aria-label", title); if (onClick) b.addEventListener("click", onClick); return b;
+}
+function cnSeg(options, value, onChange, cls) {
+  const seg = el("div", "nd-cn-tabs" + (cls ? " " + cls : "")); seg.setAttribute("role", "tablist");
+  for (const [v, label] of options) {
+    const b = el("button", "nd-cn-tab" + (v === value ? " nd-cn-tab--active" : ""), label); b.type = "button";
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", v === value ? "true" : "false");
+    b.addEventListener("click", () => onChange(v)); seg.appendChild(b);
+  }
+  return seg;
+}
+function cnChips(tags) { const box = el("div", "nd-cn-chips"); for (const tag of tags) box.appendChild(el("span", "nd-cn-chip", tag)); return box; }
+function cnField(label, control, hint) {
+  const f = el("label", "nd-pt-field"); f.appendChild(el("span", "nd-pt-label", label)); f.appendChild(control);
+  if (hint) f.appendChild(el("span", "nd-set-hint", hint)); return f;
+}
+function cnInput(value, placeholder, multiline, rows) {
+  const i = el(multiline ? "textarea" : "input", "nd-pt-extra nd-cn-input"); if (!multiline) i.type = "text"; else i.rows = rows || 3;
+  i.value = value || ""; if (placeholder) i.placeholder = placeholder; return i;
+}
+function cnRender(nodes) {
+  const root = $("#nd-cn-root"); if (!root) return;
+  root.innerHTML = ""; for (const n of nodes) if (n) root.appendChild(n);
+}
+function renderConcepts() {
+  if (!cnState.lib) return;
+  if (cnState.form) return renderConceptForm();
+  if (cnState.view === "detail" && cnConcept()) return renderConceptDetail();
+  cnState.view = "library";
+  renderConceptLibrary();
+}
+
+// ── Library: header, numbers, Dictionary / Sources / Network ──
+function renderConceptLibrary() {
+  const lib = cnState.lib, st = NC.stats(lib);
+  const head = el("div", "nd-cn-head");
+  const titles = el("div", "nd-cn-titles");
+  titles.appendChild(el("div", "nd-cn-title", t("cn.title"))); titles.appendChild(el("div", "nd-cn-sub", t("cn.sub")));
+  head.appendChild(titles);
+  head.appendChild(cnButton(t("cn.new"), "plus", "nd-btn-primary nd-cn-new", () => openConceptForm({ mode: "new" })));
+  const stats = el("div", "nd-qz-stats");
+  for (const [label, value] of [[t("cn.statConcepts"), st.concepts], [t("cn.statDefinitions"), st.definitions], [t("cn.statSources"), st.sources]]) {
+    const tile = el("div", "nd-qz-stat nd-cn-stat"); tile.appendChild(el("span", "nd-qz-stat-label", label)); tile.appendChild(el("span", "nd-qz-stat-value", value ? String(value) : "—")); stats.appendChild(tile);
+  }
+  const subs = cnSeg([["dictionary", t("cn.dictionary")], ["sources", t("cn.sources")], ["network", t("cn.network")]], cnState.sub, (v) => { cnState.sub = v; renderConcepts(); });
+  const body = cnState.sub === "sources" ? conceptSourcesView() : cnState.sub === "network" ? conceptNetworkView() : conceptDictionaryView();
+  const foot = el("div", "nd-cn-foot");
+  foot.appendChild(cnButton(t("cn.extract"), "sparkles", "nd-btn-ghost", () => openDefinitionForm({ fromDocument: true })));
+  foot.appendChild(conceptExportButton());
+  cnRender([head, stats, subs, body, foot]);
+}
+function conceptDictionaryView() {
+  const box = el("div", "nd-cn-dict");
+  if (!cnState.lib.concepts.length) {
+    const empty = el("div", "nd-pt-card nd-cn-empty");
+    const i = el("span", "nd-cn-empty-ico"); i.innerHTML = ico("library", 22); empty.appendChild(i);
+    empty.appendChild(el("div", "nd-cn-empty-title", t("cn.emptyTitle")));
+    empty.appendChild(el("div", "nd-set-hint", t("cn.emptyText")));
+    const acts = el("div", "nd-pt-actions nd-cn-empty-acts");
+    acts.appendChild(cnButton(t("cn.new"), "plus", "nd-btn-primary", () => openConceptForm({ mode: "new" })));
+    acts.appendChild(cnButton(t("cn.extract"), "sparkles", "nd-btn-ghost", () => openDefinitionForm({ fromDocument: true })));
+    empty.appendChild(acts); box.appendChild(empty); return box;
+  }
+  const search = el("div", "nd-menu-search nd-pt-search nd-cn-search");
+  const q = el("input"); q.type = "search"; q.placeholder = t("cn.search"); q.value = cnState.query;
+  q.addEventListener("input", () => { cnState.query = q.value; const list = $("#nd-cn-list"); if (list) { const fresh = conceptListNode(); list.replaceWith(fresh); } });
+  search.appendChild(q); box.appendChild(search);
+  const filters = el("div", "nd-cn-filters");
+  const topic = el("div", "nd-cn-filter"); const sort = el("div", "nd-cn-filter");
+  filters.appendChild(topic); filters.appendChild(sort);
+  const layout = el("div", "nd-cn-layout");
+  for (const [v, icon, label] of [["cards", "files", t("cn.cards")], ["list", "lines", t("cn.list")]]) {
+    const b = cnIconButton(icon, label, () => { cnState.layout = v; renderConcepts(); }, v === cnState.layout ? "nd-iconbtn--active" : "");
+    b.setAttribute("aria-pressed", v === cnState.layout ? "true" : "false"); layout.appendChild(b);
+  }
+  filters.appendChild(layout);
+  box.appendChild(filters);
+  makePicker(topic, { items: [{ value: "", label: t("cn.allTopics") }].concat(NC.tags(cnState.lib).map((x) => ({ value: x.tag, label: x.tag, sub: String(x.n) }))), value: cnState.tag, onChange: (v) => { cnState.tag = v; renderConcepts(); } });
+  makePicker(sort, { items: [["az", t("cn.sortAz")], ["recent", t("cn.sortRecent")], ["definitions", t("cn.sortDefinitions")]].map(([value, label]) => ({ value, label })), value: cnState.sort, onChange: (v) => { cnState.sort = v; renderConcepts(); } });
+  if (cnState.source) {
+    const src = NC.sources(cnState.lib).find((s) => s.key === cnState.source);
+    const chip = el("button", "nd-cn-filter-chip"); chip.type = "button";
+    chip.appendChild(el("span", null, tf("cn.fromSource", { source: (src && src.title) || "?" })));
+    const x = el("span", "nd-cn-btn-ico"); x.innerHTML = ico("x", 12); chip.appendChild(x);
+    chip.title = t("cn.clearFilter"); chip.addEventListener("click", () => { cnState.source = ""; renderConcepts(); });
+    box.appendChild(chip);
+  }
+  box.appendChild(conceptListNode());
+  return box;
+}
+function conceptListNode() {
+  const found = NC.search(cnState.lib, cnState.query, { tag: cnState.tag, sort: cnState.sort, source: cnState.source });
+  const wrap = el("div", "nd-cn-results"); wrap.id = "nd-cn-list";
+  wrap.appendChild(el("div", "nd-cn-count", found.length === 1 ? t("cn.foundOne") : tf("cn.foundN", { n: found.length })));
+  const list = el("div", cnState.layout === "list" ? "nd-cn-rows" : "nd-cn-cards");
+  for (const c of found) list.appendChild(cnState.layout === "list" ? conceptRow(c) : conceptCard(c));
+  wrap.appendChild(list);
+  return wrap;
+}
+function conceptCounts(c) {
+  const srcs = new Set(c.definitions.map(NC.sourceKey).filter(Boolean)).size;
+  return [c.definitions.length === 1 ? t("cn.defOne") : tf("cn.defN", { n: c.definitions.length }), srcs === 1 ? t("cn.srcOne") : tf("cn.srcN", { n: srcs })];
+}
+function conceptCard(c) {
+  const card = el("button", "nd-cn-card"); card.type = "button";
+  const top = el("div", "nd-cn-card-top");
+  const i = el("span", "nd-cn-ico"); i.innerHTML = ico("book", 16); top.appendChild(i);
+  const names = el("div", "nd-cn-card-names");
+  const name = el("div", "nd-cn-card-name"); name.appendChild(document.createTextNode(c.name));
+  if (c.starred) { const s = el("span", "nd-cn-star"); s.innerHTML = ico("star", 12); name.appendChild(s); }
+  names.appendChild(name);
+  const alt = c.translations.concat(c.aliases); if (alt.length) names.appendChild(el("div", "nd-cn-card-alt", alt.slice(0, 2).join(" · ")));
+  top.appendChild(names);
+  const chev = el("span", "nd-qz-action-chev"); chev.innerHTML = ico("chevron-right", 16); top.appendChild(chev);
+  card.appendChild(top);
+  const def = c.working.text || (c.definitions[0] && c.definitions[0].text) || "";
+  if (def) card.appendChild(el("div", "nd-cn-card-def", def));
+  if (c.tags.length) card.appendChild(cnChips(c.tags.slice(0, 4)));
+  const meta = el("div", "nd-cn-meta"); const [defs, srcs] = conceptCounts(c);
+  for (const [icon, text] of [["quote", defs], ["files", srcs]]) { const m = el("span", "nd-cn-meta-item"); const mi = el("span", "nd-cn-btn-ico"); mi.innerHTML = ico(icon, 12); m.appendChild(mi); m.appendChild(el("span", null, text)); meta.appendChild(m); }
+  card.appendChild(meta);
+  card.addEventListener("click", () => openConcept(c.id));
+  return card;
+}
+function conceptRow(c) {
+  const row = el("button", "nd-cn-row"); row.type = "button";
+  row.appendChild(el("span", "nd-cn-row-name", c.name));
+  row.appendChild(el("span", "nd-cn-row-meta", conceptCounts(c)[0]));
+  const chev = el("span", "nd-qz-action-chev"); chev.innerHTML = ico("chevron-right", 14); row.appendChild(chev);
+  row.title = c.working.text || c.name;
+  row.addEventListener("click", () => openConcept(c.id));
+  return row;
+}
+function conceptSourcesView() {
+  const box = el("div", "nd-cn-sources");
+  const srcs = NC.sources(cnState.lib);
+  if (!srcs.length) { box.appendChild(el("div", "nd-set-hint nd-pt-empty", t("cn.noSources"))); return box; }
+  for (const s of srcs) {
+    const row = el("div", "nd-cn-source");
+    const i = el("span", "nd-cn-ico nd-cn-ico--sm"); i.innerHTML = ico("file", 14); row.appendChild(i);
+    const txt = el("div", "nd-cn-source-txt");
+    txt.appendChild(el("div", "nd-cn-source-title", s.title || t("cn.untitledSource")));
+    txt.appendChild(el("div", "nd-cn-source-meta", [s.author, s.year].filter(Boolean).join(" · ") + (s.author || s.year ? " · " : "") + (s.definitions === 1 ? t("cn.defOne") : tf("cn.defN", { n: s.definitions })) + " · " + (s.concepts.length === 1 ? t("cn.conceptOne") : tf("cn.conceptN", { n: s.concepts.length }))));
+    row.appendChild(txt);
+    row.appendChild(cnIconButton("search", t("cn.showConcepts"), () => { cnState.source = s.key; cnState.sub = "dictionary"; renderConcepts(); }));
+    if (s.docKey) row.appendChild(cnIconButton("external", t("cn.openSource"), () => openConceptSource({ docKey: s.docKey })));
+    box.appendChild(row);
+  }
+  return box;
+}
+const CN_RELATION_COLOR = { equivalent: "#2563eb", opposite: "#dc2626", derives: "#16a34a", partOf: "#d97706", reinterprets: "#7c3aed", related: "#6b7280" };
+function conceptNetworkView() {
+  const box = el("div", "nd-pt-card nd-cn-network");
+  const g = NC.graph(cnState.lib);
+  if (!g.nodes.length) { box.appendChild(el("div", "nd-set-hint", t("cn.noNetwork"))); return box; }
+  const W = 360, H = Math.max(260, Math.min(520, 120 + g.nodes.length * 18));
+  const pos = NC.layout(g, W, H);
+  const NS_SVG = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS_SVG, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("class", "nd-cn-graph"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", t("cn.network"));
+  for (const e of g.edges) {
+    const a = pos.get(e.from), b = pos.get(e.to); if (!a || !b) continue;
+    const line = document.createElementNS(NS_SVG, "line");
+    line.setAttribute("x1", a.x); line.setAttribute("y1", a.y); line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+    line.setAttribute("stroke", CN_RELATION_COLOR[e.type]); line.setAttribute("stroke-width", "1.6"); line.setAttribute("stroke-opacity", "0.75");
+    if (e.type === "opposite") line.setAttribute("stroke-dasharray", "4 3");
+    const title = document.createElementNS(NS_SVG, "title"); title.textContent = t("cn.rel." + e.type); line.appendChild(title);
+    svg.appendChild(line);
+  }
+  for (const n of g.nodes) {
+    const p = pos.get(n.id); const r = 6 + Math.min(8, n.size * 1.5);
+    const grp = document.createElementNS(NS_SVG, "g"); grp.setAttribute("class", "nd-cn-node"); grp.setAttribute("tabindex", "0"); grp.setAttribute("role", "button"); grp.setAttribute("aria-label", n.label);
+    const circle = document.createElementNS(NS_SVG, "circle"); circle.setAttribute("cx", p.x); circle.setAttribute("cy", p.y); circle.setAttribute("r", r);
+    const text = document.createElementNS(NS_SVG, "text"); text.setAttribute("x", p.x); text.setAttribute("y", p.y + r + 11); text.setAttribute("text-anchor", "middle");
+    text.textContent = n.label.length > 22 ? n.label.slice(0, 21) + "…" : n.label;
+    grp.appendChild(circle); grp.appendChild(text);
+    const go = () => openConcept(n.id);
+    grp.addEventListener("click", go); grp.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    svg.appendChild(grp);
+  }
+  box.appendChild(svg);
+  const legend = el("div", "nd-qz-legend nd-cn-legend");
+  for (const type of NC.RELATIONS) if (g.edges.some((e) => e.type === type)) { const item = el("span"); const dot = el("i"); dot.style.background = CN_RELATION_COLOR[type]; item.appendChild(dot); item.appendChild(document.createTextNode(t("cn.rel." + type))); legend.appendChild(item); }
+  if (!g.edges.length) legend.appendChild(el("span", null, t("cn.noRelationsYet")));
+  box.appendChild(legend);
+  return box;
+}
+function conceptExportButton() {
+  const wrap = el("div", "nd-cn-export");
+  const btn = cnButton(t("cn.export"), "download", "nd-btn-ghost");
+  const menu = el("div", "nd-src-menu nd-cn-menu"); menu.hidden = true; menu.setAttribute("role", "menu");
+  for (const [fmt, label] of [["md", "Markdown"], ["csv", "CSV"], ["json", "JSON"], ["anki", "Anki (TSV)"]]) {
+    const it = el("button", "nd-src-item", label); it.type = "button"; it.setAttribute("role", "menuitem");
+    it.addEventListener("click", () => { menu.hidden = true; exportConcepts(fmt); }); menu.appendChild(it);
+  }
+  btn.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; if (!menu.hidden) fitMenu(menu); });
+  document.addEventListener("mousedown", (e) => { if (!wrap.contains(e.target)) menu.hidden = true; }, true);
+  wrap.appendChild(btn); wrap.appendChild(menu);
+  return wrap;
+}
+async function exportConcepts(fmt) {
+  const lib = cnState.lib; if (!lib || !lib.concepts.length) { showToast(t("cn.nothingToExport")); return; }
+  const text = fmt === "csv" ? NC.toCSV(lib) : fmt === "json" ? NC.toJSON(lib) : fmt === "anki" ? NC.toAnki(lib) : NC.toMarkdown(lib);
+  const ext = fmt === "anki" ? "txt" : fmt;
+  await saveTextFile((fmt === "anki" ? "nodus-concepts-anki" : "nodus-concepts") + "." + ext, ext, text);
+}
+async function saveTextFile(name, ext, text) {
+  try {
+    const { FilePicker } = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
+    const fp = new FilePicker();
+    fp.init(window, t("cn.export"), fp.modeSave);
+    fp.defaultString = name; fp.appendFilter(ext.toUpperCase(), "*." + ext);
+    const rv = await fp.show();
+    if (rv !== fp.returnOK && rv !== fp.returnReplace) return;
+    await IOUtils.writeUTF8(String(fp.file), text);
+    showToast(t("pt.saved"));
+  } catch (e) {
+    try {
+      const dir = Services.dirsvc.get("DfltDwnld", Components.interfaces.nsIFile).path;
+      const path = PathUtils.join(dir, name); await IOUtils.writeUTF8(path, text); showToast(tf("pt.savedTo", { path }));
+    } catch (x) { showToast(friendlyErr(String((x && x.message) || x))); }
+  }
+}
+async function conceptToZoteroNote(id) {
+  const html = NC.toNoteHtml(cnState.lib, id); if (!html) return;
+  try {
+    const note = new Zotero.Item("note");
+    note.libraryID = Zotero.Libraries.userLibraryID;
+    note.setNote(html);
+    await note.saveTx();
+    showToast(t("cn.noteSaved"));
+  } catch (e) { logPosters(e); showToast(friendlyErr(String((e && e.message) || e))); }
+}
+
+// ── A concept's page ──
+function openConcept(id) {
+  cnState.view = "detail"; cnState.id = id; cnState.tab = "definitions"; cnState.form = null;
+  cnState.compare = null; cnState.synthesis = null; cnState.suggestions = null;
+  renderConcepts();
+  const root = $("#nd-cn-root"); if (root && root.scrollIntoView) root.scrollIntoView({ block: "start" });
+}
+function renderConceptDetail() {
+  const c = cnConcept();
+  const bar = el("div", "nd-cn-bar");
+  const back = cnButton(t("cn.title"), "chevron-left", "nd-cn-back", () => { cnState.view = "library"; cnState.id = ""; renderConcepts(); });
+  bar.appendChild(back);
+  const tools = el("div", "nd-cn-tools");
+  tools.appendChild(cnIconButton("star", c.starred ? t("cn.unstar") : t("cn.star"), async () => { await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.starred = !x.starred; }); renderConcepts(); }, c.starred ? "nd-cn-ib--on" : ""));
+  tools.appendChild(cnIconButton("pencil", t("cn.edit"), () => openConceptForm({ mode: "edit", id: c.id })));
+  tools.appendChild(cnIconButton("note-add", t("cn.toNote"), () => conceptToZoteroNote(c.id)));
+  tools.appendChild(cnIconButton("trash", t("cn.delete"), async () => {
+    if (!(await showConfirm(tf("cn.deleteConfirm", { name: c.name }), t("modal.delete")))) return;
+    await cnUpdate((lib) => { lib.concepts = lib.concepts.filter((x) => x.id !== c.id); for (const x of lib.concepts) x.relations = x.relations.filter((r) => r.to !== c.id); });
+    cnState.view = "library"; cnState.id = ""; renderConcepts();
+  }, "nd-cn-ib--danger"));
+  bar.appendChild(tools);
+  const head = el("div", "nd-cn-dhead");
+  const i = el("span", "nd-cn-ico nd-cn-ico--lg"); i.innerHTML = ico("book", 20); head.appendChild(i);
+  const names = el("div", "nd-cn-card-names");
+  names.appendChild(el("div", "nd-cn-dname", c.name));
+  const alt = c.translations.concat(c.aliases); if (alt.length) names.appendChild(el("div", "nd-cn-card-alt", alt.join(" · ")));
+  head.appendChild(names);
+  const nodes = [bar, head];
+  if (c.tags.length) nodes.push(cnChips(c.tags));
+  nodes.push(conceptWorkingCard(c));
+  nodes.push(cnSeg([["definitions", t("cn.tabDefinitions") + (c.definitions.length ? " " + c.definitions.length : "")], ["notes", t("cn.tabNotes") + (c.notes.length ? " " + c.notes.length : "")], ["relations", t("cn.tabRelations")], ["timeline", t("cn.tabTimeline")]], cnState.tab, (v) => { cnState.tab = v; renderConcepts(); }, "nd-cn-tabs--detail"));
+  nodes.push(cnState.tab === "notes" ? conceptNotesView(c) : cnState.tab === "relations" ? conceptRelationsView(c) : cnState.tab === "timeline" ? conceptTimelineView(c) : conceptDefinitionsView(c));
+  cnRender(nodes);
+}
+function conceptWorkingCard(c) {
+  const card = el("div", "nd-pt-card nd-cn-working");
+  const top = el("div", "nd-cn-working-top");
+  top.appendChild(el("span", "nd-cn-eyebrow", t("cn.working")));
+  const edit = cnIconButton("pencil", t("cn.editWorking"), () => {
+    const area = cnInput(c.working.text, t("cn.workingPh"), true, 4);
+    const acts = el("div", "nd-pt-actions nd-cn-form-acts");
+    acts.appendChild(cnButton(t("modal.cancel"), null, "nd-btn-ghost", () => renderConcepts()));
+    acts.appendChild(cnButton(t("cn.save"), "check", "nd-btn-primary", async () => {
+      await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.working = { text: area.value.trim(), kind: "personal", updatedAt: Date.now() }; x.updatedAt = Date.now(); });
+      renderConcepts();
+    }));
+    card.innerHTML = ""; card.appendChild(top); card.appendChild(area); card.appendChild(acts); area.focus();
+  });
+  top.appendChild(edit);
+  card.appendChild(top);
+  if (c.working.text) {
+    card.appendChild(el("div", "nd-cn-working-text", c.working.text));
+    card.appendChild(el("div", "nd-cn-working-meta", t(c.working.kind === "synthesis" ? "cn.workingSynthesis" : "cn.workingPersonal")));
+  } else card.appendChild(el("div", "nd-set-hint", t("cn.noWorking")));
+  return card;
+}
+function conceptDefinitionsView(c) {
+  const box = el("div", "nd-cn-section");
+  const head = el("div", "nd-cn-section-head");
+  head.appendChild(el("div", "nd-cn-section-title", t("cn.perspectives")));
+  head.appendChild(cnButton(t("cn.add"), "plus", "nd-btn-ghost nd-cn-small", () => openDefinitionForm({ conceptId: c.id })));
+  box.appendChild(head);
+  if (!c.definitions.length) box.appendChild(el("div", "nd-set-hint nd-pt-empty", t("cn.noDefinitions")));
+  for (const d of NC.timeline(c)) box.appendChild(definitionCard(c, d));
+  const ai = el("div", "nd-cn-ai");
+  const compare = cnButton(cnState.busy === "compare" ? t("cn.comparing") : t("cn.compare"), "sparkles", "nd-btn-primary nd-pt-go", () => runConceptCompare(c.id));
+  compare.disabled = c.definitions.length < 2 || !!cnState.busy; if (c.definitions.length < 2) compare.title = t("cn.compareNeedsTwo");
+  const synth = cnButton(cnState.busy === "synthesis" ? t("cn.synthesizing") : t("cn.synthesis"), "network", "nd-btn-ghost nd-pt-go", () => runConceptSynthesis(c.id));
+  synth.disabled = !c.definitions.length || !!cnState.busy;
+  ai.appendChild(compare); ai.appendChild(synth);
+  box.appendChild(ai);
+  if (cnState.compare && cnState.compare.id === c.id) box.appendChild(compareCard(c));
+  if (cnState.synthesis && cnState.synthesis.id === c.id) box.appendChild(synthesisCard(c));
+  const practice = cnButton(t("cn.practice"), "exam", "nd-cn-link", () => { switchTab("quiz"); startFlashcards(c.id); });
+  practice.disabled = !NC.cards(cnState.lib, { concept: c.id }).length;
+  box.appendChild(practice);
+  return box;
+}
+function definitionCard(c, d) {
+  const card = el("div", "nd-cn-def");
+  const top = el("div", "nd-cn-def-top");
+  const i = el("span", "nd-cn-ico nd-cn-ico--sm nd-cn-ico--muted"); i.innerHTML = ico("quote", 14); top.appendChild(i);
+  const who = el("div", "nd-cn-def-who");
+  who.appendChild(el("div", "nd-cn-def-author", d.author || t("cn.unattributed")));
+  const line = [d.year, d.work || d.source.title].filter(Boolean).join(" · ");
+  if (line) who.appendChild(el("div", "nd-cn-def-work", line));
+  top.appendChild(who);
+  const kind = el("span", "nd-cn-kind nd-cn-kind--" + d.kind); const ki = el("span", "nd-cn-btn-ico"); ki.innerHTML = ico(CN_KIND_ICON[d.kind], 11); kind.appendChild(ki); kind.appendChild(el("span", null, t("cn.kind." + d.kind)));
+  kind.title = t("cn.kindTip." + d.kind);
+  top.appendChild(kind);
+  card.appendChild(top);
+  if (d.text) card.appendChild(el("div", "nd-cn-def-text", d.text));
+  if (d.quote) card.appendChild(el("blockquote", "nd-qz-quote nd-cn-def-quote", "“" + d.quote + "”" + (d.source.page ? " (p. " + d.source.page + ")" : "")));
+  const foot = el("div", "nd-cn-def-foot");
+  if (d.source.docKey) foot.appendChild(cnButton(t("cn.openSource"), "external", "nd-cn-link", () => openConceptSource(d.source)));
+  else foot.appendChild(el("span"));
+  const acts = el("div", "nd-cn-def-acts");
+  acts.appendChild(cnIconButton("copy", t("msg.copy"), () => { if (copyToClipboard([d.text, d.quote ? "“" + d.quote + "”" : "", NC.cite(d)].filter(Boolean).join("\n"))) showToast(t("cn.copied")); }));
+  acts.appendChild(cnIconButton("pencil", t("cn.edit"), () => openDefinitionForm({ conceptId: c.id, id: d.id })));
+  acts.appendChild(cnIconButton("trash", t("cn.deleteDefinition"), async () => {
+    if (!(await showConfirm(t("cn.deleteDefinitionConfirm"), t("modal.delete")))) return;
+    await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.definitions = x.definitions.filter((y) => y.id !== d.id); x.updatedAt = Date.now(); });
+    renderConcepts();
+  }, "nd-cn-ib--danger"));
+  foot.appendChild(acts);
+  card.appendChild(foot);
+  return card;
+}
+function compareCard(c) {
+  const card = el("div", "nd-pt-card nd-cn-result");
+  const head = el("div", "nd-pt-head"); const hi = el("span", "nd-pt-head-ico"); hi.innerHTML = ico("sparkles", 15); head.appendChild(hi); head.appendChild(el("span", null, t("cn.compareTitle")));
+  head.appendChild(el("span", "nd-cn-kind nd-cn-kind--ai", t("cn.kind.ai")));
+  card.appendChild(head);
+  const body = el("div", "nd-body nd-cn-md");
+  if (NM && NM.render) { try { NM.render(body, cnState.compare.text); } catch (e) { body.textContent = cnState.compare.text; } } else body.textContent = cnState.compare.text;
+  card.appendChild(body);
+  const acts = el("div", "nd-pt-actions nd-cn-form-acts");
+  acts.appendChild(cnButton(t("cn.dismiss"), null, "nd-btn-ghost", () => { cnState.compare = null; renderConcepts(); }));
+  acts.appendChild(cnButton(t("cn.saveAsNote"), "check", "nd-btn-primary", async () => {
+    const text = cnState.compare.text; cnState.compare = null;
+    await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.notes.unshift({ id: NC.newId("n"), text: t("cn.compareTitle") + "\n\n" + text, createdAt: Date.now() }); x.updatedAt = Date.now(); });
+    showToast(t("cn.noteAdded")); renderConcepts();
+  }));
+  card.appendChild(acts);
+  return card;
+}
+function synthesisCard(c) {
+  const card = el("div", "nd-pt-card nd-cn-result");
+  const head = el("div", "nd-pt-head"); const hi = el("span", "nd-pt-head-ico"); hi.innerHTML = ico("network", 15); head.appendChild(hi); head.appendChild(el("span", null, t("cn.synthesisTitle")));
+  head.appendChild(el("span", "nd-cn-kind nd-cn-kind--synthesis", t("cn.kind.synthesis")));
+  card.appendChild(head);
+  card.appendChild(el("div", "nd-set-hint", t("cn.synthesisHint")));
+  const area = cnInput(cnState.synthesis.text, "", true, 5); card.appendChild(area);
+  const acts = el("div", "nd-pt-actions nd-cn-form-acts");
+  acts.appendChild(cnButton(t("cn.dismiss"), null, "nd-btn-ghost", () => { cnState.synthesis = null; renderConcepts(); }));
+  acts.appendChild(cnButton(t("cn.useAsWorking"), "check", "nd-btn-primary", async () => {
+    const text = area.value.trim(); if (!text) return; cnState.synthesis = null;
+    await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.working = { text, kind: "synthesis", updatedAt: Date.now() }; x.updatedAt = Date.now(); });
+    renderConcepts();
+  }));
+  card.appendChild(acts);
+  return card;
+}
+async function runConceptAI(kind, id, fn) {
+  if (cnState.busy) return;
+  if (!conceptModel()) { showToast(t("pt.noTextModels")); return; }
+  cnState.busy = kind; cnState.abort = new AbortController(); renderConcepts();
+  try { await fn(cnState.abort.signal); }
+  catch (e) { if (!(cnState.abort && cnState.abort.signal.aborted)) { logPosters(e); showToast(tf("cn.aiFailed", { error: friendlyErr(String((e && e.message) || e)) })); } }
+  finally { cnState.busy = ""; cnState.abort = null; if (conceptsTabOpen()) renderConcepts(); }
+}
+function runConceptCompare(id) {
+  return runConceptAI("compare", id, async (signal) => {
+    const c = cnConcept(id); const m = NC.compareMessages(c, {});
+    const text = stripThinking(await completeText({ model: conceptModel(), system: m.system, user: m.user, maxTokens: 1800, signal })).trim();
+    if (!text) throw new Error(t("pt.emptyReply"));
+    cnState.compare = { id, text };
+  });
+}
+function runConceptSynthesis(id) {
+  return runConceptAI("synthesis", id, async (signal) => {
+    const c = cnConcept(id); const m = NC.synthesisMessages(c, {});
+    const raw = await completeText({ model: conceptModel(), system: m.system, user: m.user, maxTokens: 900, signal, schema: NC.SYNTHESIS_SCHEMA });
+    const v = NC.parseJson(raw); const text = String((v && v.definition) || stripThinking(raw)).trim();
+    if (!text) throw new Error(t("pt.emptyReply"));
+    cnState.synthesis = { id, text };
+  });
+}
+function runRelationSuggestions(id) {
+  return runConceptAI("relations", id, async (signal) => {
+    const m = NC.relationMessages(cnState.lib, id, {});
+    const raw = await completeText({ model: conceptModel(), system: m.system, user: m.user, maxTokens: 900, signal, schema: NC.RELATION_SCHEMA });
+    cnState.suggestions = { id, list: NC.normalizeRelationSuggestions(cnState.lib, id, NC.parseJson(raw)) };
+    if (!cnState.suggestions.list.length) showToast(t("cn.noSuggestions"));
+  });
+}
+function conceptNotesView(c) {
+  const box = el("div", "nd-cn-section");
+  const area = cnInput("", t("cn.notePh"), true, 3);
+  const add = cnButton(t("cn.addNote"), "plus", "nd-btn-primary nd-cn-small", async () => {
+    const text = area.value.trim(); if (!text) { area.focus(); return; }
+    await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.notes.unshift({ id: NC.newId("n"), text, createdAt: Date.now() }); x.updatedAt = Date.now(); });
+    renderConcepts();
+  });
+  box.appendChild(area); const acts = el("div", "nd-cn-right"); acts.appendChild(add); box.appendChild(acts);
+  if (!c.notes.length) box.appendChild(el("div", "nd-set-hint nd-pt-empty", t("cn.noNotes")));
+  for (const n of c.notes) {
+    const card = el("div", "nd-cn-def");
+    const body = el("div", "nd-body nd-cn-md"); if (NM && NM.render) { try { NM.render(body, n.text); } catch (e) { body.textContent = n.text; } } else body.textContent = n.text;
+    card.appendChild(body);
+    const foot = el("div", "nd-cn-def-foot");
+    foot.appendChild(el("span", "nd-cn-def-work", new Date(n.createdAt).toLocaleDateString()));
+    foot.appendChild(cnIconButton("trash", t("cn.deleteNote"), async () => {
+      if (!(await showConfirm(t("cn.deleteNoteConfirm"), t("modal.delete")))) return;
+      await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.notes = x.notes.filter((y) => y.id !== n.id); });
+      renderConcepts();
+    }, "nd-cn-ib--danger"));
+    card.appendChild(foot); box.appendChild(card);
+  }
+  return box;
+}
+function conceptRelationsView(c) {
+  const box = el("div", "nd-cn-section");
+  const rels = NC.relationsOf(cnState.lib, c.id);
+  if (!rels.length) box.appendChild(el("div", "nd-set-hint nd-pt-empty", t("cn.noRelations")));
+  for (const r of rels) {
+    const row = el("div", "nd-cn-rel");
+    const type = el("span", "nd-cn-rel-type", t(r.dir === "in" ? "cn.relIn." + r.type : "cn.rel." + r.type)); type.style.color = CN_RELATION_COLOR[r.type]; type.style.borderColor = CN_RELATION_COLOR[r.type];
+    row.appendChild(type);
+    const go = el("button", "nd-cn-rel-name", r.concept.name); go.type = "button"; go.addEventListener("click", () => openConcept(r.concept.id)); row.appendChild(go);
+    if (r.origin === "ai") { const ai = el("span", "nd-cn-btn-ico nd-cn-rel-ai"); ai.innerHTML = ico("sparkles", 12); ai.title = t("cn.relByAi"); row.appendChild(ai); }
+    row.appendChild(cnIconButton("x", t("cn.removeRelation"), async () => {
+      await cnUpdate((lib) => { for (const x of lib.concepts) if (x.id === c.id || x.id === r.concept.id) x.relations = x.relations.filter((y) => !((x.id === c.id && y.to === r.concept.id) || (x.id === r.concept.id && y.to === c.id)) || y.type !== r.type); });
+      renderConcepts();
+    }));
+    box.appendChild(row);
+  }
+  const others = cnState.lib.concepts.filter((x) => x.id !== c.id);
+  if (others.length) {
+    const card = el("div", "nd-pt-card nd-cn-addrel");
+    card.appendChild(el("div", "nd-pt-label", t("cn.addRelation")));
+    const typeHost = el("div"), targetHost = el("div");
+    let type = "related", target = others[0].id;
+    makePicker(typeHost, { items: NC.RELATIONS.map((v) => ({ value: v, label: t("cn.rel." + v) })), value: type, onChange: (v) => { type = v; } });
+    makePicker(targetHost, { items: others.map((x) => ({ value: x.id, label: x.name })), value: target, placeholder: t("cn.search"), onChange: (v) => { target = v; } });
+    card.appendChild(typeHost); card.appendChild(targetHost);
+    const acts = el("div", "nd-pt-actions nd-cn-form-acts");
+    const suggest = cnButton(cnState.busy === "relations" ? t("cn.suggesting") : t("cn.suggest"), "sparkles", "nd-btn-ghost", () => runRelationSuggestions(c.id)); suggest.disabled = !!cnState.busy;
+    acts.appendChild(suggest);
+    acts.appendChild(cnButton(t("cn.add"), "plus", "nd-btn-primary", async () => {
+      await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); if (!x.relations.some((y) => y.to === target && y.type === type)) x.relations.push({ to: target, type, note: "", origin: "manual" }); });
+      renderConcepts();
+    }));
+    card.appendChild(acts);
+    box.appendChild(card);
+  }
+  if (cnState.suggestions && cnState.suggestions.id === c.id && cnState.suggestions.list.length) {
+    const card = el("div", "nd-pt-card nd-cn-result");
+    const head = el("div", "nd-pt-head"); const hi = el("span", "nd-pt-head-ico"); hi.innerHTML = ico("sparkles", 15); head.appendChild(hi); head.appendChild(el("span", null, t("cn.suggestions"))); card.appendChild(head);
+    for (const s of cnState.suggestions.list) {
+      const row = el("div", "nd-cn-sugg");
+      const txt = el("div", "nd-cn-sugg-txt"); txt.appendChild(el("div", "nd-cn-def-author", t("cn.rel." + s.type) + " " + s.name)); if (s.why) txt.appendChild(el("div", "nd-cn-def-work", s.why));
+      row.appendChild(txt);
+      row.appendChild(cnIconButton("x", t("cn.dismiss"), () => { cnState.suggestions.list = cnState.suggestions.list.filter((x) => x !== s); renderConcepts(); }));
+      row.appendChild(cnIconButton("check", t("cn.accept"), async () => {
+        cnState.suggestions.list = cnState.suggestions.list.filter((x) => x !== s);
+        await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); if (!x.relations.some((y) => y.to === s.to && y.type === s.type)) x.relations.push({ to: s.to, type: s.type, note: s.why, origin: "ai" }); });
+        renderConcepts();
+      }, "nd-iconbtn--active"));
+      card.appendChild(row);
+    }
+    box.appendChild(card);
+  }
+  return box;
+}
+function conceptTimelineView(c) {
+  const box = el("div", "nd-cn-section");
+  const items = NC.timeline(c);
+  if (!items.length) { box.appendChild(el("div", "nd-set-hint nd-pt-empty", t("cn.noDefinitions"))); return box; }
+  const line = el("div", "nd-cn-timeline");
+  for (const d of items) {
+    const it = el("div", "nd-cn-tl");
+    it.appendChild(el("div", "nd-cn-tl-year", d.year || "—"));
+    const body = el("div", "nd-cn-tl-body");
+    body.appendChild(el("div", "nd-cn-def-author", [d.author || t("cn.unattributed"), d.work].filter(Boolean).join(" · ")));
+    body.appendChild(el("div", "nd-cn-tl-text", d.text || d.quote));
+    it.appendChild(body); line.appendChild(it);
+  }
+  box.appendChild(line);
+  return box;
+}
+// The document a definition comes from, at its page when known.
+async function openConceptSource(source) {
+  const [libraryID, key] = String((source && source.docKey) || "").split(":");
+  let att = null; try { att = key ? Zotero.Items.getByLibraryAndKey(Number(libraryID), key) : null; } catch (e) {}
+  if (!att) { showToast(t("cn.sourceMissing")); return; }
+  const location = source.pageIndex != null ? { pageIndex: source.pageIndex } : source.page ? { pageLabel: String(source.page) } : undefined;
+  try { await Zotero.Reader.open(att.id, location); }
+  catch (e) { try { await Zotero.Reader.open(att.id); } catch (x) { logPosters(x); showToast(t("cn.sourceMissing")); } }
+}
+
+// ── Forms: a concept, a definition (with the AI and the selected passage as helpers) ──
+function openConceptForm(opts) {
+  const c = opts.id ? cnConcept(opts.id) : null;
+  cnState.form = { type: "concept", mode: c ? "edit" : "new", id: c ? c.id : "", name: c ? c.name : (opts.name || ""), aliases: c ? c.aliases.join(", ") : "", translations: c ? c.translations.join(", ") : "", tags: c ? c.tags.join(", ") : "", working: c ? c.working.text : "" };
+  renderConcepts();
+}
+function openDefinitionForm(opts) {
+  opts = opts || {};
+  const c = opts.conceptId ? cnConcept(opts.conceptId) : null;
+  const d = c && opts.id ? c.definitions.find((x) => x.id === opts.id) : null;
+  const doc = posterDocument();
+  cnState.form = {
+    type: "definition", conceptId: c ? c.id : "", id: d ? d.id : "",
+    concept: c ? c.name : (opts.concept || ""),
+    kind: d ? d.kind : (opts.kind || (opts.quote ? "quote" : "ai")),
+    text: d ? d.text : (opts.text || ""), quote: d ? d.quote : (opts.quote || ""),
+    author: d ? d.author : (doc && !d ? doc.authors : ""), year: d ? d.year : (doc ? doc.year : ""), work: d ? d.work : (doc ? doc.title : ""),
+    page: d ? d.source.page : "", pageIndex: d ? d.source.pageIndex : null,
+    docKey: d ? d.source.docKey : (doc ? doc.key : ""), sourceTitle: d ? d.source.title : (doc ? doc.title : ""),
+    tags: opts.tags ? opts.tags.join(", ") : "", fromText: opts.fromText || "", status: "",
+  };
+  renderConcepts();
+  if (opts.fromDocument || opts.fromText) runDefinitionExtract();
+}
+function closeConceptForm() { cnState.form = null; if (cnState.abort) cnState.abort.abort(); renderConcepts(); }
+function renderConceptForm() {
+  const f = cnState.form;
+  const card = el("div", "nd-pt-card nd-cn-form");
+  const head = el("div", "nd-pt-head"); const hi = el("span", "nd-pt-head-ico"); hi.innerHTML = ico(f.type === "concept" ? "book" : "library", 15); head.appendChild(hi);
+  head.appendChild(el("span", null, f.type === "concept" ? t(f.mode === "edit" ? "cn.editConcept" : "cn.newConcept") : t(f.id ? "cn.editDefinition" : "cn.addToConcepts")));
+  card.appendChild(head);
+  if (f.type === "concept") {
+    const name = cnInput(f.name, t("cn.namePh")), aliases = cnInput(f.aliases, t("cn.aliasesPh")), translations = cnInput(f.translations, t("cn.translationsPh")), tags = cnInput(f.tags, t("cn.tagsPh")), working = cnInput(f.working, t("cn.workingPh"), true, 4);
+    const dup = el("div", "nd-cn-dup");
+    const check = () => { f.name = name.value; const hit = NC.findConcept(cnState.lib, name.value, { exclude: f.id }); dup.innerHTML = ""; if (hit.exact) { dup.appendChild(el("span", "nd-cn-badge nd-cn-badge--warn", t("cn.alreadyExists"))); dup.appendChild(cnButton(tf("cn.openExisting", { name: hit.exact.name }), null, "nd-cn-link", () => { cnState.form = null; openConcept(hit.exact.id); })); } };
+    name.addEventListener("input", check);
+    card.appendChild(cnField(t("cn.name"), name)); card.appendChild(dup);
+    card.appendChild(cnField(t("cn.aliases"), aliases)); card.appendChild(cnField(t("cn.translations"), translations)); card.appendChild(cnField(t("cn.tags"), tags)); card.appendChild(cnField(t("cn.working"), working));
+    const acts = el("div", "nd-pt-actions nd-cn-form-acts");
+    acts.appendChild(cnButton(t("modal.cancel"), null, "nd-btn-ghost", closeConceptForm));
+    acts.appendChild(cnButton(t("cn.save"), "check", "nd-btn-primary", async () => {
+      const value = name.value.trim(); if (!value) { name.focus(); return; }
+      const hit = NC.findConcept(cnState.lib, value, { exclude: f.id });
+      if (hit.exact) { showToast(t("cn.alreadyExists")); name.focus(); return; }
+      const id = f.id || NC.newId("c");
+      await cnUpdate((lib) => {
+        let x = lib.concepts.find((y) => y.id === id);
+        if (!x) { x = NC.normalizeConcept({ id, name: value, createdAt: Date.now() }); lib.concepts.push(x); }
+        x.name = value; x.aliases = splitList(aliases.value); x.translations = splitList(translations.value); x.tags = splitList(tags.value);
+        if (working.value.trim() !== x.working.text) x.working = { text: working.value.trim(), kind: "personal", updatedAt: Date.now() };
+        x.updatedAt = Date.now();
+      });
+      cnState.form = null; openConcept(id);
+    }));
+    card.appendChild(acts); setTimeout(() => name.focus(), 20); check();
+    cnRender([card]); return;
+  }
+  // A definition.
+  const status = el("div", "nd-cn-dup");
+  const conceptInput = cnInput(f.concept, t("cn.namePh"));
+  const showStatus = () => {
+    f.concept = conceptInput.value; status.innerHTML = "";
+    if (f.conceptId) return;
+    const hit = NC.findConcept(cnState.lib, conceptInput.value);
+    if (hit.exact) status.appendChild(el("span", "nd-cn-badge", t("cn.existingConcept")));
+    else if (conceptInput.value.trim()) {
+      status.appendChild(el("span", "nd-cn-badge nd-cn-badge--new", t("cn.newConceptBadge")));
+      for (const s of hit.similar) status.appendChild(cnButton(tf("cn.useSimilar", { name: s.name }), null, "nd-cn-link", () => { conceptInput.value = s.name; showStatus(); }));
+    }
+  };
+  conceptInput.addEventListener("input", showStatus);
+  if (f.conceptId) conceptInput.disabled = true;
+  card.appendChild(cnField(t("cn.concept"), conceptInput)); card.appendChild(status);
+  // Helpers: the AI reads the open document (or the given text); the selected passage.
+  const helpers = el("div", "nd-cn-helpers");
+  const doc = posterDocument();
+  const aiBtn = cnButton(cnState.busy === "extract" ? t("cn.extracting") : f.fromText ? t("cn.fillFromAnswer") : t("cn.fillFromDocument"), "sparkles", "nd-btn-ghost", () => { syncForm(); runDefinitionExtract(); });
+  aiBtn.disabled = !!cnState.busy || (!doc && !f.fromText && !String(state.selection || "").trim());
+  if (cnState.busy === "extract") { aiBtn.classList.add("nd-pt-go--busy"); const sp = el("span", "nd-pt-spinner"); aiBtn.prepend(sp); }
+  helpers.appendChild(aiBtn);
+  if (String(state.selection || "").trim()) helpers.appendChild(cnButton(t("cn.useSelection"), "quote", "nd-btn-ghost", () => { syncForm(); f.quote = String(state.selection).trim().slice(0, 4000); if (!f.text) f.kind = "quote"; if (doc) { f.docKey = doc.key; f.sourceTitle = doc.title; f.author = f.author || doc.authors; f.year = f.year || doc.year; f.work = f.work || doc.title; } renderConcepts(); }));
+  card.appendChild(helpers);
+  if (f.status) card.appendChild(el("div", "nd-set-hint nd-cn-status", f.status));
+  const kindHost = el("div");
+  makePicker(kindHost, { items: NC.KINDS.map((k) => ({ value: k, label: t("cn.kind." + k), sub: t("cn.kindTip." + k) })), value: f.kind, onChange: (v) => { f.kind = v; } });
+  const text = cnInput(f.text, t("cn.definitionPh"), true, 4), quote = cnInput(f.quote, t("cn.quotePh"), true, 3);
+  const author = cnInput(f.author, t("cn.authorPh")), year = cnInput(f.year, "1990"), work = cnInput(f.work, t("cn.workPh")), page = cnInput(f.page, "12");
+  const tags = cnInput(f.tags, t("cn.tagsPh"));
+  card.appendChild(cnField(t("cn.contentType"), kindHost));
+  card.appendChild(cnField(t("cn.definition"), text));
+  card.appendChild(cnField(t("cn.quote"), quote));
+  const row = el("div", "nd-cn-row2"); row.appendChild(cnField(t("cn.author"), author)); row.appendChild(cnField(t("cn.year"), year)); card.appendChild(row);
+  const row2 = el("div", "nd-cn-row2 nd-cn-row2--wide"); row2.appendChild(cnField(t("cn.work"), work)); row2.appendChild(cnField(t("cn.page"), page)); card.appendChild(row2);
+  if (f.docKey) {
+    const src = el("div", "nd-cn-source nd-cn-source--form");
+    const i = el("span", "nd-cn-ico nd-cn-ico--sm"); i.innerHTML = ico("file", 14); src.appendChild(i);
+    const txt = el("div", "nd-cn-source-txt"); txt.appendChild(el("div", "nd-cn-source-title", f.sourceTitle || t("cn.untitledSource"))); txt.appendChild(el("div", "nd-cn-source-meta", t("cn.linkedItem"))); src.appendChild(txt);
+    src.appendChild(cnIconButton("x", t("cn.unlinkSource"), () => { syncForm(); f.docKey = ""; f.sourceTitle = ""; renderConcepts(); }));
+    card.appendChild(cnField(t("cn.source"), src));
+  }
+  if (!f.conceptId) card.appendChild(cnField(t("cn.tags"), tags));
+  const syncForm = () => { f.concept = conceptInput.value; f.text = text.value; f.quote = quote.value; f.author = author.value; f.year = year.value; f.work = work.value; f.page = page.value; f.tags = tags.value; };
+  cnState.syncForm = syncForm;
+  const acts = el("div", "nd-pt-actions nd-cn-form-acts");
+  acts.appendChild(cnButton(t("modal.cancel"), null, "nd-btn-ghost", closeConceptForm));
+  acts.appendChild(cnButton(t(f.id ? "cn.save" : "cn.saveDefinition"), "check", "nd-btn-primary", async () => {
+    syncForm();
+    const name = f.concept.trim(); if (!name) { conceptInput.focus(); return; }
+    if (!f.text.trim() && !f.quote.trim()) { text.focus(); return; }
+    let conceptId = f.conceptId;
+    const def = NC.normalizeDefinition({ id: f.id || NC.newId("d"), kind: f.kind, text: f.text, quote: f.quote, author: f.author, year: f.year, work: f.work, source: { docKey: f.docKey, title: f.sourceTitle, page: f.page, pageIndex: f.pageIndex }, createdAt: Date.now() });
+    await cnUpdate((lib) => {
+      let x = conceptId ? lib.concepts.find((y) => y.id === conceptId) : NC.findConcept(lib, name).exact;
+      if (!x) { x = NC.normalizeConcept({ name, tags: splitList(f.tags), createdAt: Date.now() }); lib.concepts.push(x); }
+      else if (!conceptId) x.tags = x.tags.concat(splitList(f.tags).filter((tag) => !x.tags.some((y) => NC.norm(y) === NC.norm(tag))));
+      conceptId = x.id;
+      const i = x.definitions.findIndex((y) => y.id === def.id);
+      if (i >= 0) { def.review = x.definitions[i].review; def.createdAt = x.definitions[i].createdAt; x.definitions[i] = def; } else x.definitions.push(def);
+      x.updatedAt = Date.now();
+    });
+    showToast(t("cn.saved"));
+    cnState.form = null; openConcept(conceptId);
+  }));
+  card.appendChild(acts);
+  cnRender([card]); showStatus();
+}
+function splitList(v) { return String(v || "").split(/[,;\n]/).map((x) => x.trim()).filter(Boolean); }
+// The AI fills the form: from the chat answer, the selected passage or the open document
+// (for a long one, the part that mentions the concept most).
+async function runDefinitionExtract() {
+  const f = cnState.form; if (!f || f.type !== "definition") return;
+  if (!conceptModel()) { f.status = t("pt.noTextModels"); renderConcepts(); return; }
+  const doc = posterDocument();
+  let text = f.fromText || "";
+  if (!text && String(state.selection || "").trim() && f.quote && f.quote === String(state.selection).trim().slice(0, 4000)) text = state.selection;
+  if (!text && doc) { try { text = String((await doc.att.attachmentText) || ""); } catch (e) {} }
+  if (!text.trim()) { f.status = doc ? t("pt.noText") : t("cn.noDocument"); renderConcepts(); return; }
+  if (text.length > NC.SOURCE_LIMIT) {
+    const parts = NPT && NPT.planChunks ? NPT.planChunks(text.slice(0, 2600000)) : [text.slice(0, NC.SOURCE_LIMIT)];
+    const key = NC.norm(f.concept);
+    const score = (p) => { if (!key) return 0; const h = NC.norm(p); let n = 0, i = h.indexOf(key); while (i >= 0) { n++; i = h.indexOf(key, i + key.length); } return n; };
+    text = parts.reduce((best, p) => (score(p) > score(best) ? p : best), parts[0]);
+  }
+  await runConceptAI("extract", "", async (signal) => {
+    const m = NC.extractMessages(text, { concept: f.concept, title: doc && !f.fromText ? doc.title : "", authors: doc && !f.fromText ? doc.authors : "", year: doc && !f.fromText ? doc.year : "" });
+    const raw = await completeText({ model: conceptModel(), system: m.system, user: m.user, maxTokens: 1200, signal, schema: NC.EXTRACT_SCHEMA });
+    const v = NC.normalizeExtract(NC.parseJson(raw));
+    if (cnState.form !== f) return;
+    if (!v.found) { f.status = f.concept ? tf("cn.notFound", { name: f.concept }) : t("cn.notFoundAny"); return; }
+    if (!f.conceptId && !f.concept.trim()) f.concept = v.concept;
+    f.text = v.definition; f.kind = "ai";
+    if (v.quote) f.quote = v.quote;
+    if (v.page) f.page = v.page;
+    if (v.author && !f.fromText) f.author = v.author;
+    if (v.year && !f.fromText) f.year = v.year;
+    if (v.tags.length && !f.tags) f.tags = v.tags.join(", ");
+    f.status = t("cn.reviewBeforeSaving");
+  });
+}
+// From elsewhere in the plugin: a chat answer or the selected passage.
+function openConceptsWith(opts) {
+  if (!NC || !conceptStore) return;
+  switchTab("concepts");
+  conceptStore.load().then((lib) => { cnState.lib = lib; openDefinitionForm(opts); }).catch(logPosters);
+}
+function wireConcepts() {
+  if (!NC || !conceptStore) { const tab = $("#nd-tab-concepts"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
+  conceptStore.load().then((lib) => { cnState.lib = lib; }).catch(logPosters);
+}
+
+// ── Flashcards (in Study): concept on the front, a definition on the back ──
+const flashState = { cards: [], index: 0, flipped: false, reviewed: 0, concept: "" };
+function startFlashcards(conceptId) {
+  if (!NC || !cnState.lib) return;
+  flashState.cards = NC.cards(cnState.lib, { concept: conceptId || "" }).slice(0, 30);
+  flashState.index = 0; flashState.flipped = false; flashState.reviewed = 0; flashState.concept = conceptId || "";
+  if (!flashState.cards.length) { showToast(t("cn.noCards")); return; }
+  showQuizScreen("cards"); renderFlashcard();
+}
+function renderFlashcard() {
+  const box = $("#nd-qz-cards"); if (!box) return;
+  box.innerHTML = "";
+  const head = el("div", "nd-qz-top");
+  const hi = el("span", "nd-pt-head-ico"); hi.innerHTML = ico("library", 15); head.appendChild(hi);
+  head.appendChild(el("span", "nd-qz-counter", t("cn.flashcards")));
+  const done = flashState.index >= flashState.cards.length;
+  head.appendChild(el("span", "nd-qz-score", done ? "" : (flashState.index + 1) + " / " + flashState.cards.length));
+  const stop = el("button", "nd-btn-ghost nd-qz-stop", t(done ? "qz.finish" : "qz.stop")); stop.type = "button"; stop.addEventListener("click", () => { finishQuiz(); });
+  head.appendChild(stop); box.appendChild(head);
+  const bar = el("div", "nd-lm-bar"); const fill = el("span"); fill.style.width = Math.round((flashState.index / flashState.cards.length) * 100) + "%"; bar.appendChild(fill); box.appendChild(bar);
+  if (done) {
+    const end = el("div", "nd-cn-flash-end");
+    const badge = el("div", "nd-qz-badge nd-qz-badge--pass nd-cn-flash-badge"); badge.innerHTML = ico("check", 30); end.appendChild(badge);
+    end.appendChild(el("div", "nd-qz-verdict nd-qz-verdict--pass", t("cn.flashDone")));
+    end.appendChild(el("div", "nd-set-hint", tf("cn.flashReviewed", { n: flashState.reviewed })));
+    box.appendChild(end); return;
+  }
+  const c = flashState.cards[flashState.index];
+  const card = el("button", "nd-cn-flash" + (flashState.flipped ? " nd-cn-flash--back" : "")); card.type = "button";
+  card.setAttribute("aria-label", flashState.flipped ? c.back : t("cn.flip"));
+  if (!flashState.flipped) {
+    card.appendChild(el("div", "nd-cn-eyebrow", t("cn.conceptLabel")));
+    card.appendChild(el("div", "nd-cn-flash-front", c.front));
+    if (c.by) card.appendChild(el("div", "nd-cn-flash-by", tf("cn.according", { by: c.by })));
+    const hint = el("div", "nd-cn-flash-hint"); const hi2 = el("span", "nd-cn-btn-ico"); hi2.innerHTML = ico("rotate", 13); hint.appendChild(hi2); hint.appendChild(el("span", null, t("cn.flip"))); card.appendChild(hint);
+  } else {
+    card.appendChild(el("div", "nd-cn-eyebrow", c.front + (c.by ? " · " + c.by : "")));
+    card.appendChild(el("div", "nd-cn-flash-back", c.back));
+    if (c.quote) card.appendChild(el("div", "nd-qz-quote", "“" + c.quote + "”"));
+  }
+  card.addEventListener("click", () => { flashState.flipped = !flashState.flipped; renderFlashcard(); const again = $("#nd-qz-cards .nd-cn-flash"); if (again) again.focus(); });
+  box.appendChild(card);
+  const grades = el("div", "nd-cn-grades");
+  [["again", 0], ["hard", 1], ["good", 2], ["easy", 3]].forEach(([k, g]) => {
+    const next = NC.grade(c.review, g);
+    const b = el("button", "nd-cn-grade nd-cn-grade--" + k); b.type = "button"; b.disabled = !flashState.flipped;
+    b.appendChild(el("span", null, t("cn.grade." + k)));
+    b.appendChild(el("small", null, g === 0 ? t("cn.inMinutes") : next.interval === 1 ? t("cn.inOneDay") : tf("cn.inDays", { n: next.interval })));
+    b.title = (g + 1) + " · " + t("cn.grade." + k);
+    b.addEventListener("click", () => gradeFlashcard(g));
+    grades.appendChild(b);
+  });
+  box.appendChild(grades);
+  box.appendChild(el("div", "nd-set-hint nd-cn-flash-keys", t("cn.flashKeys")));
+}
+async function gradeFlashcard(g) {
+  const c = flashState.cards[flashState.index]; if (!c || !flashState.flipped) return;
+  const review = NC.grade(c.review, g);
+  await cnUpdate((lib) => { NC.applyGrade(lib, c.id, review); });
+  flashState.reviewed++;
+  // "Again" comes back at the end of this session.
+  if (g === 0) flashState.cards.push(Object.assign({}, c, { review }));
+  flashState.index++; flashState.flipped = false;
+  renderFlashcard();
+  const again = $("#nd-qz-cards .nd-cn-flash"); if (again) again.focus();
+}
+
 // ─────────────────────────────────────────── tab bar layout (Settings → General → Tabs)
 // The movable tabs keep the user's order and can be hidden; Providers and Settings stay
 // at the end, always shown. A tab whose module could not load stays out (data-unavailable).
-const TAB_ICONS = { chat: "message", listen: "volume", posters: "image", quiz: "exam", providers: "key", settings: "gear" };
+const TAB_ICONS = { chat: "message", listen: "volume", posters: "image", concepts: "library", quiz: "exam", providers: "key", settings: "gear" };
 function applyTabLayout() {
   const nav = $("#nd-tabs"); if (!nav || !NS.getTabLayout) return;
   const { order, hidden } = NS.getTabLayout();
@@ -6909,6 +7729,7 @@ function switchTab(name) {
   if (name === "listen") renderListenTab().catch(() => {});
   if (name === "posters") renderPostersTab().catch(logPosters);
   if (name === "quiz") renderQuizTab().catch(logPosters);
+  if (name === "concepts") renderConceptsTab().catch(logPosters);
   if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(logLocalVoices); }
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
@@ -6938,6 +7759,7 @@ function wire() {
   wireLocalVoices();
   wireAccent();
   wirePosters();
+  wireConcepts();
   wireQuiz();
   applyTabLayout();
   renderTabSettings();

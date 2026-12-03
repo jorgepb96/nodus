@@ -21,6 +21,7 @@
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
+      <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
       <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
       <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tabShort.providers">Providers</span></button>
       <button id="nd-tab-settings" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-settings" tabindex="-1" data-tab="settings" data-i18n-title="tab.settings" title="Settings"><span class="nd-tab-ico" data-ico="gear" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.settings">Settings</span></button>
@@ -250,6 +251,11 @@
     </section>
 
     <!-- EXAM: questions on the document open in the reader, and the saved ones -->
+    <!-- CONCEPTS: the personal dictionary. Everything inside is drawn by sidebar.js (renderConcepts). -->
+    <section id="nd-panel-concepts" class="nd-panel nd-posters-panel nd-concepts-panel" role="tabpanel" aria-labelledby="nd-tab-concepts" aria-hidden="true" data-panel="concepts" hidden>
+      <div id="nd-cn-root" class="nd-cn-root"></div>
+    </section>
+
     <section id="nd-panel-quiz" class="nd-panel nd-posters-panel nd-quiz-panel" role="tabpanel" aria-labelledby="nd-tab-quiz" aria-hidden="true" data-panel="quiz" hidden>
       <div class="nd-lp-doc">
         <span class="nd-lp-doc-ico" data-ico="file" aria-hidden="true"></span>
@@ -308,6 +314,8 @@
         <div id="nd-qz-options" class="nd-qz-options" role="radiogroup"></div>
         <div id="nd-qz-feedback" class="nd-qz-feedback" hidden></div>
       </div>
+
+      <div class="nd-pt-card nd-qz-run nd-cn-flashbox" id="nd-qz-cards" hidden></div>
 
       <div class="nd-pt-card nd-qz-result" id="nd-qz-result" hidden>
         <div id="nd-qz-anim" class="nd-qz-anim" aria-hidden="true"></div>
@@ -641,6 +649,7 @@
   <script src="chrome://nodus/content/voice.js"></script>
   <script src="chrome://nodus/content/posters.js"></script>
   <script src="chrome://nodus/content/quiz.js"></script>
+  <script src="chrome://nodus/content/concepts.js"></script>
   <script src="chrome://nodus/content/paper-reader.js"></script>
   <script src="chrome://nodus/content/dom-reader.js"></script>
   <script src="chrome://nodus/content/sidebar.js"></script>

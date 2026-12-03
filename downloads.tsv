@@ -1,5 +1,5 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-03T22:11:27.858Z
+# taken	2026-12-03T22:32:37.493Z
 tag	published	asset	downloads
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	nodus-zotero.xpi	4
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	updates.json	3
@@ -45,7 +45,7 @@ v5.20.1	2026-12-03T12:14:40Z	Nodus-x86_64.AppImage	3
 v5.20.1	2026-12-03T12:14:40Z	Nodus-x86_64.AppImage.zsync	4
 v5.20.1	2026-12-03T12:14:40Z	latest-linux.yml	10
 v5.20.1	2026-12-03T12:14:40Z	latest-mac.yml	10
-v5.20.1	2026-12-03T12:14:40Z	latest.yml	6
+v5.20.1	2026-12-03T12:14:40Z	latest.yml	7
 v5.20.1	2026-12-03T12:14:40Z	nodus-support-app-darwin-arm64.json	2
 v5.20.1	2026-12-03T12:14:40Z	nodus-support-app-darwin-x64.json	1
 v5.20.1	2026-12-03T12:14:40Z	nodus-support-app-linux-x64.json	1

@@ -2413,7 +2413,7 @@ test('listen balloon: transport, status, options and keyboard in the reader', ()
   const js = readSource('zotero-plugin/content/sidebar.js');
   const boot = readSource('zotero-plugin/bootstrap.js');
   const icons = readSource('zotero-plugin/content/icons.js');
-  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = accentHex\(\);/, 'the listen button takes the accent colour');
+  assert.match(boot, /btn\.innerHTML = READ_ICON;\s*\/\/[^\n]*\n\s*btn\.style\.color = accentText\(doc\.defaultView\);/, 'the listen button takes the accent colour (lighter in a dark Zotero)');
   for (const kind of ['prevPara', 'prevSent', 'nextSent', 'nextPara']) assert.match(js, new RegExp(`jump\\("${kind}"\\)`));
   assert.match(js, /mark\.onclick = \(\) => markCurrentSentence\(\);/, 'highlight the current sentence');
   assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
@@ -2506,7 +2506,7 @@ test('tabs: an icon on every tab, the name only on the open one', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  for (const [tab, icon] of [['chat', 'message'], ['providers', 'key'], ['settings', 'gear']]) {
+  for (const [tab, icon] of [['chat', 'message'], ['posters', 'image'], ['providers', 'key'], ['settings', 'gear']]) {
     assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="tab\\.${tab}">`));
   }
   assert.match(css, /\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/);
@@ -3059,6 +3059,208 @@ test('listen: Go to current position under the highlight colours, in the tab and
   assert.match(js, /Cu\.cloneInto\(\{ ifNeeded: !center, block: "center" \}, g\)/);
   for (const key of ['rp.locate', 'rp.locateShort']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    locate: '/);
+});
+
+// ─────────────────────────────────────────── posters
+// A canvas 2D context that records calls and measures text at 0.55 em per character.
+function fakeCanvas() {
+  const calls = [];
+  let font = '10px sans';
+  const ctx = new Proxy({
+    measureText: (text) => ({ width: String(text).length * (Number((/(\d+)px/.exec(font) || [0, 10])[1]) * 0.55) }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    get font() { return font; }, set font(v) { font = v; },
+  }, {
+    get(target, prop) { if (prop in target) return target[prop]; return (...args) => { calls.push([prop, ...args]); }; },
+    set(target, prop, value) { if (prop === 'font') font = value; else target[prop] = value; return true; },
+  });
+  return { ctx, calls };
+}
+
+test('posters: long documents are read in bounded parts on paragraph breaks', () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  assert.equal(P.planChunks('').length, 0);
+  assert.equal(P.planChunks('Short paper. '.repeat(100)).length, 1, 'a paper fits one request');
+  const para = ('A sentence of the book that goes on for a while. '.repeat(40) + '\n\n');
+  const book = para.repeat(1200); // ~2.4M characters
+  const parts = P.planChunks(book);
+  assert.ok(parts.length <= P.MAX_PARTS && parts.length > 1, 'at most ' + P.MAX_PARTS + ' parts');
+  assert.ok(parts.every((x) => x.length <= P.PART_MAX), 'no part beyond PART_MAX');
+  assert.ok(parts.slice(0, -1).every((x) => x.length >= P.PART_MIN * 0.6), 'no tiny parts');
+  assert.ok(parts.slice(0, -1).every((x) => /\.$/.test(x)), 'parts end on a paragraph or sentence break');
+  const medium = para.repeat(100); // ~200k
+  assert.ok(P.planChunks(medium).length >= 2 && P.planChunks(medium).every((x) => x.length >= P.PART_MIN * 0.6));
+});
+
+test('posters: the brief is faithful JSON, normalised and bounded; prompts keep text out of illustrations', () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  const m = P.briefMessages('Body', 'method', { title: 'T', authors: 'A, B', year: '2024' }, { lang: 'es', extra: 'for students' });
+  assert.match(m.system, /Question, Method \(data, sources or approach\), Results, Implications/);
+  assert.match(m.system, /Write every text field in Spanish\./);
+  assert.match(m.system, /no facts, numbers or quotes that it does not contain/);
+  assert.match(m.user, /Title: T\nAuthors: A, B\nYear: 2024/);
+  assert.match(P.briefMessages('x', 'summary', {}, {}).system, /language the document is written in/);
+  assert.match(P.notesMessages('part', 2, 5, 'summary', { title: 'T' }).system, /part 3 of 5/);
+  assert.deepEqual(JSON.parse(JSON.stringify(P.parseJson('```json\n{"a":1,}\n```'))), { a: 1 });
+  assert.equal(P.parseJson('no json'), null);
+  const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' } }, { title: 'Doc' });
+  assert.ok(brief.title.length <= 80 && brief.points.length === 6 && brief.points[1].text.length <= 190);
+  assert.deepEqual(JSON.parse(JSON.stringify(brief.stats)), [{ value: '42%', label: 'share' }]);
+  assert.equal(P.normalizeBrief({}, { title: 'Doc' }).title, 'Doc', 'the document title is the fallback');
+  const ill = P.illustrationPrompt(brief, 'sketchnote', 'landscape');
+  assert.match(ill, /no text, letters, words, numbers/i); assert.match(ill, /tall vertical panel/); assert.match(ill, /sketchnote/);
+  const full = P.fullPosterPrompt({ title: 'Big', subtitle: '', points: [{ heading: 'H', text: 'T' }], stats: [], quote: null, visual: 'v' }, 'academic', 'square', { source: 'A (2024) T' });
+  assert.match(full, /TITLE: "Big"/); assert.match(full, /POINT 1: "H — T"/); assert.match(full, /FOOTER: "A \(2024\) T"/); assert.match(full, /square poster/);
+});
+
+test('posters: the layout sets every text block inside the poster and shrinks long content to fit', () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  const brief = P.normalizeBrief({
+    title: 'Retrieval practice strengthens long-term memory', subtitle: 'What a decade of classroom studies shows',
+    points: Array.from({ length: 6 }, (_, i) => ({ heading: 'Finding ' + (i + 1), text: 'Testing yourself beats rereading because every recall rebuilds the memory trace and shows what is missing. '.repeat(2) })),
+    stats: [{ value: '+50%', label: 'retention' }, { value: '120', label: 'studies' }], quote: { text: 'Remembering is an act of reconstruction.', page: '12' },
+  }, {});
+  for (const orientation of ['portrait', 'landscape', 'square']) {
+    const { ctx, calls } = fakeCanvas();
+    const o = P.orientation(orientation);
+    const scale = P.renderLayout(ctx, { orientation, style: 'dark', brief, image: { width: 1536, height: 1024 }, meta: { source: 'Doe (2024) Memory', accent: '#cc2936' } });
+    assert.ok(scale > 0.5 && scale <= 1.5, orientation + ' scale ' + scale);
+    const texts = calls.filter((c) => c[0] === 'fillText');
+    assert.ok(texts.some((c) => c[1].startsWith('Retrieval practice')), 'title drawn');
+    assert.ok(texts.some((c) => c[1] === 'Nodus for Zotero'), 'credit drawn');
+    assert.ok(texts.every((c) => c[2] >= 0 && c[2] <= o.w && c[3] >= 0 && c[3] <= o.h), orientation + ': every line inside the poster');
+    assert.ok(calls.some((c) => c[0] === 'drawImage'), 'the illustration is drawn');
+  }
+  // Short content grows to fill the panel instead of leaving it half empty.
+  const short = P.normalizeBrief({ title: 'Short title', points: [{ heading: 'One', text: 'Brief point.' }, { heading: 'Two', text: 'Another.' }, { heading: 'Three', text: 'Last.' }] }, {});
+  assert.ok(P.renderLayout(fakeCanvas().ctx, { orientation: 'portrait', style: 'academic', brief: short, image: null, meta: {} }) > 1.2, 'short content is set larger');
+  const { ctx } = fakeCanvas(); ctx.font = '20px sans';
+  const lines = P.wrapLines(ctx, 'one two three four five six seven eight nine ten', 120, 2);
+  assert.equal(lines.length, 2); assert.match(lines[1], /…$/);
+  assert.equal(P.onColor('#fde047'), '#111827'); assert.equal(P.onColor('#7c3aed'), '#ffffff');
+});
+
+test('posters: gallery search and the open document first; the store keeps files under the profile', async () => {
+  const { NodusPosters: P } = loadModule('posters.js');
+  const list = [
+    { id: 'p1', title: 'Memory and testing', docKey: '1:A', docTitle: 'Learning science', style: 'academic', preset: 'summary', createdAt: 1, brief: { points: [{ heading: 'Retrieval', text: 'beats rereading' }] } },
+    { id: 'p2', title: 'Timeline of the war', docKey: '1:B', docTitle: 'Historia', style: 'vintage', preset: 'timeline', createdAt: 3 },
+    { id: 'p3', title: 'Concepts', docKey: '1:A', docTitle: 'Learning science', style: 'minimal', preset: 'concepts', createdAt: 2 },
+  ];
+  assert.deepEqual([...P.searchPosters(list, '', '1:A').map((p) => p.id)], ['p3', 'p1', 'p2'], 'this document first, newest first');
+  assert.deepEqual([...P.searchPosters(list, 'REREADING', '').map((p) => p.id)], ['p1'], 'searches the poster text, accent- and case-insensitive');
+  assert.deepEqual([...P.searchPosters(list, 'historia vintage', '').map((p) => p.id)], ['p2'], 'every word must match');
+  const files = new Map();
+  const io = {
+    profileDir: '/profile',
+    PathUtils: { join: (...x) => x.join('/') },
+    IOUtils: {
+      async readUTF8(f) { if (!files.has(f)) throw new Error('missing'); return files.get(f); },
+      async writeUTF8(f, t) { files.set(f, t); }, async write(f, b) { files.set(f, b); }, async read(f) { return files.get(f); },
+      async remove(f) { files.delete(f); }, async makeDirectory() {},
+    },
+  };
+  const store = P.store(io);
+  assert.deepEqual([...await store.list()], []);
+  const e = await store.save({ id: 'pabc12345', title: 'T' }, new Uint8Array([1, 2]), 'png');
+  assert.equal(e.file, 'pabc12345.png'); assert.ok(files.has('/profile/nodus-zotero-posters/pabc12345.png'));
+  await store.save({ id: 'pdef67890', title: 'U' }, new Uint8Array([3]), 'exe');
+  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890', 'pabc12345'], 'newest first');
+  assert.equal((await store.list())[0].file, 'pdef67890.png', 'only image extensions');
+  await assert.rejects(store.save({ id: '../evil' }, new Uint8Array([1]), 'png'), /Invalid poster id/);
+  assert.equal(await store.remove('pabc12345'), true);
+  assert.ok(!files.has('/profile/nodus-zotero-posters/pabc12345.png'), 'deleting removes the file');
+  assert.deepEqual([...(await store.list()).map((x) => x.id)], ['pdef67890']);
+});
+
+test('posters: image models only, from each provider; one image per call', async () => {
+  const { NodusProviders: NP } = loadModule('providers.js');
+  const json = (body, ok = true, status = 200) => ({ ok, status, json: async () => body });
+  const seen = [];
+  const fetch = async (url, init) => {
+    seen.push({ url, init });
+    if (url.includes('api.openai.com/v1/models')) return json({ data: [{ id: 'gpt-4o' }, { id: 'gpt-image-1' }, { id: 'dall-e-3' }, { id: 'whisper-1' }] });
+    if (url.includes('generativelanguage') && url.includes('/models?')) return json({ models: [
+      { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/imagen-4.0-generate-001', supportedGenerationMethods: ['predict'] },
+      { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] }] });
+    if (url.includes('openrouter.ai/api/v1/models')) return json({ data: [{ id: 'google/gemini-2.5-flash-image', architecture: { output_modalities: ['image', 'text'] } }, { id: 'openai/gpt-4o', architecture: { output_modalities: ['text'] } }] });
+    if (url.includes('/images/generations')) return json({ data: [{ b64_json: 'AAA' }] });
+    if (url.includes(':generateContent')) return json({ candidates: [{ content: { parts: [{ text: 'here' }, { inlineData: { mimeType: 'image/png', data: 'BBB' } }] } }] });
+    if (url.includes(':predict')) return json({ predictions: [{ bytesBase64Encoded: 'CCC', mimeType: 'image/png' }] });
+    if (url.includes('openrouter.ai/api/v1/chat/completions')) return json({ choices: [{ message: { images: [{ image_url: { url: 'data:image/webp;base64,DDD' } }] } }] });
+    return json({}, false, 404);
+  };
+  assert.deepEqual([...await NP.listImageModels('openai', { key: 'k', fetch })], ['dall-e-3', 'gpt-image-1']);
+  assert.deepEqual([...await NP.listImageModels('gemini', { key: 'k', fetch })], ['gemini-2.5-flash-image', 'imagen-4.0-generate-001']);
+  assert.deepEqual([...await NP.listImageModels('openrouter', { key: 'k', fetch })], ['google/gemini-2.5-flash-image']);
+  assert.deepEqual([...await NP.listImageModels('anthropic', { key: 'k', fetch })], []);
+  const a = await NP.generateImage({ provider: 'openai', model: 'gpt-image-1' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
+  assert.equal(a.base64, 'AAA'); assert.equal(JSON.parse(seen.at(-1).init.body).size, '1024x1536', 'portrait size');
+  const g = await NP.generateImage({ provider: 'gemini', model: 'gemini-2.5-flash-image' }, { key: 'k', prompt: 'p', aspect: '16:9', fetch });
+  assert.equal(g.base64, 'BBB'); assert.equal(JSON.parse(seen.at(-1).init.body).generationConfig.imageConfig.aspectRatio, '16:9');
+  const i = await NP.generateImage({ provider: 'gemini', model: 'imagen-4.0-generate-001' }, { key: 'k', prompt: 'p', aspect: '4:3', fetch });
+  assert.equal(i.base64, 'CCC');
+  const o = await NP.generateImage({ provider: 'openrouter', model: 'google/gemini-2.5-flash-image' }, { key: 'k', prompt: 'p', aspect: '3:4', fetch });
+  assert.deepEqual({ ...o }, { mime: 'image/webp', base64: 'DDD' });
+  assert.deepEqual(JSON.parse(seen.at(-1).init.body).modalities, ['image', 'text']);
+  await assert.rejects(NP.generateImage({ provider: 'groq', model: 'x' }, { fetch }), /cannot generate images/);
+  assert.equal(NP.openAiSize('dall-e-3', '9:16'), '1024x1792'); assert.equal(NP.nearestAspect('2:3'), '3:4');
+});
+
+test('posters: tab, options, gallery and viewer wired; only the open document; spinner while generating', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(html, /data-tab="posters" data-i18n-title="tab\.posters"[^>]*><span class="nd-tab-ico" data-ico="image"/);
+  assert.ok(html.indexOf('chrome://nodus/content/posters.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
+  for (const id of ['nd-pt-model', 'nd-pt-preset', 'nd-pt-style', 'nd-pt-orient', 'nd-pt-mode', 'nd-pt-scope', 'nd-pt-lang', 'nd-pt-extra', 'nd-pt-generate', 'nd-pt-cancel',
+    'nd-pt-search', 'nd-pt-grid', 'nd-pt-viewer', 'nd-pt-v-in', 'nd-pt-v-out', 'nd-pt-v-fit', 'nd-pt-v-delete', 'nd-pt-v-attach', 'nd-pt-v-save', 'nd-pt-spinner']) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
+  }
+  // Posters are only of the document open in the reader.
+  assert.match(js, /function posterDocument\(\) \{\s*const reader = activeReader\(\);\s*if \(!reader \|\| !reader\.itemID\) return null;/);
+  assert.match(js, /if \(!posterDocument\(\)\) return t\("pt\.noDoc"\);/);
+  // Long documents: notes of every part, three at a time, then one brief.
+  assert.match(js, /await Promise\.all\(\[worker\(\), worker\(\), worker\(\)\]\);[\s\S]{0,200}NPT\.mergeNotes\(notes\)/);
+  // Linked mode: the chat model through Nodus with no context attached.
+  assert.match(js, /async function completeText[\s\S]{0,1400}"\/api\/z\/chat\/stream"/);
+  assert.match(js, /useIdeas: false, useCorpus: false, agentInstructions: system/);
+  // Image model menu: stars first; deletion asks first; viewer zooms and pans.
+  assert.match(js, /NS\.toggleImageStar\(m\)/);
+  assert.match(js, /if \(!\(await showConfirm\(t\("pt\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;/);
+  assert.match(js, /stage\.addEventListener\("wheel"/); assert.match(js, /stage\.addEventListener\("pointermove"/);
+  // Spinner while generating, on the button and beside the status.
+  assert.match(js, /function setPosterBusy\(on\) \{[\s\S]{0,400}el\("span", "nd-pt-spinner"\)/);
+  assert.match(js, /setPosterBusy\(true\);/); assert.match(js, /setPosterBusy\(false\);/);
+  assert.match(css, /@keyframes nd-pt-spin \{ to \{ transform: rotate\(360deg\); \} \}/);
+  // Every poster string in both languages.
+  const keys = [...new Set([...js.matchAll(/t\("(pt\.[a-zA-Z.]+)"\)|tf\("(pt\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
+  for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  for (const id of ['summary', 'findings', 'method', 'concepts', 'timeline', 'quote']) assert.equal((js.match(new RegExp(`"pt\\.preset\\.${id}":`, 'g')) || []).length, 2);
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(store, /function toggleImageStar\(ref\)/); assert.match(store, /function getPosterPrefs\(\)/);
+});
+
+test('accent colour: text in the accent is lightened in dark mode until it reads (4.5:1)', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const fn = (name) => js.slice(js.indexOf('function ' + name + '('), js.indexOf('\n}\n', js.indexOf('function ' + name + '(')) + 2);
+  const { darkAccentText, contrastRatio } = vm.runInNewContext(fn('accentRgb') + fn('mixWhite') + fn('contrastRatio') + fn('darkAccentText') + '; ({ darkAccentText, contrastRatio })');
+  for (const c of ['#7c3aed', '#cc2936', '#2563eb', '#475569', '#db2777']) {
+    assert.ok(contrastRatio(c, '#1c1c22') < 4.5, c + ' is too dark on the dark panel');
+    assert.ok(contrastRatio(darkAccentText(c), '#1c1c22') >= 4.5, c + ' gets a readable tint');
+  }
+  assert.equal(darkAccentText('#16a34a'), '#16a34a', 'an accent that already reads is kept');
+  // Text and icons use the text variable; backgrounds and borders keep the accent.
+  assert.ok(!/(?<![-\w])color: ?var\(--nd-accent\)/.test(css), 'no accent text left on the plain accent');
+  assert.match(css, /--nd-accent-text: var\(--nd-accent\);/);
+  assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:root \{[^}]*--nd-accent-text: var\(--nd-accent-dark-text\);/);
+  assert.match(js, /root\.setProperty\("--nd-accent-dark-text", darkAccentText\(hex\)\);/);
+  const balloon = js.slice(js.indexOf('const READER_PANEL_CSS = `'), js.indexOf('`;', js.indexOf('const READER_PANEL_CSS = `')));
+  assert.match(balloon, /@media \(prefers-color-scheme: dark\)\{\.nd-rp\{--a-text:__ATEXT__;/);
+  assert.ok(!/(?<![-\w])color:var\(--a\)/.test(balloon), 'the balloon text uses --a-text');
 });
 
 test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {

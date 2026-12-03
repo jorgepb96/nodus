@@ -34,6 +34,31 @@
     const voiceLangs = Array.isArray(v.voiceLangs) ? v.voiceLangs.map((l) => String(l || "").trim()).filter((l) => /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
     return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs };
   }
+  // Posters: last options used and the image models marked with a star (shown first).
+  function getPosterPrefs() {
+    const v = PJSON("posterPrefs", {}) || {};
+    const pick = (x, allowed, d) => allowed.includes(x) ? x : d;
+    const model = v.model && typeof v.model.provider === "string" && typeof v.model.model === "string" ? { provider: v.model.provider, model: v.model.model } : null;
+    return {
+      preset: pick(v.preset, ["summary", "findings", "method", "concepts", "timeline", "quote"], "summary"),
+      style: pick(v.style, ["academic", "infographic", "minimal", "sketchnote", "vintage", "dark"], "academic"),
+      orientation: pick(v.orientation, ["portrait", "landscape", "square"], "portrait"),
+      mode: pick(v.mode, ["layout", "full"], "layout"),
+      scope: pick(v.scope, ["document", "selection"], "document"),
+      lang: pick(v.lang, ["auto", "en", "es", "fr", "de", "it", "pt"], "auto"),
+      model,
+    };
+  }
+  function setPosterPrefs(v) { SJSON("posterPrefs", Object.assign(getPosterPrefs(), v || {})); }
+  const imageModelKey = (ref) => ref && ref.provider && ref.model ? ref.provider + ":" + ref.model : "";
+  function getImageStars() { const v = PJSON("imageStars", []); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 100) : []; }
+  function isImageStarred(ref) { return getImageStars().includes(imageModelKey(ref)); }
+  function toggleImageStar(ref) {
+    const key = imageModelKey(ref); if (!key) return getImageStars();
+    const list = getImageStars();
+    const next = list.includes(key) ? list.filter((x) => x !== key) : [key].concat(list);
+    SJSON("imageStars", next); return next;
+  }
   // Accent colour of the plugin: Nodus violet by default; presets plus the user's saved colours.
   const DEFAULT_ACCENT = "#7c3aed";
   const ACCENT_PRESETS = [
@@ -811,6 +836,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
+    getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

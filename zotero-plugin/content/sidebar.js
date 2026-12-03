@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tab.settings": "Settings", "tab.listen": "Listen", "tab.posters": "Posters", "pt.create": "New poster", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.mode": "Text on the poster", "pt.modeLayout": "Exact text", "pt.modeFull": "All by the AI", "pt.modeLayoutHint": "The AI draws the illustration and Nodus sets the text over it, exactly as written.", "pt.modeFullHint": "The AI draws the whole poster, text included. More striking, but it may misspell words.", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.quote": "Quote card", "pt.style.academic": "Academic", "pt.style.infographic": "Infographic", "pt.style.minimal": "Minimal", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Dark", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noTextModel": "Choose a model in the Chat tab: it writes the poster's text.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model did not return the poster's text. Try again or choose another chat model.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.stepCompose": "Composing the poster…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -318,7 +318,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "tab.posters": "Pósters", "pt.create": "Nuevo póster", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.mode": "Texto del póster", "pt.modeLayout": "Texto exacto", "pt.modeFull": "Todo con IA", "pt.modeLayoutHint": "La IA dibuja la ilustración y Nodus pone el texto encima, tal cual.", "pt.modeFullHint": "La IA dibuja el póster entero, texto incluido. Más vistoso, pero puede escribir mal alguna palabra.", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.quote": "Cita destacada", "pt.style.academic": "Académico", "pt.style.infographic": "Infografía", "pt.style.minimal": "Minimalista", "pt.style.sketchnote": "Sketchnote", "pt.style.vintage": "Vintage", "pt.style.dark": "Oscuro", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noTextModel": "Elige un modelo en la pestaña Chat: es el que escribe el texto del póster.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "El modelo no devolvió el texto del póster. Inténtalo otra vez o elige otro modelo de chat.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.stepCompose": "Componiendo el póster…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -3856,26 +3856,26 @@ var paperPreparing = false;
 var readerSpeed = null; // this session's speed; starts at the Settings default
 function readerRate() { if (readerSpeed == null) readerSpeed = (NS.getVoicePrefs ? NS.getVoicePrefs().rate : 1.25) || 1.25; return readerSpeed; }
 const READER_PANEL_CSS = `
-.nd-rp{--a:__A__;--a-rgb:__ARGB__;--a-on:__AON__;--a-soft:rgba(var(--a-rgb),.12);--a-line:rgba(var(--a-rgb),.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
+.nd-rp{--a:__A__;--a-text:var(--a);--a-rgb:__ARGB__;--a-on:__AON__;--a-soft:rgba(var(--a-rgb),.12);--a-line:rgba(var(--a-rgb),.28);--bg:#fff;--fg:#1f2430;--muted:#6b7280;--card:#f7f7fb;--border:rgba(0,0,0,.12);
   position:fixed;z-index:10000;width:304px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;border-radius:12px;background:var(--bg);color:var(--fg);
   border:1px solid var(--border);box-shadow:0 10px 32px rgba(0,0,0,.22);font:13px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;gap:10px}
-@media (prefers-color-scheme: dark){.nd-rp{--bg:#1c1c22;--fg:#e7e6ee;--muted:#9aa0ac;--card:#26262e;--border:rgba(255,255,255,.14)}}
+@media (prefers-color-scheme: dark){.nd-rp{--a-text:__ATEXT__;--bg:#1c1c22;--fg:#e7e6ee;--muted:#9aa0ac;--card:#26262e;--border:rgba(255,255,255,.14)}}
 .nd-rp *{box-sizing:border-box}
 .nd-rp button{font:inherit;color:inherit}
 .nd-rp-head{display:flex;align-items:center;gap:8px}
-.nd-rp-logo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--a-soft);color:var(--a)}
+.nd-rp-logo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--a-soft);color:var(--a-text)}
 .nd-rp-title{flex:1;font-weight:700;font-size:13px}
 .nd-rp-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:var(--muted)}
-.nd-rp-x:hover{background:var(--a-soft);color:var(--a)}
+.nd-rp-x:hover{background:var(--a-soft);color:var(--a-text)}
 .nd-rp-transport{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 2px}
 .nd-rp-tb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:9px;background:transparent;cursor:pointer;color:var(--fg)}
-.nd-rp-tb:hover{background:var(--a-soft);color:var(--a)}
+.nd-rp-tb:hover{background:var(--a-soft);color:var(--a-text)}
 .nd-rp-tb:disabled{opacity:.35;cursor:default;background:transparent;color:var(--fg)}
 .nd-rp-transport .nd-rp-play{width:46px;height:46px;margin:0 4px}
 .nd-rp-player{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
-.nd-rp-mark:hover{color:var(--a)!important;border-color:var(--a-line)!important}
+.nd-rp-mark:hover{color:var(--a-text)!important;border-color:var(--a-line)!important}
 .nd-rp-opt{display:flex;align-items:center;gap:7px;width:100%;padding:6px 2px;border:0;border-top:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--fg);text-align:left}
-.nd-rp-opt-ico{display:inline-flex;color:var(--a)}
+.nd-rp-opt-ico{display:inline-flex;color:var(--a-text)}
 .nd-rp-opt-label{flex:1}
 .nd-rp-opt-chev{display:inline-flex;color:var(--muted);transition:transform .15s}
 .nd-rp-opt[aria-expanded="true"] .nd-rp-opt-chev{transform:rotate(180deg)}
@@ -3893,7 +3893,7 @@ const READER_PANEL_CSS = `
 .nd-rp-bar>span{display:block;height:100%;width:0;background:var(--a);border-radius:999px;transition:width .3s}
 .nd-rp-field{display:flex;flex-direction:column;gap:5px}
 .nd-rp-label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:600}
-.nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a);font-weight:700}
+.nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a-text);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
 .nd-rp-range{width:100%;accent-color:var(--a) !important;margin:2px 0 0}
 .nd-rp button svg{pointer-events:none}
@@ -3905,12 +3905,12 @@ const READER_PANEL_CSS = `
 .nd-rp .nd-mpick-name{flex:1 1 auto;min-width:0}
 .nd-rp .nd-mpick-count{flex:0 0 auto;font-size:10.5px;color:var(--muted)}
 .nd-rp .nd-mpick-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--border)}
-.nd-rp .nd-mpick-clear{border:0;background:transparent;color:var(--a);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
+.nd-rp .nd-mpick-clear{border:0;background:transparent;color:var(--a-text);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
 .nd-rp .nd-mpick-note{font-size:10.5px;color:var(--muted)}
 .nd-rp-scale{position:relative;height:14px;font-size:10px;color:var(--muted)}
 .nd-rp-scale>span{position:absolute;top:0;white-space:nowrap}
 .nd-rp-markrow{display:flex;flex-direction:column;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--border)}
-.nd-rp-markbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--a-line);border-radius:9px;background:var(--bg);color:var(--a);font-size:12px;font-weight:700;cursor:pointer}
+.nd-rp-markbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--a-line);border-radius:9px;background:var(--bg);color:var(--a-text);font-size:12px;font-weight:700;cursor:pointer}
 .nd-rp-markbtn:hover:not(:disabled){background:var(--a-soft)}
 .nd-rp-markbtn:disabled{opacity:.45;cursor:default}
 .nd-rp-markbtn>*{pointer-events:none}
@@ -3935,7 +3935,7 @@ const READER_PANEL_CSS = `
 .nd-rp .nd-pick-item-txt{flex:1;min-width:0;display:flex;flex-direction:column}
 .nd-rp .nd-pick-item-title{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nd-rp .nd-pick-item-sub{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nd-rp .nd-src-item-check{display:inline-flex;width:14px;color:var(--a)}
+.nd-rp .nd-src-item-check{display:inline-flex;width:14px;color:var(--a-text)}
 .nd-rp .nd-dd-empty{padding:10px;color:var(--muted);font-size:11px;text-align:center}
 `;
 function readerPanelDoc(reader) { try { return reader._iframeWindow.document; } catch (e) { return null; } }
@@ -4322,6 +4322,18 @@ function onAccent(hex) {
   const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
   return (1.05) / (L + 0.05) >= (L + 0.05) / 0.05 ? "#ffffff" : "#111827";
 }
+// Accent text on the dark panel (#1c1c22): the accent lightened just enough to reach
+// a 4.5:1 contrast (WCAG AA for normal text); already-light accents stay as they are.
+function contrastRatio(a, b) {
+  const lum = (hex) => accentRgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+function darkAccentText(hex, background) {
+  const bg = background || "#1c1c22";
+  for (let amount = 0; amount <= 0.85; amount += 0.05) { const c = mixWhite(hex, amount); if (contrastRatio(c, bg) >= 4.5) return c; }
+  return mixWhite(hex, 0.85);
+}
 function mixWhite(hex, amount) { return "#" + accentRgb(hex).map((c) => Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0")).join(""); }
 // The Nodus mark's light stops: the exact violets for the default, tints of any other colour.
 function logoShades(hex) {
@@ -4338,7 +4350,7 @@ function markSvg(hex) {
 }
 function readerPanelCss(hex) {
   const a = NS.normalizeHex ? (NS.normalizeHex(hex || (NS.getAccent && NS.getAccent())) || "#7c3aed") : "#7c3aed";
-  return READER_PANEL_CSS.replace("__A__", a).replace("__ARGB__", accentRgb(a).join(",")).replace("__AON__", onAccent(a));
+  return READER_PANEL_CSS.replace("__A__", a).replace("__ARGB__", accentRgb(a).join(",")).replace("__AON__", onAccent(a)).replace("__ATEXT__", darkAccentText(a));
 }
 function applyAccent(color) {
   const hex = (NS.normalizeHex && NS.normalizeHex(color)) || "#7c3aed";
@@ -4347,9 +4359,10 @@ function applyAccent(color) {
   root.setProperty("--nd-accent", hex);
   root.setProperty("--nd-accent-rgb", accentRgb(hex).join(", "));
   root.setProperty("--nd-on-accent", onAccent(hex));
+  root.setProperty("--nd-accent-dark-text", darkAccentText(hex));
   root.setProperty("--nd-logo-1", l1); root.setProperty("--nd-logo-2", l2); root.setProperty("--nd-logo-3", l3);
   const rgb = accentRgb(hex).join(",");
-  try { if (NPR && NPR.setAccent) NPR.setAccent(rgb); } catch (e) {}
+  try { if (NPR && NPR.setAccent) NPR.setAccent(rgb, darkAccentText(hex)); } catch (e) {}
   try { if (window.NodusDomReader && window.NodusDomReader.setAccent) window.NodusDomReader.setAccent(rgb); } catch (e) {}
   // Open readers: the listen balloon's style and the toolbar button.
   try {
@@ -4357,7 +4370,8 @@ function applyAccent(color) {
       const d = (() => { try { return r._iframeWindow.document; } catch (e) { return null; } })();
       if (!d) continue;
       const st = d.getElementById("nodus-rp-style"); if (st) st.textContent = readerPanelCss(hex);
-      const btn = d.getElementById("nodus-read-btn"); if (btn) btn.style.color = hex;
+      const dark = (() => { try { return d.defaultView.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } })();
+      const btn = d.getElementById("nodus-read-btn"); if (btn) btn.style.color = dark ? darkAccentText(hex) : hex;
       const mark = d.getElementById("nodus-reader-btn"); if (mark) mark.innerHTML = markSvg(hex);
     }
   } catch (e) {}
@@ -5691,6 +5705,436 @@ function showToast(msg) {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove("nd-toast--show"), 4500);
 }
+// ─────────────────────────────────────────── posters (the open document)
+// A poster of the document open in the reader: the chat model writes a brief (in parts
+// for long documents), an image model from the saved keys draws, and the result is kept
+// in a gallery under the Zotero profile (posters.js has the pure parts and the store).
+const NPT = window.NodusPosters;
+const posterStore = NPT ? NPT.store({ IOUtils, PathUtils }) : null;
+const posterState = { models: null, loading: null, errors: [], busy: null, items: [], urls: new Map(), viewer: null };
+function logPosters(e) { try { Zotero.logError(e); } catch (x) {} }
+function postersTabOpen() { const p = $("#nd-panel-posters"); return !!(p && !p.hidden); }
+// The document open in the reader (posters are only made of what is open).
+function posterDocument() {
+  const reader = activeReader();
+  if (!reader || !reader.itemID) return null;
+  try {
+    const att = Zotero.Items.get(reader.itemID); if (!att) return null;
+    const parent = att.parentItem || null;
+    const item = parent || att;
+    const title = (item.getDisplayTitle ? item.getDisplayTitle() : item.getField("title")) || att.getField("title") || "";
+    const creators = (() => { try { return item.getCreators ? item.getCreators() : []; } catch (e) { return []; } })();
+    const names = creators.map((c) => c.lastName || c.name || "").filter(Boolean);
+    const authors = names.length > 3 ? names.slice(0, 3).join(", ") + " et al." : names.join(", ");
+    let year = ""; try { year = String((item.getField && item.getField("date")) || "").match(/\d{4}/)?.[0] || ""; } catch (e) {}
+    return {
+      reader, att, parent, title, authors, year,
+      key: Number(att.libraryID) + ":" + att.key,
+      source: [authors, year ? "(" + year + ")" : "", title].filter(Boolean).join(" ").replace(/\s+/g, " "),
+    };
+  } catch (e) { return null; }
+}
+// One text completion with the chat model: the provider directly (Standalone) or through
+// Nodus with no context attached (Linked).
+async function completeText({ system, user, maxTokens, signal }) {
+  if (!state.model) throw new Error(t("pt.noTextModel"));
+  let out = "";
+  if (state.mode === "connected") {
+    const payload = {
+      model: state.model,
+      messages: [{ role: "user", content: user }],
+      context: { zoteroKey: "", attachmentKey: "", libraryId: "", sourceScope: "current", sourceKeys: [], doi: "", title: "", selection: "", useIdeas: false, useCorpus: false, agentInstructions: system, extraContext: "", reasoning: "off", maxTokens: maxTokens || 4000 },
+    };
+    const res = await api("/api/z/chat/stream", { method: "POST", body: JSON.stringify(payload), signal });
+    if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let idx;
+      while ((idx = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1); if (!line) continue;
+        let o; try { o = JSON.parse(line); } catch (e) { continue; }
+        if (o.type === "delta") out += o.text;
+        else if (o.type === "error") throw new Error(String(o.error || "error"));
+      }
+    }
+    return out;
+  }
+  await NP.chatStream(state.model, {
+    system, key: await NS.getKey(state.model.provider), localBase: NS.getLocalBase(state.model.provider),
+    maxTokens: maxTokens || 4000, reasoning: "off", messages: [{ role: "user", content: user }],
+  }, (delta) => { out += delta; }, signal);
+  return out;
+}
+// Image models of every provider with a saved key (OpenAI, Gemini, OpenRouter).
+async function loadImageModels(force) {
+  if (posterState.models && !force) return posterState.models;
+  if (posterState.loading) return posterState.loading;
+  posterState.loading = (async () => {
+    const models = [], errors = [];
+    let keys = 0;
+    for (const provider of NP.IMAGE_PROVIDERS || []) {
+      const key = await NS.getKey(provider).catch(() => "");
+      if (!key) continue;
+      keys++;
+      try { for (const id of await NP.listImageModels(provider, { key })) models.push({ provider, model: id }); }
+      catch (e) { errors.push((NP.byId(provider) || { label: provider }).label + ": " + friendlyErr(String((e && e.message) || e))); }
+    }
+    posterState.models = models; posterState.errors = errors; posterState.keys = keys;
+    return models;
+  })().finally(() => { posterState.loading = null; });
+  return posterState.loading;
+}
+function posterModelLabel(ref) { return ref ? ref.model + " · " + ((NP.byId(ref.provider) || { label: ref.provider }).label) : t("pt.pickModel"); }
+// The image model menu: search, a star on each model, starred ones first.
+function renderPosterModelPicker() {
+  const host = $("#nd-pt-model"); if (!host) return;
+  const prefs = NS.getPosterPrefs();
+  const models = posterState.models || [];
+  const current = prefs.model && models.find((m) => m.provider === prefs.model.provider && m.model === prefs.model.model) ? prefs.model : null;
+  host.innerHTML = "";
+  const btn = el("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  btn.appendChild(el("span", "nd-pick-label", current ? posterModelLabel(current) : (models.length ? t("pt.pickModel") : "—")));
+  const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
+  const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
+  const searchBox = el("div", "nd-menu-search"); const search = el("input"); search.type = "search"; search.placeholder = t("pt.searchModels"); search.setAttribute("aria-label", search.placeholder);
+  searchBox.appendChild(search); pop.appendChild(searchBox);
+  const list = el("div", "nd-pick-list"); pop.appendChild(list);
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const renderList = () => {
+    list.innerHTML = "";
+    const stars = NS.getImageStars();
+    const keyOf = (m) => m.provider + ":" + m.model;
+    const matches = NU && NU.fuzzyFilter ? NU.fuzzyFilter(models, search.value, (m) => m.model + " " + m.provider) : models;
+    const ordered = matches.slice().sort((a, b) => {
+      const sa = stars.indexOf(keyOf(a)), sb = stars.indexOf(keyOf(b));
+      if ((sa >= 0) !== (sb >= 0)) return sa >= 0 ? -1 : 1;
+      return sa >= 0 ? sa - sb : 0;
+    });
+    let lastGroup = "";
+    for (const m of ordered) {
+      const starred = stars.includes(keyOf(m));
+      const group = starred ? t("pt.starred") : (NP.byId(m.provider) || { label: m.provider }).label;
+      if (group !== lastGroup) { list.appendChild(el("div", "nd-pt-group", group)); lastGroup = group; }
+      const sel = current && current.provider === m.provider && current.model === m.model;
+      const row = el("div", "nd-pick-item" + (sel ? " nd-pick-item--sel" : "")); row.setAttribute("role", "option"); row.setAttribute("aria-selected", sel ? "true" : "false"); row.tabIndex = 0;
+      const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", m.model)); txt.appendChild(el("span", "nd-pick-item-sub", (NP.byId(m.provider) || { label: m.provider }).label));
+      row.appendChild(txt);
+      const star = el("button", "nd-pt-star" + (starred ? " nd-pt-star--on" : "")); star.type = "button";
+      star.innerHTML = ico(starred ? "star" : "star-line", 14); star.title = t(starred ? "pt.starOff" : "pt.starOn"); star.setAttribute("aria-label", star.title + " · " + m.model);
+      star.addEventListener("click", (e) => { e.stopPropagation(); NS.toggleImageStar(m); renderList(); });
+      row.appendChild(star);
+      const choose = () => { close(); NS.setPosterPrefs({ model: { provider: m.provider, model: m.model } }); renderPosterModelPicker(); renderPosterBlocker(); };
+      row.addEventListener("click", choose);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
+      list.appendChild(row);
+    }
+    if (!ordered.length) list.appendChild(el("div", "nd-dd-empty", models.length ? t("voice.noMatch") : t("pt.noImageModels")));
+  };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pop.hidden) { close(); return; }
+    Array.from(document.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    search.value = ""; renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.focus();
+  });
+  search.addEventListener("input", renderList);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); btn.focus(); }
+    else if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector(".nd-pick-item"); if (first) first.click(); }
+  });
+  pop.addEventListener("click", (e) => e.stopPropagation());
+  host.appendChild(btn); host.appendChild(pop);
+  const hint = $("#nd-pt-model-hint");
+  if (hint) hint.textContent = posterState.errors.length ? posterState.errors.join(" · ") : "";
+}
+// What stops a poster now, as a sentence (or "" when it can be made).
+function posterBlocker() {
+  if (!posterDocument()) return t("pt.noDoc");
+  if (posterState.models && !posterState.keys) return t("pt.noImageKey");
+  if (posterState.models && !posterState.models.length) return t("pt.noImageModels");
+  if (!state.model) return t("pt.noTextModel");
+  const prefs = NS.getPosterPrefs();
+  if (posterState.models && !(prefs.model && posterState.models.some((m) => m.provider === prefs.model.provider && m.model === prefs.model.model))) return t("pt.pickModel");
+  if (prefs.scope === "selection" && !String(state.selection || "").trim()) return t("pt.noSelection");
+  return "";
+}
+function renderPosterBlocker() {
+  const box = $("#nd-pt-blocked"), go = $("#nd-pt-generate");
+  const why = posterState.busy ? "" : posterBlocker();
+  if (box) { box.hidden = !why; box.textContent = why; }
+  if (go) go.disabled = !!why || !!posterState.busy;
+  const doc = posterDocument(); const title = $("#nd-pt-doc-title");
+  if (title) title.textContent = doc ? doc.title : t("pt.noDocShort");
+}
+function renderPosterOptions() {
+  const prefs = NS.getPosterPrefs();
+  makePicker($("#nd-pt-preset"), { items: NPT.PRESETS.map((p) => ({ value: p.id, label: t("pt.preset." + p.id) })), value: prefs.preset, onChange: (v) => { NS.setPosterPrefs({ preset: v }); renderPosterOptions(); } });
+  makePicker($("#nd-pt-style"), { items: NPT.STYLES.map((s) => ({ value: s.id, label: t("pt.style." + s.id) })), value: prefs.style, onChange: (v) => { NS.setPosterPrefs({ style: v }); renderPosterOptions(); } });
+  makePicker($("#nd-pt-lang"), { items: ["auto", "en", "es", "fr", "de", "it", "pt"].map((l) => ({ value: l, label: l === "auto" ? t("pt.langAuto") : languageName(l) })), value: prefs.lang, onChange: (v) => { NS.setPosterPrefs({ lang: v }); renderPosterOptions(); } });
+  for (const [id, key] of [["#nd-pt-orient", "orientation"], ["#nd-pt-mode", "mode"], ["#nd-pt-scope", "scope"]]) {
+    $$(id + " .nd-seg-btn").forEach((b) => { const on = b.dataset.v === prefs[key]; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
+  }
+  const sel = $('#nd-pt-scope .nd-seg-btn[data-v="selection"]'); if (sel) sel.disabled = !String(state.selection || "").trim() && prefs.scope !== "selection";
+  const hint = $("#nd-pt-mode-hint"); if (hint) hint.textContent = t(prefs.mode === "full" ? "pt.modeFullHint" : "pt.modeLayoutHint");
+  renderPosterBlocker();
+}
+async function renderPostersTab() {
+  if (!NPT || !posterStore) return;
+  renderPosterOptions();
+  renderPosterModelPicker();
+  renderPosterGallery().catch(logPosters);
+  const hint = $("#nd-pt-model-hint"); if (!posterState.models && hint) hint.textContent = t("pt.loadingModels");
+  await loadImageModels(false);
+  renderPosterModelPicker(); renderPosterBlocker();
+}
+function setPosterProgress(text, fraction) {
+  const box = $("#nd-pt-progress"), status = $("#nd-pt-status"), fill = $("#nd-pt-progress-fill");
+  if (box) box.hidden = text == null;
+  if (status) status.textContent = text || "";
+  if (fill) fill.style.width = Math.round(Math.max(0.04, Math.min(1, fraction || 0)) * 100) + "%";
+}
+// The spinning circle: on the Generate button (which reads "Generating…") and beside the status.
+function setPosterBusy(on) {
+  const spin = $("#nd-pt-spinner"); if (spin) spin.hidden = !on;
+  const go = $("#nd-pt-generate"); if (!go) return;
+  go.classList.toggle("nd-pt-go--busy", !!on);
+  go.setAttribute("aria-busy", on ? "true" : "false");
+  go.innerHTML = "";
+  if (on) { go.appendChild(el("span", "nd-pt-spinner")); go.appendChild(el("span", null, t("pt.generating"))); }
+  else { const i = el("span", "nd-pt-go-ico"); i.innerHTML = ico("sparkles", 15); go.appendChild(i); go.appendChild(el("span", null, t("pt.generate"))); }
+}
+function base64Bytes(b64) { const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function generatePoster() {
+  if (posterState.busy || posterBlocker()) { renderPosterBlocker(); return; }
+  const prefs = NS.getPosterPrefs();
+  const doc = posterDocument();
+  const controller = new AbortController();
+  posterState.busy = controller;
+  const go = $("#nd-pt-generate"), cancel = $("#nd-pt-cancel");
+  if (go) go.disabled = true; if (cancel) cancel.hidden = false;
+  setPosterBusy(true);
+  try {
+    // 1. The text: the selection, or the whole document (Zotero's full text of the attachment).
+    setPosterProgress(t("pt.stepRead"), 0.05);
+    let text = prefs.scope === "selection" ? String(state.selection || "") : "";
+    if (!text) { try { text = String((await doc.att.attachmentText) || ""); } catch (e) {} }
+    if (!text.trim()) throw new Error(t("pt.noText"));
+    const meta = { title: doc.title, authors: doc.authors, year: doc.year };
+    const lang = prefs.lang === "auto" ? "" : prefs.lang;
+    const extra = ($("#nd-pt-extra") && $("#nd-pt-extra").value.trim()) || "";
+    const parts = NPT.planChunks(text.slice(0, 2600000));
+    let briefRaw;
+    if (parts.length <= 1) {
+      setPosterProgress(t("pt.stepBrief"), 0.2);
+      const m = NPT.briefMessages(parts[0] || text, prefs.preset, meta, { lang, extra });
+      briefRaw = await completeText({ system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
+    } else {
+      // Long document: notes from every part (three at a time), then one brief from them.
+      const notes = new Array(parts.length); let done = 0, next = 0;
+      setPosterProgress(tf("pt.stepPart", { i: 0, n: parts.length }), 0.08);
+      const worker = async () => {
+        while (next < parts.length) {
+          const i = next++;
+          const m = NPT.notesMessages(parts[i], i, parts.length, prefs.preset, meta);
+          notes[i] = NPT.parseJson(await completeText({ system: m.system, user: m.user, maxTokens: 1800, signal: controller.signal })) || {};
+          done++; setPosterProgress(tf("pt.stepPart", { i: done, n: parts.length }), 0.08 + 0.5 * (done / parts.length));
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      setPosterProgress(t("pt.stepBrief"), 0.62);
+      const m = NPT.briefMessages(NPT.mergeNotes(notes), prefs.preset, meta, { lang, extra, fromNotes: true });
+      briefRaw = await completeText({ system: m.system, user: m.user, maxTokens: 2500, signal: controller.signal });
+    }
+    const brief = NPT.normalizeBrief(NPT.parseJson(briefRaw), meta);
+    if (!brief.title || !brief.points.length) throw new Error(t("pt.badBrief"));
+    // 2. The image.
+    const o = NPT.orientation(prefs.orientation);
+    const ref = prefs.model;
+    setPosterProgress(tf("pt.stepDraw", { model: ref.model }), 0.7);
+    const prompt = prefs.mode === "full" ? NPT.fullPosterPrompt(brief, prefs.style, prefs.orientation, { source: doc.source }) : NPT.illustrationPrompt(brief, prefs.style, prefs.orientation);
+    const image = await NP.generateImage(ref, { key: await NS.getKey(ref.provider), prompt, aspect: prefs.mode === "full" ? o.aspect : o.art, signal: controller.signal });
+    let bytes, ext;
+    if (prefs.mode === "full") {
+      bytes = base64Bytes(image.base64); ext = /jpe?g/.test(image.mime) ? "jpg" : /webp/.test(image.mime) ? "webp" : "png";
+    } else {
+      // 3. Layout: the illustration plus the exact text, on a canvas.
+      setPosterProgress(t("pt.stepCompose"), 0.92);
+      const img = new Image(); img.src = "data:" + image.mime + ";base64," + image.base64; await img.decode();
+      const canvas = document.createElement("canvas"); canvas.width = o.w; canvas.height = o.h;
+      NPT.renderLayout(canvas.getContext("2d"), { orientation: prefs.orientation, style: prefs.style, brief, image: img, meta: { source: doc.source, accent: NS.getAccent ? NS.getAccent() : "#7c3aed" } });
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      bytes = new Uint8Array(await blob.arrayBuffer()); ext = "png";
+    }
+    const entry = await posterStore.save({
+      id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      createdAt: Date.now(), title: brief.title, docKey: doc.key, docTitle: doc.title, source: doc.source,
+      preset: prefs.preset, style: prefs.style, orientation: prefs.orientation, mode: prefs.mode,
+      model: { provider: ref.provider, model: ref.model }, textModel: state.model ? { provider: state.model.provider, model: state.model.model } : null,
+      parts: parts.length, brief,
+    }, bytes, ext);
+    setPosterProgress(t("pt.done"), 1);
+    await renderPosterGallery();
+    openPosterViewer(entry);
+  } catch (e) {
+    const aborted = controller.signal.aborted || (e && e.name === "AbortError");
+    if (!aborted) logPosters(e);
+    setPosterProgress(aborted ? t("pt.cancelled") : tf("pt.failed", { error: friendlyErr(String((e && e.message) || e)) }), 0);
+  } finally {
+    posterState.busy = null;
+    if (cancel) cancel.hidden = true;
+    setPosterBusy(false);
+    renderPosterBlocker();
+  }
+}
+async function posterUrl(entry) {
+  if (posterState.urls.has(entry.id)) return posterState.urls.get(entry.id);
+  const bytes = await posterStore.read(entry);
+  const type = /\.jpg$/.test(entry.file) ? "image/jpeg" : /\.webp$/.test(entry.file) ? "image/webp" : "image/png";
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  posterState.urls.set(entry.id, url);
+  return url;
+}
+async function renderPosterGallery() {
+  const grid = $("#nd-pt-grid"); if (!grid || !posterStore) return;
+  posterState.items = await posterStore.list();
+  const doc = posterDocument();
+  const query = ($("#nd-pt-search") && $("#nd-pt-search").value) || "";
+  const shown = NPT.searchPosters(posterState.items, query, doc && doc.key);
+  grid.innerHTML = "";
+  const count = $("#nd-pt-count"); if (count) count.textContent = posterState.items.length ? tf(posterState.items.length === 1 ? "pt.countOne" : "pt.count", { n: posterState.items.length }) : "";
+  const empty = $("#nd-pt-empty");
+  if (empty) { empty.hidden = !!shown.length; empty.textContent = posterState.items.length ? t("voice.noMatch") : t("pt.empty"); }
+  for (const p of shown) {
+    const here = doc && p.docKey === doc.key;
+    const b = el("button", "nd-pt-thumb" + (here ? " nd-pt-thumb--here" : "")); b.type = "button";
+    b.title = p.title + (p.docTitle ? " — " + p.docTitle : "");
+    const img = el("div", "nd-pt-thumb-img");
+    if (p.orientation === "landscape") img.style.aspectRatio = "4 / 3"; else if (p.orientation === "square") img.style.aspectRatio = "1 / 1";
+    b.appendChild(img);
+    b.appendChild(el("span", "nd-pt-thumb-title", p.title || t("pt.untitled")));
+    b.appendChild(el("span", "nd-pt-thumb-meta", here ? t("pt.thisDoc") : (p.docTitle || "")));
+    b.addEventListener("click", () => openPosterViewer(p));
+    grid.appendChild(b);
+    posterUrl(p).then((url) => { img.style.backgroundImage = 'url("' + url + '")'; }).catch(logPosters);
+  }
+}
+// ── Viewer: zoom with the buttons, the wheel or +/−/0; drag to pan ──
+function openPosterViewer(entry) {
+  const v = $("#nd-pt-viewer"), img = $("#nd-pt-v-img"), stage = $("#nd-pt-v-stage");
+  if (!v || !img || !stage) return;
+  const view = { entry, scale: 1, x: 0, y: 0, fit: 1 };
+  posterState.viewer = view;
+  $("#nd-pt-v-title").textContent = entry.title || t("pt.untitled");
+  const apply = () => { img.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.scale + ")"; $("#nd-pt-v-zoom").textContent = Math.round(view.scale * 100) + "%"; };
+  view.fitNow = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight, iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+    view.fit = Math.min((sw - 24) / iw, (sh - 24) / ih);
+    view.scale = view.fit; view.x = (sw - iw * view.scale) / 2; view.y = (sh - ih * view.scale) / 2; apply();
+  };
+  view.zoom = (factor, cx, cy) => {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const px = cx == null ? sw / 2 : cx, py = cy == null ? sh / 2 : cy;
+    const next = Math.min(8, Math.max(Math.min(view.fit, 0.1), view.scale * factor));
+    view.x = px - (px - view.x) * (next / view.scale); view.y = py - (py - view.y) * (next / view.scale); view.scale = next; apply();
+  };
+  img.onload = () => view.fitNow();
+  posterUrl(entry).then((url) => { img.src = url; }).catch(logPosters);
+  v.hidden = false;
+  setTimeout(() => { const c = $("#nd-pt-v-close"); if (c) c.focus(); }, 30);
+}
+function closePosterViewer() { const v = $("#nd-pt-viewer"); if (v) v.hidden = true; posterState.viewer = null; }
+async function savePosterFile(entry) {
+  const bytes = await posterStore.read(entry);
+  const ext = entry.file.split(".").pop();
+  const name = (entry.title || "poster").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) + "." + ext;
+  try {
+    const { FilePicker } = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
+    const fp = new FilePicker();
+    fp.init(window, t("pt.download"), fp.modeSave);
+    fp.defaultString = name; fp.appendFilter(ext.toUpperCase(), "*." + ext);
+    const rv = await fp.show();
+    if (rv !== fp.returnOK && rv !== fp.returnReplace) return;
+    await IOUtils.write(String(fp.file), bytes);
+    showToast(t("pt.saved"));
+  } catch (e) {
+    // No picker: the Downloads folder.
+    try {
+      const dir = Services.dirsvc.get("DfltDwnld", Components.interfaces.nsIFile).path;
+      const path = PathUtils.join(dir, name); await IOUtils.write(path, bytes); showToast(tf("pt.savedTo", { path }));
+    } catch (x) { showToast(friendlyErr(String((x && x.message) || x))); }
+  }
+}
+async function attachPoster(entry) {
+  const [libraryID, key] = String(entry.docKey || "").split(":");
+  const att = key ? Zotero.Items.getByLibraryAndKey(Number(libraryID), key) : null;
+  const parent = att && att.parentItem;
+  if (!parent) { showToast(t("pt.noParent")); return; }
+  try {
+    await Zotero.Attachments.importFromFile({ file: posterStore.path(entry), parentItemID: parent.id, title: (entry.title || "Poster") + " (Nodus poster)" });
+    showToast(t("pt.attached"));
+  } catch (e) { logPosters(e); showToast(friendlyErr(String((e && e.message) || e))); }
+}
+async function deletePoster(entry) {
+  if (!(await showConfirm(t("pt.deleteConfirm"), t("modal.delete")))) return;
+  await posterStore.remove(entry.id);
+  const url = posterState.urls.get(entry.id); if (url) { URL.revokeObjectURL(url); posterState.urls.delete(entry.id); }
+  closePosterViewer();
+  await renderPosterGallery();
+}
+function wirePosters() {
+  if (!NPT || !posterStore) { const tab = $("#nd-tab-posters"); if (tab) tab.hidden = true; return; }
+  const set = (sel, name, size) => { const e = $(sel); if (e) e.innerHTML = ico(name, size); };
+  $$(".nd-pt-head-ico, .nd-pt-go-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
+  set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
+  for (const [id, key] of [["#nd-pt-orient", "orientation"], ["#nd-pt-mode", "mode"], ["#nd-pt-scope", "scope"]]) {
+    $$(id + " .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setPosterPrefs({ [key]: b.dataset.v }); renderPosterOptions(); }));
+  }
+  const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
+  on("#nd-pt-generate", () => generatePoster());
+  on("#nd-pt-cancel", () => { if (posterState.busy) posterState.busy.abort(); });
+  on("#nd-pt-refresh", async () => { const h = $("#nd-pt-model-hint"); if (h) h.textContent = t("pt.loadingModels"); await loadImageModels(true); renderPosterModelPicker(); renderPosterBlocker(); });
+  const search = $("#nd-pt-search"); if (search) search.addEventListener("input", () => renderPosterGallery().catch(logPosters));
+  // Viewer
+  const stage = $("#nd-pt-v-stage");
+  on("#nd-pt-v-in", () => posterState.viewer && posterState.viewer.zoom(1.25));
+  on("#nd-pt-v-out", () => posterState.viewer && posterState.viewer.zoom(0.8));
+  on("#nd-pt-v-fit", () => posterState.viewer && posterState.viewer.fitNow());
+  on("#nd-pt-v-close", () => closePosterViewer());
+  on("#nd-pt-v-save", () => posterState.viewer && savePosterFile(posterState.viewer.entry).catch(logPosters));
+  on("#nd-pt-v-attach", () => posterState.viewer && attachPoster(posterState.viewer.entry).catch(logPosters));
+  on("#nd-pt-v-delete", () => posterState.viewer && deletePoster(posterState.viewer.entry).catch(logPosters));
+  if (stage) {
+    stage.addEventListener("wheel", (e) => {
+      const v = posterState.viewer; if (!v) return; e.preventDefault();
+      const r = stage.getBoundingClientRect(); v.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    let drag = null;
+    stage.addEventListener("pointerdown", (e) => { const v = posterState.viewer; if (!v) return; drag = { x: e.clientX - v.x, y: e.clientY - v.y }; stage.setPointerCapture(e.pointerId); stage.classList.add("nd-pt-v-stage--drag"); });
+    stage.addEventListener("pointermove", (e) => { const v = posterState.viewer; if (!v || !drag) return; v.x = e.clientX - drag.x; v.y = e.clientY - drag.y; $("#nd-pt-v-img").style.transform = "translate(" + v.x + "px," + v.y + "px) scale(" + v.scale + ")"; });
+    const end = () => { drag = null; stage.classList.remove("nd-pt-v-stage--drag"); };
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+  }
+  const viewer = $("#nd-pt-viewer");
+  if (viewer) viewer.addEventListener("keydown", (e) => {
+    const v = posterState.viewer; if (!v) return;
+    if (e.key === "Escape") { e.preventDefault(); closePosterViewer(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); v.zoom(1.25); }
+    else if (e.key === "-") { e.preventDefault(); v.zoom(0.8); }
+    else if (e.key === "0") { e.preventDefault(); v.fitNow(); }
+  });
+  window.addEventListener("resize", () => { if (posterState.viewer) posterState.viewer.fitNow(); });
+  window.addEventListener("unload", () => { for (const url of posterState.urls.values()) { try { URL.revokeObjectURL(url); } catch (e) {} } }, { once: true });
+  // The reader's document and selection change while the tab is open: refresh the status,
+  // the Selection button and the gallery order, never the open menus.
+  setInterval(() => {
+    if (!postersTabOpen()) return;
+    const prefs = NS.getPosterPrefs();
+    const sel = $('#nd-pt-scope .nd-seg-btn[data-v="selection"]'); if (sel) sel.disabled = !String(state.selection || "").trim() && prefs.scope !== "selection";
+    if (!posterState.busy) renderPosterBlocker();
+    const doc = posterDocument(); const key = doc ? doc.key : "";
+    if (key !== posterState.docKey) { posterState.docKey = key; renderPosterGallery().catch(logPosters); }
+  }, 1500);
+}
 function switchTab(name) {
   // Providers only make sense in Standalone mode; in Link mode models come from Nodus.
   if (name === "providers" && state.mode !== "standalone") { showToast(t("providers.linkedMsg")); return; }
@@ -5706,6 +6150,7 @@ function switchTab(name) {
   });
   if (name === "providers") renderProviders();
   if (name === "listen") renderListenTab().catch(() => {});
+  if (name === "posters") renderPostersTab().catch(logPosters);
   if (name === "settings") { renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(logLocalVoices); }
   // Opening Settings usually means "why isn't it connected?" — retry now
   // instead of making the user press the button to find out.
@@ -5733,6 +6178,7 @@ function wire() {
   wireAbout();
   wireLocalVoices();
   wireAccent();
+  wirePosters();
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");

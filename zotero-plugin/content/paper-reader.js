@@ -19,8 +19,12 @@
   "use strict";
 
   // Accent colour of the plugin ("r,g,b"), set by the sidebar from Settings → General.
-  let ACCENT = "124,58,237";
-  function setAccent(rgb) { if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(String(rgb))) ACCENT = String(rgb); }
+  let ACCENT = "124,58,237", ACCENT_DARK_TEXT = "#9d6bf2";
+  // rgb "r,g,b"; darkText: the accent lightened for text in a dark reader (sidebar.js).
+  function setAccent(rgb, darkText) {
+    if (/^\d{1,3},\d{1,3},\d{1,3}$/.test(String(rgb))) ACCENT = String(rgb);
+    if (/^#[0-9a-f]{6}$/i.test(String(darkText || ""))) ACCENT_DARK_TEXT = String(darkText);
+  }
   const accentA = (alpha) => "rgba(" + ACCENT + "," + alpha + ")";
   const accentHex = () => "#" + ACCENT.split(",").map((n) => Number(n).toString(16).padStart(2, "0")).join("");
 
@@ -443,7 +447,8 @@
     const btn = doc && doc.getElementById("nodus-read-btn");
     if (!btn) return;
     btn.classList.toggle("active", !!active);
-    btn.style.color = accentHex();
+    const dark = (() => { try { return doc.defaultView.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } })();
+    btn.style.color = dark ? ACCENT_DARK_TEXT : accentHex();
     if (label) { btn.title = label; btn.setAttribute("aria-label", label); }
   }
   // Short notice inside the reader (the sidebar may be closed).

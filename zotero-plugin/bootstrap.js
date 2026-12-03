@@ -75,6 +75,20 @@ function accentHex() {
   try { const m = /^#?([0-9a-f]{6})$/i.exec(String(Zotero.Prefs.get("nodus.accent") || "")); if (m) return "#" + m[1].toLowerCase(); } catch (e) {}
   return "#7c3aed";
 }
+// Accent for text and icons: in a dark Zotero, lightened until it reads (4.5:1 on #1c1c22).
+function accentText(win) {
+  const hex = accentHex();
+  let dark = false; try { dark = !!(win && win.matchMedia && win.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) {}
+  if (!dark) return hex;
+  const rgb = (h) => [0, 1, 2].map((i) => parseInt(h.substr(1 + i * 2, 2), 16));
+  const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const bg = lum([28, 28, 34]);
+  for (let amount = 0; amount <= 0.85; amount += 0.05) {
+    const c = rgb(hex).map((v) => Math.round(v + (255 - v) * amount));
+    if ((lum(c) + 0.05) / (bg + 0.05) >= 4.5) return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  }
+  return hex;
+}
 function accentRgba(alpha) { const n = parseInt(accentHex().slice(1), 16); return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")"; }
 async function startup({ id, version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
@@ -300,7 +314,7 @@ function makeReadButton(doc) {
   btn.tabIndex = -1;
   btn.innerHTML = READ_ICON;
   // Lilac like the Nodus mark beside it; the hover square stays Zotero's.
-  btn.style.color = accentHex();
+  btn.style.color = accentText(doc.defaultView);
   btn.addEventListener("click", () => {
     try { openListenBalloon(Zotero.getMainWindow()); } catch (e) { Zotero.logError(e); }
   });
@@ -506,7 +520,7 @@ function registerSelectionPopup() {
       const wrap = doc.createElement("div");
       wrap.style.cssText = "display:flex;flex-direction:column;gap:6px;padding:5px 4px;width:238px;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;";
       const head = doc.createElement("div");
-      head.style.cssText = "display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:" + accentHex() + ";";
+      head.style.cssText = "display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:" + accentText(Zotero.getMainWindow()) + ";";
       head.innerHTML = markSvg() + "<span>Nodus</span>";
       wrap.appendChild(head);
 

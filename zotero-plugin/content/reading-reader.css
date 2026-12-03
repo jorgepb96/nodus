@@ -97,5 +97,10 @@
 .nd-rm-bookmark-text { min-width: 0; flex: 1; display: grid; }
 .nd-rm-bookmark-text strong, .nd-rm-bookmark-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-rm-bookmark-text > span, .nd-rm-empty { font-size: 11px; color: var(--muted); }
+.nd-rm-bookmark--listen {
+  background: var(--a-soft);
+  border-color: color-mix(in srgb, var(--a) 30%, var(--border));
+}
+.nd-rm-bookmark--listen .nd-rm-bookmark-icon, .nd-rm-bookmark--listen strong { color: var(--a-text); }
 .nd-rm-rename { display: flex; gap: 3px; }
 .nd-rm-rename input { min-width: 0; width: 100%; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }

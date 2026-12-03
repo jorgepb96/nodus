@@ -3327,7 +3327,7 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="help"/);
   assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
-  for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
+  for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
     'nd-qz-next', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
@@ -3338,8 +3338,14 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
   assert.match(js, /completeText\(\{ model: quizTextModel\(\), system: m\.system, user: m\.user, maxTokens: 600 \+ count \* 500, signal, schema: NQ\.SCHEMA \}\)/);
   assert.match(js, /on\("#nd-qz-more", \(\) => startQuiz\(true\)\);/);
-  // Stop at any time: during generation (Cancel) and during the exam (Stop shows the count).
-  assert.match(js, /on\("#nd-qz-cancel", \(\) => \{ if \(quizState\.busy\) quizState\.busy\.abort\(\); \}\);/);
+  // Stop at any time: while questions are written (the loading card's Cancel) and during the exam (Stop shows the count).
+  assert.match(js, /on\("#nd-qz-loading-cancel", \(\) => \{ if \(quizState\.busy\) quizState\.busy\.abort\(\); \}\);/);
+  // Writing questions shows a large spinning circle, at the start and for more.
+  assert.match(js, /if \(s\.mode === "new"\) \{[\s\S]{0,200}showQuizScreen\("loading"\);/);
+  assert.match(css, /\.nd-qz-bigspin \{[^}]*animation: nd-pt-spin/);
+  // Result buttons centred and the same width.
+  assert.match(css, /\.nd-qz-result \.nd-pt-actions \{ width: 100%; justify-content: center; \}/);
+  assert.match(css, /\.nd-qz-result \.nd-pt-actions > button \{ flex: 1 1 0;/);
   assert.match(js, /on\("#nd-qz-stop", \(\) => endQuizBlock\(\)\);/);
   // Result: pass and fail animate differently; reduced motion is respected.
   assert.match(js, /el\("div", "nd-qz-badge nd-qz-badge--" \+ \(r\.passed \? "pass" : "fail"\)\)/);

@@ -267,9 +267,15 @@
         <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.lang">Language</div><div id="nd-qz-lang"></div></div>
         <div class="nd-pt-actions">
           <button id="nd-qz-start" class="nd-btn-primary nd-pt-go" type="button"></button>
-          <button id="nd-qz-cancel" class="nd-btn-ghost" type="button" data-i18n="pt.cancel" hidden>Cancel</button>
         </div>
         <div id="nd-qz-progress" class="nd-pt-progress" hidden><div class="nd-pt-status-row"><span id="nd-qz-spinner" class="nd-pt-spinner" aria-hidden="true" hidden></span><div id="nd-qz-status" class="nd-set-hint" role="status" aria-live="polite"></div></div></div>
+      </div>
+
+      <div class="nd-pt-card nd-qz-loading" id="nd-qz-loading" role="status" aria-live="polite" hidden>
+        <span class="nd-qz-bigspin" aria-hidden="true"></span>
+        <div id="nd-qz-loading-msg" class="nd-qz-loading-msg" data-i18n="qz.writing">Writing questions…</div>
+        <div id="nd-qz-loading-sub" class="nd-set-hint"></div>
+        <button id="nd-qz-loading-cancel" class="nd-btn-ghost" type="button" data-i18n="pt.cancel">Cancel</button>
       </div>
 
       <div class="nd-pt-card nd-qz-run" id="nd-qz-run" hidden>

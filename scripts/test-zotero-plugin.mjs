@@ -2504,7 +2504,7 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- /SCREENS -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight']);
   assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 8, 'every card says what it is for');
@@ -2526,9 +2526,10 @@ test('tabs: an icon with a small name under it on every tab', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
-  for (const [tab, icon, label] of [['chat', 'message', 'tab.chat'], ['listen', 'volume', 'tab.listen'], ['posters', 'image', 'tab.posters'], ['quiz', 'exam', 'tab.quiz'], ['providers', 'key', 'tabShort.providers'], ['settings', 'gear', 'tab.settings']]) {
+  for (const [tab, icon, label] of [['chat', 'message', 'tab.chat'], ['listen', 'volume', 'tab.listen'], ['posters', 'image', 'tab.posters'], ['concepts', 'library', 'tab.concepts'], ['quiz', 'exam', 'tab.quiz']]) {
     assert.match(html, new RegExp(`data-tab="${tab}" data-i18n-title="tab\\.${tab}"[^>]*><span class="nd-tab-ico" data-ico="${icon}"[^>]*></span><span class="nd-tab-label" data-i18n="${label.replace('.', '\\.')}">`));
   }
+  assert.ok(!/data-tab="(providers|settings)"/.test(html), 'Providers and Settings are header buttons, not tabs');
   assert.ok(!/\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/.test(css), 'every tab shows its name');
   assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
@@ -2654,7 +2655,7 @@ test('settings search: by word family, keywords in both languages and one typo',
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   // Every card and row anchor in the keyword map exists in Settings.
-  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- HISTORY OVERLAY -->'));
+  const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- /SCREENS -->'));
   const block = js.slice(js.indexOf('const SETTINGS_KEYWORDS'), js.indexOf('function settingsRows'));
   for (const [, id] of block.matchAll(/"(nd-[\w-]+)":/g)) assert.ok(settings.includes(`id="${id}"`), id);
   for (const card of [...settings.matchAll(/data-set="([a-z]+)"/g)].map((x) => x[1])) assert.ok(new RegExp(`\\n    ${card}: "`).test(block), card);
@@ -2817,11 +2818,11 @@ test('source scopes: the trash is never a source; Nodus scopes passages and idea
   assert.match(server, /if \(useIdeas && sourceKeys\.size > 1 && !\(work && workInScope\)\) \{[\s\S]{0,400}getIdeasByWork\(scopedWork\.nodus_id, 10, 0\)/);
 });
 
-test('about: header name, info button and the About modal with author, apps and donations', () => {
+test('about: header name, Info button and the Info screen with author, apps and donations', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
   assert.match(html, /<span id="nd-title">Nodus for Zotero<\/span>/);
-  assert.match(html, /<button id="nd-about-btn" class="nd-iconbtn nd-about-btn"[^>]*><\/button>\s*<button id="nd-close" /, 'the info button sits right before the close button, square like it');
+  assert.match(html, /<button id="nd-about-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="info"/, 'Info is the first header button');
   assert.match(js, /github: \{ label: "jorgepb96", url: "https:\/\/github\.com\/jorgepb96" \}/);
   assert.match(js, /orcid: \{ label: "0000-0002-1150-1930", url: "https:\/\/orcid\.org\/0000-0002-1150-1930" \}/);
   assert.match(js, /kofi: "https:\/\/ko-fi\.com\/drakonis96",\s*paypal: "https:\/\/paypal\.me\/Jorgepb96",/);
@@ -2834,10 +2835,11 @@ test('about: header name, info button and the About modal with author, apps and 
   }
   for (const icon of ['info', 'github', 'external', 'heart', 'coffee']) assert.ok(new RegExp(`\\n    ${icon}: '`).test(icons), icon);
   assert.match(js, /b\.onclick = \(\) => openExternal\(a\.url\);/, 'each app opens its page');
-  assert.match(js, /wireAbout\(\);/);
+  assert.match(js, /function renderInfo\(\) \{\s*const scroll = \$\("#nd-panel-info"\);/, 'Info renders into its screen, not a modal');
+  assert.ok(!js.includes('nd-about-box') && !js.includes('"nd-modal nd-about"'), 'no About modal any more');
+  assert.match(js, /if \(name === "info"\) renderInfo\(\);/, 'rebuilt on every open (language, accent)');
   const css = readSource('zotero-plugin/content/sidebar.css');
-  assert.match(css, /\.nd-about-box \{[^}]*overflow: hidden;[^}]*flex-direction: column; \}/, 'header and footer stay put');
-  assert.match(css, /\.nd-about-scroll \{ flex: 1 1 auto; min-height: 0; overflow: auto; \}/);
+  assert.match(css, /\.nd-about-hero \{ display: flex; align-items: center; gap: 11px; padding: 12px 14px;/, 'a compact identity row, not a tall hero');
   assert.match(css, /\.nd-about-links \{ display: grid; grid-template-columns: 1fr;/, 'GitHub and ORCID buttons the same size');
 });
 
@@ -3251,7 +3253,7 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   // The viewer starts under the Nodus header, centres its tools and closes when another tab opens.
   assert.match(js, /const header = \$\("#nd-header"\); v\.style\.top = header \? Math\.round\(header\.getBoundingClientRect\(\)\.bottom\) \+ "px" : "0";/);
   assert.match(css, /\.nd-pt-v-tools \{ display: flex; align-items: center; justify-content: center;/);
-  assert.match(js, /function switchTab\(name\) \{\s*\/\/[^\n]*\n\s*if \(name !== "posters" && typeof closePosterViewer === "function" && posterState\.viewer\) closePosterViewer\(\);/);
+  assert.match(js, /function switchTab\(name\) \{[\s\S]{0,400}if \(name !== "posters" && typeof closePosterViewer === "function" && posterState\.viewer\) closePosterViewer\(\);/);
   // Spinner while generating, on the button and beside the status.
   assert.match(js, /function setPosterBusy\(on\) \{[\s\S]{0,400}el\("span", "nd-pt-spinner"\)/);
   assert.match(js, /setPosterBusy\(true\);/); assert.match(js, /setPosterBusy\(false\);/);
@@ -3567,7 +3569,46 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(readSource('zotero-plugin/content/store.js'), /function getQuizPrefs\(\)/);
 });
 
-test('tabs: Settings → General orders and hides the movable tabs; Providers and Settings stay fixed', () => {
+test('screens: Info, Providers and Settings open from the header over the tools and give them back untouched', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  // Header: Info · Providers · Settings | Close, in that order, with names for the tooltips.
+  const header = html.slice(html.indexOf('<header id="nd-header">'), html.indexOf('</header>'));
+  const order = [...header.matchAll(/<button id="(nd-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => id !== 'nd-conn');
+  assert.deepEqual(order, ['nd-about-btn', 'nd-providers-btn', 'nd-settings-btn', 'nd-close']);
+  for (const id of ['nd-about-btn', 'nd-providers-btn', 'nd-settings-btn', 'nd-close']) assert.match(header, new RegExp(`id="${id}" class="nd-iconbtn nd-hbtn[^"]*"[^>]*data-i18n-title="[a-z.A-Z]+"`), id + ': same button, a tooltip');
+  assert.match(header, /<span class="nd-hsep" aria-hidden="true"><\/span>\s*<button id="nd-close"/, 'a thin separator before Close');
+  // One screen container under the header, over the tab bar and the tools; its head stays put.
+  assert.match(html, /<div id="nd-stage">\s*<div id="nd-body">/);
+  const screen = html.slice(html.indexOf('<div id="nd-screen"'), html.indexOf('<!-- /SCREENS -->'));
+  assert.match(screen, /<header class="nd-screen-head">\s*<span id="nd-screen-ico"[^>]*><\/span>\s*<h2 id="nd-screen-title"[^>]*><\/h2>\s*<button id="nd-screen-close"/, 'icon, title, X');
+  assert.deepEqual([...screen.matchAll(/<section id="nd-panel-([a-z]+)" class="nd-screen-panel/g)].map((m) => m[1]), ['info', 'providers', 'settings']);
+  assert.ok(html.indexOf('<!-- /SCREENS -->') > html.indexOf('</div><!-- /#nd-body -->'), 'the screens live outside the tools, which become inert');
+  assert.match(css, /\.nd-screen \{ position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var\(--nd-bg\); animation: nd-screen-in 150ms ease-out; \}/, 'flush, opaque, no dimming, 150 ms');
+  assert.match(css, /\.nd-screen--out \{ animation: nd-screen-out 120ms/);
+  assert.match(css, /\.nd-screen-head \{ flex: 0 0 auto;/, 'the head does not scroll');
+  assert.match(css, /\.nd-screen-panel \{ flex: 1 1 auto; min-height: 0; overflow: auto;/, 'only the section scrolls');
+  assert.match(css, /\.nd-set-search \{ position: sticky; top: -12px;/, 'the settings search stays under the title');
+  assert.match(css, /#nd-header \.nd-hbtn--active \{ background: var\(--nd-accent-soft\);/, 'the open screen\'s button is tinted');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  // Behaviour: screens are not tabs; any tool closes them; the same button, X or Escape goes back.
+  assert.match(js, /function switchTab\(name\) \{\s*\/\/[^\n]*\n\s*if \(SCREENS\[name\]\) \{ openScreen\(name\); return; \}\s*\/\/[^\n]*\n\s*if \(screenState\.open\) closeScreen\(\{ focus: false \}\);/);
+  assert.match(js, /if \(screenState\.open === name\) \{ if \(toggle\) closeScreen\(\); return; \}/, 'the open screen\'s button goes back');
+  assert.match(js, /b\.addEventListener\("click", \(e\) => \{ e\.stopPropagation\(\); openScreen\(name, \{ toggle: true \}\); \}\);/);
+  assert.match(js, /const body = \$\("#nd-body"\); if \(body\) \{ body\.inert = true; body\.setAttribute\("aria-hidden", "true"\); \}/, 'the tools stay rendered underneath, inert');
+  assert.match(js, /document\.addEventListener\("keydown", handleScreenEscape\);/);
+  assert.match(js, /if \(e\.key !== "Escape" \|\| !screenState\.open \|\| e\.defaultPrevented\) return;/, 'a menu or the search box may use Escape first');
+  assert.match(js, /const target = back && back\.isConnected && back\.offsetParent !== null \? back : \$\(SCREENS\[name\]\.button\);/, 'focus goes back where it was');
+  assert.match(js, /if \(name === "providers" && state\.mode !== "standalone"\) \{ showToast\(t\("providers\.linkedMsg"\)\); return; \}/, 'Providers only in Standalone');
+  assert.match(js, /provBtn\.classList\.toggle\("nd-hbtn--off", !standalone\);/);
+  assert.match(js, /wireScreens\(\);/);
+  // Port and token save on change; a confirmation stays only for what deletes.
+  assert.match(js, /\$\("#nd-port"\)\.addEventListener\("change", saveManual\);\s*\$\("#nd-token"\)\.addEventListener\("change", saveManual\);/);
+  for (const key of ['screen.info', 'screen.infoTip', 'screen.providersTip', 'screen.settingsTip', 'screen.back', 'close.sidebar']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+});
+
+test('tabs: Settings → General orders and hides the tabs; Providers and Settings are not tabs any more', () => {
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
@@ -3581,19 +3622,21 @@ test('tabs: Settings → General orders and hides the movable tabs; Providers an
   const js = readSource('zotero-plugin/content/sidebar.js');
   const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
   assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
-  // The tab bar follows the layout: movable tabs in order, then the fixed ones; hidden tabs out.
-  assert.match(js, /for \(const id of order\.concat\(NS\.FIXED_TABS\)\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
-  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "settings"\);/, 'hiding the open tab moves to the first one shown');
+  // The tab bar follows the layout: the tools in order; hidden tabs out.
+  assert.match(js, /for \(const id of order\) \{[\s\S]{0,200}nav\.appendChild\(tab\);\s*tab\.hidden = tab\.dataset\.unavailable === "1" \|\| hidden\.includes\(id\);/);
+  assert.match(js, /if \(active && active\.hidden\) \{[\s\S]{0,200}switchTab\(first \? first\.getAttribute\("data-tab"\) : "chat"\);/, 'hiding the open tab moves to the first one shown');
+  assert.match(js, /if \(!off && order\.filter\(available\)\.filter\(\(x\) => !cur\.includes\(x\) && x !== id\)\.length === 0\) \{ showToast\(t\("tabs\.lastOne"\)\); return; \}/, 'the last tab shown cannot be hidden');
   assert.match(js, /const tabs = \$\$\("\.nd-tab"\)\.filter\(\(tab\) => !tab\.hidden && !tab\.classList\.contains\("nd-tab--disabled"\)\);/, 'arrow keys skip hidden tabs');
-  // Drag, eye and keyboard on the movable rows; a lock on the fixed ones, which are not draggable.
+  // Drag, eye and keyboard on every row; Providers and Settings are not listed.
   assert.match(js, /row\.draggable = true; row\.dataset\.tab = id;/);
   assert.match(js, /row\.addEventListener\("drop", \(e\) => \{[\s\S]{0,500}NS\.setTabLayout\(\{ order: next \}\); applyTabLayout\(\);/);
   assert.match(js, /eye\.innerHTML = ico\(off \? "eye-off" : "eye", 15\);/);
   assert.match(js, /if \(!e\.altKey \|\| \(e\.key !== "ArrowUp" && e\.key !== "ArrowDown"\)\) return;/);
-  const fixed = js.slice(js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row'), js.indexOf('if (focusId)', js.indexOf('for (const id of NS.FIXED_TABS) {\n    const row')));
-  assert.ok(fixed.includes('ico("lock", 13)') && !fixed.includes('draggable') && !fixed.includes('nd-tabs-eye'), 'fixed tabs: a lock, no drag, no eye');
+  const list = js.slice(js.indexOf('function renderTabSettings('), js.indexOf('function switchTab('));
+  assert.ok(!list.includes('FIXED_TABS') && !list.includes('nd-tabs-item--fixed'), 'no fixed Providers/Settings rows in the list');
   assert.match(js, /wireQuiz\(\);\s*applyTabLayout\(\);\s*renderTabSettings\(\);/, 'applied at start-up');
-  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.fixed']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  assert.ok(!js.includes('"tabs.fixed"'), 'the "always shown" label is gone');
+  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.lastOne']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
   const icons = readSource('zotero-plugin/content/icons.js');
   for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
 });

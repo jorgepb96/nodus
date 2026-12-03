@@ -12,10 +12,17 @@
       <span id="nd-title">Nodus for Zotero</span>
       <span id="nd-mode-pill" class="nd-mode-pill" title=""></span>
       <button id="nd-conn" class="nd-conn" type="button" data-i18n-title="conn.retry" title="Test the connection again" hidden></button>
-      <button id="nd-about-btn" class="nd-iconbtn nd-about-btn" type="button" data-i18n-title="about.open" title="About Nodus for Zotero" aria-haspopup="dialog"></button>
-      <button id="nd-close" class="nd-iconbtn nd-close" title="Close" aria-label="Close" data-i18n-title="close">✕</button>
+      <!-- Info, Providers and Settings open a screen over the tools; Close hides the sidebar. -->
+      <div id="nd-hbtns" class="nd-hbtns" role="toolbar" aria-label="Nodus">
+        <button id="nd-about-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="info" data-i18n-title="screen.infoTip" title="Info" aria-pressed="false"></button>
+        <button id="nd-providers-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="providers" data-i18n-title="screen.providersTip" title="Providers" aria-pressed="false"></button>
+        <button id="nd-settings-btn" class="nd-iconbtn nd-hbtn" type="button" data-screen="settings" data-i18n-title="screen.settingsTip" title="Settings" aria-pressed="false"></button>
+        <span class="nd-hsep" aria-hidden="true"></span>
+        <button id="nd-close" class="nd-iconbtn nd-hbtn nd-close" type="button" title="Close the sidebar" aria-label="Close the sidebar" data-i18n-title="close.sidebar">✕</button>
+      </div>
     </header>
 
+    <div id="nd-stage">
     <div id="nd-body">
     <nav id="nd-tabs" role="tablist" aria-label="Nodus">
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
@@ -23,8 +30,6 @@
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
       <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
       <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
-      <button id="nd-tab-providers" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-providers" tabindex="-1" data-tab="providers" data-i18n-title="tab.providers" title="Providers"><span class="nd-tab-ico" data-ico="key" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tabShort.providers">Providers</span></button>
-      <button id="nd-tab-settings" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-settings" tabindex="-1" data-tab="settings" data-i18n-title="tab.settings" title="Settings"><span class="nd-tab-ico" data-ico="gear" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.settings">Settings</span></button>
     </nav>
 
     <!-- CHAT -->
@@ -336,13 +341,35 @@
       </div>
     </section>
 
-    <section id="nd-panel-providers" class="nd-panel" role="tabpanel" aria-labelledby="nd-tab-providers" aria-hidden="true" data-panel="providers" hidden>
+    <!-- HISTORY OVERLAY -->
+    <div id="nd-history" class="nd-overlay" role="dialog" aria-modal="true" aria-label="Conversations" hidden>
+      <div class="nd-overlay-head">
+        <input id="nd-history-search" data-i18n-ph="history.search" placeholder="Search conversations…" />
+        <button id="nd-history-close" class="nd-iconbtn" title="Close" aria-label="Close" data-i18n-title="modal.close">✕</button>
+      </div>
+      <div id="nd-history-list"></div>
+      <button id="nd-history-clear" class="nd-danger" data-i18n="history.clearAll">Delete all conversations</button>
+    </div>
+    </div><!-- /#nd-body -->
+
+    <!-- INFO · PROVIDERS · SETTINGS: one screen at a time over the tab bar and the open
+         tool, which stay underneath untouched (content and scroll come back as they were).
+         The screen's head stays put; only the section below it scrolls. -->
+    <div id="nd-screen" class="nd-screen" role="region" aria-labelledby="nd-screen-title" hidden>
+      <header class="nd-screen-head">
+        <span id="nd-screen-ico" class="nd-screen-ico" aria-hidden="true"></span>
+        <h2 id="nd-screen-title" class="nd-screen-title" tabindex="-1"></h2>
+        <button id="nd-screen-close" class="nd-iconbtn nd-hbtn nd-screen-x" type="button" data-i18n-title="screen.back" title="Back"></button>
+      </header>
+    <section id="nd-panel-info" class="nd-screen-panel nd-info" data-screen-panel="info" hidden></section>
+
+    <section id="nd-panel-providers" class="nd-screen-panel nd-providers-screen" data-screen-panel="providers" hidden>
       <p class="nd-muted" data-i18n="providers.intro">Add API keys per provider, load their models, and pin the ones you want in the model menu. Used in Standalone mode.</p>
       <div id="nd-providers"></div>
     </section>
 
     <!-- SETTINGS -->
-    <section id="nd-panel-settings" class="nd-panel nd-settings" role="tabpanel" aria-labelledby="nd-tab-settings" aria-hidden="true" data-panel="settings" hidden>
+    <section id="nd-panel-settings" class="nd-screen-panel nd-settings" data-screen-panel="settings" hidden>
       <!-- Settings are grouped in cards: a title, one line saying what the card is
            for, then rows of label · control · hint. Element ids are what sidebar.js
            and the tests use; the layout around them is free. -->
@@ -393,7 +420,7 @@
               <button id="nd-accent-save" class="nd-btn-ghost" type="button" data-i18n="accent.save">Save colour</button>
               <button id="nd-accent-reset" class="nd-btn-ghost" type="button" data-i18n="accent.reset">Restore default</button>
             </div>
-            <div class="nd-set-hint" data-i18n="accent.hint">Colour of buttons, links and the Nodus mark. Pick any colour and save it to keep it in the list.</div>
+            <div class="nd-set-hint" data-i18n="accent.hint">Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.</div>
           </div>
           <div class="nd-set-row" id="nd-tabs-row">
             <div class="nd-set-label" data-i18n="tabs.title">Tabs</div>
@@ -582,16 +609,8 @@
       </section>
     </section>
 
-    <!-- HISTORY OVERLAY -->
-    <div id="nd-history" class="nd-overlay" role="dialog" aria-modal="true" aria-label="Conversations" hidden>
-      <div class="nd-overlay-head">
-        <input id="nd-history-search" data-i18n-ph="history.search" placeholder="Search conversations…" />
-        <button id="nd-history-close" class="nd-iconbtn" title="Close" aria-label="Close" data-i18n-title="modal.close">✕</button>
-      </div>
-      <div id="nd-history-list"></div>
-      <button id="nd-history-clear" class="nd-danger" data-i18n="history.clearAll">Delete all conversations</button>
-    </div>
-    </div><!-- /#nd-body -->
+    </div><!-- /SCREENS -->
+    </div><!-- /#nd-stage -->
 
     <!-- ADD PROMPT MODAL -->
     <div id="nd-prompt-modal" class="nd-modal" role="dialog" aria-modal="true" aria-labelledby="nd-prompt-modal-title" hidden>

@@ -63,7 +63,7 @@ body {
   background: var(--nd-bg);
 }
 
-#nodus-app { display: flex; flex-direction: column; height: 100%; }
+#nodus-app { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 
 #nd-header {
   display: flex; align-items: center; gap: 8px;
@@ -202,7 +202,6 @@ body {
 .nd-stopbtn { background: #ef4444; font-size: 16px; }
 .nd-stopbtn:hover { background: #dc2626; }
 
-.nd-close { margin-left: 4px; flex: 0 0 auto; }
 /* The pills never break into two lines; the title gives way first. */
 .nd-mode-pill, .nd-conn { white-space: nowrap; flex: 0 0 auto; }
 
@@ -245,7 +244,6 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 .nd-agent-banner { margin: 4px 0 0; padding: 6px 9px; border-radius: 7px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-size: 11px; border: 1px solid var(--nd-accent-line); }
 .nd-muted { color: var(--nd-muted); font-size: 11px; }
 #nd-test { align-self: flex-start; padding: 5px 12px; border: 1px solid var(--nd-accent-line); border-radius: 6px; background: transparent; color: var(--nd-accent-text); cursor: pointer; font-weight: 600; }
-.nd-about { margin-top: auto; padding-top: 10px; }
 
 /* header mode pill */
 .nd-mode-pill { margin-left: auto; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-weight: 600; }
@@ -630,7 +628,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* Settings search: sticky at the top, over the cards. */
 .nd-set-search { position: sticky; top: -12px; z-index: 30; display: flex; align-items: center; gap: 6px; margin: -12px -12px 0; padding: 12px 12px 8px; background: var(--nd-card); flex: 0 0 auto; }
 .nd-set-search-ico { position: absolute; left: 22px; top: 50%; margin-top: 2px; transform: translateY(-50%); display: inline-flex; color: var(--nd-muted); pointer-events: none; }
-.nd-settings .nd-set-search input { flex: 1 1 auto; min-height: 34px; padding: 7px 30px 7px 32px; border-radius: 9px; font-size: 12.5px; }
+.nd-settings .nd-set-search input { flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 7px 30px 7px 32px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12.5px; outline: none; appearance: none; }
+.nd-settings .nd-set-search input:focus { border-color: var(--nd-accent); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
 .nd-settings .nd-set-search input::-webkit-search-cancel-button { display: none; }
 .nd-set-search-x { position: absolute; right: 18px; top: 50%; margin-top: 2px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-muted); cursor: pointer; }
 .nd-set-search-x:hover { background: var(--nd-accent-soft); color: var(--nd-accent-text); }
@@ -674,27 +673,49 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-row-act:hover { background: var(--nd-bg); color: var(--nd-accent-text); }
 .nd-row-act--del:hover { color: #dc2626; }
 
-/* Header: the info button next to the mode pill. */
-/* Same square button as the close one (.nd-iconbtn), right before it. */
-.nd-about-btn { flex: 0 0 auto; padding: 0; margin-left: 4px; }
+/* Header: Info · Providers · Settings | Close. The same borderless square buttons; the one
+   whose screen is open is tinted in the accent. */
+.nd-hbtns { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-left: 2px; }
+#nd-header .nd-hbtn, .nd-screen-head .nd-hbtn { width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--nd-muted); flex: 0 0 auto;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+#nd-header .nd-hbtn:hover, .nd-screen-head .nd-hbtn:hover { background: var(--nd-accent-soft); color: var(--nd-fg); }
+#nd-header .nd-hbtn:focus-visible, .nd-screen-head .nd-hbtn:focus-visible { outline: none; border-color: var(--nd-accent-line); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
+#nd-header .nd-hbtn--active { background: var(--nd-accent-soft); border-color: var(--nd-accent-line); color: var(--nd-accent-text); }
+#nd-header .nd-hbtn--off { opacity: .45; }
+.nd-hsep { width: 1px; height: 16px; margin: 0 4px; background: var(--nd-border); flex: 0 0 auto; }
+.nd-close { margin-left: 0; }
+/* A narrow sidebar keeps the four buttons and the title; the mode pill gives way. */
+@media (max-width: 300px) { .nd-mode-pill { display: none; } }
 
-/* About Nodus for Zotero. */
-.nd-about { align-items: center; overflow: auto; }
-/* Header (name, version, close) and footer stay put; only the middle scrolls. */
-.nd-about-box { width: 100%; max-width: 400px; max-height: calc(100% - 8px); overflow: hidden; padding: 0; gap: 0; display: flex; flex-direction: column; }
-.nd-about-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
-.nd-about-hero, .nd-about-foot { flex: 0 0 auto; }
-.nd-about-lead { padding: 12px 18px 14px; text-align: center; border-bottom: 1px solid var(--nd-border); }
-.nd-about-lead .nd-about-tag { margin: 0 auto; }
-.nd-about-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 18px 12px; text-align: center;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--nd-accent-rgb), 0.16), rgba(var(--nd-accent-rgb), 0) 70%); border-bottom: 1px solid var(--nd-border); }
-.nd-about-x { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; }
-.nd-about-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 15px; background: var(--nd-bg); border: 1px solid var(--nd-accent-line); box-shadow: 0 6px 20px rgba(var(--nd-accent-rgb), 0.22); }
-.nd-about-mark svg { width: 27px; height: 27px; }
-.nd-about-name { margin: 4px 0 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+/* The screen: everything under the header, flush with the sidebar (no margins, no rounded
+   frame, no dimming). The tools underneath stay rendered and inert until it closes. */
+#nd-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.nd-screen { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--nd-bg); animation: nd-screen-in 150ms ease-out; }
+.nd-screen--out { animation: nd-screen-out 120ms ease-in forwards; pointer-events: none; }
+.nd-screen-head { flex: 0 0 auto; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 7px 10px 7px 12px; border-bottom: 1px solid var(--nd-border); background: var(--nd-bg); }
+.nd-screen-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--nd-accent-soft); color: var(--nd-accent-text); }
+.nd-screen-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; }
+.nd-screen-x { margin-left: auto; }
+.nd-screen-panel { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-width: 0; }
+.nd-screen-panel--in { animation: nd-screen-fade 140ms ease-out; }
+.nd-providers-screen > .nd-muted { margin: 0; }
+@keyframes nd-screen-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nd-screen-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nd-screen-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nd-screen, .nd-screen--out, .nd-screen-panel--in { animation-duration: 1ms; } }
+
+/* Info: a compact identity row, then the sections. */
+.nd-info { padding: 0; gap: 0; }
+.nd-about-hero { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-bottom: 1px solid var(--nd-border);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(var(--nd-accent-rgb), 0.13), rgba(var(--nd-accent-rgb), 0) 65%); }
+.nd-about-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nd-about-idline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.nd-about-mark { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; background: var(--nd-bg); border: 1px solid var(--nd-accent-line); box-shadow: 0 4px 14px rgba(var(--nd-accent-rgb), 0.18); }
+.nd-about-mark svg { width: 23px; height: 23px; }
+.nd-about-name { margin: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; letter-spacing: -0.01em; }
 .nd-about-ver { display: inline-flex; padding: 1px 8px; border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.nd-about-tag { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--nd-muted); max-width: 300px; }
-.nd-about-sec { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--nd-border); }
+.nd-about-tag { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--nd-muted); }
+.nd-about-sec { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--nd-border); }
 .nd-about-sec:last-of-type { border-bottom: 0; }
 .nd-about-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nd-muted); }
 .nd-about-text { margin: 0; font-size: 12px; line-height: 1.5; }
@@ -726,7 +747,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-donate-btn:hover, .nd-donate-btn:focus-visible { filter: brightness(1.07); outline: none; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
 .nd-donate-btn--kofi { background: #ff5e5b; }
 .nd-donate-btn--paypal { background: #0070ba; }
-.nd-about-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--nd-border); }
+.nd-about-foot { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--nd-border); }
 
 /* Edit/new template or mode: wide enough to read the text. */
 #nd-prompt-modal .nd-modal-box { width: 100%; max-width: 520px; box-sizing: border-box; }

@@ -3212,6 +3212,10 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.match(css, /@keyframes nd-pt-spin \{ to \{ transform: rotate\(360deg\); \} \}/);
   // The image model draws the whole poster: no text-mode option, no canvas compositing.
   assert.ok(!/id="nd-pt-mode"|data-v="layout"/.test(html), 'no "text on the poster" option');
+  // Beta tag in the corner of New poster, with a tooltip in each language.
+  assert.match(html, /<span data-i18n="pt\.create">New poster<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="pt\.betaTip"/);
+  assert.match(css, /\.nd-pt-beta \{ margin-left: auto;/);
+  for (const key of ['pt.beta', 'pt.betaTip']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
   assert.ok(!/renderLayout|createElement\("canvas"\)/.test(js.slice(js.indexOf('async function generatePoster'), js.indexOf('async function posterUrl'))), 'nothing is drawn over the image');
   assert.match(js, /const prompt = NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
   assert.match(js, /aspect: o\.aspect, signal: controller\.signal \}\);/);

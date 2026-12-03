@@ -78,4 +78,9 @@ export const recordsApi: RecordsApi = {
   confirmKinSuggestion: (suggestionId) => ipcRenderer.invoke('kinship:confirmSuggestion', suggestionId),
   dismissKinSuggestion: (suggestionId) => ipcRenderer.invoke('kinship:dismissSuggestion', suggestionId),
   scanWorkRecords: (nodusId) => ipcRenderer.invoke('works:scanRecords', nodusId),
+  onRecordsChanged: (cb) => {
+    const listener = () => cb();
+    ipcRenderer.on('records:changed', listener);
+    return () => ipcRenderer.removeListener('records:changed', listener);
+  },
 };

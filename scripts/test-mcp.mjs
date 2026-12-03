@@ -108,6 +108,18 @@ try {
     'nodus_list_archive_items',
     'nodus_get_archive_item',
     'nodus_search_archive',
+    'nodus_create_person',
+    'nodus_update_person',
+    'nodus_add_relationship',
+    'nodus_update_relationship',
+    'nodus_remove_relationship',
+    'nodus_create_event',
+    'nodus_update_event',
+    'nodus_create_archive_item',
+    'nodus_update_archive_item',
+    'nodus_add_evidence',
+    'nodus_set_person_portrait',
+    'nodus_list_archive_doc_types',
     'nodus_list_databases',
     'nodus_enqueue_database_deep_research',
     'nodus_preview_database_deep_research',
@@ -254,6 +266,24 @@ try {
   assert.ok(genealogy.has('nodus_list_persons') && genealogy.has('nodus_list_ideas'), 'genealogy exposes records + research layers');
   assert.ok(genealogy.has('nodus_list_databases') && genealogy.has('nodus_teaching_get_gradebook'), 'genealogy retains other readable layers');
   assert.ok(!genealogy.has('nodus_create_database_row') && !genealogy.has('nodus_world_create_character'), 'genealogy hides incompatible writes');
+  const genealogyWrites = [
+    'nodus_create_person',
+    'nodus_update_person',
+    'nodus_add_relationship',
+    'nodus_update_relationship',
+    'nodus_remove_relationship',
+    'nodus_create_event',
+    'nodus_update_event',
+    'nodus_create_archive_item',
+    'nodus_update_archive_item',
+    'nodus_add_evidence',
+    'nodus_set_person_portrait',
+  ];
+  assert.deepEqual(genealogyWrites.filter((name) => !genealogy.has(name)), [], 'genealogy exposes the family-tree writes');
+  assert.deepEqual(genealogyWrites.filter((name) => !surfaceFor('primary_sources').has(name)), [], 'primary-source vaults share the records writes');
+  for (const vaultType of ['academic', 'docencia', 'databases', 'prosopography', 'worldbuilding']) {
+    assert.deepEqual(genealogyWrites.filter((name) => surfaceFor(vaultType).has(name)), [], `${vaultType} hides the family-tree writes`);
+  }
   const prosopography = surfaceFor('prosopography');
   assert.ok(
     prosopography.has('nodus_prosop_get_design')

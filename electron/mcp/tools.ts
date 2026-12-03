@@ -28,6 +28,7 @@ import type {
   WorkFilter,
   AuthorSummary,
 } from '@shared/types';
+import fs from 'node:fs';
 import path from 'node:path';
 import { getDb, openDbPath } from '../db/database';
 import { getActiveVault, listVaults } from '../vaults/vaultRegistry';
@@ -46,7 +47,24 @@ import * as tutorRoutes from '../db/tutorRepo';
 import * as workSummaries from '../db/workSummariesRepo';
 import { getDocumentProfile } from '../db/documentProfilesRepo';
 import { retrieveHierarchical } from '../ai/hierarchicalRetrieval';
-import { listPersons, getPerson, listEvents, listEvidenceFor, recordCounts } from '../db/entitiesRepo';
+import {
+  listPersons,
+  getPerson,
+  listEvents,
+  listEvidenceFor,
+  recordCounts,
+  createPerson,
+  updatePerson,
+  addPersonName,
+  setPersonPortrait,
+  createEvent,
+  updateEvent,
+  getEvent,
+  addParticipant,
+  removeParticipant,
+  addRecordEvidence,
+  findOrCreatePlace,
+} from '../db/entitiesRepo';
 import * as archive from '../db/archiveRepo';
 import * as dbMode from '../db/databasesRepo';
 import * as pages from '../db/pagesRepo';
@@ -92,8 +110,40 @@ import {
 } from '@shared/databaseFilters';
 import { STUDY_QUESTION_TYPES, type StudyQuestionType } from '@shared/studyQuestions';
 
-import type { ArchiveItem, DatabaseColumn, DatabaseRow, HistoricalEventType } from '@shared/types';
-import { kinOf } from '../db/relationshipsRepo';
+import type {
+  ArchiveItem,
+  DatabaseColumn,
+  DatabaseRow,
+  HistoricalEvent,
+  HistoricalEventType,
+  ParticipantRole,
+  Person,
+  PersonSex,
+  Relationship,
+  RelationshipType,
+} from '@shared/types';
+import {
+  kinOf,
+  addRelationship,
+  updateRelationship,
+  removeRelationship,
+  getRelationship,
+  setRelationshipNotes,
+  listRelationshipsForPerson,
+  parentIdsOf,
+} from '../db/relationshipsRepo';
+import { createArchiveEntries } from '../archive/archiveEntries';
+import { notifyRecordsChanged } from '../recordsEvents';
+import { ARCHIVE_DOC_TYPES, isArchiveDocType } from '@shared/archiveDocTypes';
+import {
+  countFileInputs,
+  IMAGE_EXTENSIONS,
+  IncomingFileError,
+  mimeForImageExtension,
+  resolveIncomingFile,
+  type IncomingFile,
+  type IncomingFileSpec,
+} from './genealogyFiles';
 import { listOpenSuggestions, listSuggestionsForPerson } from '../db/kinshipSuggestionsRepo';
 import * as writingDrafts from '../db/writingDraftsRepo';
 import * as studyOrg from '../db/studyOrgRepo';
@@ -704,6 +754,15 @@ function errorResult(error: unknown) {
   };
 }
 
+/** A records-layer write: after it succeeds, open windows reload the tree. */
+function recordsTool<T>(fn: () => T | Promise<T>) {
+  return tool(async () => {
+    const result = await fn();
+    notifyRecordsChanged();
+    return result;
+  });
+}
+
 function tool<T>(fn: () => T | Promise<T>) {
   return async () => {
     try {
@@ -964,6 +1023,174 @@ function archiveFolderNames(): Map<string, string> {
   return new Map(archive.listFolders().map((folder) => [folder.folderId, folder.name]));
 }
 
+// ── Genealogy write helpers ───────────────────────────────────────────────────
+
+const PERSON_SEXES = ['male', 'female', 'unknown'] as const satisfies readonly PersonSex[];
+/** A web address the archive may keep or fetch: http(s) only, never javascript:/file:. */
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .max(4_000)
+  .refine((value) => /^https?:\/\//i.test(value), 'Only http(s) addresses are accepted.');
+const RELATIONSHIP_TYPES = ['parent', 'spouse', 'sibling'] as const satisfies readonly RelationshipType[];
+const PARTICIPANT_ROLES = [
+  'principal',
+  'spouse',
+  'father',
+  'mother',
+  'child',
+  'witness',
+  'officiant',
+  'other',
+] as const satisfies readonly ParticipantRole[];
+
+function personRecord(person: Person) {
+  return {
+    personId: person.personId,
+    displayName: person.displayName,
+    sex: person.sex,
+    birthDate: person.birthDate,
+    deathDate: person.deathDate,
+    nameVariants: person.names.map((n) => n.name),
+    notes: person.notes,
+    hasPortrait: person.portrait !== null,
+    updatedAt: person.updatedAt,
+  };
+}
+
+function personName(personId: string): string | null {
+  return getPerson(personId)?.displayName ?? null;
+}
+
+function relationshipRecord(rel: Relationship) {
+  return {
+    relId: rel.relId,
+    type: rel.type,
+    fromPersonId: rel.fromPerson,
+    fromName: personName(rel.fromPerson),
+    toPersonId: rel.toPerson,
+    toName: personName(rel.toPerson),
+    adoptive: rel.subtype === 'adoptive',
+    notes: rel.notes,
+    meaning:
+      rel.type === 'parent'
+        ? `${personName(rel.fromPerson) ?? rel.fromPerson} is a parent of ${personName(rel.toPerson) ?? rel.toPerson}`
+        : `${personName(rel.fromPerson) ?? rel.fromPerson} and ${personName(rel.toPerson) ?? rel.toPerson} are ${rel.type === 'spouse' ? 'spouses' : 'siblings'}`,
+  };
+}
+
+function eventRecord(event: HistoricalEvent) {
+  return {
+    eventId: event.eventId,
+    type: event.type,
+    date: event.date,
+    label: event.label,
+    place: event.placeName,
+    notes: event.notes,
+    participants: event.participants.map((p) => ({ personId: p.personId, name: p.displayName ?? null, role: p.role })),
+  };
+}
+
+function archiveItemRecord(item: ArchiveItem) {
+  return {
+    itemId: item.itemId,
+    title: item.title,
+    kind: item.kind,
+    docType: item.docType,
+    metadata: item.metadata,
+    year: item.year,
+    fileName: item.fileName,
+    mimeType: item.mimeType,
+    bytes: item.bytes,
+    hasFile: item.hasBlob,
+    source: item.source,
+    description: item.description,
+    extractedTextSnippet: snippet(item.extractedText, 300) || null,
+    tags: item.tags,
+    folders: item.folderIds.map((id) => archiveFolderNames().get(id) ?? id),
+    linkedPersons: item.linkedPersons.map((p) => ({ personId: p.personId, displayName: p.displayName })),
+  };
+}
+
+/** True when `ancestorId` is reachable upwards from `personId` through parent links. */
+function isAncestorOf(ancestorId: string, personId: string): boolean {
+  const seen = new Set<string>();
+  const queue = [personId];
+  while (queue.length) {
+    const current = queue.shift()!;
+    for (const parent of parentIdsOf(current)) {
+      if (parent === ancestorId) return true;
+      if (!seen.has(parent)) {
+        seen.add(parent);
+        queue.push(parent);
+      }
+    }
+  }
+  return false;
+}
+
+/** Reject a kinship link the tree cannot draw: unknown persons, self links, cycles. */
+function assertKinshipLink(type: RelationshipType, fromPersonId: string, toPersonId: string, ignoreRelId?: string): void {
+  if (!getPerson(fromPersonId)) throw notFound('person', fromPersonId);
+  if (!getPerson(toPersonId)) throw notFound('person', toPersonId);
+  if (fromPersonId === toPersonId) throw new McpToolError('invalid_input', 'A person cannot be linked to themselves.');
+  if (type !== 'parent') return;
+  // The edge being edited may be the very link that would close the loop.
+  const editing = ignoreRelId ? getRelationship(ignoreRelId) : null;
+  const closesLoop = editing && editing.type === 'parent' && editing.fromPerson === toPersonId && editing.toPerson === fromPersonId
+    ? false
+    : isAncestorOf(toPersonId, fromPersonId);
+  if (closesLoop) {
+    throw new McpToolError(
+      'invalid_input',
+      `${personName(toPersonId)} is already an ancestor of ${personName(fromPersonId)}, so they cannot also be their child. Check the direction: for "parent", fromPersonId is the parent.`
+    );
+  }
+}
+
+/** Non-fatal oddities worth telling the client about after a link is written. */
+function kinshipWarnings(rel: Relationship): string[] {
+  if (rel.type !== 'parent') return [];
+  const birthParents = listRelationshipsForPerson(rel.toPerson).filter(
+    (r) => r.type === 'parent' && r.toPerson === rel.toPerson && r.subtype !== 'adoptive'
+  );
+  return birthParents.length > 2
+    ? [`${personName(rel.toPerson)} now has ${birthParents.length} non-adoptive parents. Remove the wrong link with nodus_remove_relationship if one is a mistake.`]
+    : [];
+}
+
+function validDocType(docType: string | null | undefined): string | null {
+  if (!docType) return null;
+  if (!isArchiveDocType(docType)) {
+    throw new McpToolError('invalid_input', `Unknown docType "${docType}". List the valid ids with nodus_list_archive_doc_types.`);
+  }
+  return docType;
+}
+
+/** Resolve archive folder names to ids, creating root folders that do not exist yet. */
+function folderIdsFor(names: string[] | undefined): string[] | undefined {
+  if (!names) return undefined;
+  const existing = archive.listFolders();
+  const ids: string[] = [];
+  for (const name of names) {
+    const match = existing.find((folder) => folder.name.trim().toLowerCase() === name.trim().toLowerCase());
+    const folder = match ?? archive.createFolder(name.trim(), null);
+    if (!match) existing.push(folder);
+    if (!ids.includes(folder.folderId)) ids.push(folder.folderId);
+  }
+  return ids;
+}
+
+async function resolveIncomingFileOrFail(spec: IncomingFileSpec): Promise<IncomingFile | null> {
+  try {
+    return await resolveIncomingFile(spec);
+  } catch (error) {
+    if (error instanceof IncomingFileError) throw new McpToolError('invalid_input', error.message);
+    throw error;
+  }
+}
+
 function dbRowSearchText(columns: DatabaseColumn[], row: DatabaseRow): string {
   return columns
     .map((col) => {
@@ -1175,6 +1402,19 @@ const TOOL_VAULT_SCOPE: Record<string, VaultType[]> = {
   nodus_list_archive_items: RECORDS_VAULTS,
   nodus_get_archive_item: RECORDS_VAULTS,
   nodus_search_archive: RECORDS_VAULTS,
+  nodus_list_archive_doc_types: RECORDS_VAULTS,
+  // Records layer writes: the user's own family tree and evidence archive.
+  nodus_create_person: RECORDS_VAULTS,
+  nodus_update_person: RECORDS_VAULTS,
+  nodus_add_relationship: RECORDS_VAULTS,
+  nodus_update_relationship: RECORDS_VAULTS,
+  nodus_remove_relationship: RECORDS_VAULTS,
+  nodus_create_event: RECORDS_VAULTS,
+  nodus_update_event: RECORDS_VAULTS,
+  nodus_create_archive_item: RECORDS_VAULTS,
+  nodus_update_archive_item: RECORDS_VAULTS,
+  nodus_add_evidence: RECORDS_VAULTS,
+  nodus_set_person_portrait: RECORDS_VAULTS,
   // Databases layer (read + the additive writes).
   nodus_list_databases: DATABASE_VAULTS,
   nodus_get_database_schema: DATABASE_VAULTS,
@@ -2738,12 +2978,11 @@ export function registerTools(server: McpServer): void {
       })()
   );
 
-  // ── Genealogy / primary-source records (read-only) ─────────────────────────
+  // ── Genealogy / primary-source records (reads) ─────────────────────────────
   // These read the entity ontology (persons, events, kinship). In a genealogy or
   // primary-sources vault they let an AI client reason over the family/record layer;
-  // in an academic vault they simply return empty. They are strictly read-only: an
-  // AI client can never write a relationship or confirm a suggestion through MCP —
-  // that stays in the user's hands inside the Nodus app.
+  // in an academic vault they simply return empty. The matching writes live further
+  // down; confirming an AI kinship suggestion stays in the user's hands in the app.
 
   server.registerTool(
     'nodus_list_persons',
@@ -2776,7 +3015,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Get a person with kin, events and evidence',
       description:
-        'Gets one person with their immediate kinship (parents, spouses, children, siblings), life events, the cited evidence backing them, and any OPEN kinship suggestions that concern them. Kinship suggestions are evidence-backed proposals awaiting the user\'s confirmation in the Nodus app — they are NOT asserted relationships, and this tool cannot confirm or write them. Read-only. Do not present a suggestion as an established fact.',
+        'Gets one person with their research notes, immediate kinship (parents, spouses, children, siblings), the stored kinship links with their relId (for nodus_update_relationship / nodus_remove_relationship), life events with their eventId, the cited evidence backing them, the archive documents linked to them, and any OPEN kinship suggestions that concern them. Kinship suggestions are evidence-backed proposals awaiting the user\'s confirmation in the Nodus app — they are NOT asserted relationships, and this tool cannot confirm them. Read-only. Do not present a suggestion as an established fact.',
       inputSchema: { personId: z.string().trim().min(1) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -2786,6 +3025,8 @@ export function registerTools(server: McpServer): void {
         if (!person) throw notFound('person', personId);
         const kin = kinOf(personId);
         const names = (people: { displayName: string }[]) => people.map((p) => p.displayName);
+        const ids = (people: { personId: string; displayName: string }[]) =>
+          people.map((p) => ({ personId: p.personId, displayName: p.displayName }));
         return {
           personId: person.personId,
           displayName: person.displayName,
@@ -2793,6 +3034,8 @@ export function registerTools(server: McpServer): void {
           birthDate: person.birthDate,
           deathDate: person.deathDate,
           nameVariants: person.names.map((n) => n.name),
+          notes: person.notes,
+          hasPortrait: person.portrait !== null,
           biography: person.biography,
           kin: {
             parents: names(kin.parents),
@@ -2800,8 +3043,39 @@ export function registerTools(server: McpServer): void {
             children: names(kin.children),
             siblings: names(kin.siblings),
           },
-          events: listEvents({ personId }).map((e) => ({ type: e.type, date: e.date, place: e.placeName, label: e.label })),
-          evidence: listEvidenceFor('person', personId).map((ev) => ({ quote: ev.quote, location: ev.location, source: ev.sourceKind })),
+          kinIds: {
+            parents: ids(kin.parents),
+            spouses: ids(kin.spouses),
+            children: ids(kin.children),
+            siblings: ids(kin.siblings),
+          },
+          relationships: listRelationshipsForPerson(personId).map(relationshipRecord),
+          events: listEvents({ personId }).map((e) => ({
+            eventId: e.eventId,
+            type: e.type,
+            date: e.date,
+            place: e.placeName,
+            label: e.label,
+            notes: e.notes,
+            role: e.participants.find((p) => p.personId === personId)?.role ?? null,
+          })),
+          evidence: listEvidenceFor('person', personId).map((ev) => ({
+            evidenceId: ev.id,
+            quote: ev.quote,
+            location: ev.location,
+            source: ev.sourceKind,
+            archiveItemId: ev.sourceKind === 'archive' ? ev.nodusId : null,
+            role: ev.evidenceRole,
+            certainty: ev.certainty,
+          })),
+          documents: archive.listItemsForPerson(personId).map((item) => ({
+            itemId: item.itemId,
+            title: item.title,
+            kind: item.kind,
+            docType: item.docType,
+            year: item.year,
+            source: item.source,
+          })),
           kinshipSuggestions: listSuggestionsForPerson(personId).map((s) => ({
             type: s.type,
             fromName: s.fromName,
@@ -2984,6 +3258,491 @@ export function registerTools(server: McpServer): void {
           items: hits.map((hit) => ({ ...compactArchiveItem(hit, folderNames), similarity: hit.similarity })),
           ...searchCoverage(embedding.indexed, embedding.total, 'archive documents'),
         };
+      })()
+  );
+
+  // ── Genealogy / primary-source records (writes) ────────────────────────────
+  // The family tree is the user's own research, entered by hand or by an agent the
+  // user directs — not a derived graph. MCP may therefore create and edit persons,
+  // kinship, life events, evidence and archive documents, so an AI client can keep
+  // the tree up to date instead of the user retyping every finding. Two limits stay:
+  // persons, events and documents cannot be deleted here (deleting cascades through
+  // kin, evidence and links, which the user should see happen in the app), and the
+  // AI kinship-suggestion queue is still confirmed only by the user. A wrong kinship
+  // link CAN be removed, because correcting the tree is part of keeping it.
+
+  server.registerTool(
+    'nodus_create_person',
+    {
+      title: 'Create a person in the family tree',
+      description:
+        'Creates a person in the active genealogy / primary-source vault and returns them with their personId. Check nodus_list_persons first so you do not duplicate someone already in the tree (search by surname and spelling variants). Dates are free text shown as written ("1873", "c. 1850", "abt. 1902", "1890-05-12") and are also parsed for sorting. Put research notes, findings, negative searches and their sources in `notes` (the person\'s ficha). Link kin afterwards with nodus_add_relationship. This modifies Nodus data.',
+      inputSchema: {
+        displayName: z.string().trim().min(1).max(500),
+        sex: z.enum(PERSON_SEXES).optional(),
+        birthDate: z.string().trim().min(1).max(100).optional(),
+        deathDate: z.string().trim().min(1).max(100).optional(),
+        notes: z.string().max(200_000).optional().describe('Markdown research notes for the person (findings, sources, open questions).'),
+        nameVariants: z.array(z.string().trim().min(1).max(500)).max(50).optional().describe('Other spellings or names found in records.'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ displayName, sex, birthDate, deathDate, notes, nameVariants }) =>
+      recordsTool(() => {
+        const person = createPerson({
+          displayName,
+          sex: sex ?? 'unknown',
+          birthDate: birthDate ?? null,
+          deathDate: deathDate ?? null,
+          notes: notes?.trim() ? notes : null,
+          names: (nameVariants ?? []).map((name) => ({ name, kind: null })),
+        });
+        const similar = listPersons({ search: displayName })
+          .filter((p) => p.personId !== person.personId)
+          .slice(0, 10)
+          .map((p) => ({ personId: p.personId, displayName: p.displayName, birthDate: p.birthDate, deathDate: p.deathDate }));
+        return {
+          person: personRecord(person),
+          ...(similar.length
+            ? { possibleDuplicates: similar, warning: 'Other persons share this name. If one is the same individual, merge them in the Nodus app.' }
+            : {}),
+        };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_update_person',
+    {
+      title: 'Update a person in the family tree',
+      description:
+        'Edits a person: name, sex, birth/death dates (pass null to clear), and their research notes. Use `appendNote` to add a finding to the end of the existing notes without rewriting them (the usual way to record a new source, a negative search or a discarded namesake); use `notes` only to replace the whole text. `addNameVariants` adds spellings without removing existing ones. This modifies Nodus data.',
+      inputSchema: {
+        personId: z.string().trim().min(1),
+        displayName: z.string().trim().min(1).max(500).optional(),
+        sex: z.enum(PERSON_SEXES).optional(),
+        birthDate: z.string().trim().min(1).max(100).nullable().optional(),
+        deathDate: z.string().trim().min(1).max(100).nullable().optional(),
+        notes: z.string().max(200_000).nullable().optional().describe('Replaces the whole notes text. Prefer appendNote.'),
+        appendNote: z.string().trim().min(1).max(50_000).optional().describe('Appended as a new paragraph after the current notes.'),
+        addNameVariants: z.array(z.string().trim().min(1).max(500)).max(50).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ personId, displayName, sex, birthDate, deathDate, notes, appendNote, addNameVariants }) =>
+      recordsTool(() => {
+        const existing = getPerson(personId);
+        if (!existing) throw notFound('person', personId);
+        if (notes !== undefined && appendNote) throw new McpToolError('invalid_input', 'Give either notes or appendNote, not both.');
+        let nextNotes: string | null | undefined = notes === undefined ? undefined : notes?.trim() ? notes : null;
+        if (appendNote) nextNotes = existing.notes?.trim() ? `${existing.notes.trimEnd()}\n\n${appendNote}` : appendNote;
+        const updated = updatePerson(personId, {
+          ...(displayName !== undefined ? { displayName } : {}),
+          ...(sex !== undefined ? { sex } : {}),
+          ...(birthDate !== undefined ? { birthDate } : {}),
+          ...(deathDate !== undefined ? { deathDate } : {}),
+          ...(nextNotes !== undefined ? { notes: nextNotes } : {}),
+        });
+        for (const name of addNameVariants ?? []) addPersonName(personId, name, null);
+        return { person: personRecord(getPerson(personId) ?? updated!) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_add_relationship',
+    {
+      title: 'Link two persons as kin',
+      description:
+        'Adds a kinship link between two persons of the tree. type "parent": fromPersonId is the PARENT and toPersonId the CHILD. type "spouse" or "sibling": the order does not matter (siblings who share a recorded parent are already derived, so an explicit sibling link is only needed when the parents are unknown). Use `notes` to record how certain the link is and on what it rests (e.g. "Probable: same surnames and household in the 1890 census; to be confirmed"). Re-adding an existing link updates its notes instead of duplicating it. Returns the relationship with its relId and any warnings. This modifies Nodus data.',
+      inputSchema: {
+        type: z.enum(RELATIONSHIP_TYPES),
+        fromPersonId: z.string().trim().min(1),
+        toPersonId: z.string().trim().min(1),
+        adoptive: z.boolean().optional().describe('For type "parent": the parent is adoptive.'),
+        notes: z.string().trim().min(1).max(10_000).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ type, fromPersonId, toPersonId, adoptive, notes }) =>
+      recordsTool(() => {
+        assertKinshipLink(type, fromPersonId, toPersonId);
+        const rel = addRelationship(fromPersonId, toPersonId, type, 'user_asserted', type === 'parent' && adoptive ? 'adoptive' : null, notes ?? null);
+        if (!rel) throw new McpToolError('invalid_input', 'The relationship could not be added.');
+        return { relationship: relationshipRecord(rel), warnings: kinshipWarnings(rel) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_update_relationship',
+    {
+      title: 'Edit a kinship link',
+      description:
+        'Edits a kinship link by relId (see nodus_get_person → relationships): change its type, either endpoint, the adoptive flag or its notes (null clears them). Same direction rule as nodus_add_relationship: for "parent", fromPersonId is the parent. This modifies Nodus data.',
+      inputSchema: {
+        relId: z.string().trim().min(1),
+        type: z.enum(RELATIONSHIP_TYPES).optional(),
+        fromPersonId: z.string().trim().min(1).optional(),
+        toPersonId: z.string().trim().min(1).optional(),
+        adoptive: z.boolean().optional(),
+        notes: z.string().trim().min(1).max(10_000).nullable().optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ relId, type, fromPersonId, toPersonId, adoptive, notes }) =>
+      recordsTool(() => {
+        const current = getRelationship(relId);
+        if (!current) throw notFound('relationship', relId);
+        const nextType = type ?? current.type;
+        const nextFrom = fromPersonId ?? current.fromPerson;
+        const nextTo = toPersonId ?? current.toPerson;
+        const subtype = nextType === 'parent' ? (adoptive === undefined ? current.subtype : adoptive ? 'adoptive' : null) : null;
+        let rel = current;
+        if (nextType !== current.type || nextFrom !== current.fromPerson || nextTo !== current.toPerson || subtype !== current.subtype) {
+          assertKinshipLink(nextType, nextFrom, nextTo, relId);
+          rel = updateRelationship(relId, nextFrom, nextTo, nextType, subtype)
+            ?? (() => { throw new McpToolError('invalid_input', 'The relationship could not be updated.'); })();
+          // updateRelationship keeps a COALESCEd subtype; clearing "adoptive" must stick.
+          if (subtype === null && rel.subtype !== null) {
+            getDb().prepare('UPDATE relationships SET subtype = NULL WHERE rel_id = ?').run(rel.relId);
+            rel = getRelationship(rel.relId)!;
+          }
+        }
+        if (notes !== undefined) rel = setRelationshipNotes(rel.relId, notes) ?? rel;
+        return { relationship: relationshipRecord(rel), warnings: kinshipWarnings(rel) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_remove_relationship',
+    {
+      title: 'Remove a kinship link',
+      description:
+        'Removes one kinship link by relId, to correct a wrong parent, spouse or sibling link. Both persons stay in the tree; only the link goes. Prefer nodus_update_relationship when the link only needs a different endpoint or note. This modifies Nodus data.',
+      inputSchema: { relId: z.string().trim().min(1) },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    ({ relId }) =>
+      recordsTool(() => {
+        const current = getRelationship(relId);
+        if (!current) throw notFound('relationship', relId);
+        removeRelationship(relId);
+        return { removed: relationshipRecord(current) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_create_event',
+    {
+      title: 'Add a life event',
+      description:
+        'Adds a dated life event (birth, baptism, marriage, death, burial, census, residence, migration, occupation, other) to the timeline, with its participants and roles (principal, spouse, father, mother, child, witness, officiant, other). `place` is a place name, matched case-insensitively to an existing place or created. Use `label` for a short title (e.g. "Living at 4 Main Street") and `notes` for detail and sources. This modifies Nodus data.',
+      inputSchema: {
+        type: z.enum(EVENT_TYPES),
+        date: z.string().trim().min(1).max(100).optional(),
+        label: z.string().trim().min(1).max(500).optional(),
+        place: z.string().trim().min(1).max(500).optional(),
+        notes: z.string().max(50_000).optional(),
+        participants: z
+          .array(z.object({ personId: z.string().trim().min(1), role: z.enum(PARTICIPANT_ROLES).default('principal') }))
+          .min(1)
+          .max(50),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ type, date, label, place, notes, participants }) =>
+      recordsTool(() => {
+        for (const part of participants) if (!getPerson(part.personId)) throw notFound('person', part.personId);
+        const event = createEvent({
+          type,
+          date: date ?? null,
+          label: label ?? null,
+          placeId: place ? findOrCreatePlace(place).placeId : null,
+          notes: notes?.trim() ? notes : null,
+          participants: participants.map((part) => ({ personId: part.personId, role: part.role ?? 'principal' })),
+        });
+        return { event: eventRecord(event) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_update_event',
+    {
+      title: 'Edit a life event',
+      description:
+        'Edits a timeline event by eventId (see nodus_get_person → events or nodus_list_events): type, date, label, place name, notes (null clears a field), and adds or removes participants. This modifies Nodus data.',
+      inputSchema: {
+        eventId: z.string().trim().min(1),
+        type: z.enum(EVENT_TYPES).optional(),
+        date: z.string().trim().min(1).max(100).nullable().optional(),
+        label: z.string().trim().min(1).max(500).nullable().optional(),
+        place: z.string().trim().min(1).max(500).nullable().optional(),
+        notes: z.string().max(50_000).nullable().optional(),
+        addParticipants: z
+          .array(z.object({ personId: z.string().trim().min(1), role: z.enum(PARTICIPANT_ROLES).default('principal') }))
+          .max(50)
+          .optional(),
+        removeParticipants: z
+          .array(z.object({ personId: z.string().trim().min(1), role: z.enum(PARTICIPANT_ROLES) }))
+          .max(50)
+          .optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ eventId, type, date, label, place, notes, addParticipants, removeParticipants }) =>
+      recordsTool(() => {
+        if (!getEvent(eventId)) throw notFound('event', eventId);
+        for (const part of addParticipants ?? []) if (!getPerson(part.personId)) throw notFound('person', part.personId);
+        updateEvent(eventId, {
+          ...(type !== undefined ? { type } : {}),
+          ...(date !== undefined ? { date } : {}),
+          ...(label !== undefined ? { label } : {}),
+          ...(place !== undefined ? { placeId: place ? findOrCreatePlace(place).placeId : null } : {}),
+          ...(notes !== undefined ? { notes: notes?.trim() ? notes : null } : {}),
+        });
+        for (const part of removeParticipants ?? []) removeParticipant(eventId, part.personId, part.role);
+        for (const part of addParticipants ?? []) addParticipant(eventId, part.personId, part.role ?? 'principal');
+        return { event: eventRecord(getEvent(eventId)!) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_create_archive_item',
+    {
+      title: 'Add a document, image, PDF or link to the archive',
+      description:
+        'Adds an entry to the evidence archive of the genealogy / primary-source vault and links it to persons of the tree. One entry can carry: a FILE (PDF, image, text, CSV, XLSX, DOCX…) given as exactly one of `filePath` (absolute path on this computer), `fileBase64` + `fileName` (small files; the whole MCP request is capped at 2 MB) or `fileUrl` (a public http(s) address that Nodus downloads); a LINK in `url` (kept as the entry\'s provenance, e.g. a page of an online census); and/or a transcription in `text`. Files get text extraction and OCR as when added in the app; the same file twice is detected and reused (`duplicate: true`), and the persons are linked to it anyway. Classify with `docType` (ids from nodus_list_archive_doc_types) and its `metadata` fields. Set `analyzeImage` to describe an image with the vision model configured in Nodus (uses the user\'s AI provider). This modifies Nodus data.',
+      inputSchema: {
+        title: z.string().trim().min(1).max(1_000),
+        personIds: z.array(z.string().trim().min(1)).max(100).optional().describe('Persons this document concerns; it appears in each one\'s ficha.'),
+        url: httpUrlSchema.optional().describe('Web address of the record or page; stored as the entry\'s provenance link.'),
+        source: z.string().trim().min(1).max(4_000).optional().describe('Citation: archive, collection, box, page, how it was obtained.'),
+        description: z.string().max(20_000).optional(),
+        text: z.string().max(500_000).optional().describe('Transcription or notes. For a file, replaces the automatically extracted text.'),
+        docType: z.string().trim().min(1).max(200).optional(),
+        metadata: z.record(z.string(), z.string().max(5_000)).optional().describe('Field values of the docType form (keys from nodus_list_archive_doc_types).'),
+        tags: z.array(z.string().trim().min(1).max(200)).max(50).optional(),
+        folders: z.array(z.string().trim().min(1).max(200)).max(20).optional().describe('Archive folder names; missing folders are created.'),
+        filePath: z.string().trim().min(1).max(4_000).optional(),
+        fileBase64: z.string().min(1).optional(),
+        fileName: z.string().trim().min(1).max(240).optional().describe('Required with fileBase64; optional name for a fileUrl download.'),
+        fileUrl: httpUrlSchema.optional(),
+        analyzeImage: z.boolean().optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    (input) =>
+      recordsTool(async () => {
+        for (const personId of input.personIds ?? []) if (!getPerson(personId)) throw notFound('person', personId);
+        const docType = validDocType(input.docType);
+        if (input.metadata && !docType) throw new McpToolError('invalid_input', 'metadata needs a docType.');
+        const hasFile = countFileInputs(input) > 0;
+        if (!hasFile && !input.url && !input.text?.trim() && !input.description?.trim() && !input.source?.trim() && !docType) {
+          throw new McpToolError('invalid_input', 'Give a file (filePath, fileBase64 or fileUrl), a url, a source, a docType, a text or a description.');
+        }
+        const incoming = await resolveIncomingFileOrFail(input);
+        try {
+          const source = [input.source, input.url ?? incoming?.downloadedFrom ?? undefined]
+            .filter((part): part is string => Boolean(part?.trim()))
+            .filter((part, index, all) => all.indexOf(part) === index)
+            .join(' · ');
+          const summary = await createArchiveEntries(
+            {
+              title: input.title,
+              description: input.description ?? null,
+              source: source || null,
+              extractedText: input.text ?? null,
+              docType,
+              metadata: input.metadata ?? null,
+              tags: input.tags,
+              folderIds: folderIdsFor(input.folders),
+              personIds: input.personIds,
+            },
+            incoming ? [incoming.path] : [],
+            { analyzeImages: input.analyzeImage === true }
+          );
+          const item = summary.items[0];
+          if (!item) throw new McpToolError('internal', 'The archive entry was not created.');
+          const duplicate = summary.duplicates > 0;
+          // A re-added file keeps its existing entry; still record whom it concerns.
+          if (duplicate) for (const personId of input.personIds ?? []) archive.linkItemPerson(item.itemId, personId);
+          return { item: archiveItemRecord(archive.getItem(item.itemId) ?? item), duplicate };
+        } finally {
+          incoming?.cleanup();
+        }
+      })()
+  );
+
+  server.registerTool(
+    'nodus_update_archive_item',
+    {
+      title: 'Edit an archive document',
+      description:
+        'Edits an evidence-archive entry by itemId: title, description, provenance (`source`, `url`), transcription (`text`), document type and metadata, tags, folders, and which persons it is linked to. Null clears a text field. This modifies Nodus data.',
+      inputSchema: {
+        itemId: z.string().trim().min(1),
+        title: z.string().trim().min(1).max(1_000).optional(),
+        description: z.string().max(20_000).nullable().optional(),
+        source: z.string().trim().max(4_000).nullable().optional(),
+        url: httpUrlSchema.optional().describe('Appended to the provenance if not already there.'),
+        text: z.string().max(500_000).nullable().optional(),
+        docType: z.string().trim().min(1).max(200).nullable().optional(),
+        metadata: z.record(z.string(), z.string().max(5_000)).nullable().optional(),
+        addTags: z.array(z.string().trim().min(1).max(200)).max(50).optional(),
+        removeTags: z.array(z.string().trim().min(1).max(200)).max(50).optional(),
+        folders: z.array(z.string().trim().min(1).max(200)).max(20).optional().describe('Replaces the folders; missing folders are created.'),
+        linkPersonIds: z.array(z.string().trim().min(1)).max(100).optional(),
+        unlinkPersonIds: z.array(z.string().trim().min(1)).max(100).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    (input) =>
+      recordsTool(() => {
+        const existing = archive.getItem(input.itemId);
+        if (!existing) throw notFound('archive item', input.itemId);
+        for (const personId of input.linkPersonIds ?? []) if (!getPerson(personId)) throw notFound('person', personId);
+        const docType = input.docType === undefined ? undefined : input.docType === null ? null : validDocType(input.docType);
+        let source: string | null | undefined = input.source === undefined ? undefined : input.source?.trim() || null;
+        if (input.url) {
+          const base = source === undefined ? existing.source : source;
+          source = base?.includes(input.url) ? base : [base, input.url].filter(Boolean).join(' · ');
+        }
+        archive.updateItem(input.itemId, {
+          ...(input.title !== undefined ? { title: input.title } : {}),
+          ...(input.description !== undefined ? { description: input.description?.trim() ? input.description : null } : {}),
+          ...(source !== undefined ? { source } : {}),
+          ...(input.text !== undefined ? { extractedText: input.text?.trim() ? input.text : null } : {}),
+          ...(docType !== undefined ? { docType } : {}),
+          ...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
+        });
+        for (const tag of input.addTags ?? []) archive.addTag(input.itemId, tag);
+        for (const tag of input.removeTags ?? []) archive.removeTag(input.itemId, tag);
+        if (input.folders) archive.setItemFolders(input.itemId, folderIdsFor(input.folders) ?? []);
+        for (const personId of input.linkPersonIds ?? []) archive.linkItemPerson(input.itemId, personId);
+        for (const personId of input.unlinkPersonIds ?? []) archive.unlinkItemPerson(input.itemId, personId);
+        return { item: archiveItemRecord(archive.getItem(input.itemId)!) };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_add_evidence',
+    {
+      title: 'Cite a source for a person or event',
+      description:
+        'Attaches a cited piece of evidence to a person or a life event: the archive entry it comes from (archiveItemId, create it first with nodus_create_archive_item), the verbatim quote or reading, where in the source (page, folio, line), whether it supports, contradicts, contextualizes or merely mentions the target, and an optional certainty 0–1. Shown in the person\'s ficha. This modifies Nodus data.',
+      inputSchema: {
+        targetKind: z.enum(['person', 'event']),
+        targetId: z.string().trim().min(1),
+        archiveItemId: z.string().trim().min(1),
+        quote: z.string().trim().min(1).max(20_000).optional(),
+        location: z.string().trim().min(1).max(1_000).optional().describe('Page, image, folio or line in the source.'),
+        role: z.enum(['supports', 'contradicts', 'contextualizes', 'mentions']).default('supports'),
+        certainty: z.number().min(0).max(1).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    ({ targetKind, targetId, archiveItemId, quote, location, role, certainty }) =>
+      recordsTool(() => {
+        if (targetKind === 'person' ? !getPerson(targetId) : !getEvent(targetId)) throw notFound(targetKind, targetId);
+        const item = archive.getItem(archiveItemId);
+        if (!item) throw notFound('archive item', archiveItemId);
+        const evidence = addRecordEvidence({
+          targetKind,
+          targetId,
+          sourceKind: 'archive',
+          nodusId: archiveItemId,
+          quote: quote ?? null,
+          location: location ?? null,
+          evidenceRole: role ?? 'supports',
+          certainty: certainty ?? null,
+          createdBy: 'mcp',
+        });
+        if (targetKind === 'person') archive.linkItemPerson(archiveItemId, targetId);
+        return {
+          evidence: {
+            evidenceId: evidence.id,
+            targetKind: evidence.targetKind,
+            targetId: evidence.targetId,
+            archiveItemId,
+            archiveItemTitle: item.title,
+            quote: evidence.quote,
+            location: evidence.location,
+            role: evidence.evidenceRole,
+            certainty: evidence.certainty,
+          },
+        };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_set_person_portrait',
+    {
+      title: 'Set a person\'s photo',
+      description:
+        'Sets the photo shown on a person\'s card in the tree, from an image already in the archive (archiveItemId) or from a new image given as exactly one of filePath, fileBase64 + fileName, or fileUrl (PNG, JPEG, WebP, TIFF or BMP). Replaces any previous portrait. Only use a real photograph of that person. This modifies Nodus data.',
+      inputSchema: {
+        personId: z.string().trim().min(1),
+        archiveItemId: z.string().trim().min(1).optional(),
+        filePath: z.string().trim().min(1).max(4_000).optional(),
+        fileBase64: z.string().min(1).optional(),
+        fileName: z.string().trim().min(1).max(240).optional(),
+        fileUrl: httpUrlSchema.optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    (input) =>
+      recordsTool(async () => {
+        if (!getPerson(input.personId)) throw notFound('person', input.personId);
+        const fileInputs = countFileInputs(input);
+        if ((input.archiveItemId ? 1 : 0) + fileInputs !== 1) {
+          throw new McpToolError('invalid_input', 'Give exactly one of archiveItemId, filePath, fileBase64 or fileUrl.');
+        }
+        if (input.archiveItemId) {
+          const item = archive.getItem(input.archiveItemId);
+          if (!item) throw notFound('archive item', input.archiveItemId);
+          const blob = item.kind === 'image' ? archive.getItemBlob(item.itemId) : null;
+          if (!blob) throw new McpToolError('invalid_input', 'That archive entry has no image file.');
+          setPersonPortrait(input.personId, blob, item.mimeType ?? 'image/jpeg');
+        } else {
+          const incoming = await resolveIncomingFileOrFail(input);
+          try {
+            const ext = path.extname(incoming!.path).toLowerCase();
+            if (!IMAGE_EXTENSIONS.has(ext)) throw new McpToolError('invalid_input', 'A portrait must be a PNG, JPEG, WebP, TIFF or BMP image.');
+            setPersonPortrait(input.personId, fs.readFileSync(incoming!.path), mimeForImageExtension(ext));
+          } finally {
+            incoming?.cleanup();
+          }
+        }
+        return { person: personRecord(getPerson(input.personId)!), portrait: true };
+      })()
+  );
+
+  server.registerTool(
+    'nodus_list_archive_doc_types',
+    {
+      title: 'List archive document types',
+      description:
+        'Lists the document types an archive entry can be classified as (id, Spanish and English label, category, whether it is typically useful for genealogy) with the metadata form fields of each (key, label, type). Pass the id as docType and the field keys in metadata to nodus_create_archive_item. Optional query filters by label or id; genealogyOnly keeps the types flagged as useful for genealogy. Read-only.',
+      inputSchema: {
+        query: querySchema,
+        genealogyOnly: z.boolean().default(false),
+        limit: z.number().int().min(1).max(200).default(200),
+        offset: z.number().int().min(0).default(0),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ query, genealogyOnly, limit, offset }) =>
+      tool(() => {
+        const rows = ARCHIVE_DOC_TYPES
+          .filter((def) => !genealogyOnly || def.facets.genealogia)
+          .filter((def) => matchesText(query, [def.id, def.label, def.labelEn]))
+          .map((def) => ({
+            id: def.id,
+            label: def.label,
+            labelEn: def.labelEn,
+            category: def.category,
+            genealogy: def.facets.genealogia,
+            fields: def.fields.map((field) => ({ key: field.key, label: field.label, type: field.type })),
+          }));
+        return page('docTypes', rows, limit ?? 200, offset ?? 0);
       })()
   );
 
@@ -4003,7 +4762,7 @@ export function registerTools(server: McpServer): void {
 
   // ── Databases mode (additive writes) ───────────────────────────────────────
   // The write policy is deliberate and transversal: the derived graph and personal
-  // data (grades, confirmed kinship) stay read-only through MCP; only user-authored
+  // data (grades) stay read-only through MCP; only user-authored
   // structured data can be written. For databases that means adding a row and editing
   // its cells — additive/edit only. Deletes and schema changes (dropping rows,
   // columns or whole tables) are intentionally not exposed here.

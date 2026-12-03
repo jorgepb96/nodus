@@ -124,4 +124,7 @@ export interface RecordsApi {
   confirmKinSuggestion(suggestionId: string): Promise<boolean>;
   dismissKinSuggestion(suggestionId: string): Promise<boolean>;
   scanWorkRecords(nodusId: string): Promise<RecordsScanSummary>;
+  /** Fires when persons, kinship, events or archive entries change outside this
+   *  window (e.g. an MCP client editing the tree). Returns the unsubscribe. */
+  onRecordsChanged(cb: () => void): () => void;
 }

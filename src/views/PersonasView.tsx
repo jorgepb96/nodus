@@ -42,6 +42,15 @@ export function PersonasView({ initialPersonId }: { initialPersonId?: { id: stri
     void reload();
   }, [reload]);
 
+  // An MCP client (an agent keeping the tree up to date) can change persons and kinship
+  // while this view is open; reload when the main process says so.
+  useEffect(() => {
+    const off = window.nodus.onRecordsChanged?.(() => void reload());
+    return () => {
+      if (typeof off === 'function') off();
+    };
+  }, [reload]);
+
   // Preselect a person opened from global search (clears the search filter so it shows).
   useEffect(() => {
     if (initialPersonId?.id) {

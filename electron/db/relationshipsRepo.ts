@@ -110,6 +110,12 @@ export function updateRelationship(
   return getRelationship(relId);
 }
 
+/** Replace (or clear with null) the free-text note on a relationship, e.g. its certainty. */
+export function setRelationshipNotes(relId: string, notes: string | null): Relationship | null {
+  getDb().prepare('UPDATE relationships SET notes = ? WHERE rel_id = ?').run(notes?.trim() || null, relId);
+  return getRelationship(relId);
+}
+
 export function removeRelationship(relId: string): void {
   getDb().prepare('DELETE FROM relationships WHERE rel_id = ?').run(relId);
 }

@@ -2,9 +2,10 @@
 // The channel names are unchanged; scripts/test-ipc-contract.mjs is what proves it.
 import { dialogTitle } from '../dialogTitles';
 import type { IpcContext } from './context';
-import type { ArchiveItemInput, ArchiveEntryCreateInput, ArchiveIngestSummary, ArchiveListOptions, ZoteroArchiveEntryImportInput } from '@shared/types';
+import type { ArchiveItemInput, ArchiveEntryCreateInput, ArchiveListOptions, ZoteroArchiveEntryImportInput } from '@shared/types';
 import { createFolder, listFolders, renameFolder, deleteFolder, listItemFolders, setItemFolders, createItem, getItemBlob, listItems, updateItem, deleteItem, addTag, removeTag, listTags, archiveCounts, linkItemPerson, unlinkItemPerson, listItemsForPerson } from '../db/archiveRepo';
 import { ingestArchiveFile, replaceArchiveFile } from '../archive/archiveIngest';
+import { createArchiveEntries } from '../archive/archiveEntries';
 import { scanArchiveTextRecords } from '../ai/recordsScan';
 import { analyzeImageBytes } from '../ai/imageAnalysis';
 import { isVisionMime } from '@shared/imageAnalysis';
@@ -22,66 +23,6 @@ export function registerArchiveIpc({ h, getWindow }: IpcContext): void {
   h('archive:index', async () => embedArchiveBacklog());
   h('archive:indexStatus', async () => archiveIndexStatus());
   // ── Evidence archive ───────────────────────────────────────────────────────
-  const createArchiveEntries = async (
-    input: ArchiveEntryCreateInput,
-    filePaths: string[] = input.paths ?? []
-  ): Promise<ArchiveIngestSummary> => {
-    const paths = [...new Set(filePaths.filter((filePath) => typeof filePath === 'string' && filePath.trim()))];
-    const settings = getSettings();
-    const ocr = { enabled: settings.ocrEnabled, languages: settings.ocrLanguages, maxPages: settings.ocrMaxPages };
-    const visionModel = settings.visionModel ?? settings.extractionModel ?? settings.synthesisModel ?? null;
-    let added = 0;
-    let duplicates = 0;
-    const items = [];
-
-    if (paths.length === 0) {
-      const item = createItem({
-        title: input.title.trim() || 'Entrada sin título',
-        kind: 'text',
-        folderId: input.folderIds?.[0] ?? null,
-        description: input.description?.trim() || null,
-        source: input.source?.trim() || null,
-        extractedText: input.extractedText?.trim() || null,
-        docType: input.docType ?? null,
-        metadata: input.metadata ?? null,
-        tags: input.tags,
-      });
-      setItemFolders(item.itemId, input.folderIds ?? []);
-      for (const personId of input.personIds ?? []) linkItemPerson(item.itemId, personId);
-      items.push(getItem(item.itemId) ?? item);
-      added = 1;
-    } else {
-      for (const filePath of paths) {
-        const result = await ingestArchiveFile(filePath, {
-          folderId: input.folderIds?.[0] ?? null,
-          title: paths.length === 1 ? input.title.trim() || undefined : undefined,
-          tags: input.tags,
-          ocr,
-          visionModel,
-          docType: input.docType ?? null,
-        });
-        if (result.duplicate) {
-          duplicates += 1;
-          items.push(result.item);
-          continue;
-        }
-        added += 1;
-        const updated = updateItem(result.item.itemId, {
-          description: input.description?.trim() || result.item.description,
-          source: input.source?.trim() || null,
-          extractedText: input.extractedText?.trim() || result.item.extractedText,
-          docType: input.docType ?? null,
-          metadata: input.metadata ?? null,
-        }) ?? result.item;
-        setItemFolders(updated.itemId, input.folderIds ?? []);
-        for (const personId of input.personIds ?? []) linkItemPerson(updated.itemId, personId);
-        items.push(getItem(updated.itemId) ?? updated);
-      }
-    }
-    void embedArchiveBacklog().catch(() => undefined);
-    return { added, duplicates, items };
-  };
-
   h('archive:counts', async () => archiveCounts());
   h('archive:listFolders', async () => listFolders());
   h('archive:createFolder', async (_e, name: string, parentId?: string | null) => createFolder(name, parentId ?? null));

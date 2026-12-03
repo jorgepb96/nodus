@@ -397,9 +397,9 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-evpill-dot--warn { background: #d97706; }
 @keyframes nd-ev-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .nd-evpill-dot--busy { animation: none; } }
-/* Its popover: the source and text dropdowns, the citations switch, the index status,
+/* Its popover (aligned to the pill's right edge, the last in its row): the source and text dropdowns, the citations switch, the index status,
    Prepare and Vision. Inside the sidebar whatever its width (fitMenu). */
-.nd-evidencebar { position: absolute; z-index: 45; top: calc(100% + 6px); left: 0; width: 280px; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); font-size: 11px; }
+.nd-evidencebar { position: absolute; z-index: 45; top: calc(100% + 6px); right: 0; width: 280px; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); font-size: 11px; }
 .nd-evidencebar[hidden] { display: none; }
 .nd-ev-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .nd-ev-label { font-size: 11.5px; font-weight: 600; color: var(--nd-fg); white-space: nowrap; }

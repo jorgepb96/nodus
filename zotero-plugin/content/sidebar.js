@@ -5309,7 +5309,6 @@ function closeEvidencePop(focusPill) {
 function openEvidencePop() {
   const pop = $("#nd-evidencebar"), pill = $("#nd-evpill"); if (!pop || !pill) return;
   pop.hidden = false; pill.setAttribute("aria-expanded", "true");
-  fitMenu(pop);
   const first = pop.querySelector("#nd-source-btn"); if (first) first.focus();
 }
 function wireEvidencePill() {

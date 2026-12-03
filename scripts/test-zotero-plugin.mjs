@@ -2002,7 +2002,8 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
   // The evidence row is a popover under one pill among the top icon buttons.
   const chatbarHtml = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
-  assert.ok(chatbarHtml.indexOf('id="nd-evpill"') >= 0 && chatbarHtml.indexOf('id="nd-evpill"') < chatbarHtml.indexOf('id="nd-new"'), 'the pill sits with the icon buttons');
+  assert.ok(chatbarHtml.indexOf('id="nd-evpill"') > chatbarHtml.indexOf('id="nd-agent-btn"'), 'the pill is the last of the icon buttons');
+  assert.match(css, /\.nd-evidencebar \{ position: absolute; z-index: 45; top: calc\(100% \+ 6px\); right: 0;/, 'its popover opens leftwards from the right edge');
   for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-cite-toggle', 'nd-index-status', 'nd-index-btn', 'nd-visual-btn']) assert.ok(chatbarHtml.includes(`id="${id}"`), id + ' in the pill popover');
   assert.match(html, /<div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>/);
   assert.match(css, /\.nd-evidencebar\[hidden\] \{ display: none; \}/);

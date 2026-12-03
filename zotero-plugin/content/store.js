@@ -46,7 +46,6 @@
       preset: pick(v.preset, ["summary", "findings", "method", "concepts", "timeline", "quote"], "summary"),
       style: pick(v.style, ["academic", "infographic", "minimal", "sketchnote", "vintage", "dark"], "academic"),
       orientation: pick(v.orientation, ["portrait", "landscape", "square"], "portrait"),
-      mode: pick(v.mode, ["layout", "full"], "layout"),
       scope: pick(v.scope, ["document", "selection"], "document"),
       lang: pick(v.lang, ["auto", "en", "es", "fr", "de", "it", "pt"], "auto"),
       model, textModels,

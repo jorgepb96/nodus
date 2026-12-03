@@ -3062,21 +3062,6 @@ test('listen: Go to current position under the highlight colours, in the tab and
 });
 
 // ─────────────────────────────────────────── posters
-// A canvas 2D context that records calls and measures text at 0.55 em per character.
-function fakeCanvas() {
-  const calls = [];
-  let font = '10px sans';
-  const ctx = new Proxy({
-    measureText: (text) => ({ width: String(text).length * (Number((/(\d+)px/.exec(font) || [0, 10])[1]) * 0.55) }),
-    createLinearGradient: () => ({ addColorStop() {} }),
-    get font() { return font; }, set font(v) { font = v; },
-  }, {
-    get(target, prop) { if (prop in target) return target[prop]; return (...args) => { calls.push([prop, ...args]); }; },
-    set(target, prop, value) { if (prop === 'font') font = value; else target[prop] = value; return true; },
-  });
-  return { ctx, calls };
-}
-
 test('posters: long documents are read in bounded parts on paragraph breaks', () => {
   const { NodusPosters: P } = loadModule('posters.js');
   assert.equal(P.planChunks('').length, 0);
@@ -3092,52 +3077,35 @@ test('posters: long documents are read in bounded parts on paragraph breaks', ()
   assert.ok(P.planChunks(medium).length >= 2 && P.planChunks(medium).every((x) => x.length >= P.PART_MIN * 0.6));
 });
 
-test('posters: the brief is faithful JSON, normalised and bounded; prompts keep text out of illustrations', () => {
+test('posters: the brief is short faithful JSON; the image model gets the complete poster to draw', () => {
   const { NodusPosters: P } = loadModule('posters.js');
   const m = P.briefMessages('Body', 'method', { title: 'T', authors: 'A, B', year: '2024' }, { lang: 'es', extra: 'for students' });
   assert.match(m.system, /Question, Method \(data, sources or approach\), Results, Implications/);
   assert.match(m.system, /Write every text field in Spanish\./);
   assert.match(m.system, /no facts, numbers or quotes that it does not contain/);
+  assert.match(m.system, /The image model will letter every word on the poster, so keep the text short/);
   assert.match(m.user, /Title: T\nAuthors: A, B\nYear: 2024/);
   assert.match(P.briefMessages('x', 'summary', {}, {}).system, /language the document is written in/);
   assert.match(P.notesMessages('part', 2, 5, 'summary', { title: 'T' }).system, /part 3 of 5/);
   assert.deepEqual(JSON.parse(JSON.stringify(P.parseJson('```json\n{"a":1,}\n```'))), { a: 1 });
   assert.equal(P.parseJson('no json'), null);
   const brief = P.normalizeBrief({ title: 'x'.repeat(200), points: ['plain', { heading: 'H', text: 'y'.repeat(400) }, null, 'a', 'b', 'c', 'd', 'e'], stats: [{ value: '42%', label: 'share' }, { value: '' }], quote: { text: 'Q' } }, { title: 'Doc' });
-  assert.ok(brief.title.length <= 80 && brief.points.length === 6 && brief.points[1].text.length <= 190);
+  assert.ok(brief.title.length <= 80 && brief.points.length === 5 && brief.points[1].text.length <= 130, 'at most 5 short points');
   assert.deepEqual(JSON.parse(JSON.stringify(brief.stats)), [{ value: '42%', label: 'share' }]);
   assert.equal(P.normalizeBrief({}, { title: 'Doc' }).title, 'Doc', 'the document title is the fallback');
-  const ill = P.illustrationPrompt(brief, 'sketchnote', 'landscape');
-  assert.match(ill, /no text, letters, words, numbers/i); assert.match(ill, /tall vertical panel/); assert.match(ill, /sketchnote/);
-  const full = P.fullPosterPrompt({ title: 'Big', subtitle: '', points: [{ heading: 'H', text: 'T' }], stats: [], quote: null, visual: 'v' }, 'academic', 'square', { source: 'A (2024) T' });
-  assert.match(full, /TITLE: "Big"/); assert.match(full, /POINT 1: "H — T"/); assert.match(full, /FOOTER: "A \(2024\) T"/); assert.match(full, /square poster/);
-});
-
-test('posters: the layout sets every text block inside the poster and shrinks long content to fit', () => {
-  const { NodusPosters: P } = loadModule('posters.js');
-  const brief = P.normalizeBrief({
-    title: 'Retrieval practice strengthens long-term memory', subtitle: 'What a decade of classroom studies shows',
-    points: Array.from({ length: 6 }, (_, i) => ({ heading: 'Finding ' + (i + 1), text: 'Testing yourself beats rereading because every recall rebuilds the memory trace and shows what is missing. '.repeat(2) })),
-    stats: [{ value: '+50%', label: 'retention' }, { value: '120', label: 'studies' }], quote: { text: 'Remembering is an act of reconstruction.', page: '12' },
-  }, {});
-  for (const orientation of ['portrait', 'landscape', 'square']) {
-    const { ctx, calls } = fakeCanvas();
-    const o = P.orientation(orientation);
-    const scale = P.renderLayout(ctx, { orientation, style: 'dark', brief, image: { width: 1536, height: 1024 }, meta: { source: 'Doe (2024) Memory', accent: '#cc2936' } });
-    assert.ok(scale > 0.5 && scale <= 1.5, orientation + ' scale ' + scale);
-    const texts = calls.filter((c) => c[0] === 'fillText');
-    assert.ok(texts.some((c) => c[1].startsWith('Retrieval practice')), 'title drawn');
-    assert.ok(texts.some((c) => c[1] === 'Nodus for Zotero'), 'credit drawn');
-    assert.ok(texts.every((c) => c[2] >= 0 && c[2] <= o.w && c[3] >= 0 && c[3] <= o.h), orientation + ': every line inside the poster');
-    assert.ok(calls.some((c) => c[0] === 'drawImage'), 'the illustration is drawn');
-  }
-  // Short content grows to fill the panel instead of leaving it half empty.
-  const short = P.normalizeBrief({ title: 'Short title', points: [{ heading: 'One', text: 'Brief point.' }, { heading: 'Two', text: 'Another.' }, { heading: 'Three', text: 'Last.' }] }, {});
-  assert.ok(P.renderLayout(fakeCanvas().ctx, { orientation: 'portrait', style: 'academic', brief: short, image: null, meta: {} }) > 1.2, 'short content is set larger');
-  const { ctx } = fakeCanvas(); ctx.font = '20px sans';
-  const lines = P.wrapLines(ctx, 'one two three four five six seven eight nine ten', 120, 2);
-  assert.equal(lines.length, 2); assert.match(lines[1], /…$/);
-  assert.equal(P.onColor('#fde047'), '#111827'); assert.equal(P.onColor('#7c3aed'), '#ffffff');
+  // The complete poster: layout of the preset, look of the style, every text exactly, the format.
+  const poster = P.posterPrompt({ title: 'Big', subtitle: 'Sub', points: [{ heading: 'H', text: 'T' }], stats: [{ value: '42%', label: 'share' }], quote: { text: 'Q', page: '9' }, visual: 'ruins at dawn' },
+    'timeline', 'sketchnote', 'square', { source: 'A (2024) T' }, { lang: 'es' });
+  assert.match(poster, /complete, finished square \(1:1\) poster/);
+  assert.match(poster, /Layout: a timeline infographic/); assert.match(poster, /Visual style: hand-drawn sketchnote/);
+  assert.match(poster, /spelled exactly as written/); assert.match(poster, /\(the text is in Spanish\)/);
+  assert.match(poster, /Title: "Big"/); assert.match(poster, /Subtitle: "Sub"/); assert.match(poster, /Point 1 — heading: "H", text: "T"/);
+  assert.match(poster, /Figure: "42%" with the label "share"/); assert.match(poster, /Quote: "Q" \(p\. 9\)/);
+  assert.match(poster, /Small source line at the bottom: "A \(2024\) T"/); assert.match(poster, /Main illustration: ruins at dawn\./);
+  assert.match(poster, /no lorem ipsum, no logos and no watermarks/);
+  for (const o of ['portrait', 'landscape', 'square']) assert.ok(P.orientation(o).aspect, o);
+  for (const p of P.PRESETS) assert.ok(p.design && p.brief, p.id);
+  for (const st of P.STYLES) assert.ok(st.look, st.id);
 });
 
 test('posters: gallery search and the open document first; the store keeps files under the profile', async () => {
@@ -3215,7 +3183,7 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(html, /data-tab="posters" data-i18n-title="tab\.posters"[^>]*><span class="nd-tab-ico" data-ico="image"/);
   assert.ok(html.indexOf('chrome://nodus/content/posters.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
-  for (const id of ['nd-pt-model', 'nd-pt-preset', 'nd-pt-style', 'nd-pt-orient', 'nd-pt-mode', 'nd-pt-scope', 'nd-pt-lang', 'nd-pt-extra', 'nd-pt-generate', 'nd-pt-cancel',
+  for (const id of ['nd-pt-model', 'nd-pt-preset', 'nd-pt-style', 'nd-pt-orient', 'nd-pt-scope', 'nd-pt-lang', 'nd-pt-extra', 'nd-pt-generate', 'nd-pt-cancel',
     'nd-pt-search', 'nd-pt-grid', 'nd-pt-viewer', 'nd-pt-v-in', 'nd-pt-v-out', 'nd-pt-v-fit', 'nd-pt-v-delete', 'nd-pt-v-attach', 'nd-pt-v-save', 'nd-pt-spinner']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
@@ -3242,6 +3210,11 @@ test('posters: tab, options, gallery and viewer wired; only the open document; s
   assert.match(js, /function setPosterBusy\(on\) \{[\s\S]{0,400}el\("span", "nd-pt-spinner"\)/);
   assert.match(js, /setPosterBusy\(true\);/); assert.match(js, /setPosterBusy\(false\);/);
   assert.match(css, /@keyframes nd-pt-spin \{ to \{ transform: rotate\(360deg\); \} \}/);
+  // The image model draws the whole poster: no text-mode option, no canvas compositing.
+  assert.ok(!/id="nd-pt-mode"|data-v="layout"/.test(html), 'no "text on the poster" option');
+  assert.ok(!/renderLayout|createElement\("canvas"\)/.test(js.slice(js.indexOf('async function generatePoster'), js.indexOf('async function posterUrl'))), 'nothing is drawn over the image');
+  assert.match(js, /const prompt = NPT\.posterPrompt\(brief, prefs\.preset, prefs\.style, prefs\.orientation, \{ source: doc\.source \}, \{ lang \}\);/);
+  assert.match(js, /aspect: o\.aspect, signal: controller\.signal \}\);/);
   // Every poster string in both languages.
   const keys = [...new Set([...js.matchAll(/t\("(pt\.[a-zA-Z.]+)"\)|tf\("(pt\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
   for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');

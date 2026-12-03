@@ -221,6 +221,28 @@ test('the latest-version column counts only the release the links resolve to', (
   assert.equal(counts.overall, 172);
 });
 
+test('the latest Zotero counter adds the plugin-only releases of the same version', () => {
+  const xpi = (download_count) => [{ name: 'nodus-zotero.xpi', download_count }];
+  const counts = sumReleaseDownloads([
+    { tag_name: 'zotero-v5.20.1.2', published_at: '2026-12-03T00:00:00Z', assets: xpi(7) },
+    { tag_name: 'zotero-v5.20.1.1', published_at: '2026-12-02T12:00:00Z', assets: xpi(4) },
+    { tag_name: 'zotero-v5.20.1.3', draft: true, assets: xpi(100) },
+    { tag_name: 'zotero-v5.20.1.4', prerelease: true, assets: xpi(100) },
+    { tag_name: 'v5.20.1', published_at: '2026-12-02T00:00:00Z', assets: [
+      { name: 'Nodus-mac-arm64.dmg', download_count: 3 },
+      ...xpi(10),
+    ] },
+    { tag_name: 'zotero-v5.20.0.9', published_at: '2026-12-01T12:00:00Z', assets: xpi(30) },
+    { tag_name: 'v5.20.0', published_at: '2026-12-01T00:00:00Z', assets: xpi(50) },
+  ]);
+
+  assert.equal(counts.latest.version, 'v5.20.1');
+  assert.equal(counts.latest.zotero, 21, 'v5.20.1 plus zotero-v5.20.1.1 and .2, nothing older or unpublished');
+  assert.equal(counts.latest.total, 3, 'plugin releases never touch the installer counters');
+  assert.equal(counts.latest.overall, 24);
+  assert.equal(counts.zotero, 201, 'the all-time counter keeps every non-draft release');
+});
+
 test('accepts releases without assets', () => {
   const empty = {
     linux: 0,

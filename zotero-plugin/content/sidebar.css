@@ -713,12 +713,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-range::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--nd-accent); }
 
 /* Listen tab: the listen balloon's controls, in the sidebar's own look. */
-.nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
-/* This panel is already a card: its header keeps the plain surface. */
-.nd-listen-panel .nd-doc-card { background: var(--nd-bg); }
+.nd-listen-panel { gap: 12px; padding: 12px; }
+.nd-lp-card { background: var(--nd-card); }
 .nd-lp-main { display: flex; flex-direction: column; gap: 12px; }
 .nd-lp-main[hidden] { display: none; }
-.nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); flex: 0 0 auto; }
+.nd-lp-player { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-card); flex: 0 0 auto; }
 .nd-lp-transport { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .nd-lp-tb { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--nd-fg); cursor: pointer; }
 .nd-lp-tb:hover:not(:disabled) { background: var(--nd-accent-soft); color: var(--nd-accent-text); }
@@ -741,7 +740,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-lp-scale { position: relative; height: 14px; font-size: 10px; color: var(--nd-muted); }
 .nd-scale > span { position: absolute; top: 0; white-space: nowrap; }
 .nd-lp-hint { margin: 0; padding: 0 2px; font-size: 11px; line-height: 1.45; color: var(--nd-muted); }
-.nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-bg); text-align: center; }
+.nd-lp-blocked { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-card); text-align: center; }
 .nd-lp-blocked[hidden] { display: none; }
 .nd-lp-blocked-ico { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--nd-accent-soft); color: var(--nd-accent-text); }
 .nd-lp-blocked-msg { margin: 0; font-size: 12px; line-height: 1.45; }

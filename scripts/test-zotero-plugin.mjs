@@ -1997,6 +1997,7 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   const chatbar = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
   assert.ok(!chatbar.includes('nd-model-dd') && !chatbar.includes('nd-think-dd'), 'the selectors left the top bar');
   assert.match(css, /#nd-composer \.nd-dd-menu \{ top: auto; bottom: calc\(100% \+ 8px\); \}/, 'their menus open upwards');
+  assert.match(css, /#nd-chatbar \{ display: flex; gap: 6px; align-items: center; justify-content: center; \}/, 'the action buttons are centred');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
   assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
@@ -2520,6 +2521,10 @@ test('tabs: an icon with a small name under it on every tab', () => {
   assert.ok(!/\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/.test(css), 'every tab shows its name');
   assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
+  // Narrow sidebar: icons only, decided by the real room per visible tab, live.
+  assert.match(js, /const each = nav\.clientWidth \/ tabs\.length;[\s\S]{0,240}nav\.classList\.toggle\("nd-tabs--compact", each < TAB_LABEL_MIN \|\| cut\);/);
+  assert.match(js, /new ResizeObserver\(\(\) => fitTabLabels\(\)\)\.observe\(nav\)/);
+  assert.match(css, /#nd-tabs\.nd-tabs--compact \.nd-tab-label \{ display: none; \}/);
   assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
   assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
 });

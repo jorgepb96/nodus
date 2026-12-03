@@ -6682,12 +6682,25 @@ function applyTabLayout() {
     nav.appendChild(tab);
     tab.hidden = tab.dataset.unavailable === "1" || hidden.includes(id);
   }
+  fitTabLabels();
   // The open tab was just hidden: go to the first one still shown.
   const active = nav.querySelector(".nd-tab--active");
   if (active && active.hidden) {
     const first = $$(".nd-tab").find((t) => !t.hidden && !t.classList.contains("nd-tab--disabled"));
     switchTab(first ? first.getAttribute("data-tab") : "settings");
   }
+}
+// Tab names show only when every visible tab has room for its whole name (and at least
+// 56 px); otherwise icons only. Follows the sidebar's width and the tabs shown.
+const TAB_LABEL_MIN = 56;
+function fitTabLabels() {
+  const nav = $("#nd-tabs"); if (!nav) return;
+  const tabs = $$(".nd-tab").filter((tab) => !tab.hidden);
+  if (!tabs.length) return;
+  nav.classList.remove("nd-tabs--compact");
+  const each = nav.clientWidth / tabs.length;
+  const cut = tabs.some((tab) => { const l = tab.querySelector(".nd-tab-label"); return l && l.scrollWidth > l.clientWidth + 1; });
+  nav.classList.toggle("nd-tabs--compact", each < TAB_LABEL_MIN || cut);
 }
 function moveTab(id, toIndex) {
   const { order } = NS.getTabLayout();
@@ -6803,6 +6816,9 @@ function wire() {
   wireQuiz();
   applyTabLayout();
   renderTabSettings();
+  // The names come and go with the sidebar's width.
+  try { const nav = $("#nd-tabs"); if (nav && window.ResizeObserver) new ResizeObserver(() => fitTabLabels()).observe(nav); } catch (e) {}
+  window.addEventListener("resize", fitTabLabels);
   // "Not connected" tests the connection again on click.
   $("#nd-conn").addEventListener("click", () => {
     const chip = $("#nd-conn");

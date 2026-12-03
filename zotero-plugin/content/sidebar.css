@@ -69,6 +69,9 @@ body {
 .nd-tab { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 6px 2px 5px; }
 .nd-tab-ico { display: inline-flex; flex: 0 0 auto; }
 .nd-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; line-height: 1.2; }
+/* Too little room for the names (fitTabLabels): icons only, never squeezed text. */
+#nd-tabs.nd-tabs--compact .nd-tab-label { display: none; }
+#nd-tabs.nd-tabs--compact .nd-tab { padding: 9px 2px; }
 .nd-tab:not(.nd-tab--active):not(.nd-tab--disabled):hover { color: var(--nd-fg); }
 
 .nd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 10px 12px; gap: 10px; overflow: auto; }
@@ -230,7 +233,8 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 .nd-mode-pill { margin-left: auto; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-weight: 600; }
 
 /* chat toolbar */
-#nd-chatbar { display: flex; gap: 6px; align-items: center; }
+/* The chat's action buttons, centred (model and thinking live in the message box). */
+#nd-chatbar { display: flex; gap: 6px; align-items: center; justify-content: center; }
 .nd-iconbtn { width: 30px; height: 28px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); cursor: pointer; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .nd-iconbtn:hover { background: var(--nd-accent-soft); }
 

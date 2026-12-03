@@ -162,6 +162,28 @@ function normalizeZoteroPlugin(value) {
   return { version, tag, url };
 }
 
+/**
+ * Plugin-only releases (zotero-vX.Y.Z.N) are updates of the plugin that shipped
+ * in Nodus vX.Y.Z, so the latest-version Zotero counter adds the XPI downloads of
+ * every one of them that shares the latest Nodus release's X.Y.Z.
+ */
+export function countSameVersionPluginReleases(releases, latestRelease) {
+  const base = pluginVersionOf(latestRelease?.tag_name);
+  if (!base || String(latestRelease.tag_name).startsWith('zotero-v')) return 0;
+  let downloads = 0;
+  for (const release of Array.isArray(releases) ? releases : []) {
+    if (!release || release.draft || release.prerelease) continue;
+    if (typeof release.tag_name !== 'string' || !release.tag_name.startsWith('zotero-v')) continue;
+    const version = pluginVersionOf(release.tag_name);
+    if (!version || version[0] !== base[0] || version[1] !== base[1] || version[2] !== base[2]) continue;
+    for (const asset of Array.isArray(release.assets) ? release.assets : []) {
+      const count = Number(asset?.download_count);
+      if (isZoteroPluginAsset(asset?.name) && Number.isFinite(count) && count >= 0) downloads += count;
+    }
+  }
+  return downloads;
+}
+
 export function sumReleaseDownloads(releases) {
   const counts = emptyCounts();
 
@@ -173,6 +195,7 @@ export function sumReleaseDownloads(releases) {
   const latestRelease = pickLatestRelease(releases);
   const latest = emptyCounts();
   if (latestRelease) addReleaseAssets(latest, latestRelease);
+  latest.zotero += countSameVersionPluginReleases(releases, latestRelease);
   latest.version = typeof latestRelease?.tag_name === 'string' ? latestRelease.tag_name : null;
 
   const stats = withOverall({ ...counts, latest: withOverall(latest) });

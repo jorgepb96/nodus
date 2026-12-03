@@ -47,7 +47,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.chat": "Chat", "tab.providers": "Providers", "tabShort.providers": "API", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "qz.new": "New study session", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.source": "Questions", "qz.sourceNew": "New", "qz.sourceSaved": "Saved", "qz.count": "How many", "qz.start": "Start", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: choose New.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Posters", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
+    "tab.chat": "Chat", "tab.providers": "Providers", "tabShort.providers": "API", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "qz.homeTitle": "Study this document", "qz.statQuestions": "Questions", "qz.statAccuracy": "Accuracy", "qz.statReview": "To review", "qz.mastered": "Mastered", "qz.learning": "Learning", "qz.fresh": "Not asked", "qz.recent": "Recent sessions", "qz.lastSession": "Last:", "qz.sessionBar": "{correct}/{total} right · {percent}% · {date}", "qz.homeEmpty": "Answer a few questions and your progress on this document will show up here.", "qz.a.new": "New questions", "qz.s.new": "Generate new questions from the document", "qz.a.review": "Review mistakes", "qz.s.review": "Practise the questions you got wrong", "qz.s.reviewNone": "No mistakes to review", "qz.a.saved": "Practise saved questions", "qz.s.saved": "Go through your question bank", "qz.s.savedNone": "No saved questions yet", "qz.prefs": "Session options", "qz.noReview": "No mistakes to review on this document.", "qz.moreReview": "{n} more to review", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.count": "How many", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: start with new questions.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Visuals", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Voice and speed for this reading. Changing the voice continues from the current paragraph.",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
@@ -68,7 +68,7 @@ const I18N = {
     "mode.hint.standalone": "Works without Nodus, using your own provider API keys. Nodus-only features are off.",
     "settings.context": "Context", "settings.useIdeas": "Use Nodus ideas when available",
     "settings.useFulltext": "Send document text", "settings.useCorpus": "Search my Nodus library for related passages",
-    "ctxdd.title": "What chat sends from the documents (also in Settings → Document context)", "ctxdd.label": "Document text",
+    "ctxdd.title": "What chat sends from the documents (also in Settings → Document context)", "ctxdd.label": "Document text", "evpill.title": "Sources, document text and evidence", "evpill.cites": "Citations",
     "ctxdd.auto": "Auto", "ctxdd.autoShort": "Auto", "ctxdd.autoDesc": "The whole text when the document is short; the passages that matter when it is long.",
     "ctxdd.full": "Full text", "ctxdd.fullShort": "Full text", "ctxdd.fullDesc": "The whole text of the document, as far as the model allows.",
     "ctxdd.retrieval": "Relevant passages (embeddings)", "ctxdd.retrievalShort": "Passages", "ctxdd.retrievalDesc": "Only the passages that match the question, found by the local semantic search.",
@@ -318,7 +318,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.chat": "Chat", "tab.providers": "Proveedores", "tabShort.providers": "API", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "qz.new": "Nueva sesión de estudio", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.source": "Preguntas", "qz.sourceNew": "Nuevas", "qz.sourceSaved": "Guardadas", "qz.count": "Cuántas", "qz.start": "Empezar", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: elige Nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Pósters", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
+    "tab.chat": "Chat", "tab.providers": "Proveedores", "tabShort.providers": "API", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "qz.homeTitle": "Estudia este documento", "qz.statQuestions": "Preguntas", "qz.statAccuracy": "Aciertos", "qz.statReview": "Por repasar", "qz.mastered": "Dominadas", "qz.learning": "Aprendiendo", "qz.fresh": "Sin hacer", "qz.recent": "Sesiones recientes", "qz.lastSession": "Última:", "qz.sessionBar": "{correct}/{total} aciertos · {percent}% · {date}", "qz.homeEmpty": "Responde unas preguntas y aquí verás tu progreso en este documento.", "qz.a.new": "Preguntas nuevas", "qz.s.new": "Genera preguntas nuevas a partir del documento", "qz.a.review": "Repasar errores", "qz.s.review": "Practica las preguntas que fallaste", "qz.s.reviewNone": "No hay errores que repasar", "qz.a.saved": "Practicar las guardadas", "qz.s.saved": "Recorre tu banco de preguntas", "qz.s.savedNone": "Aún no hay preguntas guardadas", "qz.prefs": "Opciones de la sesión", "qz.noReview": "No hay errores que repasar en este documento.", "qz.moreReview": "{n} más por repasar", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.count": "Cuántas", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: empieza con preguntas nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Visuales", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Voz y velocidad de esta lectura. Si cambias la voz, sigue desde el párrafo actual.",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
@@ -339,7 +339,7 @@ const I18N = {
     "mode.hint.standalone": "Funciona sin Nodus, con tus propias API keys. Las funciones exclusivas de Nodus quedan desactivadas.",
     "settings.context": "Contexto", "settings.useIdeas": "Usar ideas de Nodus cuando existan",
     "settings.useFulltext": "Enviar texto del documento", "settings.useCorpus": "Buscar pasajes relacionados en mi biblioteca Nodus",
-    "ctxdd.title": "Qué envía el chat de los documentos (también en Ajustes → Contexto del documento)", "ctxdd.label": "Texto del documento",
+    "ctxdd.title": "Qué envía el chat de los documentos (también en Ajustes → Contexto del documento)", "ctxdd.label": "Texto del documento", "evpill.title": "Fuentes, texto del documento y evidencia", "evpill.cites": "Referencias",
     "ctxdd.auto": "Auto", "ctxdd.autoShort": "Auto", "ctxdd.autoDesc": "El texto completo si el documento es corto; los pasajes que importan si es largo.",
     "ctxdd.full": "Texto completo", "ctxdd.fullShort": "Texto completo", "ctxdd.fullDesc": "Todo el texto del documento, hasta donde permita el modelo.",
     "ctxdd.retrieval": "Pasajes relevantes (embeddings)", "ctxdd.retrievalShort": "Pasajes", "ctxdd.retrievalDesc": "Solo los pasajes que responden a la pregunta, según la búsqueda semántica local.",
@@ -3127,9 +3127,11 @@ async function renderProviders() {
       clearTimeout(typedTimer);
       const value = inp.value.trim();
       if (p.needsKey) {
-        if (value === (await NS.getKey(p.id))) return;
-        keySave = saveKey(value);
-        await keySave;
+        // keySave is set before the first await, so a load started meanwhile (the Load
+        // button) waits for this save instead of listing with the old key.
+        const saving = (async () => { if (value === (await NS.getKey(p.id))) return false; await saveKey(value); return true; })();
+        keySave = saving;
+        if (!(await saving)) return;
         if (value) loadModels({ auto: true });
         else { loadedIds = []; loadedFor = null; filterInp.hidden = true; modelsBox.innerHTML = ""; }
       } else { NS.setLocalBase(p.id, value); loadModels({ auto: true }); }
@@ -3237,8 +3239,13 @@ function trapDialogKey(event, dialog, close) {
 }
 // The history covers only the conversation area — from the divider under the
 // source bar down — so the document card, toolbar and tabs stay visible.
+// The line under the chat's top area (the document card, or the action bar without one).
+function chatDivider() {
+  const item = $("#nd-item");
+  return item && item.getClientRects().length && item.offsetHeight ? item : $("#nd-chatbar");
+}
 function placeHistoryOverlay() {
-  const dialog = $("#nd-history"), body = $("#nd-body"), bar = $("#nd-evidencebar");
+  const dialog = $("#nd-history"), body = $("#nd-body"), bar = chatDivider();
   if (!dialog || !body || !bar) return;
   const top = Math.round(bar.getBoundingClientRect().bottom - body.getBoundingClientRect().top);
   dialog.style.top = top > 0 ? top + "px" : "";
@@ -5270,6 +5277,57 @@ function wireCitationToggle() {
   });
   applyCitationVisibility();
 }
+// ─────────────────────────────────────────── evidence pill
+// One icon per choice, coloured when it is on, each with its own tooltip; the dot is the
+// evidence index (idle, working, ready, warning). Follows the popover's controls.
+function renderEvidencePill() {
+  const pill = $("#nd-evpill"); if (!pill) return;
+  const src = sourceOption(($("#nd-source-scope") || {}).value || state.sourceScope);
+  const ctx = currentContextChoice();
+  const ctxOpt = CONTEXT_OPTIONS.find((o) => o.value === ctx) || CONTEXT_OPTIONS[0];
+  const cite = $("#nd-cite-toggle"); const cites = !cite || cite.getAttribute("aria-checked") !== "false";
+  const status = $("#nd-index-status");
+  const tone = (status && (/nd-index-status--(busy|ok|warn)/.exec(status.className) || [])[1]) || "idle";
+  const parts = [
+    ["src", src.icon, t("source.label") + ": " + t("source." + src.value), true],
+    ["ctx", ctxOpt.icon, t("ctxdd.label") + ": " + t("ctxdd." + ctx), ctx !== "none" && ctx !== "nocontext"],
+    ["cite", "quote", t(cites ? "cites.shown" : "cites.hidden"), cites],
+  ];
+  pill.innerHTML = "";
+  for (const [kind, icon, tip, on] of parts) {
+    const seg = el("span", "nd-evpill-seg nd-evpill-seg--" + kind + " nd-evpill-seg--" + (on ? "on" : "off"));
+    seg.innerHTML = ico(icon, 14); seg.title = tip; pill.appendChild(seg);
+  }
+  const statusText = (status && status.textContent.trim()) || "";
+  const dot = el("span", "nd-evpill-dot nd-evpill-dot--" + tone); dot.title = statusText; pill.appendChild(dot);
+  pill.setAttribute("aria-label", t("evpill.title") + ": " + parts.map((x) => x[2]).concat(statusText ? [statusText] : []).join(", "));
+}
+function closeEvidencePop(focusPill) {
+  const pop = $("#nd-evidencebar"), pill = $("#nd-evpill"); if (!pop || pop.hidden) return;
+  pop.hidden = true; if (pill) { pill.setAttribute("aria-expanded", "false"); if (focusPill) pill.focus(); }
+}
+function openEvidencePop() {
+  const pop = $("#nd-evidencebar"), pill = $("#nd-evpill"); if (!pop || !pill) return;
+  pop.hidden = false; pill.setAttribute("aria-expanded", "true");
+  fitMenu(pop);
+  const first = pop.querySelector("#nd-source-btn"); if (first) first.focus();
+}
+function wireEvidencePill() {
+  const pill = $("#nd-evpill"), pop = $("#nd-evidencebar"), wrap = $("#nd-evwrap"); if (!pill || !pop || !wrap) return;
+  pill.addEventListener("click", (e) => { e.stopPropagation(); if (pop.hidden) openEvidencePop(); else closeEvidencePop(false); });
+  document.addEventListener("mousedown", (e) => { if (!wrap.contains(e.target)) closeEvidencePop(false); }, true);
+  // Escape closes an open dropdown first, then the popover.
+  wrap.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || pop.hidden) return;
+    if ([...pop.querySelectorAll(".nd-src-menu")].some((m) => !m.hidden)) return;
+    e.preventDefault(); closeEvidencePop(true);
+  }, true);
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; renderEvidencePill(); }); };
+  try { new MutationObserver(later).observe(pop, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-checked", "class"] }); } catch (e) {}
+  const select = $("#nd-source-scope"); if (select) select.addEventListener("change", later);
+  renderEvidencePill();
+}
 function renderEmbeddingActiveModel() {
   const active = $("#nd-embedding-active");
   if (active && NL) active.textContent = tf("evidence.activeModel", { model: NL.MODEL.label });
@@ -5660,7 +5718,7 @@ function wireComposerResizer() {
   // Ceiling: the resize line may climb up to just under the divider below the
   // source bar, never over it (the document card and toolbar stay visible).
   const maxH = () => {
-    const divider = $("#nd-evidencebar");
+    const divider = chatDivider();
     if (!divider || !divider.getClientRects().length) return Math.max(base(), panel.clientHeight - 170);
     // The textarea can grow by exactly the room between the resize line and
     // a margin under the divider; the thread in between shrinks to make room.
@@ -6396,35 +6454,100 @@ async function loadQuizData(force) {
   if (force || key !== quizState.docKey || !quizState.data) { quizState.data = await quizStore.load(key); quizState.docKey = key; }
   return quizState.data;
 }
-function quizBlocker() {
+// Why a way of studying cannot start: no document; new questions need a text model;
+// saved ones need questions; review needs a question answered wrong.
+function quizBlocker(mode) {
   if (!posterDocument()) return t("qz.noDoc");
-  if (!quizTextModel()) return t("pt.noTextModels");
-  const prefs = NS.getQuizPrefs();
-  if (prefs.source === "saved" && !(quizState.data && quizState.data.questions.length)) return t("qz.noSaved");
+  if (mode === "new" && !quizTextModel()) return t("pt.noTextModels");
+  if (mode === "saved" && !(quizState.data && quizState.data.questions.length)) return t("qz.noSaved");
+  if (mode === "review" && !NQ.stats(quizState.data).toReview) return t("qz.noReview");
   return "";
 }
 function renderQuizBlocker() {
-  const why = quizState.busy || quizState.session ? "" : quizBlocker();
+  const why = quizState.busy || quizState.session ? "" : quizBlocker("new");
   const box = $("#nd-qz-blocked"); if (box) { box.hidden = !why; box.textContent = why; }
-  const start = $("#nd-qz-start"); if (start && !quizState.busy) start.disabled = !!why;
+  $$("#nd-qz-actions .nd-qz-action").forEach((b) => { b.disabled = !!quizState.busy || !!quizBlocker(b.dataset.mode); });
   const doc = posterDocument(); const title = $("#nd-qz-doc-title"); if (title) title.textContent = doc ? doc.title : t("pt.noDocShort");
 }
-function setQuizStartLabel(busy) {
-  const start = $("#nd-qz-start"); if (!start) return;
-  start.innerHTML = ""; start.classList.toggle("nd-pt-go--busy", !!busy); start.setAttribute("aria-busy", busy ? "true" : "false");
-  if (busy) { start.appendChild(el("span", "nd-pt-spinner")); start.appendChild(el("span", null, t("qz.writing"))); return; }
-  const i = el("span", "nd-pt-go-ico"); i.innerHTML = ico("play", 14); start.appendChild(i);
-  start.appendChild(el("span", null, t("qz.start")));
+// ── Study home: the progress kept for this document and the three ways to study ──
+const QUIZ_ACTIONS = [{ mode: "new", icon: "sparkles" }, { mode: "review", icon: "rotate" }, { mode: "saved", icon: "shuffle" }];
+function renderQuizHome() {
+  const st = NQ.stats(quizState.data);
+  const stats = $("#nd-qz-stats");
+  if (stats) {
+    stats.innerHTML = "";
+    for (const [label, value, alert] of [[t("qz.statQuestions"), String(st.questions), false], [t("qz.statAccuracy"), st.accuracy == null ? "—" : st.accuracy + "%", false], [t("qz.statReview"), String(st.toReview), st.toReview > 0]]) {
+      const tile = el("div", "nd-qz-stat" + (alert ? " nd-qz-stat--alert" : ""));
+      tile.appendChild(el("span", "nd-qz-stat-label", label)); tile.appendChild(el("span", "nd-qz-stat-value", value));
+      tile.title = label + ": " + value;
+      stats.appendChild(tile);
+    }
+  }
+  // Mastery: every saved question in one bar (mastered, learning, to review, not asked yet).
+  const mastery = $("#nd-qz-mastery");
+  if (mastery) {
+    mastery.innerHTML = "";
+    if (!st.questions) mastery.appendChild(el("div", "nd-set-hint", t("qz.homeEmpty")));
+    else {
+      const parts = [["mastered", st.mastered, "qz.mastered"], ["learning", st.learning, "qz.learning"], ["review", st.toReview, "qz.statReview"], ["fresh", st.fresh, "qz.fresh"]];
+      const bar = el("div", "nd-qz-mbar"); bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", parts.map(([, n, key]) => t(key) + " " + n).join(", "));
+      const legend = el("div", "nd-qz-legend");
+      for (const [cls, n, key] of parts) {
+        if (!n) continue;
+        const seg = el("span", "nd-qz-m--" + cls); seg.style.width = (n / st.questions) * 100 + "%"; bar.appendChild(seg);
+        const item = el("span"); item.appendChild(el("i", "nd-qz-m--" + cls)); item.appendChild(document.createTextNode(t(key) + " ")); item.appendChild(el("b", null, String(n)));
+        legend.appendChild(item);
+      }
+      mastery.appendChild(bar); mastery.appendChild(legend);
+    }
+  }
+  // Recent sessions: one bar per session, its height the share right (green when passed).
+  const trend = $("#nd-qz-trend");
+  if (trend) {
+    trend.innerHTML = ""; trend.hidden = !st.sessions.length;
+    if (st.sessions.length) {
+      const last = st.sessions[st.sessions.length - 1];
+      const head = el("div", "nd-qz-trend-head");
+      head.appendChild(el("span", null, t("qz.recent")));
+      const lastLine = el("span"); lastLine.appendChild(document.createTextNode(t("qz.lastSession") + " ")); lastLine.appendChild(el("b", null, last.correct + "/" + last.total));
+      head.appendChild(lastLine);
+      const bars = el("div", "nd-qz-bars");
+      for (const x of st.sessions) {
+        const b = el("span", NQ.result(x.correct, x.total).passed ? "nd-qz-bar--pass" : "");
+        b.style.height = Math.max(8, x.percent) + "%";
+        b.title = tf("qz.sessionBar", { correct: x.correct, total: x.total, percent: x.percent, date: x.at ? new Date(x.at).toLocaleDateString() : "" });
+        bars.appendChild(b);
+      }
+      trend.appendChild(head); trend.appendChild(bars);
+    }
+  }
+  // The ways to study, each with what it does (or why it cannot start yet).
+  const actions = $("#nd-qz-actions");
+  if (actions) {
+    actions.innerHTML = "";
+    for (const a of QUIZ_ACTIONS) {
+      const b = el("button", "nd-qz-action"); b.type = "button"; b.dataset.mode = a.mode;
+      const i = el("span", "nd-qz-action-ico"); i.innerHTML = ico(a.icon, 17); b.appendChild(i);
+      const txt = el("span", "nd-qz-action-txt");
+      txt.appendChild(el("span", "nd-qz-action-title", t("qz.a." + a.mode)));
+      const empty = (a.mode === "review" && !st.toReview) || (a.mode === "saved" && !st.questions);
+      txt.appendChild(el("span", "nd-qz-action-sub", t("qz.s." + a.mode + (empty ? "None" : ""))));
+      b.appendChild(txt);
+      const n = a.mode === "review" ? st.toReview : a.mode === "saved" ? st.questions : 0;
+      if (n) b.appendChild(el("span", "nd-qz-action-n", String(n)));
+      const chev = el("span", "nd-qz-action-chev"); chev.innerHTML = ico("chevron-right", 16); b.appendChild(chev);
+      b.addEventListener("click", () => startQuiz(false, a.mode));
+      actions.appendChild(b);
+    }
+  }
 }
 function renderQuizOptions() {
   const prefs = NS.getQuizPrefs();
   renderQuizTextModel();
   makePicker($("#nd-qz-lang"), { items: ["auto", "en", "es", "fr", "de", "it", "pt"].map((l) => ({ value: l, label: l === "auto" ? t("pt.langAuto") : languageName(l) })), value: prefs.lang, onChange: (v) => { NS.setQuizPrefs({ lang: v }); renderQuizOptions(); } });
-  $$("#nd-qz-source .nd-seg-btn").forEach((b) => { const on = b.dataset.v === prefs.source; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
   $$("#nd-qz-count .nd-seg-btn").forEach((b) => { const on = Number(b.dataset.v) === prefs.count; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false"); });
-  const saved = $('#nd-qz-source .nd-seg-btn[data-v="saved"]');
-  if (saved) saved.textContent = t("qz.sourceSaved") + (quizState.data && quizState.data.questions.length ? " (" + quizState.data.questions.length + ")" : "");
-  if (!quizState.busy) setQuizStartLabel(false);
+  renderQuizHome();
   renderQuizBlocker();
 }
 async function renderQuizTab() {
@@ -6471,14 +6594,17 @@ async function nextQuizBlock() {
   const s = quizState.session;
   // Copies: the session marks them answered without touching the saved questions.
   if (s.mode === "saved") return NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).map((q) => ({ ...q }));
+  if (s.mode === "review") return NQ.pickReview(quizState.data.questions, s.count, { exclude: s.asked }).map((q) => ({ ...q }));
   return (await generateQuizBlock(s.count, quizState.busy.signal)).map((q) => ({ ...q }));
 }
-async function startQuiz(more) {
+async function startQuiz(more, mode) {
   if (quizState.busy) return;
   const prefs = NS.getQuizPrefs();
   if (!more) {
-    if (quizBlocker()) { renderQuizBlocker(); return; }
-    quizState.session = { mode: prefs.source, count: prefs.count, docKey: quizState.docKey, asked: [], queue: [], index: 0, block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 }, blocks: 0 };
+    mode = mode || "new";
+    const why = quizBlocker(mode);
+    if (why) { renderQuizBlocker(); setQuizProgress(why, false); return; }
+    quizState.session = { mode, count: prefs.count, docKey: quizState.docKey, asked: [], queue: [], index: 0, block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 }, blocks: 0 };
   }
   const s = quizState.session;
   quizState.busy = new AbortController();
@@ -6504,7 +6630,7 @@ async function startQuiz(more) {
     else { quizState.session = null; showQuizScreen("setup"); setQuizProgress(message, false); }
   } finally {
     quizState.busy = null;
-    setQuizStartLabel(false); renderQuizBlocker();
+    renderQuizBlocker();
   }
 }
 function showQuizQuestion() {
@@ -6565,7 +6691,7 @@ async function answerQuiz(choice) {
   $("#nd-qz-bar").style.width = Math.round(((s.index + 1) / s.queue.length) * 100) + "%";
   updateQuizNav();
   const fwd = $("#nd-qz-fwd"); if (fwd) fwd.focus();
-  try { quizState.data = await quizStore.recordAnswer(s.docKey, q.id, right); renderQuizBank(); } catch (e) { logPosters(e); }
+  try { quizState.data = await quizStore.recordAnswer(s.docKey, q.id, right); renderQuizBank(); renderQuizHome(); } catch (e) { logPosters(e); }
 }
 function nextQuizStep() {
   const s = quizState.session; if (!s) return;
@@ -6599,8 +6725,9 @@ function renderQuizResult() {
   $("#nd-qz-tally").textContent = tf("qz.tally", { correct: r.correct, total: r.total, percent: r.percent });
   $("#nd-qz-session").textContent = s.blocks > 1 ? tf("qz.sessionTally", { correct: s.all.correct, total: s.all.total }) : "";
   const more = $("#nd-qz-more"); more.innerHTML = "";
-  const left = s.mode === "saved" ? NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).length : s.count;
-  more.appendChild(el("span", null, s.mode === "saved" ? tf("qz.moreSaved", { n: left }) : tf("qz.more", { n: s.count })));
+  const left = s.mode === "saved" ? NQ.pickSaved(quizState.data.questions, s.count, { exclude: s.asked }).length
+    : s.mode === "review" ? NQ.pickReview(quizState.data.questions, s.count, { exclude: s.asked }).length : s.count;
+  more.appendChild(el("span", null, s.mode === "saved" ? tf("qz.moreSaved", { n: left }) : s.mode === "review" ? tf("qz.moreReview", { n: left }) : tf("qz.more", { n: s.count })));
   more.disabled = !left;
   more.hidden = false;
 }
@@ -6639,10 +6766,8 @@ function renderQuizBank() {
 function wireQuiz() {
   if (!NQ || !quizStore) { const tab = $("#nd-tab-quiz"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
   $$("#nd-panel-quiz .nd-pt-head-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
-  $$("#nd-qz-source .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ source: b.dataset.v }); renderQuizOptions(); }));
   $$("#nd-qz-count .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ count: Number(b.dataset.v) }); renderQuizOptions(); }));
   const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
-  on("#nd-qz-start", () => startQuiz(false));
   on("#nd-qz-loading-cancel", () => { if (quizState.busy) quizState.busy.abort(); });
   on("#nd-qz-prev", () => quizBack());
   on("#nd-qz-fwd", () => nextQuizStep());
@@ -6806,6 +6931,7 @@ function wire() {
   wireComposerResizer();
   wireSourcePicker();
   wireContextPicker();
+  wireEvidencePill();
   wireCitationToggle();
   wireVoice();
   wireListenTab();

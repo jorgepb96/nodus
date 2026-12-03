@@ -2000,7 +2000,17 @@ test('chat UI: answer actions stay visible, add Save as note, and the composer h
   assert.match(css, /#nd-chatbar \{ display: flex; gap: 6px; align-items: center; justify-content: center; \}/, 'the action buttons are centred');
   assert.match(css, /\.nd-resizer \{[^}]*height: 3px/, 'half the 6px sidebar splitter');
   assert.match(css, /#nd-input \{[^}]*resize: none/, 'one resize affordance, not two');
-  assert.match(css, /\.nd-evidencebar \{[^}]*padding:6px 0;/, 'source dropdown and buttons share the card edges');
+  // The evidence row is a popover under one pill among the top icon buttons.
+  const chatbarHtml = html.slice(html.indexOf('<div id="nd-chatbar">'), html.indexOf('<div id="nd-item">'));
+  assert.ok(chatbarHtml.indexOf('id="nd-evpill"') >= 0 && chatbarHtml.indexOf('id="nd-evpill"') < chatbarHtml.indexOf('id="nd-new"'), 'the pill sits with the icon buttons');
+  for (const id of ['nd-source-dd', 'nd-ctx-dd', 'nd-cite-toggle', 'nd-index-status', 'nd-index-btn', 'nd-visual-btn']) assert.ok(chatbarHtml.includes(`id="${id}"`), id + ' in the pill popover');
+  assert.match(html, /<div id="nd-evidencebar" class="nd-evidencebar" role="dialog" hidden>/);
+  assert.match(css, /\.nd-evidencebar\[hidden\] \{ display: none; \}/);
+  assert.match(js, /\["src", src\.icon, [^\]]+, true\],\s*\["ctx", ctxOpt\.icon, [^\]]+\],\s*\["cite", "quote", [^\]]+\],/, 'one icon per choice');
+  assert.match(js, /seg\.innerHTML = ico\(icon, 14\); seg\.title = tip;/, 'each icon has its tooltip');
+  assert.match(js, /new MutationObserver\(later\)\.observe\(pop, \{ subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: \["aria-checked", "class"\] \}\)/, 'follows what is clicked');
+  assert.match(js, /wireEvidencePill\(\);/);
+  assert.match(css, /\.nd-pt-beta \{[^}]*cursor: default; \}/, 'Beta: the styled tooltip, no question-mark cursor');
   assert.match(js, /class="nd-menu-search"|"nd-menu-search"/, 'prompt templates have a search box');
 });
 
@@ -2035,7 +2045,7 @@ test('chat: figure instructions reach both modes; stop, history and autoscroll b
   assert.match(js, /btnIco\.innerHTML = thinkBarsSvg\(state\.reasoning, 15\)/);
   assert.match(js, /itemActionButton\(status\.imported \? "refresh" : "download", saveLabel\)/, 'clean copy is an icon button');
   assert.doesNotMatch(js, /el\("button", "nd-library-btn", status\.imported/, 'no full-width clean-copy row');
-  assert.match(js, /function placeHistoryOverlay\(\)[\s\S]{0,400}#nd-evidencebar[\s\S]{0,200}dialog\.style\.top/, 'history starts under the source-bar divider');
+  assert.match(js, /function placeHistoryOverlay\(\)[\s\S]{0,200}bar = chatDivider\(\);[\s\S]{0,200}dialog\.style\.top/, 'history starts under the document card');
   assert.match(js, /setScrollAnchor\(users\.length \? users\[users\.length - 1\] : null\)/, 'a reply anchors on its question');
   assert.match(js, /addEventListener\("wheel", release/, 'manual scroll hands control back');
   assert.match(js, /divider\.getBoundingClientRect\(\)\.bottom \+ 24/, 'composer growth stops under the divider');
@@ -3328,6 +3338,25 @@ test('exam: long documents rotate parts; saved questions favour the failed ones;
   assert.equal(Q.result(4, 5).percent, 80);
 });
 
+test('study: progress from the stored answers; review picks the questions answered wrong last', () => {
+  const { NodusQuiz: Q } = loadModule('quiz.js');
+  const qs = [
+    { id: 'a', asked: 3, correct: 3, lastRight: true },   // mastered
+    { id: 'b', asked: 2, correct: 1, lastRight: false },  // to review
+    { id: 'c', asked: 0, correct: 0 },                    // not asked
+    { id: 'd', asked: 1, correct: 1, lastRight: true },   // learning
+    { id: 'e', asked: 2, correct: 1 },                    // older file: failed once, to review
+    { id: 'f', asked: 3, correct: 2, lastRight: true },   // fixed since: mastered
+  ];
+  const st = Q.stats({ questions: qs, sessions: [{ at: 1, correct: 3, total: 5 }, { at: 2, correct: 0, total: 0 }, { at: 3, correct: 1, total: 4 }] });
+  assert.equal(st.questions, 6); assert.equal(st.answers, 11); assert.equal(st.correct, 8); assert.equal(st.accuracy, 73);
+  assert.equal(st.toReview, 2); assert.equal(st.mastered, 2); assert.equal(st.learning, 1); assert.equal(st.fresh, 1);
+  assert.deepEqual(st.sessions.map((x) => x.percent), [60, 25], 'empty sessions left out');
+  assert.equal(Q.stats(null).accuracy, null, 'no answers yet: no accuracy');
+  assert.deepEqual([...Q.pickReview(qs, 5, { random: () => 0.5 }).map((q) => q.id)].sort(), ['b', 'e']);
+  assert.deepEqual([...Q.pickReview(qs, 5, { exclude: ['b'], random: () => 0.5 }).map((q) => q.id)], ['e'], 'asked this session: skipped');
+});
+
 test('exam: questions are kept per document, answers and exams counted, deleted one by one', async () => {
   const { NodusQuiz: Q } = loadModule('quiz.js');
   const files = new Map();
@@ -3340,7 +3369,7 @@ test('exam: questions are kept per document, answers and exams counted, deleted 
   await st.recordAnswer('1:ABCD1234', 'q1', true); await st.recordAnswer('1:ABCD1234', 'q1', false);
   await st.recordSession('1:ABCD1234', 1, 2);
   let d = await st.load('1:ABCD1234');
-  assert.equal(d.questions[0].asked, 2); assert.equal(d.questions[0].correct, 1); assert.equal(d.usage[2], 1); assert.equal(d.sessions.length, 1);
+  assert.equal(d.questions[0].asked, 2); assert.equal(d.questions[0].correct, 1); assert.equal(d.questions[0].lastRight, false, 'the last answer is kept for review'); assert.equal(d.usage[2], 1); assert.equal(d.sessions.length, 1);
   assert.equal(await st.removeQuestion('1:ABCD1234', 'q1'), true);
   d = await st.load('1:ABCD1234');
   assert.deepEqual([...d.questions.map((q) => q.id)], ['q2']);
@@ -3369,12 +3398,21 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="exam"/);
   assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
-  for (const id of ['nd-qz-textmodel', 'nd-qz-source', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-start', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
+  for (const id of ['nd-qz-textmodel', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-stats', 'nd-qz-mastery', 'nd-qz-trend', 'nd-qz-actions', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
     'nd-qz-prev', 'nd-qz-fwd', 'nd-qz-bank', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
   assert.match(html, /<button class="nd-seg-btn" type="button" data-v="3">3<\/button>\s*<button class="nd-seg-btn" type="button" data-v="5">5<\/button>\s*<button class="nd-seg-btn" type="button" data-v="10">10<\/button>/);
-  assert.match(html, /<span data-i18n="qz\.new">New study session<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  assert.match(html, /<span data-i18n="qz\.homeTitle">Study this document<\/span><span class="nd-pt-beta" tabindex="0" data-i18n="pt\.beta" data-i18n-title="qz\.betaTip"/, 'Beta tag with its tooltip');
+  // Home screen: progress tiles, mastery bar, recent sessions, then three ways to study.
+  assert.ok(!/id="nd-qz-start"|id="nd-qz-source"/.test(html), 'the actions replace Start and the New/Saved switch');
+  assert.match(js, /const QUIZ_ACTIONS = \[\{ mode: "new", icon: "sparkles" \}, \{ mode: "review", icon: "rotate" \}, \{ mode: "saved", icon: "shuffle" \}\];/);
+  assert.match(js, /b\.addEventListener\("click", \(\) => startQuiz\(false, a\.mode\)\);/);
+  assert.match(js, /if \(s\.mode === "review"\) return NQ\.pickReview\(quizState\.data\.questions, s\.count, \{ exclude: s\.asked \}\)/);
+  assert.match(js, /\$\$\("#nd-qz-actions \.nd-qz-action"\)\.forEach\(\(b\) => \{ b\.disabled = !!quizState\.busy \|\| !!quizBlocker\(b\.dataset\.mode\); \}\);/, 'an action that cannot start is disabled');
+  assert.match(css, /\.nd-qz-stats \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, 'three tiles that never overflow the sidebar');
+  for (const k of ['qz.a.new', 'qz.a.review', 'qz.a.saved', 'qz.s.new', 'qz.s.review', 'qz.s.saved', 'qz.s.reviewNone', 'qz.s.savedNone']) assert.equal((js.match(new RegExp(`"${k.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, k);
+  for (const name of ['rotate', 'shuffle']) assert.match(readSource('zotero-plugin/content/icons.js'), new RegExp(`\\n    ${name}: '`));
   // Only the open document; more questions carry the earlier ones; structured output asked.
   assert.match(js, /if \(!posterDocument\(\)\) return t\("qz\.noDoc"\);/);
   assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
@@ -3451,7 +3489,7 @@ test('providers: models load on opening, on saving a key and after a pasted key;
   assert.match(prov, /if \(opts\.auto && loadedFor === source && loadedIds\.length\) return;/, 'no reload for the same key');
   assert.match(prov, /if \(opts\.auto && p\.needsKey && !key && !p\.listNoKey\) \{/, 'no request without a key (OpenRouter lists without one)');
   // 2. Saving a key (Enter or leaving the field) loads; so does a pasted or typed key once it settles.
-  assert.match(prov, /keySave = saveKey\(value\);\s*await keySave;\s*if \(value\) loadModels\(\{ auto: true \}\);/);
+  assert.match(prov, /keySave = saving;\s*if \(!\(await saving\)\) return;\s*if \(value\) loadModels\(\{ auto: true \}\);/, 'the save is awaited before loading, and set before any await');
   assert.match(prov, /inp\.addEventListener\("keydown", \(ev\) => \{ if \(ev\.key === "Enter"\) \{ ev\.preventDefault\(\); commit\(\); \} \}\);/);
   assert.match(prov, /if \(value\.length >= 16 && !\/\\s\/\.test\(value\)\) typedTimer = setTimeout\(commit, 1200\);/);
   assert.match(prov, /\/HTTP 40\[13\]\/\.test\(String\(e && e\.message\)\) \? t\("providers\.badKey"\)/, 'a rejected key says so');

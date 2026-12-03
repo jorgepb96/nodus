@@ -235,6 +235,8 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 /* chat toolbar */
 /* The chat's action buttons, centred (model and thinking live in the message box). */
 #nd-chatbar { display: flex; gap: 6px; align-items: center; justify-content: center; }
+/* They may give up a few pixels each rather than overflow a narrow sidebar. */
+#nd-chatbar > .nd-iconbtn { flex: 0 1 30px; min-width: 24px; }
 .nd-iconbtn { width: 30px; height: 28px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); cursor: pointer; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .nd-iconbtn:hover { background: var(--nd-accent-soft); }
 
@@ -375,7 +377,36 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 /* Evidence retrieval + claim audit. */
 /* No side padding: the source dropdown lines up with the item card's left edge
    and Prepare/Vision with its right edge (both inside the panel's 12px gutter). */
-.nd-evidencebar { display:flex; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--nd-border); font-size:11px; }
+/* The evidence pill: a little wider than the icon buttons beside it; one coloured icon
+   per choice (source, document text, citations) and a dot for the evidence index. */
+.nd-evwrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+.nd-evpill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); cursor: pointer; }
+.nd-evpill:hover, .nd-evpill[aria-expanded="true"] { background: var(--nd-accent-soft); border-color: var(--nd-accent-line); }
+.nd-evpill:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
+.nd-evpill-seg { display: inline-flex; align-items: center; }
+/* A narrow sidebar: tighter gaps so the pill and the five buttons still fit on one line. */
+@media (max-width: 310px) { #nd-chatbar { gap: 4px; } .nd-evpill { gap: 4px; padding: 0 6px; } }
+.nd-evpill-seg--src.nd-evpill-seg--on { color: var(--nd-accent-text); }
+.nd-evpill-seg--ctx.nd-evpill-seg--on { color: #0d9488; }
+.nd-evpill-seg--cite.nd-evpill-seg--on { color: #d97706; }
+.nd-evpill-seg--off { color: var(--nd-muted); opacity: .5; }
+@media (prefers-color-scheme: dark) { .nd-evpill-seg--ctx.nd-evpill-seg--on { color: #2dd4bf; } .nd-evpill-seg--cite.nd-evpill-seg--on { color: #fbbf24; } }
+.nd-evpill-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(127, 127, 127, 0.55); flex: 0 0 auto; }
+.nd-evpill-dot--busy { background: var(--nd-accent); animation: nd-ev-pulse 1.2s ease-in-out infinite; }
+.nd-evpill-dot--ok { background: #16a34a; }
+.nd-evpill-dot--warn { background: #d97706; }
+@keyframes nd-ev-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .nd-evpill-dot--busy { animation: none; } }
+/* Its popover: the source and text dropdowns, the citations switch, the index status,
+   Prepare and Vision. Inside the sidebar whatever its width (fitMenu). */
+.nd-evidencebar { position: absolute; z-index: 45; top: calc(100% + 6px); left: 0; width: 280px; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); font-size: 11px; }
+.nd-evidencebar[hidden] { display: none; }
+.nd-ev-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.nd-ev-label { font-size: 11.5px; font-weight: 600; color: var(--nd-fg); white-space: nowrap; }
+.nd-ev-row .nd-src-dd { flex: 0 1 150px; width: 150px; }
+.nd-ev-status { padding-top: 8px; border-top: 1px solid var(--nd-border); min-width: 0; }
+.nd-ev-actions { display: flex; gap: 6px; }
+.nd-ev-actions > button { flex: 1 1 0; }
 /* Source scope: a button that opens a styled popover (the <select> is hidden). */
 /* Both dropdowns shrink with the sidebar: the label ellipsises, never overlaps. */
 /* Both dropdowns have one fixed width, whatever is chosen (they shrink together,
@@ -400,7 +431,7 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
 .nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent-text); align-self: center; }
 /* The status gets the room left over (its full text is in its tooltip). */
-.nd-evidencebar #nd-index-status { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--nd-muted); }
+.nd-evidencebar #nd-index-status { display: block; min-width: 0; color: var(--nd-muted); line-height: 1.4; }
 .nd-index-status--busy { color: var(--nd-accent-text) !important; }
 .nd-index-status--ok { color:#16803c !important; }
 .nd-index-status--warn { color:#b45309 !important; }
@@ -813,7 +844,7 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-pt-head { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; }
 .nd-pt-head-ico { display: inline-flex; color: var(--nd-accent-text); }
 /* Beta tag in the top-right corner of New poster (tooltip says it can fail). */
-.nd-pt-beta { margin-left: auto; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--nd-accent-line); background: var(--nd-accent-soft); color: var(--nd-accent-text); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: help; }
+.nd-pt-beta { margin-left: auto; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--nd-accent-line); background: var(--nd-accent-soft); color: var(--nd-accent-text); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: default; }
 .nd-pt-beta:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
 .nd-pt-count { margin-left: auto; font-weight: 500; font-size: 11.5px; color: var(--nd-muted); }
 .nd-pt-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -872,6 +903,44 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-pt-v-stage img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; max-width: none; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
 
 /* ── Exam tab ── */
+/* Study home: progress tiles, mastery bar, recent sessions, then the three ways to study. */
+.nd-qz-home { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nd-qz-home[hidden] { display: none; }
+.nd-qz-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.nd-qz-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 10px; border-radius: 10px; background: var(--nd-bg); border: 1px solid var(--nd-border); }
+.nd-qz-stat-label { font-size: 10.5px; color: var(--nd-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nd-qz-stat-value { font-size: 20px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.nd-qz-stat--alert .nd-qz-stat-value { color: var(--nd-accent-text); }
+.nd-qz-mastery { display: flex; flex-direction: column; gap: 6px; }
+.nd-qz-mbar { display: flex; height: 7px; border-radius: 999px; overflow: hidden; background: var(--nd-border); }
+.nd-qz-mbar > span { display: block; height: 100%; transition: width .4s ease; }
+.nd-qz-m--mastered { background: #16a34a; }
+.nd-qz-m--learning { background: #f59e0b; }
+.nd-qz-m--review { background: #dc2626; }
+.nd-qz-m--fresh { background: rgba(127, 127, 127, 0.35); }
+.nd-qz-legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10.5px; color: var(--nd-muted); }
+.nd-qz-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.nd-qz-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.nd-qz-legend b { color: var(--nd-fg); font-weight: 650; font-variant-numeric: tabular-nums; }
+.nd-qz-trend { display: flex; flex-direction: column; gap: 5px; }
+.nd-qz-trend[hidden] { display: none; }
+.nd-qz-trend-head { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--nd-muted); }
+.nd-qz-trend-head b { color: var(--nd-fg); font-weight: 650; }
+.nd-qz-bars { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
+.nd-qz-bars > span { flex: 1 1 0; max-width: 18px; min-height: 3px; border-radius: 3px 3px 1px 1px; background: rgba(220, 38, 38, 0.75); }
+.nd-qz-bars > span.nd-qz-bar--pass { background: rgba(22, 163, 74, 0.8); }
+.nd-qz-actions { display: flex; flex-direction: column; gap: 8px; }
+.nd-qz-action { display: flex; align-items: center; gap: 11px; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--nd-border); border-radius: 12px; background: var(--nd-card); color: var(--nd-fg); font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, background .12s, transform .12s; }
+.nd-qz-action:hover:not(:disabled) { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
+.nd-qz-action:active:not(:disabled) { transform: scale(.99); }
+.nd-qz-action:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
+.nd-qz-action:disabled { cursor: default; opacity: .55; }
+.nd-qz-action-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; background: var(--nd-accent-soft); color: var(--nd-accent-text); }
+.nd-qz-action-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nd-qz-action-title { font-size: 13px; font-weight: 650; }
+.nd-qz-action-sub { font-size: 11.5px; color: var(--nd-muted); line-height: 1.35; }
+.nd-qz-action-chev { flex: 0 0 auto; display: inline-flex; color: var(--nd-muted); }
+.nd-qz-action-n { flex: 0 0 auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--nd-accent); color: var(--nd-on-accent); font-size: 11px; font-weight: 700; text-align: center; }
 .nd-qz-top { display: flex; align-items: center; gap: 8px; }
 .nd-qz-counter { font-weight: 700; font-size: 12.5px; }
 .nd-qz-score { font-size: 11.5px; color: var(--nd-muted); }

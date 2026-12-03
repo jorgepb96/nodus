@@ -782,6 +782,18 @@ test('store: reading tags are trimmed, deduplicated and persisted', () => {
   assert.equal(prefs.get('nodus.reading.readTags'), JSON.stringify(['Historia cultural', 'Nacionalismo']), 'stored where the Reading Manager reads it');
 });
 
+test('store: the listen option remembers where the user paused, on by default', () => {
+  const prefs = new Map();
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
+  const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
+  assert.equal(store.getVoicePrefs().rememberPosition, true, 'on by default');
+  store.setVoicePrefs({ rememberPosition: false });
+  assert.equal(store.getVoicePrefs().rememberPosition, false);
+  store.setVoicePrefs({ rate: 1.5 });
+  assert.equal(store.getVoicePrefs().rememberPosition, false, 'an unrelated voice change keeps the option off');
+  assert.equal(store.getVoicePrefs().rate, 1.5);
+});
+
 test('store: published prices round-trip so the model menus can show them', () => {
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
@@ -2777,13 +2789,16 @@ test('listen balloon: transport, status, options and keyboard in the reader', ()
   assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
   assert.match(js, /range\.min = "0\.5"; range\.max = "4"; range\.step = "0\.05";/, 'speed 0.50–4.00 in 0.05 steps');
   assert.match(js, /voicePlayer\.setRate\(readerSpeed\)/, 'speed applies while reading');
-  assert.match(js, /if \(active && voicePlayer\.state\.paused\) voicePlayer\.resume\(\);\s*else if \(active\) voicePlayer\.pause\(\);/);
+  assert.match(js, /if \(active && voicePlayer\.state\.paused\) \{\s*clearListenBookmarkFor\(reader\);[\s\S]{0,120}voicePlayer\.resume\(\);/, 'resuming removes the pause bookmark');
+  assert.match(js, /else if \(active\) \{\s*saveListenBookmark\(session\);[\s\S]{0,120}voicePlayer\.pause\(\);/, 'pausing saves the sentence and its bookmark');
+  assert.match(js, /else if \(session && session\.finished\) \{\s*togglePaperReading\(0, 0, reader\)/, 'finished audio replays from the beginning');
+  assert.match(js, /s\.finished \? "rotate" : "play"/, 'a circular arrow replaces play when the audio finished');
   assert.match(js, /e\.key === " "\) \{ e\.preventDefault\(\); play\.click\(\); \}/);
   assert.match(js, /jump\(e\.shiftKey \? "prevPara" : "prevSent"\)/);
   assert.match(js, /Zotero\.Prefs\.set\("nodus\.listenOptionsOpen", open\)/, 'options remember being folded');
   assert.match(js, /else if \(kind === "prevPara"\) target = s\.current > para\.firstSentence \? para\.firstSentence/, 'previous paragraph first rewinds the current one');
   for (const n of ['chevrons-left', 'chevron-left', 'chevron-right', 'chevrons-right', 'sliders', 'play', 'pause']) assert.match(icons, new RegExp(`"?${n}"?: '`));
-  for (const key of ['rp.title', 'rp.prevPara', 'rp.nextSent', 'rp.mark', 'rp.options', 'rp.keys', 'rp.reading', 'rp.paused', 'voice.speedDefault']) {
+  for (const key of ['rp.title', 'rp.prevPara', 'rp.nextSent', 'rp.mark', 'rp.options', 'rp.keys', 'rp.reading', 'rp.paused', 'rp.remember', 'rp.rememberHint', 'rp.replay', 'rp.finished', 'voice.speedDefault']) {
     assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
   }
 });

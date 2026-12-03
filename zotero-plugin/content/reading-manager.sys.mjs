@@ -226,6 +226,43 @@ function editBookmark(item, id, name) {
   return dirty({ bookmarks: key });
 }
 
+// The automatic bookmark the Listen mode leaves on pause: one per item, kept next
+// to the manual bookmarks so playing back or finishing can remove only this one.
+function setListenBookmark(item, attachment, point, sentence) {
+  if (!manager.enabled || !item || !attachment) return;
+  const key = itemKey(item);
+  const record = getRecord(key);
+  const next = {
+    attachment: itemKey(attachment),
+    point: point || null,
+    sentence: Number.isInteger(sentence) ? sentence : null,
+    at: Date.now(),
+  };
+  const old = record.listen;
+  if (old && old.attachment === next.attachment && old.sentence === next.sentence && JSON.stringify(old.point) === JSON.stringify(next.point)) return;
+  documents[key] = { ...record, listen: next };
+  return dirty({ bookmarks: key });
+}
+
+function clearListenBookmark(item, attachment) {
+  if (!manager.enabled || !item) return;
+  const key = itemKey(item);
+  const record = getRecord(key);
+  if (!record.listen) return;
+  if (attachment && record.listen.attachment !== itemKey(attachment)) return;
+  const { listen, ...rest } = record;
+  documents[key] = rest;
+  return dirty({ bookmarks: key });
+}
+
+function getListenBookmark(item, attachment) {
+  if (!item) return null;
+  const listen = getRecord(itemKey(item)).listen;
+  if (!listen) return null;
+  if (attachment && listen.attachment !== itemKey(attachment)) return null;
+  return listen;
+}
+
 function lastReading(libraryID) {
   let latest = 0, result = null;
   for (const [key, record] of Object.entries(documents || {})) {
@@ -293,7 +330,7 @@ function run(task, errorKey = "error") {
 
 const manager = {
   tr, prefs, reference, scopeFor, globalScope, allowed, getQueue, getRecord, replaceQueue,
-  itemFor, updatePosition, saveBookmark, editBookmark, nextReading, openReading, overview, undo, notice, run,
+  itemFor, updatePosition, saveBookmark, editBookmark, setListenBookmark, clearListenBookmark, getListenBookmark, nextReading, openReading, overview, undo, notice, run,
   get enabled() { return ready && !stopping && prefs("enabled"); },
   get canUndo() { return !!history.length; },
   setStatus(items, status) { return editRecords(items, record => changeStatus(record, status), status === "read"); },

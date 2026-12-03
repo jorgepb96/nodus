@@ -32,7 +32,7 @@
     // Speed: 0.50–4.00 in 0.05 steps, 1.25 by default.
     const okRate = Number.isFinite(rate) && rate >= 0.5 && rate <= 4 ? Math.round(rate * 20) / 20 : 1.25;
     const voiceLangs = Array.isArray(v.voiceLangs) ? v.voiceLangs.map((l) => String(l || "").trim()).filter((l) => /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
-    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs };
+    return { modelId: String(v.modelId || ""), voiceId: String(v.voiceId || ""), language: String(v.language || "auto"), rate: okRate, highlight, voiceLangs, rememberPosition: v.rememberPosition !== false };
   }
   // Posters: last options used and the image models marked with a star (shown first).
   function getPosterPrefs() {

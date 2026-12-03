@@ -143,6 +143,7 @@ const I18N = {
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
     "rp.mark": "Highlight this sentence in the PDF", "rp.marked": "Sentence highlighted.", "rp.options": "Options", "rp.keys": "Space plays or pauses. ← → move by sentence, Shift+← → by paragraph.",
     "rp.title": "Listen mode", "rp.close": "Close", "rp.play": "Read from this page", "rp.pause": "Pause", "rp.resume": "Resume", "rp.stop": "Stop",
+    "rp.remember": "Remember where I paused", "rp.rememberHint": "Pausing saves a bookmark at the current sentence; play resumes from it.", "rp.replay": "Replay", "rp.finished": "Finished. Press play to listen again from the beginning.",
     "rp.ready": "Press play to read from page {page}.", "rp.preparing": "Preparing the text of the document…", "rp.generating": "Generating the audio…",
     "rp.reading": "Reading · page {page} · sentence {n} of {total}", "rp.paused": "Paused · page {page}", "rp.speed": "Speed", "rp.default": "default {rate}",
     "rp.hint": "While it reads, click the lilac speaker next to a paragraph to continue from there.",
@@ -417,6 +418,7 @@ const I18N = {
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
     "rp.mark": "Subrayar esta frase en el PDF", "rp.marked": "Frase subrayada.", "rp.options": "Opciones", "rp.keys": "Espacio reproduce o pausa. ← → cambian de frase y Mayús+← → de párrafo.",
     "rp.title": "Modo escucha", "rp.close": "Cerrar", "rp.play": "Leer desde esta página", "rp.pause": "Pausa", "rp.resume": "Continuar", "rp.stop": "Detener",
+    "rp.remember": "Recordar dónde pausé", "rp.rememberHint": "Al pausar se guarda un marcapáginas en la frase actual; al reproducir se continúa desde ahí.", "rp.replay": "Volver a escuchar", "rp.finished": "Terminado. Pulsa reproducir para escuchar de nuevo desde el principio.",
     "rp.ready": "Pulsa reproducir para leer desde la página {page}.", "rp.preparing": "Preparando el texto del documento…", "rp.generating": "Generando el audio…",
     "rp.reading": "Leyendo · página {page} · frase {n} de {total}", "rp.paused": "En pausa · página {page}", "rp.speed": "Velocidad", "rp.default": "predeterminada {rate}",
     "rp.hint": "Mientras lee, pulsa el altavoz lila junto a un párrafo para seguir desde ahí.",
@@ -4572,6 +4574,47 @@ var paperSession = null;
 function paperSessionFor(reader) {
   return reader && paperSession?.reader === reader ? paperSession : null;
 }
+// The automatic bookmark left on pause lives in the Reading Manager record, so it
+// survives closing the reader and the Listen tab.
+function listenReaderRefs(reader) {
+  try {
+    const attachment = reader && reader.itemID ? Zotero.Items.get(reader.itemID) : null;
+    const item = attachment ? (attachment.parentItem || attachment) : null;
+    return item && attachment ? { item, attachment } : null;
+  } catch (e) { return null; }
+}
+function saveListenBookmark(session) {
+  if (!RM || !session || !(NS.getVoicePrefs && NS.getVoicePrefs().rememberPosition !== false)) return;
+  const refs = listenReaderRefs(session.reader); if (!refs) return;
+  const cur = session.plan && session.plan.sentences[session.current]; if (!cur) return;
+  let point = null;
+  if (session.kind !== "dom") {
+    const span = cur.spans && cur.spans[0];
+    if (span) point = { type: "pdf", pageIndex: span.pageIndex, total: Object.keys(session.pages || {}).length };
+  }
+  RM.setListenBookmark(refs.item, refs.attachment, point, session.current);
+}
+function clearListenBookmarkFor(reader) {
+  if (!RM) return;
+  const refs = listenReaderRefs(reader); if (!refs) return;
+  RM.clearListenBookmark(refs.item, refs.attachment);
+}
+// The sentence saved on pause, if it still exists in the rebuilt plan. The page is
+// the fallback when the text plan changed.
+function listenResumeSentence(reader, plan) {
+  if (!RM || !(NS.getVoicePrefs && NS.getVoicePrefs().rememberPosition !== false)) return null;
+  const refs = listenReaderRefs(reader); if (!refs) return null;
+  const saved = RM.getListenBookmark(refs.item, refs.attachment);
+  if (!saved) return null;
+  let sentence = Number.isInteger(saved.sentence) ? saved.sentence : null;
+  if (sentence == null || !plan.sentences[sentence]) {
+    if (saved.point && saved.point.type === "pdf") {
+      const page = saved.point.pageIndex;
+      sentence = plan.sentences.findIndex((s) => (s.spans || []).some((span) => span.pageIndex === page));
+    } else sentence = null;
+  }
+  return sentence != null && plan.sentences[sentence] ? sentence : null;
+}
 // Repaint the sentence being read (a colour change in Settings applies at once).
 function refreshPaperHighlight() {
   const s = paperSession;
@@ -4591,6 +4634,17 @@ function stopPaperReading(reader = paperSession?.reader) {
   if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
   try { if (s.kind === "dom") NDR.clear(s); else NPR.clearAll(s.doc); } catch (e) {}
   try { NPR.setToolbarState(s.reader, false, t("voice.readPaper")); } catch (e) {}
+  refreshReaderPanel();
+}
+// The audio of the document ended: keep the session only to show the replay arrow,
+// and remove the automatic pause bookmark (manual bookmarks are untouched).
+function finishPaperReading(session) {
+  if (paperSession !== session) return;
+  clearListenBookmarkFor(session.reader);
+  session.finished = true;
+  clearInterval(session.timer);
+  try { if (session.kind === "dom") NDR.clear(session); else NPR.clearAll(session.doc); } catch (e) {}
+  try { NPR.setToolbarState(session.reader, false, t("voice.readPaper")); } catch (e) {}
   refreshReaderPanel();
 }
 async function paperPlan(reader) {
@@ -4636,13 +4690,19 @@ async function togglePaperReading(fromParagraph, fromSentence, reader = activeRe
   }
   if (!session || !session.plan.sentences.length) { NPR.setToolbarState(reader, false, t("voice.readPaper")); NPR.readerNotice(reader, t("voice.noPaperText")); return; }
   paperSession = session;
+  session.finished = false;
   const plan = session.plan;
+  // Reopening an item after a pause starts at the saved sentence, not at the
+  // visible page. A navigation or an explicit sentence still wins.
+  const resume = fromParagraph == null && fromSentence == null ? listenResumeSentence(reader, plan) : null;
   const startParagraph = fromParagraph != null ? fromParagraph
+    : resume != null ? plan.sentences[resume].paragraph
     : session.kind === "dom" ? NDR.firstVisibleParagraph(session)
     : NPR.firstParagraphFrom(plan, NV && NV.currentPageIndex ? NV.currentPageIndex(reader) : 0);
   const para = plan.paragraphs.find((p) => p.index === startParagraph) || plan.paragraphs[0];
-  const first = fromSentence != null ? Math.max(0, Math.min(plan.sentences.length - 1, fromSentence)) : para.firstSentence;
+  const first = fromSentence != null ? Math.max(0, Math.min(plan.sentences.length - 1, fromSentence)) : resume != null ? resume : para.firstSentence;
   const token = ++session.token;
+  clearListenBookmarkFor(reader);
   const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
   NPR.setToolbarState(reader, true, t("voice.stopPaper"));
   const redraw = () => {
@@ -4685,7 +4745,8 @@ async function togglePaperReading(fromParagraph, fromSentence, reader = activeRe
     onEnd: (reason, error) => {
       if (paperSession !== session || session.token !== token) return; // replaced by a jump
       if (reason === "error") NPR.readerNotice(reader, tf("voice.failed", { error: friendlyErr(error || "") }));
-      stopPaperReading();
+      if (reason === "done") finishPaperReading(session);
+      else stopPaperReading(reader);
     },
   });
 }
@@ -4913,6 +4974,9 @@ const READER_PANEL_CSS = `
 .nd-rp-opt{display:flex;align-items:center;gap:7px;width:100%;padding:6px 2px;border:0;border-top:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;font-weight:600;color:var(--fg);text-align:left}
 .nd-rp-opt-ico{display:inline-flex;color:var(--a-text)}
 .nd-rp-opt-label{flex:1}
+.nd-rp-check{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--fg);cursor:pointer}
+.nd-rp-check input{accent-color:var(--a);width:15px;height:15px;margin:1px 0 0;flex:0 0 auto;cursor:pointer}
+.nd-rp-remember-hint{font-size:10.5px;color:var(--muted);margin-top:3px}
 .nd-rp-opt-chev{display:inline-flex;color:var(--muted);transition:transform .15s}
 .nd-rp-opt[aria-expanded="true"] .nd-rp-opt-chev{transform:rotate(180deg)}
 .nd-rp-options{display:flex;flex-direction:column;gap:10px}
@@ -5060,6 +5124,14 @@ async function toggleReaderPanel() {
   const scale = mk("div", "nd-rp-scale nd-scale"); [["0.5", "0.50×"], ["1", "1×"], ["2", "2×"], ["3", "3×"], ["4", "4×"]].forEach(([v, s]) => { const e = mk("span", null, s); e.setAttribute("data-v", v); scale.appendChild(e); }); speedBox.appendChild(scale);
   placeSpeedScale(scale);
   field(speedLabel, speedBox);
+  const rememberField = mk("div", "nd-rp-field nd-rp-field--check");
+  const rememberLabel = mk("label", "nd-rp-check");
+  const rememberBox = mk("input"); rememberBox.type = "checkbox"; rememberBox.id = "nodus-rp-remember";
+  rememberBox.checked = rememberPositionEnabled();
+  rememberBox.onchange = () => setRememberPosition(rememberBox.checked);
+  rememberLabel.append(rememberBox, mk("span", null, t("rp.remember")));
+  rememberField.append(rememberLabel, mk("div", "nd-rp-remember-hint", t("rp.rememberHint")));
+  options.appendChild(rememberField);
   panel.appendChild(options);
   let optionsOpen = true;
   try { optionsOpen = Zotero.Prefs.get("nodus.listenOptionsOpen") !== false; } catch (e) {}
@@ -5122,9 +5194,27 @@ async function toggleReaderPanel() {
 function playPausePaper(reader) {
   const session = paperSessionFor(reader);
   const active = session && voicePlayer.isActive(session.key);
-  if (active && voicePlayer.state.paused) voicePlayer.resume();
-  else if (active) voicePlayer.pause();
-  else togglePaperReading(null, null, reader).catch(() => {});
+  if (active && voicePlayer.state.paused) {
+    clearListenBookmarkFor(reader); // playing removes the pause marker
+    voicePlayer.resume();
+  } else if (active) {
+    saveListenBookmark(session); // pausing saves the sentence and the auto bookmark
+    voicePlayer.pause();
+  } else if (session && session.finished) {
+    togglePaperReading(0, 0, reader).catch(() => {}); // replay from the beginning
+  } else {
+    togglePaperReading(null, null, reader).catch(() => {});
+  }
+  refreshReaderPanel();
+}
+// Shared "remember where I paused" option: the reader balloon and the Listen tab.
+function rememberPositionEnabled() { return NS.getVoicePrefs().rememberPosition !== false; }
+function setRememberPosition(on) {
+  NS.setVoicePrefs({ rememberPosition: !!on });
+  if (!on) clearListenBookmarkFor(activeReader());
+  const tab = $("#nd-lp-remember"); if (tab) tab.checked = !!on;
+  const reader = activeReader(); const doc = reader && readerPanelDoc(reader);
+  const box = doc && doc.getElementById("nodus-rp-remember"); if (box) box.checked = !!on;
   refreshReaderPanel();
 }
 // The reading speed of this session (both sliders show it).
@@ -5198,6 +5288,7 @@ function listenState(reader) {
   const preparing = !!reader && paperPreparing?.reader === reader;
   const active = !!(session && voicePlayer && voicePlayer.isActive(session.key));
   const paused = !!(active && st.paused);
+  const finished = !!(session && session.finished);
   const plan = session && session.plan;
   const cur = plan && plan.sentences[session.current];
   let page = 1;
@@ -5205,16 +5296,17 @@ function listenState(reader) {
   if (cur && cur.spans && cur.spans[0]) page = cur.spans[0].pageIndex + 1;
   else if (!domDoc && reader && NV && NV.currentPageIndex) { try { page = NV.currentPageIndex(reader) + 1; } catch (e) {} }
   return {
-    active, paused, preparing,
-    label: active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play"),
-    status: preparing ? t("rp.preparing")
+    active, paused, finished, preparing,
+    label: finished ? t("rp.replay") : active ? (paused ? t("rp.resume") : t("rp.pause")) : t("rp.play"),
+    status: finished ? t("rp.finished")
+      : preparing ? t("rp.preparing")
       : active && st.phase === "starting" ? t("rp.generating")
       : active && paused ? (domDoc ? t("rp.pausedNoPage") : tf("rp.paused", { page }))
       : active && cur ? (domDoc ? tf("rp.readingNoPage", { n: session.current + 1, total: plan.sentences.length }) : tf("rp.reading", { page, n: session.current + 1, total: plan.sentences.length }))
       : domDoc ? t("rp.readyHere") : tf("rp.ready", { page }),
-    fill: plan && session.current >= 0 ? Math.round(((session.current + 1) / plan.sentences.length) * 100) : 0,
+    fill: finished ? 100 : plan && session.current >= 0 ? Math.round(((session.current + 1) / plan.sentences.length) * 100) : 0,
     canNavigate: !preparing && !!(session && session.current >= 0),
-    canMark: !!(cur && active), canStop: !!session,
+    canMark: !!(cur && active), canStop: !!session && !finished,
   };
 }
 
@@ -5243,7 +5335,7 @@ function refreshListenTab() {
   play.disabled = s.preparing || !reader;
   // Redraw the icon only when it changes: replacing it on every progress event
   // could swallow a click that started on the old icon.
-  const playIcon = s.active && !s.paused ? "pause" : "play";
+  const playIcon = s.active && !s.paused ? "pause" : s.finished ? "rotate" : "play";
   if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 20); play.dataset.icon = playIcon; }
   play.title = s.label; play.setAttribute("aria-label", s.label);
   $$(".nd-lp-tb").forEach((b) => { b.disabled = !s.canNavigate; });
@@ -5255,6 +5347,8 @@ function refreshListenTab() {
   const range = $("#nd-lp-rate"), out = $("#nd-lp-rate-out");
   if (range && document.activeElement !== range) range.value = String(readerRate());
   if (out) out.textContent = Number(readerRate()).toFixed(2) + "×";
+  const remember = $("#nd-lp-remember");
+  if (remember && document.activeElement !== remember) remember.checked = rememberPositionEnabled();
 }
 function wireListenTab() {
   const jump = (kind) => { paperJump(kind).catch(() => {}); };
@@ -5273,6 +5367,8 @@ function wireListenTab() {
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
+  const remember = $("#nd-lp-remember");
+  if (remember) remember.addEventListener("change", () => setRememberPosition(remember.checked));
   wireReadingHighlight("nd-lp");
   syncReadingHighlightOptions();
   placeSpeedScale($("#nd-lp-panel-scale") || document.querySelector("#nd-panel-listen .nd-scale"));
@@ -5497,7 +5593,7 @@ function refreshReaderBalloon(reader) {
   const play = doc && doc.getElementById("nodus-rp-play"); if (!play) return;
   const s = listenState(reader);
   play.disabled = s.preparing;
-  const playIcon = s.active && !s.paused ? "pause" : "play";
+  const playIcon = s.active && !s.paused ? "pause" : s.finished ? "rotate" : "play";
   if (play.dataset.icon !== playIcon) { play.innerHTML = ico(playIcon, 18); play.dataset.icon = playIcon; }
   play.title = s.label; play.setAttribute("aria-label", s.label);
   const stop = doc.getElementById("nodus-rp-stop"); if (stop) stop.disabled = !s.canStop;
@@ -5509,6 +5605,8 @@ function refreshReaderBalloon(reader) {
   const range = doc.getElementById("nodus-rp-range"), out = doc.getElementById("nodus-rp-rate");
   if (range && doc.activeElement !== range) range.value = String(readerRate());
   if (out) out.textContent = Number(readerRate()).toFixed(2) + "×";
+  const remember = doc.getElementById("nodus-rp-remember");
+  if (remember && doc.activeElement !== remember) remember.checked = rememberPositionEnabled();
 }
 if (voicePlayer) voicePlayer.onChange(() => refreshReaderPanel());
 // Called by the reader toolbar button (bootstrap.js) directly, not by message: a

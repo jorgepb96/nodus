@@ -13,6 +13,7 @@ const icons = {
   edit: '<path d="m4 20 4-1 12-12-3-3L5 16zm11-14 3 3"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
 };
 
 function icon(name, size, filled = false) {
@@ -150,6 +151,7 @@ export function createReaderIntegration(Zotero, manager, css) {
     if (button.hidden) { close(state); return; }
     const record = manager.getRecord(itemKey(item));
     const bookmarks = (record.bookmarks || []).filter(bookmark => bookmark.attachment === itemKey(attachment));
+    const listen = record.listen && record.listen.attachment === itemKey(attachment) ? record.listen : null;
     const marked = !!current && bookmarks.some(bookmark => bookmarkKey(bookmark.point) === bookmarkKey(current.point));
     const buttonLabel = tr("bookmarks");
     button.title = buttonLabel;
@@ -191,10 +193,10 @@ export function createReaderIntegration(Zotero, manager, css) {
     ui.next.button.disabled = !next;
     ui.next.button.title = next?.getDisplayTitle() || tr("empty");
     state.next = next;
-    const fingerprint = JSON.stringify([bookmarks, tr("rename")]);
+    const fingerprint = JSON.stringify([bookmarks, listen, tr("rename")]);
     if (fingerprint !== state.fingerprint) {
       state.fingerprint = fingerprint;
-      renderBookmarks(state, item, bookmarks);
+      renderBookmarks(state, item, bookmarks, listen);
     }
   }
 
@@ -205,11 +207,25 @@ export function createReaderIntegration(Zotero, manager, css) {
     return node;
   }
 
-  function renderBookmarks(state, item, bookmarks) {
+  function renderBookmarks(state, item, bookmarks, listen) {
     const { doc, ui, reader } = state;
     ui.list.replaceChildren();
+    if (listen) {
+      const row = make(doc, "li", "nd-rm-bookmark nd-rm-bookmark--listen");
+      const badge = make(doc, "span", "nd-rm-bookmark-icon");
+      badge.innerHTML = icon("volume", 15);
+      const text = make(doc, "div", "nd-rm-bookmark-text");
+      text.append(make(doc, "strong", "", tr("pausedHere")));
+      const where = [
+        listen.point ? positionLabel(listen.point, true) : "",
+        Number.isInteger(listen.sentence) ? tr("sentenceN", { n: listen.sentence + 1 }) : "",
+      ].filter(Boolean).join(" · ");
+      if (where) text.append(make(doc, "span", "", where));
+      row.append(badge, text);
+      ui.list.append(row);
+    }
     if (!bookmarks.length) {
-      ui.list.append(make(doc, "li", "nd-rm-empty", tr("noBookmarks")));
+      if (!listen) ui.list.append(make(doc, "li", "nd-rm-empty", tr("noBookmarks")));
       return;
     }
     const action = (symbol, key, fn) => {
@@ -247,14 +263,14 @@ export function createReaderIntegration(Zotero, manager, css) {
         text.replaceChildren(form);
         form.onsubmit = (event) => {
           event.preventDefault();
-          if (bookmark.name === input.value.trim()) { renderBookmarks(state, item, bookmarks); return; }
+          if (bookmark.name === input.value.trim()) { renderBookmarks(state, item, bookmarks, listen); return; }
           manager.run(() => manager.editBookmark(item, bookmark.id, input.value.trim()));
         };
         form.onkeydown = (event) => {
           if (event.key !== "Escape") return;
           event.stopPropagation();
-          renderBookmarks(state, item, bookmarks);
-          ui.list.querySelectorAll(".nd-rm-bookmark")[index]?.querySelectorAll("button")[1]?.focus();
+          renderBookmarks(state, item, bookmarks, listen);
+          ui.list.querySelectorAll(".nd-rm-bookmark:not(.nd-rm-bookmark--listen)")[index]?.querySelectorAll("button")[1]?.focus();
         };
         input.focus();
         input.select();

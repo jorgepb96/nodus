@@ -1,5 +1,5 @@
 /* Nodus Copilot task pane.
-   The visual language deliberately mirrors the Nodus Zotero sidebar: violet
+   The visual language deliberately mirrors the Nodus Zotero sidebar: Zotero-red
    accent, soft tinted surfaces, pill badges and rounded cards, so both
    integrations feel like the same product. */
 
@@ -13,10 +13,10 @@
   --text: #1f2430;
   --control-text: #1f2430;
   --muted: #6b7280;
-  --primary: #7c3aed;
-  --primary-strong: #6d28d9;
-  --primary-soft: rgba(124, 58, 237, 0.10);
-  --primary-line: rgba(124, 58, 237, 0.28);
+  --primary: #cc2936;
+  --primary-strong: #a51f2b;
+  --primary-soft: rgba(204, 41, 54, 0.10);
+  --primary-line: rgba(204, 41, 54, 0.28);
   --primary-text: #ffffff;
   --green: #059669;
   --red: #dc2626;
@@ -38,10 +38,10 @@
     --text: #e7e6ee;
     --control-text: #e7e6ee;
     --muted: #9aa0ac;
-    --primary: #a78bfa;
-    --primary-strong: #8b5cf6;
-    --primary-soft: rgba(167, 139, 250, 0.16);
-    --primary-line: rgba(167, 139, 250, 0.34);
+    --primary: #e37982;
+    --primary-strong: #ef6b77;
+    --primary-soft: rgba(227, 121, 130, 0.16);
+    --primary-line: rgba(227, 121, 130, 0.34);
     --primary-text: #1b1726;
     --green: #34d399;
     --red: #f87171;
@@ -65,10 +65,10 @@ body.light {
   --text: #1f2430;
   --control-text: #1f2430;
   --muted: #6b7280;
-  --primary: #7c3aed;
-  --primary-strong: #6d28d9;
-  --primary-soft: rgba(124, 58, 237, 0.10);
-  --primary-line: rgba(124, 58, 237, 0.28);
+  --primary: #cc2936;
+  --primary-strong: #a51f2b;
+  --primary-soft: rgba(204, 41, 54, 0.10);
+  --primary-line: rgba(204, 41, 54, 0.28);
   --primary-text: #ffffff;
   --green: #059669;
   --red: #dc2626;
@@ -89,10 +89,10 @@ body.dark {
   --text: #e7e6ee;
   --control-text: #e7e6ee;
   --muted: #9aa0ac;
-  --primary: #a78bfa;
-  --primary-strong: #8b5cf6;
-  --primary-soft: rgba(167, 139, 250, 0.16);
-  --primary-line: rgba(167, 139, 250, 0.34);
+  --primary: #e37982;
+  --primary-strong: #ef6b77;
+  --primary-soft: rgba(227, 121, 130, 0.16);
+  --primary-line: rgba(227, 121, 130, 0.34);
   --primary-text: #1b1726;
   --green: #34d399;
   --red: #f87171;

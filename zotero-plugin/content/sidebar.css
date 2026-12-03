@@ -248,11 +248,6 @@ textarea.nd-modal-input { resize: vertical; min-height: 64px; }
 /* header mode pill */
 .nd-mode-pill { margin-left: auto; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font-weight: 600; }
 
-/* chat toolbar */
-/* The chat's action buttons, centred (model and thinking live in the message box). */
-#nd-chatbar { display: flex; gap: 6px; align-items: center; justify-content: center; }
-/* They may give up a few pixels each rather than overflow a narrow sidebar. */
-#nd-chatbar > .nd-iconbtn { flex: 0 1 30px; min-width: 24px; }
 .nd-iconbtn { width: 30px; height: 28px; border: 1px solid var(--nd-border); border-radius: 6px; background: var(--nd-bg); color: var(--nd-fg); cursor: pointer; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .nd-iconbtn:hover { background: var(--nd-accent-soft); }
 
@@ -401,7 +396,6 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-evpill:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
 .nd-evpill-seg { display: inline-flex; align-items: center; }
 /* A narrow sidebar: tighter gaps so the pill and the five buttons still fit on one line. */
-@media (max-width: 310px) { #nd-chatbar { gap: 4px; } .nd-evpill { gap: 4px; padding: 0 6px; } }
 .nd-evpill-seg--src.nd-evpill-seg--on { color: var(--nd-accent-text); }
 .nd-evpill-seg--ctx.nd-evpill-seg--on { color: #0d9488; }
 .nd-evpill-seg--cite.nd-evpill-seg--on { color: #d97706; }
@@ -413,9 +407,8 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-evpill-dot--warn { background: #d97706; }
 @keyframes nd-ev-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .nd-evpill-dot--busy { animation: none; } }
-/* Its popover (aligned to the pill's right edge, the last in its row): the source and text dropdowns, the citations switch, the index status,
-   Prepare and Vision. Inside the sidebar whatever its width (fitMenu). */
-.nd-evidencebar { position: absolute; z-index: 45; top: calc(100% + 6px); right: 0; width: 280px; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); font-size: 11px; }
+/* The evidence popover opens above the composer. */
+.nd-evidencebar { position: absolute; z-index: 45; bottom: calc(100% + 6px); right: 0; width: 280px; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; padding: 11px 12px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); font-size: 11px; }
 .nd-evidencebar[hidden] { display: none; }
 .nd-ev-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .nd-ev-label { font-size: 11.5px; font-weight: 600; color: var(--nd-fg); white-space: nowrap; }
@@ -436,7 +429,7 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .nd-src-btn-chev { display: inline-flex; color: var(--nd-muted); flex: 0 0 auto; transition: transform .15s; }
 .nd-src-btn[aria-expanded="true"] .nd-src-btn-chev { transform: rotate(180deg); }
-.nd-src-menu { position: absolute; z-index: 40; top: calc(100% + 5px); left: 0; width: max-content; min-width: 250px; max-width: min(320px, calc(100vw - 32px)); padding: 4px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 2px; }
+.nd-src-menu { position: absolute; z-index: 40; top: calc(100% + 5px); left: 0; width: max-content; min-width: min(250px, calc(100vw - 44px)); max-width: min(320px, calc(100vw - 32px)); padding: 4px; background: var(--nd-bg); border: 1px solid var(--nd-border); border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 2px; }
 .nd-src-item { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .nd-src-item:hover, .nd-src-item:focus-visible { background: var(--nd-accent-soft); outline: none; }
 .nd-src-item--sel { background: var(--nd-accent-soft); }
@@ -567,12 +560,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-set-more[open] > summary { margin-bottom: 8px; }
 .nd-set-more .nd-row { margin-bottom: 6px; }
 /* One look for every field in Settings. */
-.nd-settings select, .nd-settings input[type="number"], .nd-settings input[type="password"], .nd-settings input[type="text"] {
+.nd-settings select, #nd-lp-hl-mode, .nd-settings input[type="number"], .nd-settings input[type="password"], .nd-settings input[type="text"] {
   width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 7px;
   background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12px; min-height: 30px;
 }
 .nd-settings .nd-set-inline select { width: auto; }
 .nd-settings .nd-set-inline select.nd-grow { flex: 1 1 auto; }
+#nd-lp-hl-mode { flex: 1 1 0; min-width: 0; }
 .nd-settings select:focus, .nd-settings input:focus { outline: none; border-color: var(--nd-accent); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
 .nd-settings .nd-check { font-size: 12px; line-height: 1.4; }
 .nd-settings .nd-seg { border-radius: 8px; }
@@ -586,6 +580,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-set-label--split { display: flex; align-items: baseline; justify-content: space-between; }
 .nd-rate-out { font-variant-numeric: tabular-nums; color: var(--nd-accent-text); font-weight: 700; }
 .nd-range { width: 100%; accent-color: var(--nd-accent); margin: 2px 0 0; }
+.nd-range::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--nd-accent); }
 
 /* Listen tab: the listen balloon's controls, in the sidebar's own look. */
 .nd-listen-panel { background: var(--nd-card); gap: 12px; padding: 12px; }
@@ -646,11 +641,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .nd-menu-tab-ico { display: inline-flex; }
 .nd-mode-list-hint { padding: 4px 8px 6px; font-size: 10.5px; line-height: 1.4; color: var(--nd-muted); }
 .nd-mode-tag { margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--nd-card); border: 1px solid var(--nd-border); color: var(--nd-muted); font-size: 9.5px; font-weight: 600; vertical-align: 1px; }
-/* The active mode, shown above the message box when it is not the default. */
-/* The answer mode of this chat, always shown, centred above the message box. */
-.nd-mode-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; margin: 0 0 -4px; }
+/* Chat actions flank the answer mode above the message box. */
+.nd-mode-bar { flex: 0 0 auto; display: grid; grid-template: "start mode end" / minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; gap: 4px; margin: 0 0 -4px; }
 .nd-mode-bar[hidden] { display: none; }
-.nd-mode-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 9px 3px 7px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.nd-chat-actions { grid-area: start; display: flex; align-items: center; gap: 4px; }
+.nd-chat-actions--end { grid-area: end; justify-content: flex-end; }
+.nd-mode-chip { grid-area: mode; justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 3px 9px 3px 7px; border: 1px solid var(--nd-accent-line); border-radius: 999px; background: var(--nd-accent-soft); color: var(--nd-accent-text); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+@media (max-width: 430px) {
+  .nd-chat-actions > .nd-iconbtn { width: 24px; padding-inline: 0; }
+  .nd-evpill { gap: 4px; padding-inline: 6px; }
+}
+@media (max-width: 370px) {
+  .nd-mode-bar { grid-template: "mode mode" "start end" / minmax(0, 1fr) minmax(0, 1fr); }
+}
 .nd-mode-chip:hover { border-color: var(--nd-accent); }
 .nd-mode-chip-ico { display: inline-flex; flex: 0 0 auto; }
 .nd-mode-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -794,8 +797,8 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-hl-actions .nd-msg-act:disabled { cursor: default; opacity: 1; color: var(--nd-muted); border-color: var(--nd-border); background: transparent; filter: grayscale(1); }
 .nd-hl-actions .nd-msg-act:disabled:hover { background: transparent; color: var(--nd-muted); }
 
-/* Mini-player while a chat answer is read aloud: a drawer hanging from the line
-   under the source row (the border between the chat controls and the chat). The dock grows from 0 to its height (grid rows 0fr → 1fr) while
+/* Mini-player while a chat answer is read aloud: a drawer below the document
+   card. The dock grows from 0 to its height (grid rows 0fr → 1fr) while
    the drawer slides down from behind the card; closing plays it in reverse. */
 .nd-mini-dock { display: grid; grid-template-rows: 0fr; margin: -10px 12px 0; position: relative; z-index: 1;
   transition: grid-template-rows .36s cubic-bezier(.22,.9,.24,1), margin-bottom .36s cubic-bezier(.22,.9,.24,1); }

@@ -7165,13 +7165,12 @@ function conceptDefinitionsView(c) {
   compare.disabled = c.definitions.length < 2 || !!cnState.busy; if (c.definitions.length < 2) compare.title = t("cn.compareNeedsTwo");
   const synth = cnButton(cnState.busy === "synthesis" ? t("cn.synthesizing") : t("cn.synthesis"), "network", "nd-btn-ghost nd-pt-go", () => runConceptSynthesis(c.id));
   synth.disabled = !c.definitions.length || !!cnState.busy;
-  ai.appendChild(compare); ai.appendChild(synth);
+  const practice = cnButton(t("cn.practice"), "exam", "nd-btn-ghost nd-pt-go", () => { switchTab("quiz"); startFlashcards(c.id); });
+  practice.disabled = !NC.cards(cnState.lib, { concept: c.id }).length;
+  ai.appendChild(compare); ai.appendChild(synth); ai.appendChild(practice);
   box.appendChild(ai);
   if (cnState.compare && cnState.compare.id === c.id) box.appendChild(compareCard(c));
   if (cnState.synthesis && cnState.synthesis.id === c.id) box.appendChild(synthesisCard(c));
-  const practice = cnButton(t("cn.practice"), "exam", "nd-cn-link", () => { switchTab("quiz"); startFlashcards(c.id); });
-  practice.disabled = !NC.cards(cnState.lib, { concept: c.id }).length;
-  box.appendChild(practice);
   return box;
 }
 function definitionCard(c, d) {

@@ -1204,7 +1204,6 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-cn-link { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--nd-accent-text); font-size: 12px; font-weight: 600; cursor: pointer; }
 .nd-cn-link:hover:not(:disabled) { background: var(--nd-accent-soft); }
 .nd-cn-link:disabled { opacity: .45; cursor: default; }
-.nd-cn-section > .nd-cn-link { align-self: center; margin-top: 2px; }
 .nd-cn-ai { display: flex; flex-direction: column; gap: 7px; }
 .nd-cn-ai > button { width: 100%; min-height: 36px !important; }
 .nd-cn-result { gap: 9px; }

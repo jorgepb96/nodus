@@ -95,6 +95,13 @@ function accentText(win) {
   return hex;
 }
 function accentRgba(alpha) { const n = parseInt(accentHex().slice(1), 16); return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")"; }
+// Text that stays readable on an arbitrary accent (the same rule the sidebar uses).
+function onAccent(hex) {
+  const channels = [1, 3, 5].map((i) => parseInt(String(hex).substr(i, 2), 16) / 255)
+    .map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return luminance > 0.45 ? "#111827" : "#ffffff";
+}
 async function startup({ id, version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
@@ -135,6 +142,9 @@ async function startup({ id, version, rootURI, resourceURI }) {
     Nodus.annotationCenter = importNodusModule("annotation-center.sys.mjs").AnnotationCenter;
     await Nodus.annotationCenter.start({ pluginID: PLUGIN_ID });
   } catch (e) { Zotero.logError(e); }
+  try {
+    Nodus.annotationShared = importNodusModule("annotation-shared.sys.mjs").AnnotationShared;
+  } catch (e) { Zotero.logError(e); }
   eachMainWindow(loadMainWindow);
   try {
     Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
@@ -165,6 +175,7 @@ const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
 async function shutdown(data, reason) {
   try { Nodus.annotationCenter?.shutdown(); } catch (e) { Zotero.logError(e); }
   Nodus.annotationCenter = null;
+  Nodus.annotationShared = null;
   // Main windows may already be gone. The module still owns their connections,
   // and Zotero awaits this promise before finishing application shutdown.
   try { await Nodus.customProperties?.shutdown(); } catch (e) { Zotero.logError(e); }
@@ -497,13 +508,32 @@ function registerReaderToolbarButton() {
 
 // Reader text-selection popup i18n + the small inline icons it uses.
 const POPUP_I18N = {
-  en: { cite: "Cite", explain: "Explain", translate: "Translate", searchLang: "Search language…", pickModel: "Pick a model in Nodus first.", noResp: "(no response)" },
-  es: { cite: "Citar", explain: "Explicar", translate: "Traducir", searchLang: "Buscar idioma…", pickModel: "Elige un modelo en Nodus primero.", noResp: "(sin respuesta)" },
+  en: {
+    cite: "Cite", explain: "Explain", translate: "Translate", comment: "Comment",
+    searchLang: "Search language…", pickModel: "Pick a model in Nodus first.", noResp: "(no response)",
+    addComment: "Add comment", commentPlaceholder: "Write your comment…", saveComment: "Highlight & comment",
+    cancel: "Cancel", highlight: "Highlight", underline: "Underline", color: "Color",
+    bold: "Bold", italic: "Italic", subscript: "Subscript", superscript: "Superscript", removeFormat: "Remove formatting",
+    underlineComment: "Underline & comment",
+    colorNames: { "#ffd400": "Yellow", "#ff6666": "Red", "#5fb236": "Green", "#2ea8e5": "Blue", "#a28ae5": "Purple", "#e56eee": "Magenta", "#f19837": "Orange", "#aaaaaa": "Gray" },
+    commentFailed: "Could not create the annotation.", commentNoDraft: "This selection cannot be annotated from here.",
+  },
+  es: {
+    cite: "Citar", explain: "Explicar", translate: "Traducir", comment: "Comentar",
+    searchLang: "Buscar idioma…", pickModel: "Elige un modelo en Nodus primero.", noResp: "(sin respuesta)",
+    addComment: "Añadir comentario", commentPlaceholder: "Escribe tu comentario…", saveComment: "Resaltar y comentar",
+    cancel: "Cancelar", highlight: "Resaltar", underline: "Subrayar", color: "Color",
+    bold: "Negrita", italic: "Cursiva", subscript: "Subíndice", superscript: "Superíndice", removeFormat: "Quitar formato",
+    underlineComment: "Subrayar y comentar",
+    colorNames: { "#ffd400": "Amarillo", "#ff6666": "Rojo", "#5fb236": "Verde", "#2ea8e5": "Azul", "#a28ae5": "Morado", "#e56eee": "Magenta", "#f19837": "Naranja", "#aaaaaa": "Gris" },
+    commentFailed: "No se pudo crear la anotación.", commentNoDraft: "Esta selección no se puede anotar desde aquí.",
+  },
 };
 const POPUP_ICO = {
   quote: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2h-1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h1a4 4 0 0 0 4-4V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H6a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h1a4 4 0 0 0 4-4V5a2 2 0 0 0-2-2z"/></svg>',
   book: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
   lang: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>',
+  comment: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>',
 };
 const POPUP_LANGS = ["English", "Spanish", "French", "German", "Italian", "Portuguese", "Dutch", "Catalan", "Galician", "Basque", "Russian", "Ukrainian", "Polish", "Czech", "Greek", "Turkish", "Arabic", "Hebrew", "Persian", "Hindi", "Bengali", "Urdu", "Chinese (Simplified)", "Chinese (Traditional)", "Japanese", "Korean", "Vietnamese", "Thai", "Indonesian", "Malay", "Filipino", "Swedish", "Norwegian", "Danish", "Finnish", "Icelandic", "Romanian", "Hungarian", "Bulgarian", "Croatian", "Serbian", "Slovak", "Slovenian", "Latin", "Swahili"];
 
@@ -598,6 +628,166 @@ function buildTranslateUI(doc, area, text, L) {
   try { input.focus(); } catch (e) {}
 }
 
+// One native annotation from the selection popup. The manager is the same one Zotero's
+// own colour buttons use, so the annotation is saved, synchronized and rendered exactly
+// like any annotation made in Zotero; the plugin stores nothing itself.
+async function addReaderAnnotation(reader, annotation) {
+  const ir = reader && reader._internalReader;
+  const manager = ir && ir._annotationManager;
+  if (!manager) throw new Error("This document cannot take annotations from here.");
+  const Cu = Components.utils;
+  const target = Cu.getGlobalForObject(manager);
+  const created = await manager.addAnnotation(Cu.cloneInto(JSON.parse(JSON.stringify(annotation)), target));
+  if (!created) throw new Error("This document is read-only.");
+  // The selection popup is React state in the reader view. Clearing the view's popup
+  // leaves the annotation in place and avoids a second, empty editor on screen.
+  try {
+    const primary = ir._primaryView;
+    const view = primary && (primary._pdfView || primary);
+    if (view && typeof view._onSetSelectionPopup === "function") view._onSetSelectionPopup(null);
+  } catch (e) { /* older reader */ }
+  return created;
+}
+
+const COMMENT_COLORS = ["#ffd400", "#ff6666", "#5fb236", "#2ea8e5", "#a28ae5", "#e56eee", "#f19837", "#aaaaaa"];
+
+// The fourth Nodus action: the selected excerpt, a colour/type choice and a rich
+// comment, in the popup itself. Confirming makes ONE native annotation with both the
+// excerpt and the comment; Zotero's own editor then owns it.
+function buildCommentUI(doc, wrap, reader, draft, text, L, onClose) {
+  const panel = doc.createElement("div");
+  panel.style.cssText = "display:flex;flex-direction:column;gap:6px;padding:7px 0 0;border-top:1px solid " + accentRgba(.2) + ";margin-top:1px;max-height:min(430px, 60vh);overflow-y:auto;";
+  const shared = Nodus.annotationShared;
+  const color = draft.color && /^#[0-9a-f]{6}$/i.test(draft.color) ? draft.color : COMMENT_COLORS[0];
+  let chosenColor = color;
+  let chosenType = draft.type === "underline" ? "underline" : "highlight";
+
+  const head = doc.createElement("div");
+  head.style.cssText = "display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:" + accentText(Zotero.getMainWindow()) + ";";
+  const headText = doc.createElement("span");
+  headText.textContent = L.addComment;
+  head.appendChild(headText);
+  const close = doc.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.title = L.cancel;
+  close.setAttribute("aria-label", L.cancel);
+  close.style.cssText = "margin-inline-start:auto;width:20px;height:20px;padding:0;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:15px;line-height:1;cursor:pointer;";
+  close.addEventListener("click", () => { panel.remove(); onClose?.(); });
+  head.appendChild(close);
+
+  const quote = doc.createElement("blockquote");
+  quote.textContent = String(text || "");
+  quote.style.cssText = "margin:0;padding:5px 7px;max-height:58px;overflow:auto;border-inline-start:2px solid " + accentRgba(.55) + ";border-radius:0 5px 5px 0;background:" + accentRgba(.07) + ";font-size:11px;font-style:italic;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;";
+
+  const colorRow = doc.createElement("div");
+  colorRow.style.cssText = "display:flex;align-items:center;gap:5px;";
+  const colorLabel = doc.createElement("span");
+  colorLabel.textContent = L.color;
+  colorLabel.style.cssText = "font-size:10px;font-weight:600;opacity:.7;";
+  colorRow.appendChild(colorLabel);
+  const colorButtons = [];
+  const chooseColor = (value) => {
+    chosenColor = value;
+    for (const [button, itsColor] of colorButtons) button.style.boxShadow = itsColor === value ? "0 0 0 2px " + accentRgba(.85) : "none";
+  };
+  for (const value of COMMENT_COLORS) {
+    const button = doc.createElement("button");
+    button.type = "button";
+    const colorName = (L.colorNames && L.colorNames[value]) || value;
+    button.dataset.color = value;
+    button.title = colorName;
+    button.setAttribute("aria-label", colorName);
+    button.style.cssText = "width:16px;height:16px;padding:0;border:0;border-radius:50%;background:" + value + ";cursor:pointer;box-shadow:none;";
+    button.addEventListener("click", () => chooseColor(value));
+    colorButtons.push([button, value]);
+    colorRow.appendChild(button);
+  }
+
+  const typeRow = doc.createElement("div");
+  typeRow.style.cssText = "display:flex;gap:4px;";
+  const typeButtons = [];
+  let saveButton = null;
+  const chooseType = (value) => {
+    chosenType = value;
+    for (const [button, itsType] of typeButtons) {
+      const active = itsType === value;
+      button.style.borderColor = active ? accentRgba(.8) : "rgba(128,128,128,.32)";
+      button.style.color = active ? accentHex() : "inherit";
+      button.style.background = active ? accentRgba(.09) : "transparent";
+    }
+    if (saveButton) saveButton.textContent = value === "underline" ? L.underlineComment : L.saveComment;
+  };
+  for (const [value, label] of [["highlight", L.highlight], ["underline", L.underline]]) {
+    const button = doc.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.style.cssText = "flex:1 1 0;min-width:0;padding:3px 5px;border:1px solid rgba(128,128,128,.32);border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:10.5px;cursor:pointer;";
+    button.addEventListener("click", () => chooseType(value));
+    typeButtons.push([button, value]);
+    typeRow.appendChild(button);
+  }
+
+  const editor = shared ? shared.createRichEditor(doc, {
+    value: "", placeholder: L.commentPlaceholder, ariaLabel: L.addComment,
+    labels: { bold: L.bold, italic: L.italic, subscript: L.subscript, superscript: L.superscript, removeFormat: L.removeFormat },
+  }) : null;
+
+  const error = doc.createElement("p");
+  error.style.cssText = "margin:0;font-size:10.5px;line-height:1.35;color:#b91c1c;";
+  error.hidden = true;
+
+  const actions = doc.createElement("div");
+  actions.style.cssText = "display:flex;align-items:center;justify-content:flex-end;gap:5px;";
+  const cancel = doc.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = L.cancel;
+  cancel.style.cssText = "padding:3px 7px;border:1px solid rgba(128,128,128,.32);border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:10.5px;cursor:pointer;";
+  cancel.addEventListener("click", () => { panel.remove(); onClose?.(); });
+  const save = doc.createElement("button");
+  save.type = "button";
+  save.dataset.action = "save-comment";
+  save.textContent = L.saveComment;
+  save.style.cssText = "padding:4px 9px;border:1px solid " + accentHex() + ";border-radius:5px;background:" + accentHex() + ";color:" + onAccent(accentHex()) + ";font:inherit;font-size:10.5px;font-weight:650;cursor:pointer;";
+  saveButton = save;
+  save.textContent = chosenType === "underline" ? L.underlineComment : L.saveComment;
+  save.disabled = true;
+  save.style.opacity = ".55";
+  const update = () => {
+    const empty = !editor || editor.isEmpty();
+    save.disabled = empty;
+    save.style.opacity = empty ? ".55" : "1";
+  };
+  if (editor) { editor.input.addEventListener("input", update); update(); }
+  save.addEventListener("click", async () => {
+    if (!editor || !draft) { error.hidden = false; error.textContent = L.commentNoDraft; return; }
+    const comment = editor.getValue();
+    if (!comment.trim()) { update(); return; }
+    save.disabled = true;
+    error.hidden = true;
+    try {
+      await addReaderAnnotation(reader, { ...draft, type: chosenType, color: chosenColor, comment, tags: [] });
+      panel.remove();
+      onClose?.();
+    } catch (e) {
+      try { Zotero.logError(e); } catch (x) {}
+      error.hidden = false;
+      error.textContent = L.commentFailed;
+      save.disabled = false;
+      save.style.opacity = "1";
+    }
+  });
+  actions.append(cancel, save);
+  panel.append(head, quote, colorRow, typeRow);
+  if (editor) panel.append(editor.element);
+  panel.append(error, actions);
+  chooseColor(chosenColor);
+  chooseType(chosenType);
+  wrap.appendChild(panel);
+  try { (editor ? editor.focus : close.focus)(); } catch (e) {}
+  return panel;
+}
+
 function registerSelectionPopup() {
   Nodus.selectionListener = (event) => {
     try {
@@ -634,7 +824,8 @@ function registerSelectionPopup() {
       const citeBtn = mkBtn(L.cite, POPUP_ICO.quote);
       const explainBtn = mkBtn(L.explain, POPUP_ICO.book);
       const translateBtn = mkBtn(L.translate, POPUP_ICO.lang);
-      row.appendChild(citeBtn); row.appendChild(explainBtn); row.appendChild(translateBtn);
+      const commentBtn = mkBtn(L.comment, POPUP_ICO.comment);
+      row.appendChild(citeBtn); row.appendChild(explainBtn); row.appendChild(translateBtn); row.appendChild(commentBtn);
       wrap.appendChild(row);
 
       const trArea = doc.createElement("div");
@@ -650,6 +841,22 @@ function registerSelectionPopup() {
         sendSelectionToSidebar(win, { type: "nodus-selection", text: String(text || ""), draft: draft, action: "explain" });
       });
       translateBtn.addEventListener("click", () => { buildTranslateUI(doc, trArea, String(text || ""), L); });
+      let commentPanel = null;
+      commentBtn.addEventListener("click", () => {
+        const open = !!commentPanel && commentPanel.isConnected;
+        if (commentPanel) { commentPanel.remove(); commentPanel = null; }
+        commentBtn.style.borderColor = accentRgba(.35);
+        commentBtn.setAttribute("aria-pressed", "false");
+        if (open) return;
+        if (!draft) { commentBtn.title = L.commentNoDraft; return; }
+        commentPanel = buildCommentUI(doc, wrap, event.reader, draft, String(text || ""), L, () => {
+          commentPanel = null;
+          commentBtn.style.borderColor = accentRgba(.35);
+          commentBtn.setAttribute("aria-pressed", "false");
+        });
+        commentBtn.style.borderColor = accentRgba(.85);
+        commentBtn.setAttribute("aria-pressed", "true");
+      });
 
       event.append(wrap);
     } catch (e) { Zotero.logError(e); }

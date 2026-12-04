@@ -56,7 +56,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.outline": "Outline", "ol.title": "Outline", "ol.structural": "Structural", "ol.thematic": "Thematic", "ol.type": "Outline type",
+    "tab.outline": "Outline", "tab.notes": "Notes", "ol.title": "Outline", "ol.structural": "Structural", "ol.thematic": "Thematic", "ol.type": "Outline type",
     "ol.origin.native": "Native outline", "ol.origin.detected": "Detected automatically", "ol.origin.ai": "Generated with AI", "ol.origin.edited": "Edited manually",
     "ol.proposal": "Proposal", "ol.nativeProposalTitle": "Native outline found", "ol.detectedProposalTitle": "Outline detected on this device",
     "ol.nativeProposalSub": "From the document's own outline · {n} sections", "ol.detectedProposalSub": "Detected locally · {confidence}% confidence · {n} sections",
@@ -91,11 +91,11 @@ const I18N = {
     "tab.podcast": "Podcasts", "pod.new": "New script", "pod.format": "Format", "pod.hosts": "Presenters", "pod.one": "One presenter", "pod.two": "Two presenters",
     "pod.model": "Text model", "pod.generate": "Generate script", "pod.saved": "Scripts for this item", "pod.savedShort": "Scripts",
     "pod.format.conversation": "Conversation", "pod.format.debate": "Debate", "pod.format.lesson": "Lesson", "pod.format.essay": "Narrated essay",
-    "pod.loading": "Loading scripts…", "pod.empty": "This item has no scripts yet.", "pod.writing": "Writing the script…", "pod.noItem": "No item selected",
+    "pod.loading": "Loading scripts…", "pod.empty": "This item has no scripts yet.", "pod.generating": "Generating script…", "pod.noItem": "No item selected",
     "pod.selectItem": "Select an item in the library or open a document.", "pod.noText": "This item has no readable attachment or abstract.",
     "pod.badScript": "The model did not return a valid script for the selected presenters.", "pod.failed": "Podcast: {error}",
     "pod.fromAbstract": "Based on the abstract", "pod.fromExcerpt": "Based on document excerpts", "pod.voice": "Voice {n}",
-    "pod.noVoices": "Install a voice that speaks the script language in the narration settings.", "pod.play": "Play", "pod.pause": "Pause", "pod.paused": "Paused",
+    "pod.noVoices": "Install a voice that speaks the script language in the narration settings.", "pod.allModels": "All voice models", "pod.filterModels": "Filter by voice model", "pod.play": "Play", "pod.pause": "Pause", "pod.paused": "Paused",
     "pod.playFrom": "Play from this turn", "pod.playing": "Playing turn {n} of {total}", "pod.delete": "Delete script", "pod.deleteConfirm": "Delete this saved script?",
     "qz.back": "Back to Study", "qz.endConfirm": "End this attempt? Your answers so far will be saved.", "qz.endAttempt": "End attempt",
     "readingHelp.title": "How to use the Reading Manager", "readingHelp.intro": "Right-click an item in Zotero and open Reading Manager.", "readingHelp.status": "Status: Not started, Pending, In progress, Paused or Read. Set reading progress… records the percentage read.", "readingHelp.resume": "Continue reading: opens the item where you left it.", "readingHelp.queue": "Add to queue / Remove from queue: add or remove the item from the queue of the selected library or collection.", "readingHelp.move": "Move to start, Move to end and Set position… change its order in that queue.", "readingHelp.global": "Add to library queue / Remove from library queue: the same in the library-wide queue.", "readingHelp.undo": "Undo reading change: reverts the last change.", "readingHelp.tab": "Click a title in this list to open it where you left off. Current queue and Library queue switch the queue shown.",
@@ -373,7 +373,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.outline": "Índice", "ol.title": "Índice", "ol.structural": "Estructural", "ol.thematic": "Temático", "ol.type": "Tipo de índice",
+    "tab.outline": "Índice", "tab.notes": "Notas", "ol.title": "Índice", "ol.structural": "Estructural", "ol.thematic": "Temático", "ol.type": "Tipo de índice",
     "ol.origin.native": "Índice nativo", "ol.origin.detected": "Detectado automáticamente", "ol.origin.ai": "Generado con IA", "ol.origin.edited": "Editado manualmente",
     "ol.proposal": "Propuesta", "ol.nativeProposalTitle": "Índice nativo encontrado", "ol.detectedProposalTitle": "Índice detectado en este dispositivo",
     "ol.nativeProposalSub": "Del índice del propio documento · {n} secciones", "ol.detectedProposalSub": "Detectado localmente · {confidence} % de confianza · {n} secciones",
@@ -408,11 +408,11 @@ const I18N = {
     "tab.podcast": "Podcasts", "pod.new": "Nuevo guion", "pod.format": "Formato", "pod.hosts": "Presentadores", "pod.one": "Un presentador", "pod.two": "Dos presentadores",
     "pod.model": "Modelo de texto", "pod.generate": "Generar guion", "pod.saved": "Guiones de este elemento", "pod.savedShort": "Guiones",
     "pod.format.conversation": "Conversación", "pod.format.debate": "Debate", "pod.format.lesson": "Clase", "pod.format.essay": "Ensayo narrado",
-    "pod.loading": "Cargando guiones…", "pod.empty": "Este elemento aún no tiene guiones.", "pod.writing": "Escribiendo el guion…", "pod.noItem": "Ningún elemento seleccionado",
+    "pod.loading": "Cargando guiones…", "pod.empty": "Este elemento aún no tiene guiones.", "pod.generating": "Generando el guion…", "pod.noItem": "Ningún elemento seleccionado",
     "pod.selectItem": "Selecciona un elemento de la biblioteca o abre un documento.", "pod.noText": "Este elemento no tiene un adjunto con texto legible ni un resumen.",
     "pod.badScript": "El modelo no devolvió un guion válido para el número de presentadores elegido.", "pod.failed": "Podcast: {error}",
     "pod.fromAbstract": "Basado en el resumen", "pod.fromExcerpt": "Basado en extractos del documento", "pod.voice": "Voz {n}",
-    "pod.noVoices": "Instala una voz del idioma del guion en los ajustes de narración.", "pod.play": "Reproducir", "pod.pause": "Pausar", "pod.paused": "En pausa",
+    "pod.noVoices": "Instala una voz del idioma del guion en los ajustes de narración.", "pod.allModels": "Todos los modelos de voz", "pod.filterModels": "Filtrar por modelo de voz", "pod.play": "Reproducir", "pod.pause": "Pausar", "pod.paused": "En pausa",
     "pod.playFrom": "Reproducir desde esta intervención", "pod.playing": "Reproduciendo intervención {n} de {total}", "pod.delete": "Eliminar guion", "pod.deleteConfirm": "¿Eliminar este guion guardado?",
     "qz.back": "Volver al inicio de Estudio", "qz.endConfirm": "¿Quieres terminar este intento? Se guardarán las respuestas que ya has dado.", "qz.endAttempt": "Terminar intento",
     "readingHelp.title": "Cómo usar el gestor de lecturas", "readingHelp.intro": "Haz clic con el botón derecho en un elemento de Zotero y abre Gestor de lecturas.", "readingHelp.status": "Estado de lectura: Sin iniciar, Pendiente, En curso, En pausa o Leído. Cambiar el progreso… guarda el porcentaje leído.", "readingHelp.resume": "Continuar leyendo: abre el elemento donde lo dejaste.", "readingHelp.queue": "Añadir a la cola / Retirar de la cola: añaden o quitan el elemento de la cola de la biblioteca o colección seleccionada.", "readingHelp.move": "Mover al principio, Mover al final y Cambiar posición… cambian su orden en esa cola.", "readingHelp.global": "Añadir a la cola general / Retirar de la cola general: lo mismo en la cola de toda la biblioteca.", "readingHelp.undo": "Deshacer cambio de lectura: revierte el último cambio.", "readingHelp.tab": "Haz clic en un título de esta lista para abrirlo donde lo dejaste. Cola actual y Cola general cambian la cola que se muestra.",
@@ -5763,7 +5763,7 @@ function receiveReaderSelectionSafely(payload) {
 window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
-function makePicker(host, { items, value, onChange, placeholder, search = true }) {
+function makePicker(host, { items, value, onChange, placeholder, search = true, icon = "" }) {
   // Builds in the host's own document: Settings, or the reader's listen balloon.
   const d = host.ownerDocument || document;
   const el = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -5771,6 +5771,7 @@ function makePicker(host, { items, value, onChange, placeholder, search = true }
   host.classList.add("nd-pick");
   const current = items.find((i) => i.value === value) || items[0];
   const btn = el("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  if (icon) { const mark = el("span", "nd-pick-icon"); mark.innerHTML = ico(icon, 13); btn.appendChild(mark); }
   btn.appendChild(el("span", "nd-pick-label", current ? current.label : "—"));
   const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
   const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
@@ -7787,7 +7788,7 @@ const NPod = window.NodusPodcast;
 const podcastStore = NPod?.store({ IOUtils, PathUtils });
 const podcastState = {
   view: null, request: 0, jobs: new Map(), models: {}, preset: "conversation", lang: "", hosts: 2,
-  playback: null,
+  playback: null, voiceModel: "", voiceFilterEpisode: "", avatars: new Map(),
 };
 function podcastTabOpen() { return $("#nd-panel-podcast")?.hidden === false; }
 function podcastDocument() {
@@ -7852,6 +7853,27 @@ function podcastReplaceEpisode(view, episode) {
   view.episodes = view.episodes.map((entry) => entry.id === episode.id ? episode : entry);
 }
 function podcastFormat(preset) { return t("pod.format." + preset); }
+// The spinning circle on the Generate button while the script is being written. The
+// status line stays for errors and hints; progress lives in the button.
+function setPodcastBusy(on) {
+  const button = $("#nd-pod-generate");
+  if (!button) return;
+  const stamp = (on ? "1" : "0") + "|" + state.lang;
+  if (button.dataset.busy === stamp) return;
+  button.dataset.busy = stamp;
+  button.classList.toggle("nd-pt-go--busy", !!on);
+  button.setAttribute("aria-busy", on ? "true" : "false");
+  button.replaceChildren();
+  if (on) {
+    button.appendChild(el("span", "nd-pt-spinner"));
+    button.appendChild(el("span", null, t("pod.generating")));
+    return;
+  }
+  const icon = el("span", "nd-btn-ico");
+  icon.innerHTML = ico("sparkles", 14);
+  button.appendChild(icon);
+  button.appendChild(el("span", null, t("pod.generate")));
+}
 function renderPodcast() {
   const view = podcastState.view;
   if (!view || !podcastTabOpen()) return;
@@ -7860,8 +7882,9 @@ function renderPodcast() {
   $("#nd-pod-detail").hidden = !episode;
   const job = view.doc && podcastState.jobs.get(view.doc.key);
   const model = podcastModel();
+  setPodcastBusy(!!job);
   const status = $("#nd-pod-status");
-  status.textContent = job ? t("pod.writing") : view.error || (!episode && !view.doc ? t("pod.selectItem") : !episode && !model ? t("pt.noTextModels") : "");
+  status.textContent = view.error || (!episode && !view.doc ? t("pod.selectItem") : !episode && !model ? t("pt.noTextModels") : "");
   status.hidden = !status.textContent;
   if (episode) { renderPodcastEpisode(episode); return; }
   podcastPicker("#nd-pod-format", Object.keys(NPod.PRESETS).map((value) => ({ value, label: podcastFormat(value) })), podcastState.preset, (value) => {
@@ -7972,38 +7995,71 @@ async function generatePodcast() {
   }
 }
 
-function podcastVoiceOptions(lang) {
-  const cat = state.voiceCatalog;
-  if (!cat?.available) return [];
+// Voices the script can actually be spoken with: the episode's language, and optionally
+// one voice model. The model filter lists only models that can speak that language.
+function podcastVoiceOptions(lang, modelId) {
+  if (!lang) return [];
   const preferred = effectiveVoice();
-  const models = cat.models.slice().sort((a, b) => Number(b.id === preferred.modelId) - Number(a.id === preferred.modelId));
-  const voices = new Map();
-  for (const model of models) {
-    for (const voice of NVoice.voicesFor(cat, model.id, [lang])) {
-      if (voice.language !== lang || voices.has(voice.id)) continue;
-      voices.set(voice.id, { id: voice.id, name: voice.name, gender: voice.gender || "", modelId: model.id, model: model.label || model.id });
-    }
-  }
-  return [...voices.values()];
+  return NPod.voicesFor(state.voiceCatalog, lang, modelId)
+    .sort((a, b) => Number(b.modelId === preferred.modelId) - Number(a.modelId === preferred.modelId));
 }
-function podcastHosts(episode, options) {
-  const from = (index) => options.find((voice) => voice.id === episode.voices[index]?.id);
-  const first = from(0) || options.find((voice) => voice.gender === "female") || options[0];
-  const second = from(1) || options.find((voice) => voice.id !== first?.id && voice.gender !== first?.gender)
-    || options.find((voice) => voice.id !== first?.id) || first;
-  return [first || episode.voices[0], second || episode.voices[1]].slice(0, episode.hosts);
+function podcastVoiceModels(lang) {
+  return NPod.voiceModels(state.voiceCatalog, lang);
+}
+function podcastAvatarGenders(episode, voices) {
+  const previous = podcastState.avatars.get(episode.id) || [];
+  const genders = NPod.avatarGenders(voices, episode.hosts, previous);
+  // Before the voice catalogue arrives there is nothing to derive the picture from:
+  // show the fallback but do not remember it, or the real voice gender never gets a say.
+  if (previous.length || voices.some(Boolean)) podcastState.avatars.set(episode.id, genders);
+  return genders;
+}
+function podcastVoiceFilter(episode, models) {
+  if (podcastState.voiceFilterEpisode !== episode.id) {
+    podcastState.voiceFilterEpisode = episode.id;
+    podcastState.voiceModel = "";
+  }
+  if (podcastState.voiceModel && !models.some((model) => model.id === podcastState.voiceModel)) podcastState.voiceModel = "";
+  return podcastState.voiceModel;
+}
+function renderPodcastVoiceFilter(models, value) {
+  const bar = $("#nd-pod-voicebar");
+  const host = $("#nd-pod-voice-filter");
+  if (!bar || !host) return;
+  const show = models.length > 1;
+  bar.hidden = !show;
+  if (!show) { host.replaceChildren(); host.dataset.stamp = ""; return; }
+  const stamp = JSON.stringify([value, models.map((model) => [model.id, model.label])]);
+  if (host.dataset.stamp === stamp) return;
+  host.dataset.stamp = stamp;
+  makePicker(host, {
+    items: [{ value: "", label: t("pod.allModels") }, ...models.map((model) => ({ value: model.id, label: model.label }))],
+    value: value || "",
+    icon: "filter",
+    search: false,
+    onChange: (id) => {
+      podcastState.voiceModel = id || "";
+      renderPodcast();
+      $("#nd-pod-voice-filter button")?.focus();
+    },
+  });
+  const button = host.querySelector("button");
+  if (button) {
+    const current = models.find((model) => model.id === value);
+    const title = current ? t("pod.filterModels") + " · " + current.label : t("pod.filterModels");
+    button.title = title;
+    button.setAttribute("aria-label", title);
+  }
 }
 function podcastHostLabel(voice, index) {
   return NPod.hostName(voice) || tf("pod.voice", { n: index + 1 });
 }
-function podcastAvatar(voice) {
+function podcastAvatar(gender) {
   const avatar = el("span", "nd-pod-avatar");
   avatar.setAttribute("aria-hidden", "true");
-  if (["female", "male"].includes(voice?.gender)) {
-    const img = el("img"); img.alt = "";
-    img.src = "chrome://nodus/content/podcast/host-" + voice.gender + ".webp";
-    avatar.appendChild(img);
-  } else avatar.innerHTML = ico("waveform", 15);
+  const img = el("img"); img.alt = "";
+  img.src = "chrome://nodus/content/podcast/host-" + (gender === "male" ? "male" : "female") + ".webp";
+  avatar.appendChild(img);
   return avatar;
 }
 async function refreshPodcastVoices(view) {
@@ -8028,14 +8084,18 @@ async function selectPodcastVoice(episode, index, voice) {
   }
 }
 function renderPodcastEpisode(episode) {
-  const options = podcastVoiceOptions(episode.lang);
+  const models = podcastVoiceModels(episode.lang);
+  const filter = podcastVoiceFilter(episode, models);
+  const options = podcastVoiceOptions(episode.lang, filter);
   podcastState.view.voiceOptions = options;
-  const voices = podcastHosts(episode, options);
+  const voices = NPod.hostVoices(episode, options);
+  const avatars = podcastAvatarGenders(episode, voices);
   $("#nd-pod-title").textContent = episode.title;
   const meta = [podcastFormat(episode.preset), languageName(episode.lang)];
   if (episode.abstract) meta.push(t("pod.fromAbstract"));
   else if (episode.truncated) meta.push(t("pod.fromExcerpt"));
   $("#nd-pod-meta").textContent = meta.join(" · ");
+  renderPodcastVoiceFilter(models, filter);
   const hostList = $("#nd-pod-voices");
   hostList.replaceChildren();
   voices.forEach((voice, index) => {
@@ -8051,7 +8111,7 @@ function renderPodcastEpisode(episode) {
       });
       picker.querySelector("button").setAttribute("aria-label", tf("pod.voice", { n: index + 1 }) + " · " + podcastHostLabel(voice, index));
     } else if (voice) field.appendChild(el("span", null, podcastHostLabel(voice, index)));
-    row.append(podcastAvatar(voice), field);
+    row.append(podcastAvatar(avatars[index]), field);
     hostList.appendChild(row);
   });
   const list = $("#nd-pod-turns");
@@ -8063,7 +8123,7 @@ function renderPodcastEpisode(episode) {
     const row = el("div", "nd-pod-turn");
     row.dataset.turn = String(index);
     const heading = el("div", "nd-pod-turn-head");
-    heading.append(podcastAvatar(voice), el("strong", null, podcastHostLabel(voice, speaker)));
+    heading.append(podcastAvatar(avatars[speaker]), el("strong", null, podcastHostLabel(voice, speaker)));
     const play = el("button", "nd-iconbtn nd-pod-turn-play");
     play.type = "button"; play.title = t("pod.playFrom"); play.setAttribute("aria-label", play.title);
     play.innerHTML = ico("play", 13); play.disabled = !options.length || !!voiceBlocker();
@@ -8132,9 +8192,10 @@ async function playPodcast(episode, from) {
   if (current?.id !== episode.id || !podcastTabOpen() || (from == null && voicePlayer.isActive(key))) return;
   episode = current;
   if (blocker) { showVoiceSetup(blocker); return; }
-  const options = podcastVoiceOptions(episode.lang);
+  const models = podcastVoiceModels(episode.lang);
+  const options = podcastVoiceOptions(episode.lang, podcastVoiceFilter(episode, models));
   if (!options.length) { syncPodcastPlayback(); return; }
-  const voices = podcastHosts(episode, options);
+  const voices = NPod.hostVoices(episode, options);
   const items = [];
   const offsets = NPod.readingPlan(episode, NPR?.splitSentences).map((sentences, turn) => {
     const voice = voices[episode.turns[turn].speaker === "B" ? 1 : 0];
@@ -8178,6 +8239,8 @@ async function deletePodcast() {
   if (!view?.doc || !episode || !(await showConfirm(t("pod.deleteConfirm"), t("modal.delete")))) return;
   try {
     await podcastStore.remove(view.doc.key, episode.id);
+    podcastState.avatars.delete(episode.id);
+    if (podcastState.voiceFilterEpisode === episode.id) { podcastState.voiceFilterEpisode = ""; podcastState.voiceModel = ""; }
     if (voicePlayer?.isActive("podcast:" + episode.id)) voicePlayer.stop();
     if (podcastState.view?.doc?.key === view.doc.key) {
       if (podcastState.view.selected === episode.id) podcastState.view.selected = null;
@@ -8202,6 +8265,82 @@ function wirePodcast() {
   });
   voicePlayer?.onChange(syncPodcastPlayback);
   window.addEventListener("unload", () => { for (const job of podcastState.jobs.values()) job.controller.abort(); }, { once: true });
+}
+
+// ─────────────────────────────────────────── Reading Notes (native Zotero annotations)
+// The tab is a visual view over the annotations of the document open in the reader. The
+// module reads and writes Zotero annotation items; nothing is stored in a Nodus database.
+// It is loaded on first use so the sidebar starts with the tools the user needs.
+let notesModulePromise = null, notesView = null, notesKey = "", notesTimer = null;
+function notesTabOpen() { return $("#nd-panel-notes")?.hidden === false; }
+function loadReadingNotesModule() {
+  if (!notesModulePromise) {
+    const base = "chrome://nodus/content/reading-notes.sys.mjs";
+    const version = (() => { try { return new URLSearchParams(location.search).get("v") || ""; } catch (e) { return ""; } })();
+    notesModulePromise = Promise.resolve().then(() => {
+      try { return version ? ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)) : ChromeUtils.importESModule(base); }
+      catch (error) { if (!version) throw error; return ChromeUtils.importESModule(base); }
+    }).catch((error) => { Zotero.logError(error); notesModulePromise = null; return null; });
+  }
+  return notesModulePromise;
+}
+// The color meanings are a shared Annotation Center preference; Reading Notes only shows
+// the friendly names, never writes its own copy.
+function readAnnotationColorMeanings() {
+  try {
+    const raw = JSON.parse(Zotero.Prefs.get("nodus.annotationColorMeanings") || "{}");
+    return Object.fromEntries(Object.entries(raw).filter(([color, label]) =>
+      /^#[0-9a-f]{6}$/i.test(color) && typeof label === "string"));
+  } catch (e) { return {}; }
+}
+function closeReadingNotes() {
+  try { notesView?.close(); } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+  notesView = null;
+  notesKey = "";
+  if (notesTimer) { clearTimeout(notesTimer); notesTimer = null; }
+}
+async function renderNotesTab() {
+  if (!notesTabOpen()) return;
+  const doc = posterDocument();
+  const key = doc ? doc.key : "";
+  const root = $("#nd-notes-root");
+  if (!root) return;
+  if (notesView && (notesKey !== key || notesView.language !== state.lang)) closeReadingNotes();
+  if (!notesView) {
+    const mod = await loadReadingNotesModule();
+    if (!mod || !notesTabOpen()) return;
+    // The document may have changed while the module was loading, and two renders can
+    // race: settle on the document that is open now, then mount or just refresh.
+    const current = posterDocument();
+    const currentKey = current ? current.key : "";
+    if (notesView && notesKey !== currentKey) closeReadingNotes();
+    if (notesView) { await notesView.refresh(); return; }
+    notesView = mod.mountReadingNotes(window, {
+      Zotero, root, mainWindow: Zotero.getMainWindow(), language: state.lang,
+      attachmentID: current?.att?.id ?? null,
+      attachmentKey: current?.att?.key ?? "",
+      libraryID: current?.att?.libraryID ?? null,
+      title: current?.title || "",
+      authors: current?.authors || "",
+      year: current?.year || "",
+      loadOutline: current?.att ? async () => {
+        try { return (outlineStore && await outlineStore.load({ libraryID: current.att.libraryID, attachmentKey: current.att.key })) || null; } catch (e) { return null; }
+      } : null,
+      confirm: (message, okLabel) => showConfirm(message, okLabel),
+      readMeanings: readAnnotationColorMeanings,
+    });
+    notesKey = currentKey;
+  } else {
+    await notesView.refresh();
+  }
+}
+function refreshReadingNotes() {
+  if (!notesTabOpen() || !notesView) return;
+  notesView.refresh().catch((error) => { try { if (Zotero.logError) Zotero.logError(error); } catch (e) {} });
+}
+function scheduleReadingNotesRefresh() {
+  if (!notesTabOpen() || !notesView || notesTimer) return;
+  notesTimer = setTimeout(() => { notesTimer = null; refreshReadingNotes(); }, 250);
 }
 
 // ─────────────────────────────────────────── exam (the open document)
@@ -11023,7 +11162,7 @@ function wireOutline() {
 // are header buttons, not tabs. A tab whose module could not load stays out
 // (data-unavailable).
 const HEADER_TABS_MAX = 4;
-const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
+const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", notes: "notes", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
 function tabAvailable(id) {
   const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
   return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || !!(RM && RM.enabled));
@@ -11231,6 +11370,7 @@ function switchTab(name) {
   if (name === "listen") renderListenTab().catch(() => {});
   if (name === "reading") renderReadingTab().catch(Zotero.logError);
   if (name === "outline") renderOutlineTab().catch(logOutline);
+  if (name === "notes") renderNotesTab().catch(logPosters);
   if (name === "posters") renderPostersTab().catch(logPosters);
   if (name === "podcast") renderPodcastTab().catch(logPosters);
   if (name === "quiz") renderQuizTab().catch(logPosters);
@@ -11634,10 +11774,12 @@ function registerNotifier() {
           scheduleRefresh(false);
           if (outlineTabOpen()) renderOutlineTab().catch(logOutline);
           if (podcastTabOpen()) renderPodcastTab().catch(logPosters);
+          if (notesTabOpen()) renderNotesTab().catch(logPosters);
         }
         else if (event === "modify" || event === "add" || event === "delete") {
           scheduleRefresh(true);
           if (event === "delete") scheduleEvidencePrune();
+          scheduleReadingNotesRefresh();
         }
       },
     };
@@ -11648,6 +11790,7 @@ function registerNotifier() {
       try { if (state.embeddingSwitch) state.embeddingSwitch.abort(); } catch (e) {}
       try { if (state.abort) state.abort.abort(); } catch (e) {}
       try { if (state.notifierID) Zotero.Notifier.unregisterObserver(state.notifierID); } catch (e) {}
+      try { closeReadingNotes(); } catch (e) {}
       try { if (state.pollTimer) clearInterval(state.pollTimer); } catch (e) {}
       try { if (refreshTimer) clearTimeout(refreshTimer); } catch (e) {}
       try { if (evidencePruneTimer) clearTimeout(evidencePruneTimer); } catch (e) {}

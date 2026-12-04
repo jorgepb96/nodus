@@ -14,28 +14,108 @@ import pathlib
 import re
 import shutil
 import tempfile
+import time
 
 # espeak-ng's bundled dylib has a build-time data path. Point it at the wheel's data
 # before phonemizer (or any library constructor) initializes the native library.
-try:
-    import espeakng_loader
+#
+# The dylib refuses a long data path (the userData environment path easily exceeds its
+# internal buffer), so the wheel's data is copied to a short path in the system temporary
+# directory. The copy is reused between runs, which makes it essential to tell a complete
+# copy from an older or interrupted one: a half-copied tree can still contain `phontab`
+# while missing the language files, and espeak then finds no voices at all, so every
+# synthesis fails with `language "en-us" is not supported by the espeak backend`. The
+# marker is written last and carries the layout version, so an old or partial tree is
+# rebuilt instead of being trusted. Bump `ESPEAK_DATA_VERSION` when the copy changes.
+ESPEAK_DATA_VERSION = "2"
+ESPEAK_DATA_DIR = "nodus-espeak-ng-data"
 
-    def espeak_data_path():
-        """A short copy of espeak-ng's data.
 
-        The bundled dylib refuses a very long data path (the userData environment path
-        easily exceeds its internal buffer), so point it at a short copy in the system
-        temporary directory. The copy is created once; 19 MB is small next to the model.
-        """
-        source = pathlib.Path(espeakng_loader.get_data_path())
-        target = pathlib.Path(tempfile.gettempdir()) / "nodus-espeak-ng-data"
-        if not (target / "phontab").is_file():
-            if target.exists():
-                shutil.rmtree(target, ignore_errors=True)
-            shutil.copytree(source, target)
+def _espeak_data_ready(target):
+    """True when the short copy is complete and up to date."""
+    try:
+        marker = (target / ".nodus-version").read_text(encoding="utf-8").strip()
+        return (
+            marker == ESPEAK_DATA_VERSION
+            and (target / "phontab").is_file()
+            and (target / "lang" / "gmw" / "en").is_file()
+        )
+    except OSError:
+        return False
+
+
+def _copy_espeak_data(source, target):
+    """Replace `target` with a complete copy of `source`, then leave a version marker.
+
+    The copy is built in a sibling directory and moved into place only once it is
+    complete, so an interrupted run never leaves a tree that looks ready.
+    """
+    staging = pathlib.Path(tempfile.mkdtemp(prefix="nodus-espeak-", dir=str(target.parent)))
+    data = staging / "data"
+    try:
+        shutil.copytree(source, data)
+        (data / ".nodus-version").write_text(ESPEAK_DATA_VERSION, encoding="utf-8")
+        shutil.rmtree(target, ignore_errors=True)
+        try:
+            os.replace(data, target)
+        except OSError:
+            # Another process may have installed a complete copy first.
+            if not _espeak_data_ready(target):
+                raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+def espeak_data_path():
+    """A complete, short copy of espeak-ng's data; `None` when it cannot be prepared."""
+    source = pathlib.Path(espeakng_loader.get_data_path())
+    target = pathlib.Path(tempfile.gettempdir()) / ESPEAK_DATA_DIR
+    if _espeak_data_ready(target):
         return str(target)
+    lock = target.parent / (ESPEAK_DATA_DIR + ".lock")
+    handle = None
+    # Two engines (Nodus and the Zotero plugin) may start at once: one copies, the
+    # other waits briefly and then uses the finished copy.
+    for _ in range(120):
+        try:
+            handle = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            time.sleep(0.05)
+            if _espeak_data_ready(target):
+                return str(target)
+            # A copy takes well under a second: a lock this old belongs to a process
+            # that died while copying, and must not block every later start.
+            try:
+                if time.time() - lock.stat().st_mtime > 60:
+                    lock.unlink()
+            except OSError:
+                pass
+    try:
+        if not _espeak_data_ready(target):
+            _copy_espeak_data(source, target)
+    finally:
+        if handle is not None:
+            os.close(handle)
+            try:
+                lock.unlink()
+            except OSError:
+                pass
+    return str(target) if _espeak_data_ready(target) else None
 
-    os.environ["ESPEAK_DATA_PATH"] = espeak_data_path()
+
+try:
+    import espeakng_loader  # noqa: F401  (fail at construction, not at the first sentence)
+
+    _espeak_data = espeak_data_path()
+    if _espeak_data:
+        os.environ["ESPEAK_DATA_PATH"] = _espeak_data
+        # phonemizer reads its own variable when it initializes espeak without a path
+        # (the self-check does), so keep both in sync.
+        os.environ["PHONEMIZER_ESPEAK_DATA_PATH"] = _espeak_data
+    else:
+        def espeak_data_path():  # noqa: F811 - the self-check reports a missing espeak install
+            return None
 except Exception:  # noqa: BLE001 - the self-check reports a missing espeak install
     def espeak_data_path():
         return None

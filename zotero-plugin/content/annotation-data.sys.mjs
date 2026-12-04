@@ -1,3 +1,5 @@
+import { commentPlainText } from "./annotation-shared.sys.mjs";
+
 export const COLORS = {
   "#ffd400": "yellow", "#ff6666": "red", "#5fb236": "green", "#2ea8e5": "blue",
   "#a28ae5": "purple", "#e56eee": "magenta", "#f19837": "orange", "#aaaaaa": "gray",
@@ -47,6 +49,53 @@ function positionOf(annotation) {
   }
 }
 
+/** One annotation item as the row every annotation view uses. The Annotation Center
+ *  (many references) and Reading Notes (the open document) share it, so both filter the
+ *  same shape and the PDF report receives the same fields. */
+export function annotationRow(Zotero, annotation, { work, attachment, attachmentTitle = "", includeWorkTags = true }) {
+  const id = itemKey(annotation);
+  const { pageIndex } = positionOf(annotation);
+  const created = annotation.dateAdded || "";
+  const date = created.slice(0, 10);
+  const author = annotation.annotationAuthorName
+    || (annotation.createdByUserID && Zotero.Users.getName(annotation.createdByUserID)) || "";
+  const type = annotation.annotationType;
+  const text = type === "highlight" || type === "underline" ? annotation.annotationText || "" : "";
+  const comment = annotation.annotationComment || "";
+  const plainComment = commentPlainText(comment);
+  const page = annotation.annotationPageLabel || (Number.isInteger(pageIndex) ? String(pageIndex + 1) : "");
+  const ownTags = [...new Set(annotation.getTags().map(({ tag }) => tag))];
+  const tags = includeWorkTags ? [...new Set([...ownTags, ...work.tags])] : ownTags;
+  const authors = [...new Set([...work.authors, ...work.contributors, author].filter(Boolean))];
+  return {
+    id, reference: work, attachmentID: attachment.id, attachmentTitle, attachmentKey: itemKey(attachment),
+    annotationID: annotation.id, annotationKey: annotation.key, page, pageIndex,
+    sortIndex: annotation.annotationSortIndex || "", created, date, author, type: TYPES.includes(type) ? type : "other",
+    color: colorValue(annotation.annotationColor), text, comment, tags, authors, document: work.id,
+    search: searchText([text, plainComment, work.title, attachmentTitle, page, ...authors, ...tags,
+      ...Object.values(work.metadata)].join("\n")),
+  };
+}
+
+/** Every annotation of the attachment open in the reader, in the row shape above. No
+ *  database of our own: the items are read from Zotero each time. */
+export function collectDocumentAnnotations(Zotero, attachment) {
+  if (!usable(attachment) || (typeof attachment.isFileAttachment === "function" && !attachment.isFileAttachment())
+    || !attachment.attachmentReaderType) {
+    return { reference: null, work: null, rows: [] };
+  }
+  const reference = referenceFor(attachment);
+  if (!reference) return { reference: null, work: null, rows: [] };
+  const work = bibliography(Zotero, reference);
+  const attachmentTitle = attachment.id !== reference.id ? attachment.getDisplayTitle() : "";
+  const rows = [];
+  for (const annotation of attachment.getAnnotations()) {
+    if (!usable(annotation)) continue;
+    rows.push(annotationRow(Zotero, annotation, { work, attachment, attachmentTitle, includeWorkTags: false }));
+  }
+  return { reference, work, rows };
+}
+
 export async function collectAnnotations(Zotero, scope, { signal, yieldToUI } = {}) {
   const references = [];
   if (scope.kind === "selection") {
@@ -86,26 +135,8 @@ export async function collectAnnotations(Zotero, scope, { signal, yieldToUI } = 
         const id = itemKey(annotation);
         if (!usable(annotation) || rows.has(id)) continue;
         work ??= bibliography(Zotero, reference);
-        const { pageIndex } = positionOf(annotation);
-        const created = annotation.dateAdded || "";
-        const date = created.slice(0, 10);
-        const author = annotation.annotationAuthorName ||
-          (annotation.createdByUserID && Zotero.Users.getName(annotation.createdByUserID)) || "";
-        const type = annotation.annotationType;
-        const text = type === "highlight" || type === "underline" ? annotation.annotationText || "" : "";
-        const comment = annotation.annotationComment || "";
-        const page = annotation.annotationPageLabel || (Number.isInteger(pageIndex) ? String(pageIndex + 1) : "");
         const attachmentTitle = attachment.id !== reference.id ? attachment.getDisplayTitle() : "";
-        const tags = [...new Set([...annotation.getTags().map(({ tag }) => tag), ...work.tags])];
-        const authors = [...new Set([...work.authors, ...work.contributors, author].filter(Boolean))];
-        rows.set(id, {
-          id, reference: work, attachmentID: attachment.id, attachmentTitle, attachmentKey: itemKey(attachment),
-          annotationID: annotation.id, annotationKey: annotation.key, page, pageIndex,
-          sortIndex: annotation.annotationSortIndex || "", created, date, author, type: TYPES.includes(type) ? type : "other",
-          color: colorValue(annotation.annotationColor), text, comment, tags, authors, document: work.id,
-          search: searchText([text, comment, work.title, attachmentTitle, page, ...authors, ...tags,
-            ...Object.values(work.metadata)].join("\n")),
-        });
+        rows.set(id, annotationRow(Zotero, annotation, { work, attachment, attachmentTitle }));
       }
     }
   }
@@ -127,10 +158,14 @@ export function facetOptions(rows) {
   return options;
 }
 
-export function filterAnnotations(rows, { query = "", facets = {}, from = "", to = "" }, meanings = {}) {
+export function filterAnnotations(rows, { query = "", facets = {}, from = "", to = "", pages = null, comment = "" }, meanings = {}) {
   const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
   return rows.filter(row => {
     if ((from || to) && (!row.date || (from && row.date < from) || (to && row.date > to))) return false;
+    if (pages && pages.size && !pages.has(row.page)) return false;
+    const hasComment = !!commentPlainText(row.comment).trim();
+    if (comment === "with" && !hasComment) return false;
+    if (comment === "without" && hasComment) return false;
     if (FACETS.some(key => facets[key]?.size && !valuesFor(row, key).some(value => facets[key].has(value)))) return false;
     if (!terms.length) return true;
     const search = row.search + " " + searchText(meanings[row.color] || "");

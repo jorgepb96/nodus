@@ -1,19 +1,12 @@
 /* eslint-disable no-undef */
 import { annotationSort, colorName, isImage } from "./annotation-data.sys.mjs";
+import { commentPlainText, element, renderComment } from "./annotation-shared.sys.mjs";
 
-const HTML = "http://www.w3.org/1999/xhtml";
 const MM_TO_PT = 72 / 25.4;
 const MARGIN_MM = 20;
 const LOGO_URL = "chrome://nodus/content/runtime/nodus-logo.png";
 const REPORT_URL = "chrome://nodus/content/annotation-report.html";
 let reportNumber = 0;
-
-function element(doc, tag, className = "", text) {
-  const node = doc.createElementNS(HTML, tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
 
 async function populateReport(doc, { entries, tr, language, reportStyle, scope, meanings, getImage }, signal) {
   const make = (tag, cls, text) => element(doc, tag, cls, text);
@@ -77,7 +70,8 @@ async function populateReport(doc, { entries, tr, language, reportStyle, scope, 
     for (const row of rows.sort(sorting.pageSort)) {
       signal.throwIfAborted();
       const visual = isImage(row);
-      const shortCopy = (row.text + row.comment).length <= 480 && (row.text + row.comment).split("\n").length <= 5;
+      const commentText = commentPlainText(row.comment);
+      const shortCopy = (row.text + commentText).length <= 480 && (row.text + commentText).split("\n").length <= 5;
       const item = make("article", shortCopy ? "annotation compact" : "annotation");
       if (row.color) item.style.setProperty("--annotation-color", row.color);
       const label = [row.page ? tr("page", { n: row.page }) : "", tr(row.type),
@@ -105,7 +99,9 @@ async function populateReport(doc, { entries, tr, language, reportStyle, scope, 
       }
       if (row.comment) {
         const comment = make("div", "comment-box");
-        comment.append(make("p", "annotation-label", tr("comment")), make("p", "comment", row.comment));
+        const body = make("p", "comment");
+        renderComment(doc, body, row.comment);
+        comment.append(make("p", "annotation-label", tr("comment")), body);
         item.append(comment);
       }
       reference.append(item);

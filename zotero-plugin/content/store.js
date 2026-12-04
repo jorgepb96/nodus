@@ -53,13 +53,21 @@
   }
   // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
   // are fixed at the end and can be neither moved nor hidden.
-  const MOVABLE_TABS = ["chat", "listen", "reading", "outline", "posters", "concepts", "quiz", "podcast"];
+  const MOVABLE_TABS = ["chat", "listen", "reading", "notes", "outline", "posters", "concepts", "quiz", "podcast"];
   const FIXED_TABS = ["providers", "settings"];
+  // A tab added in a newer version joins the header next to the tool it belongs with
+  // instead of being buried under More; the user can still drag it anywhere.
+  const NEW_TAB_AFTER = { notes: "reading" };
   function getTabLayout() {
     const v = PJSON("tabLayout", {}) || {};
     const order = [];
     for (const id of Array.isArray(v.order) ? v.order : []) if (MOVABLE_TABS.includes(id) && !order.includes(id)) order.push(id);
-    for (const id of MOVABLE_TABS) if (!order.includes(id)) order.push(id); // tabs added in a newer version
+    for (const id of MOVABLE_TABS) {
+      if (order.includes(id)) continue;
+      const after = NEW_TAB_AFTER[id] ? order.indexOf(NEW_TAB_AFTER[id]) : -1;
+      if (after >= 0) order.splice(after + 1, 0, id);
+      else order.push(id);
+    }
     const hidden = (Array.isArray(v.hidden) ? v.hidden : []).filter((id, i, a) => MOVABLE_TABS.includes(id) && a.indexOf(id) === i);
     return { order, hidden };
   }

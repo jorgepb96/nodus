@@ -542,13 +542,17 @@ def self_check(backend: str, device: str) -> int:
 
             from backend_kokoro import espeak_data_path
 
-            # Short data path for the bundled espeak dylib, then a real phonemization:
+            # Short data path for the bundled espeak dylib, then real phonemizations:
             # an import-only check would pass while the first sentence still failed.
+            # Both languages are exercised: a data tree missing the English voice files
+            # raises only for "en-us" and used to slip through a Spanish-only check.
             data_path = espeak_data_path()
             if not data_path:
                 raise RuntimeError("espeak-ng data is not available")
             os.environ["ESPEAK_DATA_PATH"] = data_path
+            os.environ["PHONEMIZER_ESPEAK_DATA_PATH"] = data_path
             phonemizer.phonemize("Hola.", "es", preserve_punctuation=True, with_stress=True)
+            phonemizer.phonemize("Hello.", "en-us", preserve_punctuation=True, with_stress=True)
             kind = "cpu"
         else:
             kind = "cpu"

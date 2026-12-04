@@ -1,7 +1,9 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-04T08:42:25.153Z
+# taken	2026-12-04T11:06:37.924Z
 tag	published	asset	downloads
-zotero-v5.21.0.1	2026-12-04T03:16:18Z	nodus-zotero.xpi	9
+zotero-v5.21.0.2	2026-12-04T10:08:34Z	nodus-zotero.xpi	4
+zotero-v5.21.0.2	2026-12-04T10:08:34Z	updates.json	3
+zotero-v5.21.0.1	2026-12-04T03:16:18Z	nodus-zotero.xpi	11
 zotero-v5.21.0.1	2026-12-04T03:16:18Z	updates.json	3
 v5.21.0	2026-12-03T22:55:28Z	Nodus-Support-Runtime-linux-x64.zip	2
 v5.21.0	2026-12-03T22:55:28Z	Nodus-Support-Runtime-win32-x64.zip	2
@@ -25,19 +27,19 @@ v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.dmg	1
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.dmg.blockmap	1
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.zip	2
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.zip.blockmap	1
-v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe	5
-v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe.blockmap	4
+v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe	9
+v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe.blockmap	5
 v5.21.0	2026-12-03T22:55:28Z	Nodus-x86_64.AppImage	1
 v5.21.0	2026-12-03T22:55:28Z	Nodus-x86_64.AppImage.zsync	2
 v5.21.0	2026-12-03T22:55:28Z	latest-linux.yml	6
-v5.21.0	2026-12-03T22:55:28Z	latest-mac.yml	8
-v5.21.0	2026-12-03T22:55:28Z	latest.yml	7
+v5.21.0	2026-12-03T22:55:28Z	latest-mac.yml	9
+v5.21.0	2026-12-03T22:55:28Z	latest.yml	8
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-darwin-arm64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-darwin-x64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-linux-x64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-win32-x64.json	1
-v5.21.0	2026-12-03T22:55:28Z	nodus-zotero.xpi	3
-v5.21.0	2026-12-03T22:55:28Z	updates.json	20
+v5.21.0	2026-12-03T22:55:28Z	nodus-zotero.xpi	4
+v5.21.0	2026-12-03T22:55:28Z	updates.json	6
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	nodus-zotero.xpi	8
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	updates.json	3
 zotero-v5.20.1.7	2026-12-03T19:57:29Z	nodus-zotero.xpi	5
@@ -77,7 +79,7 @@ v5.20.1	2026-12-03T12:14:40Z	Nodus-mac-x64.dmg.blockmap	1
 v5.20.1	2026-12-03T12:14:40Z	Nodus-mac-x64.zip	1
 v5.20.1	2026-12-03T12:14:40Z	Nodus-mac-x64.zip.blockmap	1
 v5.20.1	2026-12-03T12:14:40Z	Nodus-win-x64.exe	6
-v5.20.1	2026-12-03T12:14:40Z	Nodus-win-x64.exe.blockmap	3
+v5.20.1	2026-12-03T12:14:40Z	Nodus-win-x64.exe.blockmap	4
 v5.20.1	2026-12-03T12:14:40Z	Nodus-x86_64.AppImage	3
 v5.20.1	2026-12-03T12:14:40Z	Nodus-x86_64.AppImage.zsync	4
 v5.20.1	2026-12-03T12:14:40Z	latest-linux.yml	10

@@ -10501,8 +10501,8 @@ function wireOutline() {
   set("#nd-ol-expand", "sliders", 15);
   set("#nd-ol-generate", "sparkles", 18);
   set("#nd-ol-add .nd-ol-add-ico", "plus", 14);
-  set("#nd-ol-empty-ico", "outline", 34);
-  set("#nd-ol-detect-ico", "search", 14);
+  set("#nd-ol-empty .nd-ol-empty-ico", "outline", 34);
+  set("#nd-ol-detect .nd-ol-detect-ico", "search", 14);
   set("#nd-ol-proposal .nd-ol-proposal-ico", "outline", 15);
   set("#nd-ol-saved .nd-ol-saved-ico", "check", 13);
   set("#nd-ol-collapsed .nd-ol-collapsed-ico", "check", 14);

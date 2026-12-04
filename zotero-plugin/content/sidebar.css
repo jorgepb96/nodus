@@ -1482,7 +1482,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-card p { color: var(--nd-muted); }
 .nd-reading-card dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; }
 .nd-reading-card dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
-/* Status marks in the reading statistics, matching the library's Reading Status column. */
+/* Status marks in the reading statistics, matching the library's Status column. */
 .nd-reading-stat { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .nd-reading-stat-ico { flex: 0 0 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--nd-muted); }
 .nd-reading-stat-ico--read, .nd-reading-stat-ico--completed { color: #23734e; }

@@ -3410,9 +3410,31 @@ test('reading manager: only an explicit status change completes a reading', () =
 test('reading manager: bookmarks and native labels use their supported location granularity and Nodus language', () => {
   assert.equal(bookmarkKey({ type: 'pdf', pageIndex: 4, top: 10 }), bookmarkKey({ type: 'pdf', pageIndex: 4, top: 30 }));
   assert.notEqual(bookmarkKey({ type: 'epub', cfi: '/6/2', offset: 10 }), bookmarkKey({ type: 'epub', cfi: '/6/2', offset: 30 }));
-  assert.equal(readingText('es', 'status'), 'Estado de lectura');
-  assert.equal(readingText('en', 'queue'), 'Reading Queue');
+  assert.equal(readingText('es', 'status'), 'Estado');
+  assert.equal(readingText('en', 'queue'), 'Queue');
+  assert.equal(readingText('en', 'status'), 'Status');
+  assert.equal(readingText('en', 'progressColumn'), 'Progress');
+  assert.equal(readingText('es', 'progressColumn'), 'Progreso');
   assert.equal(readingText('es', 'pageOf', { page: 2, total: 5 }), 'Página 2 de 5');
+});
+
+test('reading manager: Status and Queue sit beside a Progress column of their own', () => {
+  const lib = readSource('zotero-plugin/content/reading-library.sys.mjs');
+  const css = readSource('zotero-plugin/content/reading-library.css');
+  assert.match(lib, /progressColumn = Zotero\.ItemTreeManager\.registerColumn\(\{[\s\S]{0,220}dataKey: "reading-progress", label: tr\("progressColumn"\)/);
+  assert.match(lib, /renderCell: progressCell/);
+  assert.match(lib, /if \(progressColumn\) Zotero\.ItemTreeManager\.unregisterColumn\(progressColumn\);/);
+  assert.match(lib, /\[statusColumn, queueColumn, progressColumn\]\.includes\(view\.getSortField\?\.\(\)\)/);
+  const statusFn = lib.slice(lib.indexOf('function statusCell('), lib.indexOf('function progressCell('));
+  assert.ok(!statusFn.includes('nd-rm-meter') && !statusFn.includes('nd-rm-percentage'), 'Status no longer carries the progress bar');
+  assert.ok(statusFn.includes('nd-rm-status-label'), 'Status keeps its icon and label');
+  const progressFn = lib.slice(lib.indexOf('// The meter has a column of its own'), lib.indexOf('function queueCell('));
+  assert.match(progressFn, /nd-rm-progress-cell/);
+  assert.match(progressFn, /nd-rm-meter/);
+  assert.match(progressFn, /nd-rm-percentage/);
+  assert.match(progressFn, /style\.width = record\.progress \+ "%"/);
+  assert.match(css, /\.nd-rm-progress-cell \.nd-rm-meter \{[\s\S]{0,160}max-width: none;/);
+  assert.match(css, /\.nd-rm-progress-cell \.nd-rm-percentage \{/);
 });
 
 test('accent colour: Zotero red is the default and Nodus violet remains selectable', () => {

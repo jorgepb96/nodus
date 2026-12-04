@@ -88,6 +88,16 @@ const I18N = {
     "ol.source.bookmarks": "Document outline", "ol.source.contents": "Printed contents", "ol.source.headings": "AI-assisted headings", "ol.source.thematic": "Thematic, AI", "ol.source.mixed": "Contents and AI", "ol.source.edited": "Edited",
     "ol.pageRange": "pages {from}–{to}", "ol.entryMenu": "Actions for “{title}”", "ol.loading": "Loading the saved outline…", "ol.generatedNote": "Generated with AI. Titles can be rewritten: they are not the author's headings.", "ol.newSectionTitle": "New section", "ol.pdfOnly": "Outlines are available for PDFs open in the reader.", "ol.sectionFinished": "End of the section.", "ol.expandRow": "Expand subsections", "ol.collapseRow": "Collapse subsections",
     "tab.chat": "Chat", "tab.providers": "Providers", "screen.info": "Info", "screen.infoTip": "Info: about Nodus for Zotero", "screen.providersTip": "Providers: API keys and models", "screen.settingsTip": "Settings", "screen.back": "Back to the tool", "close.sidebar": "Close the sidebar", "tab.settings": "Settings", "tab.listen": "Listen", "welcome.title": "Explore your research", "welcome.sub": "Ask questions, discover connections and understand your sources.", "welcome.setupTitle": "Add an AI provider to start", "welcome.setupText": "Nodus for Zotero answers with your own API key (OpenAI, Anthropic, Google Gemini, OpenRouter and others) or with a model on this computer (Ollama, LM Studio). Add a key, then star the models you want to use.", "welcome.setupBtn": "Add an API key", "welcome.linkTitle": "Nodus Research is not reachable", "welcome.linkText": "Linked mode answers through Nodus Research. Open it on this computer, or switch to Standalone and use your own API key.", "welcome.retry": "Try again", "welcome.useStandalone": "Use Standalone", "welcome.noModelsTitle": "No models in Nodus Research", "welcome.noModelsText": "Add an AI provider in Nodus Research's settings, then come back.", "welcome.sourcesOne": "1 source selected", "welcome.sourcesN": "{n} sources selected", "welcome.noSources": "No source yet: open a document or choose sources", "welcome.a.summarize": "Summarize", "welcome.s.summarize": "Understand the main arguments", "welcome.a.insights": "Key insights", "welcome.s.insights": "Extract the most relevant ideas", "welcome.a.connections": "Connections", "welcome.s.connections": "Explore related research", "welcome.a.evidence": "Find evidence", "welcome.s.evidence": "Locate the key passages", "welcome.a.visual": "Visual overview", "welcome.s.visual": "Make a poster of it", "welcome.a.critique": "Critical analysis", "welcome.s.critique": "Examine the methodology", "welcome.q.summarize": "Summarize this: the question it asks, its main arguments and its conclusions.", "welcome.q.insights": "What are the key insights here? List the most relevant ideas, each with its evidence.", "welcome.q.connections": "How does this connect to other research? Point out the debates, authors and works it engages with.", "welcome.q.evidence": "Find the passages that best support the central claim, with their citations.", "welcome.q.critique": "Analyse this critically: its methodology, sources, limitations and the main objections it could face.", "tab.quiz": "Study", "tab.concepts": "Concepts", "cn.title": "Concept library", "cn.sub": "Your personal academic dictionary", "cn.new": "New concept", "cn.statConcepts": "Concepts", "cn.statDefinitions": "Definitions", "cn.statSources": "Sources", "cn.dictionary": "Dictionary", "cn.sources": "Sources", "cn.network": "Network", "cn.search": "Search concepts, definitions, authors…", "cn.allTopics": "All topics", "cn.sortAz": "A–Z", "cn.sortRecent": "Recently changed", "cn.sortDefinitions": "Most definitions", "cn.cards": "Cards", "cn.list": "List", "cn.foundOne": "1 concept found", "cn.foundN": "{n} concepts found", "cn.defOne": "1 definition", "cn.defN": "{n} definitions", "cn.srcOne": "1 source", "cn.srcN": "{n} sources", "cn.conceptOne": "1 concept", "cn.conceptN": "{n} concepts", "cn.fromSource": "From: {source}", "cn.clearFilter": "Show all concepts", "cn.emptyTitle": "Your dictionary is empty", "cn.emptyText": "Save concepts and how each author defines them: from the open document, a selected passage, a chat answer or by hand. They stay linked to their source.", "cn.extract": "Extract from document", "cn.export": "Export", "cn.nothingToExport": "There are no concepts to export yet.", "cn.noSources": "Definitions linked to a document or a work appear here, grouped by source.", "cn.untitledSource": "Untitled source", "cn.showConcepts": "Show its concepts", "cn.openSource": "Open source", "cn.noNetwork": "Add concepts and relate them to see the network.", "cn.noRelationsYet": "No relations yet: add them on each concept's page.", "cn.rel.equivalent": "Equivalent to", "cn.rel.opposite": "Opposed to", "cn.rel.derives": "Derives from", "cn.rel.partOf": "Part of", "cn.rel.reinterprets": "Reinterprets", "cn.rel.related": "Related to", "cn.relIn.equivalent": "Equivalent to", "cn.relIn.opposite": "Opposed to", "cn.relIn.derives": "Gives rise to", "cn.relIn.partOf": "Includes", "cn.relIn.reinterprets": "Reinterpreted by", "cn.relIn.related": "Related to", "cn.star": "Star", "cn.unstar": "Remove star", "cn.edit": "Edit", "cn.toNote": "Save as a Zotero note", "cn.noteSaved": "Saved as a note in My Library.", "cn.delete": "Delete concept", "cn.deleteConfirm": "Delete “{name}” with all its definitions, notes and relations? This cannot be undone.", "cn.working": "Working definition", "cn.editWorking": "Edit the working definition", "cn.workingPh": "Your own definition of the concept, as you use it in your research", "cn.noWorking": "No working definition yet: write your own, or generate a transversal synthesis from the definitions.", "cn.workingPersonal": "Personal synthesis · Editable", "cn.workingSynthesis": "Transversal synthesis (AI-assisted) · Editable", "cn.tabDefinitions": "Definitions", "cn.tabNotes": "Notes", "cn.tabRelations": "Relations", "cn.tabTimeline": "Timeline", "cn.perspectives": "Definitions & perspectives", "cn.add": "Add", "cn.noDefinitions": "No definitions yet: add one by hand or let the AI find it in the open document.", "cn.unattributed": "Unattributed", "cn.kind.quote": "Quote", "cn.kind.ai": "AI-assisted", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Synthesis", "cn.kindTip.quote": "The author's own words, verbatim", "cn.kindTip.ai": "A paraphrase written with AI from the source: check it", "cn.kindTip.personal": "Your own contribution", "cn.kindTip.synthesis": "A transversal synthesis of several definitions", "cn.copied": "Copied.", "cn.deleteDefinition": "Delete definition", "cn.deleteDefinitionConfirm": "Delete this definition? This cannot be undone.", "cn.compare": "Compare definitions with AI", "cn.comparing": "Comparing…", "cn.compareNeedsTwo": "Needs at least two definitions", "cn.compareTitle": "How the definitions compare", "cn.synthesis": "Generate transversal synthesis", "cn.synthesizing": "Writing the synthesis…", "cn.synthesisTitle": "Transversal synthesis", "cn.synthesisHint": "Written by the AI from your definitions only. Edit it before using it.", "cn.dismiss": "Dismiss", "cn.saveAsNote": "Save as note", "cn.noteAdded": "Added to the concept's notes.", "cn.useAsWorking": "Use as working definition", "cn.aiFailed": "The AI step failed: {error}", "cn.practice": "Practise in Study", "cn.notePh": "A reflection, a question, a link to your argument…", "cn.addNote": "Add note", "cn.noNotes": "Your notes on this concept appear here.", "cn.deleteNote": "Delete note", "cn.deleteNoteConfirm": "Delete this note? This cannot be undone.", "cn.noRelations": "No relations yet.", "cn.relByAi": "Suggested by the AI", "cn.removeRelation": "Remove relation", "cn.addRelation": "New relation", "cn.suggest": "Suggest with AI", "cn.suggesting": "Looking for relations…", "cn.suggestions": "Suggested relations", "cn.noSuggestions": "The AI found no clear relation with your other concepts.", "cn.accept": "Add this relation", "cn.sourceMissing": "The source document is no longer in your library.", "cn.editConcept": "Edit concept", "cn.newConcept": "New concept", "cn.editDefinition": "Edit definition", "cn.addToConcepts": "Add to Concepts", "cn.name": "Concept", "cn.namePh": "For example: Collective memory", "cn.aliases": "Synonyms", "cn.aliasesPh": "Separated by commas", "cn.translations": "Translations", "cn.translationsPh": "For example: Mémoire collective, Kollektives Gedächtnis", "cn.tags": "Tags", "cn.tagsPh": "Topics, separated by commas", "cn.alreadyExists": "A concept with this name already exists.", "cn.openExisting": "Open {name}", "cn.save": "Save", "cn.saveDefinition": "Save definition", "cn.saved": "Saved in Concepts.", "cn.concept": "Concept", "cn.existingConcept": "Existing concept", "cn.newConceptBadge": "New concept", "cn.useSimilar": "Use “{name}”", "cn.fillFromDocument": "Find it in the open document (AI)", "cn.fillFromAnswer": "Take it from the chat answer (AI)", "cn.extracting": "Reading…", "cn.useSelection": "Use the selected passage", "cn.contentType": "Content type", "cn.definition": "Definition", "cn.definitionPh": "The definition, paraphrased or in your words", "cn.quote": "Original passage", "cn.quotePh": "The verbatim passage that supports it", "cn.author": "Author", "cn.authorPh": "Surname, or Surname & Surname", "cn.year": "Year", "cn.work": "Work", "cn.workPh": "Title of the work", "cn.page": "Page", "cn.source": "Source", "cn.linkedItem": "Linked Zotero item", "cn.unlinkSource": "Unlink the source", "cn.noDocument": "Open a document in the reader, select a passage or write the definition yourself.", "cn.notFound": "The AI did not find a definition of “{name}” in the document. Try a synonym or write it yourself.", "cn.notFoundAny": "The AI did not find a defined concept in the text.", "cn.reviewBeforeSaving": "Filled in by the AI: check it against the passage before saving.", "cn.flashcards": "Concept flashcards", "cn.conceptLabel": "Concept", "cn.according": "According to {by}", "cn.flip": "Click to flip", "cn.grade.again": "Again", "cn.grade.hard": "Hard", "cn.grade.good": "Good", "cn.grade.easy": "Easy", "cn.inMinutes": "in 10 min", "cn.inOneDay": "in 1 day", "cn.inDays": "in {n} days", "cn.flashKeys": "Space flips the card; 1–4 rate it.", "cn.flashDone": "Session complete", "cn.flashReviewed": "{n} cards reviewed. The next ones come back when they are due.", "cn.noCards": "Add definitions in Concepts to study them as flashcards.", "qz.a.cards": "Concept flashcards", "qz.s.cards": "{n} due from your concept dictionary", "qz.s.cardsAll": "Review your concept dictionary", "qz.s.cardsNone": "Add definitions in Concepts first", "msg.toConcepts": "Add to Concepts", "sel.toConcepts": "Save to Concepts", "qz.homeTitle": "Study this document", "qz.statQuestions": "Questions", "qz.statAccuracy": "Accuracy", "qz.statReview": "To review", "qz.mastered": "Mastered", "qz.learning": "Learning", "qz.fresh": "Not asked", "qz.recent": "Recent sessions", "qz.lastSession": "Last:", "qz.sessionBar": "{correct}/{total} right · {percent}% · {date}", "qz.homeEmpty": "Answer a few questions and your progress on this document will show up here.", "qz.a.new": "New questions", "qz.s.new": "Generate new questions from the document", "qz.a.review": "Review mistakes", "qz.s.review": "Practise the questions you got wrong", "qz.s.reviewNone": "No mistakes to review", "qz.a.saved": "Practise saved questions", "qz.s.saved": "Go through your question bank", "qz.s.savedNone": "No saved questions yet", "qz.prefs": "Session options", "qz.noReview": "No mistakes to review on this document.", "qz.moreReview": "{n} more to review", "qz.betaTip": "Study is in beta: a question or its answer can be wrong. When in doubt, check the quoted passage.", "qz.textModel": "Text model (writes the questions)", "qz.count": "How many", "qz.writing": "Writing questions…", "qz.loadingSub": "{n} questions on the document. This can take a moment.", "qz.noDoc": "Open a PDF, EPUB or web snapshot in the reader to study it.", "qz.noSaved": "This document has no saved questions yet: start with new questions.", "qz.noMoreSaved": "No saved questions left that have not been asked in this session.", "qz.badQuestions": "The model's answer did not contain valid questions in the expected format. Try again or choose another text model.", "qz.failed": "The questions could not be written: {error}", "qz.counter": "Question {n} of {total}", "qz.scoreSoFar": "{correct}/{total} right", "qz.stop": "Stop", "qz.prev": "Previous question", "qz.right": "Right!", "qz.wrong": "Not quite: the answer is {answer}.", "qz.next": "Next", "qz.seeResult": "See the result", "qz.passed": "Passed", "qz.failedExam": "Not passed", "qz.tally": "{correct} of {total} right · {percent}%", "qz.sessionTally": "This session so far: {correct} of {total} right", "qz.more": "{n} more questions", "qz.moreSaved": "{n} more saved questions", "qz.finish": "Finish", "qz.bank": "Saved questions", "qz.search": "Search questions", "qz.countOne": "1 question", "qz.countN": "{n} questions", "qz.itemStats": "Asked {asked} · {correct} right", "qz.itemNew": "Not asked yet", "qz.delete": "Delete question", "qz.deleteConfirm": "Delete this question? This cannot be undone.", "qz.bankEmpty": "The questions you study on this document are kept here.", "tab.posters": "Visuals", "pt.preset.summary": "Summary", "pt.preset.findings": "Key findings", "pt.preset.method": "Question, method, results", "pt.preset.argument": "Argument", "pt.preset.comparison": "Comparison", "pt.preset.causes": "Causes and consequences", "pt.preset.concepts": "Key concepts", "pt.preset.timeline": "Timeline", "pt.preset.actors": "Key actors", "pt.preset.quote": "Quote card", "pt.presetSub.summary": "The main ideas at a glance", "pt.presetSub.findings": "Results with their evidence and figures", "pt.presetSub.method": "From the question to its implications", "pt.presetSub.argument": "Thesis, evidence, objection, conclusion", "pt.presetSub.comparison": "Cases or positions side by side", "pt.presetSub.causes": "What led to it and what followed", "pt.presetSub.concepts": "Terms, definitions and how they relate", "pt.presetSub.timeline": "Events or stages in order", "pt.presetSub.actors": "People, groups and institutions, and their roles", "pt.presetSub.quote": "One sentence from the text, with its context", "pt.style.auto": "AI chooses", "pt.style.graphical-abstract": "Graphical abstract", "pt.style.conference": "Conference poster", "pt.style.editorial": "Magazine editorial", "pt.style.museum": "Museum exhibition", "pt.style.archive": "Archival dossier", "pt.style.evidence": "Evidence board", "pt.style.plate": "Encyclopedia plate", "pt.style.blueprint": "Blueprint", "pt.style.notes": "Study notes", "pt.style.chalkboard": "Chalkboard lesson", "pt.style.diorama": "Miniature diorama", "pt.style.atlas": "Illustrated atlas", "pt.style.zine": "Risograph zine", "pt.style.swiss": "Swiss grid", "pt.style.warm": "Warm humanistic", "pt.style.dark": "Dark data", "pt.styleSub.auto": "A concept and look chosen for this document", "pt.styleSub.graphical-abstract": "Clean journal figure, flat and precise", "pt.styleSub.conference": "Academic poster with title band and columns", "pt.styleSub.editorial": "Serif headline, hero image, pull quote", "pt.styleSub.museum": "Artefacts on plinths with label plaques", "pt.styleSub.archive": "Aged papers, photos, stamps and annotations", "pt.styleSub.evidence": "Cork board, clippings and red string", "pt.styleSub.plate": "Engraved figures with numbered callouts", "pt.styleSub.blueprint": "White line drawings on blueprint blue", "pt.styleSub.notes": "Notebook page, highlighter and doodles", "pt.styleSub.chalkboard": "Chalk diagrams on a green slate", "pt.styleSub.diorama": "3D scale model with tiny figures", "pt.styleSub.atlas": "Watercolour map of the places involved", "pt.styleSub.zine": "Grainy two-ink print and collage", "pt.styleSub.swiss": "Strict grid, bold type, white space", "pt.styleSub.warm": "Cream paper, serif, terracotta and navy", "pt.styleSub.dark": "Navy background with luminous accents", "pt.create": "New poster", "pt.beta": "Beta", "pt.betaTip": "Posters are in beta: generation can fail or the poster can have mistakes (misspelt words, missing points). Check it before you use it.", "pt.textModel": "Text model (writes the summary)", "pt.textModelHint": "Reads the document and writes the poster's text: title, points, figures and quote.", "pt.searchTextModels": "Search text models", "pt.noTextModels": "No text model available: pin one in the Providers tab (Standalone) or connect to Nodus (Linked).", "pt.imageModel": "Image model", "pt.refresh": "Reload the image models", "pt.searchModels": "Search image models", "pt.starred": "Starred", "pt.starOn": "Star (show first)", "pt.starOff": "Remove star", "pt.pickModel": "Choose an image model.", "pt.loadingModels": "Loading image models…", "pt.preset": "Content", "pt.style": "Style", "pt.format": "Format", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Square", "pt.scope": "From", "pt.scopeDoc": "Whole document", "pt.scopeSel": "Selection", "pt.lang": "Language", "pt.langAuto": "Document's language", "pt.extra": "Extra instructions (optional)", "pt.extraPh": "For example: focus on the methodology, for first-year students", "pt.generate": "Generate poster", "pt.generating": "Generating…", "pt.cancel": "Cancel", "pt.gallery": "Gallery", "pt.search": "Search posters", "pt.filterItem": "This item", "pt.filterAll": "All", "pt.emptyItem": "No posters of this item yet.", "pt.empty": "Your posters will appear here.", "pt.count": "{n} posters", "pt.countOne": "1 poster", "pt.thisDoc": "This document", "pt.untitled": "Untitled poster", "pt.noDoc": "Open a PDF, EPUB or web snapshot in the reader to make a poster of it.", "pt.noDocShort": "No document open", "pt.noImageKey": "Posters are drawn with an OpenAI, Google Gemini or OpenRouter key. Add one in the Providers tab (in Standalone mode).", "pt.noImageModels": "None of your saved keys offers an image model.", "pt.pricePerImage": "{price} / image", "pt.pricePerMegapixel": "{price} / megapixel", "pt.pricePerRequest": "{price} / request", "pt.pricePerImageTokens": "{price} / 1M image tokens", "pt.costEstimate": "Estimated cost: {price}", "pt.priceNote": "Lowest price published by OpenRouter for this model; the final cost can vary with the provider and the image size.", "pt.imageCost": "Image cost: {cost}", "pt.doneCost": "Poster saved in the gallery · image cost {cost}", "pt.noSelection": "Select some text in the reader first, or choose Whole document.", "pt.noText": "This document has no readable text (is it a scanned PDF without OCR?).", "pt.badBrief": "The model's answer was not the poster's text in the expected format. Try again or choose another text model.", "pt.emptyReply": "The model returned an empty answer.", "pt.stepRead": "Reading the document…", "pt.stepPart": "Long document: reading part {i} of {n}…", "pt.stepBrief": "Writing the poster's text…", "pt.stepDraw": "Drawing with {model}…", "pt.done": "Poster saved in the gallery.", "pt.failed": "The poster could not be made: {error}", "pt.cancelled": "Cancelled.", "pt.zoomIn": "Zoom in", "pt.zoomOut": "Zoom out", "pt.fit": "Fit", "pt.attach": "Save to the Zotero item", "pt.attachConfirm": "Add this poster to “{title}” in Zotero?", "pt.attachOk": "Add", "pt.download": "Save as file", "pt.delete": "Delete", "pt.deleteConfirm": "Delete this poster? This cannot be undone.", "pt.attached": "Saved as an attachment of the item in Zotero.", "pt.saved": "Saved.", "pt.savedTo": "Saved to {path}", "pt.noParent": "This document has no parent item in Zotero to attach the poster to.",
+    "tab.podcast": "Podcasts", "pod.new": "New script", "pod.format": "Format", "pod.hosts": "Presenters", "pod.one": "One presenter", "pod.two": "Two presenters",
+    "pod.model": "Text model", "pod.generate": "Generate script", "pod.saved": "Scripts for this item", "pod.savedShort": "Scripts",
+    "pod.format.conversation": "Conversation", "pod.format.debate": "Debate", "pod.format.lesson": "Lesson", "pod.format.essay": "Narrated essay",
+    "pod.loading": "Loading scripts…", "pod.empty": "This item has no scripts yet.", "pod.writing": "Writing the script…", "pod.noItem": "No item selected",
+    "pod.selectItem": "Select an item in the library or open a document.", "pod.noText": "This item has no readable attachment or abstract.",
+    "pod.badScript": "The model did not return a valid script for the selected presenters.", "pod.failed": "Podcast: {error}",
+    "pod.fromAbstract": "Based on the abstract", "pod.fromExcerpt": "Based on document excerpts", "pod.voice": "Voice {n}",
+    "pod.noVoices": "Install a voice that speaks the script language in the narration settings.", "pod.play": "Play", "pod.pause": "Pause", "pod.paused": "Paused",
+    "pod.playFrom": "Play from this turn", "pod.playing": "Playing turn {n} of {total}", "pod.delete": "Delete script", "pod.deleteConfirm": "Delete this saved script?",
+    "qz.back": "Back to Study", "qz.endConfirm": "End this attempt? Your answers so far will be saved.", "qz.endAttempt": "End attempt",
     "readingHelp.title": "How to use the Reading Manager", "readingHelp.intro": "Right-click an item in Zotero and open Reading Manager.", "readingHelp.status": "Status: Not started, Pending, In progress, Paused or Read. Set reading progress… records the percentage read.", "readingHelp.resume": "Continue reading: opens the item where you left it.", "readingHelp.queue": "Add to queue / Remove from queue: add or remove the item from the queue of the selected library or collection.", "readingHelp.move": "Move to start, Move to end and Set position… change its order in that queue.", "readingHelp.global": "Add to library queue / Remove from library queue: the same in the library-wide queue.", "readingHelp.undo": "Undo reading change: reverts the last change.", "readingHelp.tab": "Click a title in this list to open it where you left off. Current queue and Library queue switch the queue shown.",
     "readingTags.title": "Tags when marked as read", "readingTags.hint": "These tags are added automatically to every item you mark as read.", "readingTags.add": "Add tags", "readingTags.search": "Search tags", "readingTags.loading": "Loading tags…", "readingTags.none": "No tags in this library yet.", "readingTags.remove": "Remove {tag}",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
@@ -156,6 +166,7 @@ const I18N = {
     "voice.title": "Read aloud (Nodus voices)", "voice.model": "Voice model", "voice.language": "Language", "voice.voice": "Voice", "voice.speed": "Speed",
     "voice.auto": "Automatic (from the text)", "voice.search": "Search…", "voice.noMatch": "Nothing matches.", "voice.test": "Try this voice",
     "voice.sample": "Hello. This is the voice that will read your answers and papers in Zotero.",
+    "voice.chatAnswer": "Chat answer",
     "voice.listen": "Listen", "voice.stop": "Stop", "voice.preparing": "Preparing audio…",
     "voice.needsNodus": "Listening needs the full Nodus app. Install Nodus and use Linked with Nodus.",
     "voice.offline": "Connect to Nodus to listen.", "voice.updateNodus": "Update Nodus to listen: this version of the app has no voice service.",
@@ -394,6 +405,16 @@ const I18N = {
     "ol.source.bookmarks": "Índice del documento", "ol.source.contents": "Índice impreso", "ol.source.headings": "Epígrafes con ayuda de IA", "ol.source.thematic": "Temático, con IA", "ol.source.mixed": "Índice impreso e IA", "ol.source.edited": "Editado",
     "ol.pageRange": "páginas {from}–{to}", "ol.entryMenu": "Acciones para «{title}»", "ol.loading": "Cargando el índice guardado…", "ol.generatedNote": "Generado con IA. Los títulos pueden reescribirse: no son epígrafes del autor.", "ol.newSectionTitle": "Nueva sección", "ol.pdfOnly": "El índice está disponible para PDFs abiertos en el lector.", "ol.sectionFinished": "Fin de la sección.", "ol.expandRow": "Desplegar las subsecciones", "ol.collapseRow": "Plegar las subsecciones",
     "tab.chat": "Chat", "tab.providers": "Proveedores", "screen.info": "Info", "screen.infoTip": "Info: acerca de Nodus for Zotero", "screen.providersTip": "Proveedores: claves de API y modelos", "screen.settingsTip": "Ajustes", "screen.back": "Volver a la herramienta", "close.sidebar": "Cerrar el panel lateral", "tab.settings": "Ajustes", "tab.listen": "Escuchar", "welcome.title": "Explora tu investigación", "welcome.sub": "Haz preguntas, descubre conexiones y entiende tus fuentes.", "welcome.setupTitle": "Añade un proveedor de IA para empezar", "welcome.setupText": "Nodus for Zotero responde con tu propia clave de API (OpenAI, Anthropic, Google Gemini, OpenRouter y otros) o con un modelo en este ordenador (Ollama, LM Studio). Añade una clave y marca con estrella los modelos que quieras usar.", "welcome.setupBtn": "Añadir una clave de API", "welcome.linkTitle": "No se puede contactar con Nodus Research", "welcome.linkText": "El modo vinculado responde a través de Nodus Research. Ábrelo en este ordenador, o pasa a modo autónomo y usa tu propia clave de API.", "welcome.retry": "Reintentar", "welcome.useStandalone": "Usar modo autónomo", "welcome.noModelsTitle": "No hay modelos en Nodus Research", "welcome.noModelsText": "Añade un proveedor de IA en los ajustes de Nodus Research y vuelve.", "welcome.sourcesOne": "1 fuente seleccionada", "welcome.sourcesN": "{n} fuentes seleccionadas", "welcome.noSources": "Aún no hay fuente: abre un documento o elige fuentes", "welcome.a.summarize": "Resumir", "welcome.s.summarize": "Entiende los argumentos principales", "welcome.a.insights": "Ideas clave", "welcome.s.insights": "Extrae las ideas más relevantes", "welcome.a.connections": "Conexiones", "welcome.s.connections": "Explora la investigación relacionada", "welcome.a.evidence": "Buscar pruebas", "welcome.s.evidence": "Localiza los pasajes clave", "welcome.a.visual": "Resumen visual", "welcome.s.visual": "Haz un póster con ello", "welcome.a.critique": "Análisis crítico", "welcome.s.critique": "Examina la metodología", "welcome.q.summarize": "Resume esto: la pregunta que plantea, sus argumentos principales y sus conclusiones.", "welcome.q.insights": "¿Cuáles son las ideas clave? Enumera las más relevantes, cada una con sus pruebas.", "welcome.q.connections": "¿Cómo se conecta esto con otras investigaciones? Señala los debates, autores y obras con los que dialoga.", "welcome.q.evidence": "Encuentra los pasajes que mejor sostienen la tesis central, con sus citas.", "welcome.q.critique": "Analiza esto críticamente: su metodología, sus fuentes, sus límites y las principales objeciones que podría recibir.", "tab.quiz": "Estudio", "tab.concepts": "Conceptos", "cn.title": "Biblioteca de conceptos", "cn.sub": "Tu diccionario académico personal", "cn.new": "Nuevo concepto", "cn.statConcepts": "Conceptos", "cn.statDefinitions": "Definiciones", "cn.statSources": "Fuentes", "cn.dictionary": "Diccionario", "cn.sources": "Fuentes", "cn.network": "Red", "cn.search": "Busca conceptos, definiciones, autores…", "cn.allTopics": "Todos los temas", "cn.sortAz": "A–Z", "cn.sortRecent": "Cambiados hace poco", "cn.sortDefinitions": "Más definiciones", "cn.cards": "Tarjetas", "cn.list": "Lista", "cn.foundOne": "1 concepto", "cn.foundN": "{n} conceptos", "cn.defOne": "1 definición", "cn.defN": "{n} definiciones", "cn.srcOne": "1 fuente", "cn.srcN": "{n} fuentes", "cn.conceptOne": "1 concepto", "cn.conceptN": "{n} conceptos", "cn.fromSource": "De: {source}", "cn.clearFilter": "Ver todos los conceptos", "cn.emptyTitle": "Tu diccionario está vacío", "cn.emptyText": "Guarda conceptos y cómo los define cada autor: desde el documento abierto, un pasaje seleccionado, una respuesta del chat o a mano. Quedan enlazados a su fuente.", "cn.extract": "Extraer del documento", "cn.export": "Exportar", "cn.nothingToExport": "Aún no hay conceptos que exportar.", "cn.noSources": "Aquí aparecen las definiciones enlazadas a un documento o una obra, agrupadas por fuente.", "cn.untitledSource": "Fuente sin título", "cn.showConcepts": "Ver sus conceptos", "cn.openSource": "Abrir la fuente", "cn.noNetwork": "Añade conceptos y relaciónalos para ver la red.", "cn.noRelationsYet": "Aún no hay relaciones: añádelas en la ficha de cada concepto.", "cn.rel.equivalent": "Equivale a", "cn.rel.opposite": "Se opone a", "cn.rel.derives": "Deriva de", "cn.rel.partOf": "Forma parte de", "cn.rel.reinterprets": "Reinterpreta", "cn.rel.related": "Relacionado con", "cn.relIn.equivalent": "Equivale a", "cn.relIn.opposite": "Se opone a", "cn.relIn.derives": "Da lugar a", "cn.relIn.partOf": "Incluye", "cn.relIn.reinterprets": "Reinterpretado por", "cn.relIn.related": "Relacionado con", "cn.star": "Marcar con estrella", "cn.unstar": "Quitar la estrella", "cn.edit": "Editar", "cn.toNote": "Guardar como nota de Zotero", "cn.noteSaved": "Guardado como nota en Mi biblioteca.", "cn.delete": "Borrar concepto", "cn.deleteConfirm": "¿Borrar «{name}» con todas sus definiciones, notas y relaciones? No se puede deshacer.", "cn.working": "Definición de trabajo", "cn.editWorking": "Editar la definición de trabajo", "cn.workingPh": "Tu propia definición del concepto, tal como lo usas en tu investigación", "cn.noWorking": "Aún no hay definición de trabajo: escribe la tuya o genera una síntesis transversal a partir de las definiciones.", "cn.workingPersonal": "Síntesis personal · Editable", "cn.workingSynthesis": "Síntesis transversal (con IA) · Editable", "cn.tabDefinitions": "Definiciones", "cn.tabNotes": "Notas", "cn.tabRelations": "Relaciones", "cn.tabTimeline": "Cronología", "cn.perspectives": "Definiciones y perspectivas", "cn.add": "Añadir", "cn.noDefinitions": "Aún no hay definiciones: añade una a mano o deja que la IA la busque en el documento abierto.", "cn.unattributed": "Sin atribuir", "cn.kind.quote": "Cita", "cn.kind.ai": "Con IA", "cn.kind.personal": "Personal", "cn.kind.synthesis": "Síntesis", "cn.kindTip.quote": "Las palabras del autor, literales", "cn.kindTip.ai": "Una paráfrasis escrita con IA a partir de la fuente: revísala", "cn.kindTip.personal": "Una aportación tuya", "cn.kindTip.synthesis": "Una síntesis transversal de varias definiciones", "cn.copied": "Copiado.", "cn.deleteDefinition": "Borrar definición", "cn.deleteDefinitionConfirm": "¿Borrar esta definición? No se puede deshacer.", "cn.compare": "Comparar definiciones con IA", "cn.comparing": "Comparando…", "cn.compareNeedsTwo": "Hacen falta al menos dos definiciones", "cn.compareTitle": "Cómo se comparan las definiciones", "cn.synthesis": "Generar síntesis transversal", "cn.synthesizing": "Escribiendo la síntesis…", "cn.synthesisTitle": "Síntesis transversal", "cn.synthesisHint": "La escribe la IA solo a partir de tus definiciones. Edítala antes de usarla.", "cn.dismiss": "Descartar", "cn.saveAsNote": "Guardar como nota", "cn.noteAdded": "Añadido a las notas del concepto.", "cn.useAsWorking": "Usar como definición de trabajo", "cn.aiFailed": "Falló el paso de IA: {error}", "cn.practice": "Practicar en Estudio", "cn.notePh": "Una reflexión, una pregunta, un enlace con tu argumento…", "cn.addNote": "Añadir nota", "cn.noNotes": "Aquí aparecen tus notas sobre este concepto.", "cn.deleteNote": "Borrar nota", "cn.deleteNoteConfirm": "¿Borrar esta nota? No se puede deshacer.", "cn.noRelations": "Aún no hay relaciones.", "cn.relByAi": "Sugerida por la IA", "cn.removeRelation": "Quitar la relación", "cn.addRelation": "Nueva relación", "cn.suggest": "Sugerir con IA", "cn.suggesting": "Buscando relaciones…", "cn.suggestions": "Relaciones sugeridas", "cn.noSuggestions": "La IA no encontró ninguna relación clara con tus otros conceptos.", "cn.accept": "Añadir esta relación", "cn.sourceMissing": "El documento de origen ya no está en tu biblioteca.", "cn.editConcept": "Editar concepto", "cn.newConcept": "Nuevo concepto", "cn.editDefinition": "Editar definición", "cn.addToConcepts": "Añadir a Conceptos", "cn.name": "Concepto", "cn.namePh": "Por ejemplo: Memoria colectiva", "cn.aliases": "Sinónimos", "cn.aliasesPh": "Separados por comas", "cn.translations": "Traducciones", "cn.translationsPh": "Por ejemplo: Collective memory, Mémoire collective", "cn.tags": "Etiquetas", "cn.tagsPh": "Temas, separados por comas", "cn.alreadyExists": "Ya existe un concepto con este nombre.", "cn.openExisting": "Abrir {name}", "cn.save": "Guardar", "cn.saveDefinition": "Guardar definición", "cn.saved": "Guardado en Conceptos.", "cn.concept": "Concepto", "cn.existingConcept": "Concepto existente", "cn.newConceptBadge": "Concepto nuevo", "cn.useSimilar": "Usar «{name}»", "cn.fillFromDocument": "Buscarla en el documento abierto (IA)", "cn.fillFromAnswer": "Sacarla de la respuesta del chat (IA)", "cn.extracting": "Leyendo…", "cn.useSelection": "Usar el pasaje seleccionado", "cn.contentType": "Tipo de contenido", "cn.definition": "Definición", "cn.definitionPh": "La definición, parafraseada o con tus palabras", "cn.quote": "Pasaje original", "cn.quotePh": "El pasaje literal que la respalda", "cn.author": "Autor", "cn.authorPh": "Apellido, o Apellido y Apellido", "cn.year": "Año", "cn.work": "Obra", "cn.workPh": "Título de la obra", "cn.page": "Página", "cn.source": "Fuente", "cn.linkedItem": "Elemento de Zotero enlazado", "cn.unlinkSource": "Desenlazar la fuente", "cn.noDocument": "Abre un documento en el lector, selecciona un pasaje o escribe tú la definición.", "cn.notFound": "La IA no encontró una definición de «{name}» en el documento. Prueba con un sinónimo o escríbela tú.", "cn.notFoundAny": "La IA no encontró ningún concepto definido en el texto.", "cn.reviewBeforeSaving": "Rellenado por la IA: compáralo con el pasaje antes de guardar.", "cn.flashcards": "Tarjetas de conceptos", "cn.conceptLabel": "Concepto", "cn.according": "Según {by}", "cn.flip": "Pulsa para darle la vuelta", "cn.grade.again": "Otra vez", "cn.grade.hard": "Difícil", "cn.grade.good": "Bien", "cn.grade.easy": "Fácil", "cn.inMinutes": "en 10 min", "cn.inOneDay": "en 1 día", "cn.inDays": "en {n} días", "cn.flashKeys": "Espacio da la vuelta a la tarjeta; 1–4 la puntúan.", "cn.flashDone": "Sesión completada", "cn.flashReviewed": "{n} tarjetas repasadas. Las siguientes volverán cuando toque.", "cn.noCards": "Añade definiciones en Conceptos para estudiarlas como tarjetas.", "qz.a.cards": "Tarjetas de conceptos", "qz.s.cards": "{n} pendientes de tu diccionario de conceptos", "qz.s.cardsAll": "Repasa tu diccionario de conceptos", "qz.s.cardsNone": "Primero añade definiciones en Conceptos", "msg.toConcepts": "Añadir a Conceptos", "sel.toConcepts": "Guardar en Conceptos", "qz.homeTitle": "Estudia este documento", "qz.statQuestions": "Preguntas", "qz.statAccuracy": "Aciertos", "qz.statReview": "Por repasar", "qz.mastered": "Dominadas", "qz.learning": "Aprendiendo", "qz.fresh": "Sin hacer", "qz.recent": "Sesiones recientes", "qz.lastSession": "Última:", "qz.sessionBar": "{correct}/{total} aciertos · {percent}% · {date}", "qz.homeEmpty": "Responde unas preguntas y aquí verás tu progreso en este documento.", "qz.a.new": "Preguntas nuevas", "qz.s.new": "Genera preguntas nuevas a partir del documento", "qz.a.review": "Repasar errores", "qz.s.review": "Practica las preguntas que fallaste", "qz.s.reviewNone": "No hay errores que repasar", "qz.a.saved": "Practicar las guardadas", "qz.s.saved": "Recorre tu banco de preguntas", "qz.s.savedNone": "Aún no hay preguntas guardadas", "qz.prefs": "Opciones de la sesión", "qz.noReview": "No hay errores que repasar en este documento.", "qz.moreReview": "{n} más por repasar", "qz.betaTip": "Estudio está en beta: una pregunta o su respuesta puede estar mal. Si dudas, revisa el pasaje citado.", "qz.textModel": "Modelo de texto (escribe las preguntas)", "qz.count": "Cuántas", "qz.writing": "Escribiendo preguntas…", "qz.loadingSub": "{n} preguntas sobre el documento. Puede tardar un poco.", "qz.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para estudiarlo.", "qz.noSaved": "Este documento aún no tiene preguntas guardadas: empieza con preguntas nuevas.", "qz.noMoreSaved": "No quedan preguntas guardadas que no se hayan hecho en esta sesión.", "qz.badQuestions": "La respuesta del modelo no contenía preguntas válidas en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "qz.failed": "No se pudieron escribir las preguntas: {error}", "qz.counter": "Pregunta {n} de {total}", "qz.scoreSoFar": "{correct}/{total} aciertos", "qz.stop": "Parar", "qz.prev": "Pregunta anterior", "qz.right": "¡Correcto!", "qz.wrong": "No exactamente: la respuesta es la {answer}.", "qz.next": "Siguiente", "qz.seeResult": "Ver el resultado", "qz.passed": "Aprobado", "qz.failedExam": "Suspenso", "qz.tally": "{correct} de {total} aciertos · {percent}%", "qz.sessionTally": "En esta sesión: {correct} de {total} aciertos", "qz.more": "{n} preguntas más", "qz.moreSaved": "{n} preguntas guardadas más", "qz.finish": "Terminar", "qz.bank": "Preguntas guardadas", "qz.search": "Buscar preguntas", "qz.countOne": "1 pregunta", "qz.countN": "{n} preguntas", "qz.itemStats": "Hecha {asked} · {correct} aciertos", "qz.itemNew": "Aún sin hacer", "qz.delete": "Borrar pregunta", "qz.deleteConfirm": "¿Borrar esta pregunta? No se puede deshacer.", "qz.bankEmpty": "Aquí se guardan las preguntas que estudies sobre este documento.", "tab.posters": "Visuales", "pt.preset.summary": "Resumen", "pt.preset.findings": "Hallazgos clave", "pt.preset.method": "Pregunta, método y resultados", "pt.preset.argument": "Argumentación", "pt.preset.comparison": "Comparación", "pt.preset.causes": "Causas y consecuencias", "pt.preset.concepts": "Conceptos clave", "pt.preset.timeline": "Línea temporal", "pt.preset.actors": "Actores clave", "pt.preset.quote": "Cita destacada", "pt.presetSub.summary": "Las ideas principales de un vistazo", "pt.presetSub.findings": "Resultados con sus pruebas y cifras", "pt.presetSub.method": "De la pregunta a sus implicaciones", "pt.presetSub.argument": "Tesis, pruebas, objeción y conclusión", "pt.presetSub.comparison": "Casos o posturas lado a lado", "pt.presetSub.causes": "Qué lo provocó y qué vino después", "pt.presetSub.concepts": "Términos, definiciones y cómo se relacionan", "pt.presetSub.timeline": "Hechos o etapas en orden", "pt.presetSub.actors": "Personas, grupos e instituciones, y su papel", "pt.presetSub.quote": "Una frase del texto, con su contexto", "pt.style.auto": "Lo elige la IA", "pt.style.graphical-abstract": "Resumen gráfico", "pt.style.conference": "Póster de congreso", "pt.style.editorial": "Revista editorial", "pt.style.museum": "Exposición de museo", "pt.style.archive": "Expediente de archivo", "pt.style.evidence": "Tablero de pruebas", "pt.style.plate": "Lámina de enciclopedia", "pt.style.blueprint": "Plano técnico", "pt.style.notes": "Apuntes de estudio", "pt.style.chalkboard": "Clase en pizarra", "pt.style.diorama": "Diorama en miniatura", "pt.style.atlas": "Atlas ilustrado", "pt.style.zine": "Fanzine risográfico", "pt.style.swiss": "Retícula suiza", "pt.style.warm": "Humanista cálido", "pt.style.dark": "Datos en oscuro", "pt.styleSub.auto": "Un concepto y un estilo elegidos para este documento", "pt.styleSub.graphical-abstract": "Figura de revista científica, limpia y precisa", "pt.styleSub.conference": "Póster académico con banda de título y columnas", "pt.styleSub.editorial": "Titular con serifa, imagen principal y cita", "pt.styleSub.museum": "Objetos en peanas con cartelas", "pt.styleSub.archive": "Papeles antiguos, fotos, sellos y anotaciones", "pt.styleSub.evidence": "Corcho, recortes e hilo rojo", "pt.styleSub.plate": "Grabados con figuras numeradas", "pt.styleSub.blueprint": "Dibujo en líneas blancas sobre azul", "pt.styleSub.notes": "Página de cuaderno, subrayador y dibujitos", "pt.styleSub.chalkboard": "Esquemas con tiza en pizarra verde", "pt.styleSub.diorama": "Maqueta 3D con figuras diminutas", "pt.styleSub.atlas": "Mapa en acuarela de los lugares", "pt.styleSub.zine": "Impresión granulada a dos tintas y collage", "pt.styleSub.swiss": "Retícula estricta, tipografía potente, aire", "pt.styleSub.warm": "Papel crema, serifa, terracota y azul marino", "pt.styleSub.dark": "Fondo azul marino con acentos luminosos", "pt.create": "Nuevo póster", "pt.beta": "Beta", "pt.betaTip": "Los pósters están en beta: la generación puede fallar o el póster puede tener errores (palabras mal escritas, puntos que faltan). Revísalo antes de usarlo.", "pt.textModel": "Modelo de texto (hace el resumen)", "pt.textModelHint": "Lee el documento y escribe el texto del póster: título, puntos, cifras y cita.", "pt.searchTextModels": "Buscar modelos de texto", "pt.noTextModels": "No hay ningún modelo de texto: fija uno en la pestaña Proveedores (autónomo) o conecta con Nodus (vinculado).", "pt.imageModel": "Modelo de imagen", "pt.refresh": "Recargar los modelos de imagen", "pt.searchModels": "Buscar modelos de imagen", "pt.starred": "Con estrella", "pt.starOn": "Marcar con estrella (sale primero)", "pt.starOff": "Quitar la estrella", "pt.pickModel": "Elige un modelo de imagen.", "pt.loadingModels": "Cargando los modelos de imagen…", "pt.preset": "Contenido", "pt.style": "Estilo", "pt.format": "Formato", "pt.portrait": "Vertical", "pt.landscape": "Horizontal", "pt.square": "Cuadrado", "pt.scope": "A partir de", "pt.scopeDoc": "Documento entero", "pt.scopeSel": "Selección", "pt.lang": "Idioma", "pt.langAuto": "Idioma del documento", "pt.extra": "Instrucciones extra (opcional)", "pt.extraPh": "Por ejemplo: céntrate en la metodología, para alumnos de primero", "pt.generate": "Generar póster", "pt.generating": "Generando…", "pt.cancel": "Cancelar", "pt.gallery": "Galería", "pt.search": "Buscar pósters", "pt.filterItem": "Este elemento", "pt.filterAll": "Todos", "pt.emptyItem": "Aún no hay pósters de este elemento.", "pt.empty": "Aquí aparecerán tus pósters.", "pt.count": "{n} pósters", "pt.countOne": "1 póster", "pt.thisDoc": "Este documento", "pt.untitled": "Póster sin título", "pt.noDoc": "Abre un PDF, EPUB o página web guardada en el lector para hacer un póster de él.", "pt.noDocShort": "Ningún documento abierto", "pt.noImageKey": "Los pósters se dibujan con una clave de OpenAI, Google Gemini u OpenRouter. Añade una en la pestaña Proveedores (en modo autónomo).", "pt.noImageModels": "Ninguna de tus claves guardadas ofrece un modelo de imagen.", "pt.pricePerImage": "{price} / imagen", "pt.pricePerMegapixel": "{price} / megapíxel", "pt.pricePerRequest": "{price} / petición", "pt.pricePerImageTokens": "{price} / 1M tokens de imagen", "pt.costEstimate": "Coste estimado: {price}", "pt.priceNote": "Precio más bajo publicado por OpenRouter para este modelo; el coste final puede variar según el proveedor y el tamaño de la imagen.", "pt.imageCost": "Coste de la imagen: {cost}", "pt.doneCost": "Póster guardado en la galería · coste de la imagen {cost}", "pt.noSelection": "Selecciona antes un texto en el lector, o elige Documento entero.", "pt.noText": "Este documento no tiene texto legible (¿es un PDF escaneado sin OCR?).", "pt.badBrief": "La respuesta del modelo no era el texto del póster en el formato esperado. Inténtalo otra vez o elige otro modelo de texto.", "pt.emptyReply": "El modelo devolvió una respuesta vacía.", "pt.stepRead": "Leyendo el documento…", "pt.stepPart": "Documento largo: leyendo la parte {i} de {n}…", "pt.stepBrief": "Escribiendo el texto del póster…", "pt.stepDraw": "Dibujando con {model}…", "pt.done": "Póster guardado en la galería.", "pt.failed": "No se pudo hacer el póster: {error}", "pt.cancelled": "Cancelado.", "pt.zoomIn": "Acercar", "pt.zoomOut": "Alejar", "pt.fit": "Ajustar", "pt.attach": "Guardar en el elemento de Zotero", "pt.attachConfirm": "¿Añadir este póster al elemento «{title}» de Zotero?", "pt.attachOk": "Añadir", "pt.download": "Guardar como archivo", "pt.delete": "Borrar", "pt.deleteConfirm": "¿Borrar este póster? No se puede deshacer.", "pt.attached": "Guardado como adjunto del elemento en Zotero.", "pt.saved": "Guardado.", "pt.savedTo": "Guardado en {path}", "pt.noParent": "Este documento no tiene un elemento padre en Zotero al que adjuntar el póster.",
+    "tab.podcast": "Podcasts", "pod.new": "Nuevo guion", "pod.format": "Formato", "pod.hosts": "Presentadores", "pod.one": "Un presentador", "pod.two": "Dos presentadores",
+    "pod.model": "Modelo de texto", "pod.generate": "Generar guion", "pod.saved": "Guiones de este elemento", "pod.savedShort": "Guiones",
+    "pod.format.conversation": "Conversación", "pod.format.debate": "Debate", "pod.format.lesson": "Clase", "pod.format.essay": "Ensayo narrado",
+    "pod.loading": "Cargando guiones…", "pod.empty": "Este elemento aún no tiene guiones.", "pod.writing": "Escribiendo el guion…", "pod.noItem": "Ningún elemento seleccionado",
+    "pod.selectItem": "Selecciona un elemento de la biblioteca o abre un documento.", "pod.noText": "Este elemento no tiene un adjunto con texto legible ni un resumen.",
+    "pod.badScript": "El modelo no devolvió un guion válido para el número de presentadores elegido.", "pod.failed": "Podcast: {error}",
+    "pod.fromAbstract": "Basado en el resumen", "pod.fromExcerpt": "Basado en extractos del documento", "pod.voice": "Voz {n}",
+    "pod.noVoices": "Instala una voz del idioma del guion en los ajustes de narración.", "pod.play": "Reproducir", "pod.pause": "Pausar", "pod.paused": "En pausa",
+    "pod.playFrom": "Reproducir desde esta intervención", "pod.playing": "Reproduciendo intervención {n} de {total}", "pod.delete": "Eliminar guion", "pod.deleteConfirm": "¿Eliminar este guion guardado?",
+    "qz.back": "Volver al inicio de Estudio", "qz.endConfirm": "¿Quieres terminar este intento? Se guardarán las respuestas que ya has dado.", "qz.endAttempt": "Terminar intento",
     "readingHelp.title": "Cómo usar el gestor de lecturas", "readingHelp.intro": "Haz clic con el botón derecho en un elemento de Zotero y abre Gestor de lecturas.", "readingHelp.status": "Estado de lectura: Sin iniciar, Pendiente, En curso, En pausa o Leído. Cambiar el progreso… guarda el porcentaje leído.", "readingHelp.resume": "Continuar leyendo: abre el elemento donde lo dejaste.", "readingHelp.queue": "Añadir a la cola / Retirar de la cola: añaden o quitan el elemento de la cola de la biblioteca o colección seleccionada.", "readingHelp.move": "Mover al principio, Mover al final y Cambiar posición… cambian su orden en esa cola.", "readingHelp.global": "Añadir a la cola general / Retirar de la cola general: lo mismo en la cola de toda la biblioteca.", "readingHelp.undo": "Deshacer cambio de lectura: revierte el último cambio.", "readingHelp.tab": "Haz clic en un título de esta lista para abrirlo donde lo dejaste. Cola actual y Cola general cambian la cola que se muestra.",
     "readingTags.title": "Etiquetas al marcar como leído", "readingTags.hint": "Estas etiquetas se añaden automáticamente a cada elemento que marques como leído.", "readingTags.add": "Añadir etiquetas", "readingTags.search": "Buscar etiquetas", "readingTags.loading": "Cargando etiquetas…", "readingTags.none": "Aún no hay etiquetas en esta biblioteca.", "readingTags.remove": "Quitar {tag}",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
@@ -462,6 +483,7 @@ const I18N = {
     "voice.title": "Lectura en voz alta (voces de Nodus)", "voice.model": "Modelo de voz", "voice.language": "Idioma", "voice.voice": "Voz", "voice.speed": "Velocidad",
     "voice.auto": "Automático (según el texto)", "voice.search": "Buscar…", "voice.noMatch": "Nada coincide.", "voice.test": "Probar esta voz",
     "voice.sample": "Hola. Esta es la voz que leerá tus respuestas y artículos en Zotero.",
+    "voice.chatAnswer": "Respuesta del chat",
     "voice.listen": "Escuchar", "voice.stop": "Detener", "voice.preparing": "Preparando el audio…",
     "voice.needsNodus": "Para escuchar hace falta la app completa de Nodus. Instala Nodus y usa el modo Vinculado con Nodus.",
     "voice.offline": "Conecta con Nodus para escuchar.", "voice.updateNodus": "Actualiza Nodus para escuchar: esta versión de la app no tiene servicio de voz.",
@@ -4329,6 +4351,7 @@ async function setMode(m) {
   await connect({ quiet: true });
   await loadModelsForMode();
   if (postersTabOpen()) renderPosterOptions();
+  if (podcastTabOpen()) renderPodcastTab().catch(logPosters);
   if (quizTabOpen() && !quizState.session) renderQuizOptions();
   scheduleConnectionCheck(); // stops the loop in standalone, (re)starts it in link mode
   startNewConversation();
@@ -4452,6 +4475,7 @@ async function toggleListen(key, text, kind) {
   if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
   voicePlayer.playItems(key, [{ request: voiceRequest(text, kind) }], {
     rate: effectiveVoice().rate, prefetch: 0,
+    media: { title: t(key === "voice-sample" ? "voice.test" : "voice.chatAnswer") },
     onEnd: (reason, error) => { if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") })); },
   });
 }
@@ -4485,6 +4509,9 @@ function startAnswerReading(session, first) {
   showMiniPlayer();
   voicePlayer.playItems(session.key, items, {
     rate: effectiveVoice().rate, prefetch: 3,
+    media: { title: t("voice.chatAnswer") },
+    onPrevious: () => answerJump("prevPara"),
+    onNext: () => answerJump("nextPara"),
     onItemStart: (i, item) => {
       if (answerReading !== session || session.token !== token) return;
       session.current = item.sentence;
@@ -4801,8 +4828,14 @@ async function togglePaperReading(fromParagraph, fromSentence, reader = activeRe
     redraw();
   }, 700);
   redraw();
+  const item = listenReaderRefs(reader)?.item;
   voicePlayer.playItems(session.key, items, {
     rate: readerRate(), prefetch: 3,
+    media: { title: item?.getDisplayTitle() || t("voice.readPaper"), artist: item?.getField("firstCreator") || "" },
+    onPause: () => saveListenBookmark(session),
+    onResume: () => clearListenBookmarkFor(reader),
+    onPrevious: () => paperJump("prevPara", reader).catch(logPosters),
+    onNext: () => paperJump("nextPara", reader).catch(logPosters),
     onItemStart: (i, item) => {
       if (paperSession !== session || session.token !== token) return;
       session.current = item.sentence;
@@ -5274,10 +5307,8 @@ function playPausePaper(reader) {
   const session = paperSessionFor(reader);
   const active = session && voicePlayer.isActive(session.key);
   if (active && voicePlayer.state.paused) {
-    clearListenBookmarkFor(reader); // playing removes the pause marker
     voicePlayer.resume();
   } else if (active) {
-    saveListenBookmark(session); // pausing saves the sentence and the auto bookmark
     voicePlayer.pause();
   } else if (session && session.finished) {
     togglePaperReading(0, 0, reader).catch(() => {}); // replay from the beginning
@@ -6574,6 +6605,7 @@ function applyI18n() {
   updateListenButtons();
   refreshSelectPickers();
   if (typeof renderOutlineTab === "function" && $("#nd-panel-outline") && !$("#nd-panel-outline").hidden) renderOutlineTab().catch(() => {});
+  if (podcastTabOpen()) renderPodcast();
 }
 // Build the reasoning-effort dropdown (in the Thinking modal) and mirror the
 // current level onto the chat-bar button.
@@ -7750,6 +7782,428 @@ function wirePosters() {
     if (key !== posterState.docKey) { posterState.docKey = key; renderPosterGallery().catch(logPosters); }
   }, 1500);
 }
+// ─────────────────────────────────────────── Podcasts
+const NPod = window.NodusPodcast;
+const podcastStore = NPod?.store({ IOUtils, PathUtils });
+const podcastState = {
+  view: null, request: 0, jobs: new Map(), models: {}, preset: "conversation", lang: "", hosts: 2,
+  playback: null,
+};
+function podcastTabOpen() { return $("#nd-panel-podcast")?.hidden === false; }
+function podcastDocument() {
+  const reading = posterDocument();
+  const selected = reading?.att || activeZoteroPane()?.getSelectedItems?.()[0];
+  if (!selected || isInTrash(selected) || selected.isNote?.() || selected.isAnnotation?.()) return null;
+  const item = selected.parentItem || selected;
+  return { key: Number(item.libraryID) + ":" + item.key, item, selected };
+}
+function refreshPodcastItem() {
+  if (podcastTabOpen() && podcastDocument()?.key !== podcastState.view?.doc?.key) {
+    renderPodcastTab().catch(logPosters);
+  }
+}
+function podcastModel() {
+  const models = availableModels() || [];
+  return [podcastState.models[state.mode], state.model].map((ref) =>
+    models.find((model) => model.provider === ref?.provider && model.model === ref?.model)).find(Boolean) || models[0];
+}
+function podcastPicker(selector, items, value, onChange, search = false) {
+  const host = $(selector);
+  const stamp = JSON.stringify([state.lang, items, value, search]);
+  if (host.dataset.stamp === stamp) return;
+  host.dataset.stamp = stamp;
+  makePicker(host, { items, value, onChange, search });
+  const button = host.querySelector("button");
+  const label = host.parentElement.querySelector(".nd-pt-label");
+  if (label) button.setAttribute("aria-label", label.textContent + " · " + (items.find((item) => item.value === value)?.label || "—"));
+  button.disabled = !items.length;
+}
+async function renderPodcastTab() {
+  if (!podcastStore || !podcastTabOpen()) return;
+  const doc = podcastDocument();
+  if (podcastState.view?.doc?.key !== doc?.key || !podcastState.view) {
+    podcastState.view = { doc, episodes: [], selected: null, error: "", loading: !!doc };
+  }
+  const view = podcastState.view;
+  view.doc = doc;
+  syncDocCard("#nd-pod-doc", "#nd-pod-doc-title", doc?.item, t("pod.noItem"));
+  renderPodcast();
+  if (!doc) return;
+  const request = ++podcastState.request;
+  try {
+    const episodes = await podcastStore.list(doc.key);
+    if (podcastState.view !== view || request !== podcastState.request) return;
+    view.episodes = episodes;
+    if (view.selected && !episodes.some((episode) => episode.id === view.selected)) view.selected = null;
+  } catch (error) {
+    if (podcastState.view !== view || request !== podcastState.request) return;
+    logPosters(error);
+    view.error = tf("pod.failed", { error: friendlyErr(error.message || error) });
+  }
+  view.loading = false;
+  renderPodcast();
+  if (view.selected) refreshPodcastVoices(view);
+}
+function podcastEpisode() {
+  const view = podcastState.view;
+  return view?.episodes.find((episode) => episode.id === view.selected);
+}
+function podcastReplaceEpisode(view, episode) {
+  view.episodes = view.episodes.map((entry) => entry.id === episode.id ? episode : entry);
+}
+function podcastFormat(preset) { return t("pod.format." + preset); }
+function renderPodcast() {
+  const view = podcastState.view;
+  if (!view || !podcastTabOpen()) return;
+  const episode = podcastEpisode();
+  $("#nd-pod-home").hidden = !!episode;
+  $("#nd-pod-detail").hidden = !episode;
+  const job = view.doc && podcastState.jobs.get(view.doc.key);
+  const model = podcastModel();
+  const status = $("#nd-pod-status");
+  status.textContent = job ? t("pod.writing") : view.error || (!episode && !view.doc ? t("pod.selectItem") : !episode && !model ? t("pt.noTextModels") : "");
+  status.hidden = !status.textContent;
+  if (episode) { renderPodcastEpisode(episode); return; }
+  podcastPicker("#nd-pod-format", Object.keys(NPod.PRESETS).map((value) => ({ value, label: podcastFormat(value) })), podcastState.preset, (value) => {
+    podcastState.preset = value; renderPodcast();
+  });
+  const lang = podcastState.lang || state.lang;
+  podcastPicker("#nd-pod-lang", Object.keys(NPod.LANGUAGES).map((value) => ({ value, label: languageName(value) })), lang, (value) => {
+    podcastState.lang = value; renderPodcast();
+  });
+  const models = (availableModels() || []).map((ref) => ({ value: ref.provider + "|" + ref.model, label: ref.model, sub: NP.byId(ref.provider)?.label || ref.provider, ref }));
+  podcastPicker("#nd-pod-model", models, model ? model.provider + "|" + model.model : "", (value) => {
+    podcastState.models[state.mode] = models.find((entry) => entry.value === value)?.ref;
+    renderPodcast();
+  }, true);
+  $$("#nd-pod-host-count button").forEach((button) => {
+    const checked = Number(button.dataset.v) === podcastState.hosts;
+    button.classList.toggle("nd-seg-btn--active", checked);
+    button.setAttribute("aria-checked", String(checked));
+  });
+  $("#nd-pod-generate").disabled = !!job || view.loading || !view.doc || !model;
+  $("#nd-pod-cancel").hidden = !job || !!job.saving;
+  const list = $("#nd-pod-scripts");
+  list.replaceChildren();
+  if (!view.episodes.length) {
+    if (view.doc) list.appendChild(el("div", "nd-set-hint", t(view.loading ? "pod.loading" : "pod.empty")));
+    return;
+  }
+  for (const entry of view.episodes) {
+    const row = el("button", "nd-pod-script"); row.type = "button";
+    const text = el("span", "nd-pod-script-text");
+    text.append(el("strong", null, entry.title), el("span", "nd-set-hint", podcastFormat(entry.preset) + " · " + languageName(entry.lang)));
+    const chevron = el("span", "nd-btn-ico"); chevron.innerHTML = ico("chevron-right", 15);
+    row.append(text, chevron);
+    row.onclick = () => {
+      view.selected = entry.id;
+      view.error = "";
+      renderPodcast();
+      $("#nd-pod-back").focus();
+      refreshPodcastVoices(view);
+    };
+    list.appendChild(row);
+  }
+}
+async function podcastSource(doc, signal) {
+  const attachments = [], seen = new Set();
+  addAttachment(attachments, seen, doc.selected);
+  addItemAttachments(attachments, seen, doc.item);
+  for (const attachment of attachments) {
+    if (signal.aborted) return null;
+    let text = "";
+    try { text = String(await attachment.attachmentText || "").trim(); } catch (e) {}
+    if (!text && !signal.aborted && attachment.isPDFAttachment?.()) {
+      try { text = String((await Zotero.PDFWorker.getFullText(attachment.id, null, true))?.text || "").trim(); } catch (e) {}
+    }
+    if (text) return { text, abstract: false };
+  }
+  const abstract = String(doc.item.getField("abstractNote") || "").trim();
+  return abstract ? { text: abstract, abstract: true } : null;
+}
+async function generatePodcast() {
+  const view = podcastState.view;
+  const doc = podcastDocument();
+  if (view?.doc?.key !== doc?.key) { await renderPodcastTab(); return; }
+  const model = podcastModel();
+  if (!doc || !model || view.loading || podcastState.jobs.has(doc.key)) return;
+  const job = { controller: new AbortController(), saving: false };
+  const signal = job.controller.signal;
+  const { preset, hosts } = podcastState;
+  const lang = podcastState.lang || state.lang;
+  podcastState.jobs.set(doc.key, job);
+  view.error = "";
+  renderPodcast();
+  try {
+    const source = await podcastSource(doc, signal);
+    if (signal.aborted) return;
+    if (!source) throw new Error(t("pod.noText"));
+    const { text, truncated } = NU.sampleDocText(source.text, 52000);
+    const prompt = NPod.messages({ title: doc.item.getDisplayTitle(), text, preset, hosts, lang });
+    const raw = await completeText({ model, system: prompt.system, user: prompt.user, maxTokens: 3600, signal, schema: NPod.SCHEMA });
+    if (signal.aborted) return;
+    const script = NPod.script(NPT.parseJson(raw), hosts);
+    if (!script) throw new Error(t("pod.badScript"));
+    job.saving = true;
+    renderPodcast();
+    const episode = await podcastStore.add(doc.key, {
+      ...script, id: crypto.randomUUID(), preset, hosts, lang, voices: [],
+      abstract: source.abstract, truncated,
+    });
+    const active = podcastState.view;
+    if (active?.doc?.key === doc.key) {
+      // Ignore any read of this list started before the write finished.
+      podcastState.request++;
+      active.loading = false;
+      const episodes = await podcastStore.list(doc.key);
+      if (podcastState.view !== active) return;
+      active.episodes = episodes;
+      if (!active.selected) active.selected = episode.id;
+      if (podcastTabOpen()) refreshPodcastVoices(active);
+    }
+  } catch (error) {
+    if (signal.aborted) return;
+    logPosters(error);
+    const active = podcastState.view;
+    if (active?.doc?.key === doc.key) active.error = tf("pod.failed", { error: friendlyErr(error.message || error) });
+  } finally {
+    podcastState.jobs.delete(doc.key);
+    renderPodcast();
+  }
+}
+
+function podcastVoiceOptions(lang) {
+  const cat = state.voiceCatalog;
+  if (!cat?.available) return [];
+  const preferred = effectiveVoice();
+  const models = cat.models.slice().sort((a, b) => Number(b.id === preferred.modelId) - Number(a.id === preferred.modelId));
+  const voices = new Map();
+  for (const model of models) {
+    for (const voice of NVoice.voicesFor(cat, model.id, [lang])) {
+      if (voice.language !== lang || voices.has(voice.id)) continue;
+      voices.set(voice.id, { id: voice.id, name: voice.name, gender: voice.gender || "", modelId: model.id, model: model.label || model.id });
+    }
+  }
+  return [...voices.values()];
+}
+function podcastHosts(episode, options) {
+  const from = (index) => options.find((voice) => voice.id === episode.voices[index]?.id);
+  const first = from(0) || options.find((voice) => voice.gender === "female") || options[0];
+  const second = from(1) || options.find((voice) => voice.id !== first?.id && voice.gender !== first?.gender)
+    || options.find((voice) => voice.id !== first?.id) || first;
+  return [first || episode.voices[0], second || episode.voices[1]].slice(0, episode.hosts);
+}
+function podcastHostLabel(voice, index) {
+  return NPod.hostName(voice) || tf("pod.voice", { n: index + 1 });
+}
+function podcastAvatar(voice) {
+  const avatar = el("span", "nd-pod-avatar");
+  avatar.setAttribute("aria-hidden", "true");
+  if (["female", "male"].includes(voice?.gender)) {
+    const img = el("img"); img.alt = "";
+    img.src = "chrome://nodus/content/podcast/host-" + voice.gender + ".webp";
+    avatar.appendChild(img);
+  } else avatar.innerHTML = ico("waveform", 15);
+  return avatar;
+}
+async function refreshPodcastVoices(view) {
+  if (!podcastTabOpen() || !view?.selected) return;
+  await loadVoiceCatalog(false);
+  if (podcastState.view === view) renderPodcast();
+}
+async function selectPodcastVoice(episode, index, voice) {
+  const view = podcastState.view;
+  if (!view?.doc || view.selected !== episode.id) return;
+  try {
+    const updated = await podcastStore.voice(view.doc.key, episode.id, index, voice);
+    if (!updated) return;
+    if (voicePlayer?.isActive("podcast:" + episode.id)) voicePlayer.stop();
+    view.error = "";
+    podcastReplaceEpisode(view, updated);
+    if (podcastState.view === view) renderPodcast();
+  } catch (error) {
+    logPosters(error);
+    view.error = tf("pod.failed", { error: friendlyErr(error.message || error) });
+    if (podcastState.view === view) renderPodcast();
+  }
+}
+function renderPodcastEpisode(episode) {
+  const options = podcastVoiceOptions(episode.lang);
+  podcastState.view.voiceOptions = options;
+  const voices = podcastHosts(episode, options);
+  $("#nd-pod-title").textContent = episode.title;
+  const meta = [podcastFormat(episode.preset), languageName(episode.lang)];
+  if (episode.abstract) meta.push(t("pod.fromAbstract"));
+  else if (episode.truncated) meta.push(t("pod.fromExcerpt"));
+  $("#nd-pod-meta").textContent = meta.join(" · ");
+  const hostList = $("#nd-pod-voices");
+  hostList.replaceChildren();
+  voices.forEach((voice, index) => {
+    const row = el("div", "nd-pod-host");
+    const field = el("div", "nd-pt-field");
+    field.appendChild(el("div", "nd-pt-label", tf("pod.voice", { n: index + 1 })));
+    if (options.length) {
+      const picker = el("div");
+      field.appendChild(picker);
+      makePicker(picker, {
+        items: options.map((entry) => ({ value: entry.id, label: NPod.hostName(entry), sub: entry.model })),
+        value: voice?.id, onChange: (id) => selectPodcastVoice(episode, index, options.find((entry) => entry.id === id)),
+      });
+      picker.querySelector("button").setAttribute("aria-label", tf("pod.voice", { n: index + 1 }) + " · " + podcastHostLabel(voice, index));
+    } else if (voice) field.appendChild(el("span", null, podcastHostLabel(voice, index)));
+    row.append(podcastAvatar(voice), field);
+    hostList.appendChild(row);
+  });
+  const list = $("#nd-pod-turns");
+  list.replaceChildren();
+  const plan = NPod.readingPlan(episode, NPR?.splitSentences);
+  episode.turns.forEach((turn, index) => {
+    const speaker = turn.speaker === "B" ? 1 : 0;
+    const voice = voices[speaker];
+    const row = el("div", "nd-pod-turn");
+    row.dataset.turn = String(index);
+    const heading = el("div", "nd-pod-turn-head");
+    heading.append(podcastAvatar(voice), el("strong", null, podcastHostLabel(voice, speaker)));
+    const play = el("button", "nd-iconbtn nd-pod-turn-play");
+    play.type = "button"; play.title = t("pod.playFrom"); play.setAttribute("aria-label", play.title);
+    play.innerHTML = ico("play", 13); play.disabled = !options.length || !!voiceBlocker();
+    play.onclick = () => playPodcast(episode, index);
+    heading.appendChild(play);
+    const paragraph = el("p");
+    if (episode.hosts === 1) {
+      let offset = 0;
+      plan[index].forEach(({ start, end }, sentence) => {
+        const span = el("span", "nd-pod-sentence", turn.text.slice(start, end));
+        span.dataset.sentence = String(sentence);
+        paragraph.append(turn.text.slice(offset, start), span);
+        offset = end;
+      });
+      paragraph.append(turn.text.slice(offset));
+    } else paragraph.textContent = turn.text;
+    row.append(heading, paragraph);
+    list.appendChild(row);
+  });
+  syncPodcastPlayback();
+}
+function syncPodcastPlayback() {
+  if (!podcastTabOpen()) return;
+  const episode = podcastEpisode();
+  if (!episode) return;
+  const key = "podcast:" + episode.id;
+  const active = voicePlayer?.isActive(key);
+  const st = voicePlayer?.state;
+  const run = podcastState.playback?.key === key ? podcastState.playback : null;
+  const button = $("#nd-pod-play");
+  const blocker = voiceBlocker();
+  const action = active && !st.paused ? "pause" : !active && blocker ? "gear" : "play";
+  if (button.dataset.action !== action + state.lang) {
+    button.dataset.action = action + state.lang;
+    const icon = el("span", "nd-btn-ico"); icon.innerHTML = ico(action, 15);
+    button.replaceChildren(icon, el("span", null, t(action === "pause" ? "pod.pause" : action === "gear" ? "lp.setup" : "pod.play")));
+  }
+  const options = podcastState.view.voiceOptions || [];
+  button.disabled = !active && (!voicePlayer || (!blocker && !options.length));
+  $("#nd-pod-stop").hidden = !active;
+  const status = $("#nd-pod-audio");
+  const message = active
+    ? (st.paused ? t("pod.paused") : st.phase === "playing" ? tf("pod.playing", { n: (run?.turn ?? 0) + 1, total: episode.turns.length }) : t("voice.preparing"))
+    : run?.error || (blocker ? t(blocker) : options.length ? "" : t("pod.noVoices"));
+  if (status.textContent !== message) status.textContent = message;
+  const list = $("#nd-pod-turns");
+  const previous = list.querySelector('[aria-current="true"]');
+  const row = active && run?.sentence != null ? list.querySelector('[data-turn="' + run.turn + '"]') : null;
+  const current = episode.hosts === 1 ? row?.querySelector('[data-sentence="' + run?.sentence + '"]') : row;
+  if (previous !== current) {
+    previous?.removeAttribute("aria-current");
+    current?.setAttribute("aria-current", "true");
+    if (episode.hosts === 1) current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+async function playPodcast(episode, from) {
+  if (!voicePlayer || podcastEpisode()?.id !== episode.id) return;
+  const key = "podcast:" + episode.id;
+  if (from == null && voicePlayer.isActive(key)) {
+    if (voicePlayer.state.paused) voicePlayer.resume(); else voicePlayer.pause();
+    return;
+  }
+  let blocker = voiceBlocker();
+  if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
+  const current = podcastEpisode();
+  if (current?.id !== episode.id || !podcastTabOpen() || (from == null && voicePlayer.isActive(key))) return;
+  episode = current;
+  if (blocker) { showVoiceSetup(blocker); return; }
+  const options = podcastVoiceOptions(episode.lang);
+  if (!options.length) { syncPodcastPlayback(); return; }
+  const voices = podcastHosts(episode, options);
+  const items = [];
+  const offsets = NPod.readingPlan(episode, NPR?.splitSentences).map((sentences, turn) => {
+    const voice = voices[episode.turns[turn].speaker === "B" ? 1 : 0];
+    const offset = items.length;
+    sentences.forEach(({ text }, sentence) => {
+      const spoken = NPR?.speechText ? NPR.speechText(text) : text;
+      items.push({ turn, sentence, request: { text: spoken, kind: "plain", modelId: voice.modelId, voiceId: voice.id, language: episode.lang } });
+    });
+    return offset;
+  });
+  stopAnswerReading();
+  if (paperSession) stopPaperReading();
+  const run = { key, turn: from || 0, sentence: null, error: "" };
+  podcastState.playback = run;
+  const start = (turn) => {
+    const offset = offsets[turn];
+    if (offset == null) return;
+    run.turn = turn;
+    run.sentence = null;
+    voicePlayer.playItems(key, items.slice(offset), {
+      rate: effectiveVoice().rate, prefetch: 2,
+      media: { title: episode.title, artist: voices.map(podcastHostLabel).join(" · ") },
+      onPrevious: () => start(run.turn - 1),
+      onNext: () => start(run.turn + 1),
+      onItemPlaying: (_index, item) => {
+        run.turn = item.turn;
+        run.sentence = item.sentence;
+        syncPodcastPlayback();
+      },
+      onEnd: (reason, error) => {
+        if (reason === "error") run.error = tf("voice.failed", { error: friendlyErr(error || "") });
+        syncPodcastPlayback();
+      },
+    }).catch(logPosters);
+  };
+  start(run.turn);
+}
+async function deletePodcast() {
+  const view = podcastState.view;
+  const episode = podcastEpisode();
+  if (!view?.doc || !episode || !(await showConfirm(t("pod.deleteConfirm"), t("modal.delete")))) return;
+  try {
+    await podcastStore.remove(view.doc.key, episode.id);
+    if (voicePlayer?.isActive("podcast:" + episode.id)) voicePlayer.stop();
+    if (podcastState.view?.doc?.key === view.doc.key) {
+      if (podcastState.view.selected === episode.id) podcastState.view.selected = null;
+      await renderPodcastTab();
+    }
+  } catch (error) { logPosters(error); showToast(tf("pod.failed", { error: friendlyErr(error.message || error) })); }
+}
+function wirePodcast() {
+  if (!podcastStore) {
+    $("#nd-tab-podcast").dataset.unavailable = "1";
+    return;
+  }
+  wireDocCard("#nd-pod-doc");
+  $("#nd-pod-generate").onclick = () => generatePodcast().catch(logPosters);
+  $("#nd-pod-cancel").onclick = () => podcastState.jobs.get(podcastState.view?.doc?.key)?.controller.abort();
+  $("#nd-pod-back").onclick = () => { podcastState.view.selected = null; renderPodcast(); $("#nd-pod-scripts button")?.focus(); };
+  $("#nd-pod-delete").onclick = () => deletePodcast().catch(logPosters);
+  $("#nd-pod-play").onclick = () => { const episode = podcastEpisode(); if (episode) playPodcast(episode).catch(logPosters); };
+  $("#nd-pod-stop").onclick = () => { if (voicePlayer?.isActive("podcast:" + podcastEpisode()?.id)) voicePlayer.stop(); };
+  $$("#nd-pod-host-count button").forEach((button) => {
+    button.onclick = () => { podcastState.hosts = Number(button.dataset.v); renderPodcast(); };
+  });
+  voicePlayer?.onChange(syncPodcastPlayback);
+  window.addEventListener("unload", () => { for (const job of podcastState.jobs.values()) job.controller.abort(); }, { once: true });
+}
+
 // ─────────────────────────────────────────── exam (the open document)
 // Multiple-choice questions on the document open in the reader (quiz.js has the pure
 // parts and the per-document store). Batches of 3, 5 or 10, more on demand with the
@@ -7953,7 +8407,11 @@ async function startQuiz(more, mode) {
     mode = mode || "new";
     const why = quizBlocker(mode);
     if (why) { renderQuizBlocker(); setQuizProgress(why, false); return; }
-    quizState.session = { mode, count: prefs.count, docKey: quizState.docKey, asked: [], queue: [], index: 0, block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 }, blocks: 0 };
+    quizState.session = {
+      mode, count: prefs.count, docKey: quizState.docKey, asked: [], queue: [], index: 0,
+      block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 }, blocks: 0,
+      ending: false, pendingAnswers: Promise.resolve(),
+    };
   }
   const s = quizState.session;
   quizState.busy = new AbortController();
@@ -7983,10 +8441,8 @@ async function startQuiz(more, mode) {
   }
 }
 function showQuizQuestion() {
-  const s = quizState.session; const q = s.queue[s.index]; if (!q) return;
+  const s = quizState.session; const q = s?.queue[s.index]; if (!q) return;
   $("#nd-qz-counter").textContent = tf("qz.counter", { n: s.index + 1, total: s.queue.length });
-  $("#nd-qz-score").textContent = s.all.total ? tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total }) : "";
-  $("#nd-qz-bar").style.width = Math.round((s.index / s.queue.length) * 100) + "%";
   $("#nd-qz-question").textContent = q.question;
   const box = $("#nd-qz-options"); box.innerHTML = ""; box.setAttribute("aria-label", q.question);
   q.options.forEach((text, i) => {
@@ -7997,23 +8453,36 @@ function showQuizQuestion() {
   });
   const fb = $("#nd-qz-feedback"); fb.hidden = true; fb.innerHTML = "";
   if (q._answered) markQuizAnswer(q, q._choice);
+  updateQuizScore(s);
   updateQuizNav();
-  setTimeout(() => { const first = box.querySelector(".nd-qz-option"); if (first) first.focus(); }, 20);
+  const focus = q._answered ? $("#nd-qz-question") : box.querySelector(".nd-qz-option");
+  focus?.focus();
 }
-// The arrows: back while there is a previous question; forward once this one is answered
-// (to the result after the last one).
+function updateQuizScore(s) {
+  $("#nd-qz-score").textContent = s.all.total ? tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total }) : "";
+  $("#nd-qz-bar").style.width = Math.round((s.block.total / s.queue.length) * 100) + "%";
+}
 function updateQuizNav() {
   const s = quizState.session; if (!s) return;
-  const q = s.queue[s.index] || {};
   const prev = $("#nd-qz-prev"), fwd = $("#nd-qz-fwd");
   if (prev) prev.disabled = s.index === 0;
   if (fwd) {
-    fwd.disabled = !q._answered;
     const last = s.index + 1 >= s.queue.length;
-    fwd.title = t(last ? "qz.seeResult" : "qz.next"); fwd.setAttribute("aria-label", fwd.title);
+    const finished = last && s.block.total === s.queue.length;
+    const key = finished ? "qz.seeResult" : "qz.next";
+    fwd.disabled = last && !finished;
+    fwd.dataset.i18nTitle = key;
+    fwd.dataset.i18nAria = key;
+    fwd.title = t(key);
+    fwd.setAttribute("aria-label", fwd.title);
   }
 }
-function quizBack() { const s = quizState.session; if (!s || s.index === 0) return; s.index--; showQuizQuestion(); }
+function quizPreviousQuestion() {
+  const s = quizState.session;
+  if (!s || s.ending || s.index === 0) return;
+  s.index--;
+  showQuizQuestion();
+}
 // Marks the options and shows the feedback of an answered question.
 function markQuizAnswer(q, choice) {
   const right = choice === q.answer;
@@ -8030,30 +8499,63 @@ function markQuizAnswer(q, choice) {
   fb.hidden = false;
 }
 async function answerQuiz(choice) {
-  const s = quizState.session; const q = s && s.queue[s.index]; if (!q || q._answered) return;
+  const s = quizState.session; const q = s?.queue[s.index];
+  if (!q || q._answered || s.ending) return;
   q._answered = true; q._choice = choice;
   const right = choice === q.answer;
   s.block.total++; s.all.total++; if (right) { s.block.correct++; s.all.correct++; }
   if (!s.asked.includes(q.id)) s.asked.push(q.id);
   markQuizAnswer(q, choice);
-  $("#nd-qz-score").textContent = tf("qz.scoreSoFar", { correct: s.all.correct, total: s.all.total });
-  $("#nd-qz-bar").style.width = Math.round(((s.index + 1) / s.queue.length) * 100) + "%";
+  updateQuizScore(s);
   updateQuizNav();
-  const fwd = $("#nd-qz-fwd"); if (fwd) fwd.focus();
-  try { quizState.data = await quizStore.recordAnswer(s.docKey, q.id, right); renderQuizBank(); renderQuizHome(); } catch (e) { logPosters(e); }
+  const fwd = $("#nd-qz-fwd");
+  (fwd && !fwd.disabled ? fwd : $("#nd-qz-question"))?.focus();
+  // Answer writes share one document file. Navigation stays available while they finish.
+  s.pendingAnswers = s.pendingAnswers.then(async () => {
+    const data = await quizStore.recordAnswer(s.docKey, q.id, right);
+    if (quizState.docKey === s.docKey) {
+      quizState.data = data;
+      renderQuizBank();
+      renderQuizHome();
+    }
+  }).catch(logPosters);
+  await s.pendingAnswers;
 }
 function nextQuizStep() {
-  const s = quizState.session; if (!s) return;
-  if (s.index + 1 < s.queue.length) { s.index++; showQuizQuestion(); return; }
-  endQuizBlock();
+  const s = quizState.session;
+  if (!s || s.ending) return;
+  if (s.index + 1 < s.queue.length) {
+    s.index++;
+    showQuizQuestion();
+  } else if (s.block.total === s.queue.length) {
+    endQuizBlock();
+  }
 }
-// End of a batch (or Stop): the batch's count with its animation.
-async function endQuizBlock() {
-  const s = quizState.session; if (!s) return;
-  if (!s.block.total) { finishQuiz(); return; }
-  try { quizState.data = await quizStore.recordSession(s.docKey, s.block.correct, s.block.total); } catch (e) { logPosters(e); }
-  renderQuizResult();
-  showQuizScreen("result");
+async function endQuizBlock(returnHome = false) {
+  const s = quizState.session;
+  if (!s || s.ending || $("#nd-qz-run").hidden) return;
+  s.ending = true;
+  try {
+    if ((returnHome || s.block.total < s.queue.length)
+        && !(await showConfirm(t("qz.endConfirm"), t("qz.endAttempt")))) return;
+    if (quizState.session !== s) return;
+    if (s.block.total) {
+      await s.pendingAnswers;
+      try {
+        const data = await quizStore.recordSession(s.docKey, s.block.correct, s.block.total);
+        if (quizState.docKey === s.docKey) quizState.data = data;
+      } catch (e) { logPosters(e); }
+    }
+    if (quizState.session !== s) return;
+    if (returnHome || !s.block.total) finishQuiz();
+    else {
+      renderQuizResult();
+      showQuizScreen("result");
+      $("#nd-qz-finish")?.focus();
+    }
+  } finally {
+    s.ending = false;
+  }
 }
 function renderQuizResult() {
   const s = quizState.session; if (!s) return;
@@ -8084,6 +8586,7 @@ function finishQuiz() {
   quizState.session = null;
   showQuizScreen("setup");
   renderQuizOptions(); renderQuizBank();
+  $("#nd-qz-actions button:not(:disabled)")?.focus();
 }
 function renderQuizBank() {
   const list = $("#nd-qz-list"); if (!list) return;
@@ -8118,8 +8621,10 @@ function wireQuiz() {
   $$("#nd-qz-count .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setQuizPrefs({ count: Number(b.dataset.v) }); renderQuizOptions(); }));
   const on = (sel, fn) => { const e = $(sel); if (e) e.addEventListener("click", fn); };
   on("#nd-qz-loading-cancel", () => { if (quizState.busy) quizState.busy.abort(); });
-  on("#nd-qz-prev", () => quizBack());
+  on("#nd-qz-back", () => endQuizBlock(true));
+  on("#nd-qz-prev", () => quizPreviousQuestion());
   on("#nd-qz-fwd", () => nextQuizStep());
+  const backIcon = $("#nd-qz-back-icon"); if (backIcon) backIcon.innerHTML = ico("chevron-left", 16);
   const prevBtn = $("#nd-qz-prev"); if (prevBtn) prevBtn.innerHTML = ico("chevron-left", 16);
   const fwdBtn = $("#nd-qz-fwd"); if (fwdBtn) fwdBtn.innerHTML = ico("chevron-right", 16);
   on("#nd-qz-stop", () => endQuizBlock());
@@ -8133,15 +8638,20 @@ function wireQuiz() {
     const idx = "1234".indexOf(e.key);
     if (idx >= 0 && flashState.flipped) { e.preventDefault(); gradeFlashcard(idx); }
   });
-  // Keyboard during a question: 1–4 or A–D answer, Enter goes on.
+  // Keyboard during a question: 1–4 or A–D answer, arrows navigate.
   const run = $("#nd-qz-run");
   if (run) run.addEventListener("keydown", (e) => {
-    const s = quizState.session; if (!s) return;
+    const s = quizState.session;
+    if (!s || s.ending || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     const idx = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
-    if (idx >= 0 && !(s.queue[s.index] || {})._answered && !e.metaKey && !e.ctrlKey) { e.preventDefault(); answerQuiz(idx); }
-    else if ((e.key === "Enter" || e.key === "ArrowRight") && (s.queue[s.index] || {})._answered && e.target.id !== "nd-qz-fwd") { e.preventDefault(); nextQuizStep(); }
-    else if (e.key === "ArrowLeft" && s.index > 0) { e.preventDefault(); quizBack(); }
+    const answered = s.queue[s.index]?._answered;
+    if (idx >= 0 && !answered) { e.preventDefault(); answerQuiz(idx); }
+    else if (e.key === "ArrowRight" || (e.key === "Enter" && answered && !e.target.closest("button"))) {
+      e.preventDefault(); nextQuizStep();
+    } else if (e.key === "ArrowLeft" && s.index > 0) {
+      e.preventDefault(); quizPreviousQuestion();
+    }
   });
   // The document can change while the tab is open (between exams).
   setInterval(() => {
@@ -8946,21 +9456,33 @@ async function gradeFlashcard(g) {
 // only the explicit Generate/Regenerate buttons do.
 const NO = window.NodusOutline;
 const outlineStore = NO ? NO.store({ IOUtils, PathUtils }) : null;
-const outlineState = {
-  doc: null, docKey: "", loaded: false, loading: false, data: null,
-  mode: "structural", totalPages: 0, pageLabels: [], page: -1, activeIndex: -1,
-  busy: null, status: "", progress: 0, error: "", saved: false, timer: null,
-  collapsed: false, collapsedIds: new Set(), renameId: null, pageEditId: null,
-  menuId: null, dragId: null, lastScrollAt: 0, loadedFor: "",
-  proposal: false, detectionCache: null, detectionToken: 0, detectionAbort: null,
-  detection: { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" },
-};
+function outlineView(doc) {
+  return {
+    doc, docKey: doc ? doc.key : "", loaded: false, loading: false, data: null,
+    mode: "structural", totalPages: doc ? outlineReaderPageCount(doc.reader) : 0,
+    pageLabels: [], page: -1, activeIndex: -1,
+    busy: null, status: "", progress: 0, waiting: false, error: "", saved: false, writing: false,
+    collapsed: false, collapsedIds: new Set(), renameId: null, pageEditId: null,
+    menuId: null, dragId: null, lastScrollAt: 0,
+    proposal: false, detectionAbort: null,
+    detection: { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" },
+  };
+}
+let outlineState = outlineView(null);
+const outlineBackground = new Map();
+let outlineTimer = null;
+let outlineClosed = false;
+function outlineVisible(view) { return outlineState === view && outlineTabOpen(); }
+function outlineRefresh(view) { if (outlineVisible(view)) renderOutlineAll(); }
+function outlineReleaseView(view) {
+  if (!view.loading && !view.busy && !view.detectionAbort && !view.writing && !view.error
+      && view.detection.status !== "failed" && outlineBackground.get(view.docKey) === view) {
+    outlineBackground.delete(view.docKey);
+  }
+}
 function logOutline(error) { try { Zotero.logError(error); } catch (e) {} }
 function outlineTabOpen() { const panel = $("#nd-panel-outline"); return !!(panel && !panel.hidden); }
 function outlineAbortError() { try { return new DOMException("Aborted", "AbortError"); } catch (e) { const err = new Error("Aborted"); err.name = "AbortError"; return err; } }
-function outlineIsAbort(error) {
-  return !!error && (error.name === "AbortError" || /abort/i.test(String(error.message || error)));
-}
 function outlineDocument() {
   const reader = activeReader();
   if (!reader || !reader.itemID) return null;
@@ -8992,10 +9514,10 @@ function outlineReaderPageCount(reader) {
     return Number.isFinite(total) && total > 0 ? total : 0;
   } catch (e) { return 0; }
 }
-async function outlinePdfPageLabels(reader) {
+async function outlinePdfPageLabels(reader, detachedPdf) {
   try {
     const internals = NV && NV.readerInternals ? NV.readerInternals(reader) : null;
-    const pdf = internals && NV.unwrap(internals.app && internals.app.pdfDocument);
+    const pdf = detachedPdf || (internals && NV.unwrap(internals.app && internals.app.pdfDocument));
     if (pdf && typeof pdf.getPageLabels === "function") {
       const raw = NV.unwrap(await pdf.getPageLabels());
       if (raw && typeof raw.length === "number") {
@@ -9011,12 +9533,12 @@ async function outlinePdfPageLabels(reader) {
   return [];
 }
 // The PDF's own bookmark tree, a source of original titles and exact destinations.
-async function outlinePdfBookmarks(reader) {
+async function outlinePdfBookmarks(reader, detachedPdf) {
   if (!NV) return [];
   let pdf = null;
   try {
     const internals = NV.readerInternals(reader);
-    pdf = NV.unwrap(internals && internals.app && internals.app.pdfDocument);
+    pdf = detachedPdf || NV.unwrap(internals && internals.app && internals.app.pdfDocument);
   } catch (e) { return []; }
   if (!pdf || typeof pdf.getOutline !== "function") return [];
   let root = null;
@@ -9073,15 +9595,42 @@ async function outlineFileSignature(att) {
   } catch (e) {}
   return [att.libraryID, att.key, mtime, size].join(":");
 }
-// Priority 1: the document's own bookmark tree. Original titles, original
-// destinations and original hierarchy; no model and no layout analysis.
-async function outlineNativeDetection(doc) {
+// A PDF.js promise in the reader can stop settling once its tab is destroyed.
+async function outlineWithReader(doc, read, signal) {
+  const tabID = doc.reader.tabID;
+  if (signal?.aborted) throw outlineAbortError();
+  let observer, abort;
+  const interrupted = new Promise((resolve, reject) => {
+    abort = () => reject(outlineAbortError());
+    signal?.addEventListener("abort", abort, { once: true });
+    observer = Zotero.Notifier.registerObserver({
+      notify(event, type, ids) {
+        if (event === "close" && ids.flat().includes(tabID)) reject(new Error("PDF reader closed"));
+      },
+    }, ["tab"], "nodus-outline-pdf");
+  });
+  try { return await Promise.race([interrupted, read()]); }
+  finally {
+    signal?.removeEventListener("abort", abort);
+    if (observer) Zotero.Notifier.unregisterObserver(observer);
+  }
+}
+// Prefer the document's own headings and destinations when it has bookmarks.
+async function outlineNativeDetection(doc, view) {
   if (!doc || !doc.isPdf || !doc.reader) return null;
-  let totalPages = outlineReaderPageCount(doc.reader);
-  let pageLabels = [];
-  let bookmarks = [];
-  try { pageLabels = await outlinePdfPageLabels(doc.reader); } catch (e) {}
-  try { bookmarks = await outlinePdfBookmarks(doc.reader); } catch (e) {}
+  const totalPages = outlineReaderPageCount(doc.reader);
+  let pageLabels, bookmarks;
+  try {
+    [pageLabels, bookmarks] = await outlineWithReader(doc, () => Promise.all([
+      outlinePdfPageLabels(doc.reader),
+      outlinePdfBookmarks(doc.reader),
+    ]));
+  } catch (e) { return null; }
+  view.pageLabels = pageLabels;
+  view.totalPages = totalPages;
+  return outlineBookmarkResult(bookmarks, totalPages, pageLabels);
+}
+function outlineBookmarkResult(bookmarks, totalPages, pageLabels) {
   if (!bookmarks.length) return null;
   const entries = NO.bookmarkEntries(bookmarks, { totalPages, pageLabels });
   if (!entries.length) return null;
@@ -9093,204 +9642,192 @@ async function outlineNativeDetection(doc) {
   };
 }
 function outlineDetectionText() {
-  const detection = outlineState.detection;
-  if (detection.status === "running") {
-    return detection.total
-      ? tf("ol.detectingProgress", { done: Math.min(detection.progress || 0, detection.total), total: detection.total })
-      : t("ol.detectingTitle");
-  }
-  if (detection.status === "queued") return t("ol.detectingTitle");
-  return "";
-}
-function outlineDetectionPercent() {
-  const detection = outlineState.detection;
-  return detection.total > 0 ? Math.min(100, Math.round((detection.progress / detection.total) * 100)) : (detection.status === "running" ? 12 : 4);
+  const { progress, total } = outlineState.detection;
+  if (!total) return t("ol.detectingTitle");
+  if (progress === total) return t("ol.structuring");
+  return tf("ol.detectingProgress", { done: progress, total });
 }
 function renderOutlineDetection() {
   const box = $("#nd-ol-detect");
   if (!box) return;
-  const active = !(outlineState.data && outlineState.data.entries && outlineState.data.entries.length)
-    && (outlineState.detection.status === "queued" || outlineState.detection.status === "running");
+  const { loading, busy, detection } = outlineState;
+  const active = !busy && (loading || detection.status === "running");
   box.hidden = !active;
   if (!active) return;
   const text = $("#nd-ol-detect-text");
-  if (text) text.textContent = outlineDetectionText();
-  const fill = $("#nd-ol-detect-fill");
-  if (fill) fill.style.width = outlineDetectionPercent() + "%";
+  if (text) text.textContent = loading ? t("ol.loading") : outlineDetectionText();
+  const known = detection.total > 0;
+  outlinePaintProgress($("#nd-ol-detect-bar"), $("#nd-ol-detect-fill"),
+    known ? 5 + Math.round(85 * detection.progress / detection.total) : 5, !known);
 }
-function outlineApplyProposal(result, doc) {
+function outlineApplyProposal(result, doc, view) {
   if (!doc || !result || !Array.isArray(result.entries) || !result.entries.length) return false;
   // A manual outline or a user edit made while detection was running always wins.
-  if (outlineState.data && outlineState.data.entries && outlineState.data.entries.length && !outlineState.proposal) return false;
+  if (view.data && view.data.entries && view.data.entries.length && !view.proposal) return false;
   const data = NO.normalizeOutline(Object.assign({}, result, {
     libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title,
     mode: "structural", lang: state.lang,
   }), { libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, totalPages: result.totalPages, pageLabels: result.pageLabels });
   if (!data.entries.length) return false;
-  outlineState.data = data;
-  outlineState.proposal = true;
-  outlineState.saved = false;
-  outlineState.loaded = true;
-  outlineState.loadedFor = doc.key;
-  outlineState.mode = "structural";
-  outlineState.totalPages = Number(data.totalPages) || outlineState.totalPages;
-  outlineState.pageLabels = Array.isArray(data.pageLabels) ? data.pageLabels : [];
-  outlineState.activeIndex = -1;
-  outlineState.collapsedIds = new Set();
-  outlineState.error = "";
-  outlineState.detection = { status: "done", progress: outlineState.totalPages, total: outlineState.totalPages, reliable: true, confidence: Number(data.confidence) || (data.origin === "native" ? 1 : 0), error: "" };
+  view.data = data;
+  view.proposal = true;
+  view.saved = false;
+  view.loaded = true;
+  view.mode = "structural";
+  view.totalPages = Number(data.totalPages) || view.totalPages;
+  view.pageLabels = Array.isArray(data.pageLabels) ? data.pageLabels : [];
+  view.activeIndex = -1;
+  view.collapsedIds = new Set();
+  view.error = "";
+  view.detection = { status: "done", progress: view.totalPages, total: view.totalPages, reliable: true, confidence: Number(data.confidence) || (data.origin === "native" ? 1 : 0), error: "" };
   return true;
 }
-function outlineApplyCachedDetection(cached, doc) {
+function outlineApplyCachedDetection(cached, doc, view) {
   if (!cached) return false;
-  outlineState.detectionCache = cached;
   const reliable = !!cached.reliable && cached.entries.length > 0;
-  outlineState.detection = {
+  view.detection = {
     status: "done", progress: Number(cached.totalPages) || 0, total: Number(cached.totalPages) || 0,
     reliable, confidence: Number(cached.confidence) || 0, error: "",
   };
-  if (reliable) return outlineApplyProposal(cached, doc);
+  if (reliable) return outlineApplyProposal(cached, doc, view);
   return false;
 }
-function outlineCancelDetection() {
-  outlineState.detectionToken++;
-  if (outlineState.detectionAbort) { try { outlineState.detectionAbort.abort(); } catch (e) {} outlineState.detectionAbort = null; }
-  if (outlineState.detection.status === "queued" || outlineState.detection.status === "running") {
-    outlineState.detection = { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
+function outlineCancelDetection(view = outlineState) {
+  if (!view.detectionAbort) return;
+  view.detectionAbort.abort();
+  view.detection = { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
+}
+async function outlineDetachedLayout(doc, options) {
+  const file = await doc.att.getFilePathAsync();
+  if (!file) throw new Error(t("ol.noText"));
+  const base = "resource://zotero/reader/pdf/";
+  const pdfjs = await import(base + "build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc ||= base + "build/pdf.worker.mjs";
+  const data = await IOUtils.read(file);
+  if (options.signal.aborted) throw outlineAbortError();
+  const task = pdfjs.getDocument({
+    data, cMapUrl: base + "web/cmaps/", standardFontDataUrl: base + "web/standard_fonts/",
+    wasmUrl: base + "web/wasm/", isEvalSupported: false,
+  });
+  let cleanup;
+  const destroy = () => cleanup ||= task.destroy().catch(logOutline);
+  options.signal.addEventListener("abort", destroy, { once: true });
+  try {
+    const pdf = await task.promise;
+    const [pageLabels, bookmarks] = await Promise.all([
+      outlinePdfPageLabels(null, pdf),
+      outlinePdfBookmarks(null, pdf),
+    ]);
+    const native = outlineBookmarkResult(bookmarks, pdf.numPages, pageLabels);
+    const layout = native ? [] : await NV.extractDocumentLayout(null, { ...options, pdf });
+    return { layout, pageLabels, native };
+  } finally {
+    options.signal.removeEventListener("abort", destroy);
+    await destroy();
   }
 }
-function outlineScheduleDetection(doc) {
-  if (!NO || !outlineStore || !doc || !doc.isPdf || !outlineTabOpen()) return;
-  if (outlineState.data && outlineState.data.entries && outlineState.data.entries.length) return;
-  if (outlineState.proposal) return;
-  if (outlineState.detection.status === "queued" || outlineState.detection.status === "running") return;
-  // A cached "nothing reliable" or a previous failure is already an answer until the
-  // document changes; do not rescan on every render.
-  if (outlineState.detection.status === "done" || outlineState.detection.status === "failed") return;
-  const token = ++outlineState.detectionToken;
-  outlineState.detection = { status: "queued", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
-  renderOutlineAll();
-  setTimeout(() => {
-    if (token !== outlineState.detectionToken || !outlineTabOpen()) return;
-    if (outlineState.docKey !== doc.key) return;
-    outlineRunDetection(doc, token).catch(logOutline);
-  }, 140);
-}
-async function outlineRunDetection(doc, token) {
+async function outlineRunDetection(doc, view, signature) {
   const controller = new AbortController();
-  outlineState.detectionAbort = controller;
-  const current = () => token === outlineState.detectionToken && outlineState.docKey === doc.key && !controller.signal.aborted;
-  const assertCurrent = () => { if (!current()) throw outlineAbortError(); };
-  const progress = (done, total) => {
-    if (!current()) return;
-    outlineState.detection.progress = Math.max(0, Number(done) || 0);
-    outlineState.detection.total = Math.max(0, Number(total) || 0);
-    renderOutlineDetection();
-    const count = $("#nd-ol-count");
-    if (count && !outlineState.data) count.textContent = t("ol.detectingShort");
+  view.detectionAbort = controller;
+  const { signal } = controller;
+  const onProgress = (done, total) => {
+    if (signal.aborted) return;
+    view.detection.progress = Math.min(total, Math.max(view.detection.progress, done));
+    view.detection.total = total;
+    if (outlineVisible(view)) renderOutlineDetection();
   };
-  outlineState.detection = { status: "running", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
-  outlineState.error = "";
-  renderOutlineAll();
+  view.detection = { status: "running", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
+  outlineRefresh(view);
   try {
-    assertCurrent();
-    const signature = await outlineFileSignature(doc.att);
-    assertCurrent();
-    // Priority 1 is checked again here in case the reader's PDF was still loading
-    // when the tab opened.
-    const native = await outlineNativeDetection(doc);
-    assertCurrent();
-    if (native) {
-      outlineApplyProposal(native, doc);
-      renderOutlineAll();
-      return;
-    }
     let layout = [];
     let textPages = [];
-    let pageLabels = [];
-    try { pageLabels = await outlinePdfPageLabels(doc.reader); } catch (e) {}
-    let totalPages = outlineReaderPageCount(doc.reader) || 0;
-    assertCurrent();
-    if (NV && typeof NV.extractDocumentLayout === "function" && doc.reader) {
+    let pageLabels = view.pageLabels;
+    let totalPages = view.totalPages;
+    let result = null;
+    if (NV) {
+      const options = { signal, onProgress, batchSize: 4 };
+      const readerController = new AbortController();
+      const readerSignal = AbortSignal.any([signal, readerController.signal]);
       try {
-        layout = await NV.extractDocumentLayout(doc.reader, {
-          signal: controller.signal,
-          onProgress: (done, total) => progress(done, total),
-        });
+        layout = await outlineWithReader(doc, () => NV.extractDocumentLayout(doc.reader, { ...options, signal: readerSignal }), readerSignal);
       } catch (error) {
-        if (outlineIsAbort(error) || controller.signal.aborted) throw error;
-        layout = [];
+        readerController.abort();
+        if (signal.aborted) throw error;
+        // Closing the reader destroys its PDF.js worker. Continue from the attachment.
+        try {
+          const detached = await outlineDetachedLayout(doc, options);
+          layout = detached.layout;
+          if (detached.pageLabels.length) pageLabels = detached.pageLabels;
+          result = detached.native;
+        } catch (detachedError) {
+          if (signal.aborted) throw detachedError;
+          logOutline(detachedError);
+        }
       }
     }
-    assertCurrent();
-    if (layout.length) {
-      textPages = NO.textPagesFromLayout(layout);
-      totalPages = totalPages || layout.length;
+    if (signal.aborted) throw outlineAbortError();
+    if (result) {
+      totalPages = result.totalPages;
+    } else if (layout.length) {
+      totalPages = layout.length;
     } else {
-      // The renderer may not expose a layout (or the PDF may be text-only): the
-      // plain extracted text still allows a printed contents page to be detected.
-      const source = await outlineExtractSource(doc, controller.signal, () => {});
-      assertCurrent();
+      const source = await outlineExtractSource(doc, signal, pageLabels);
       textPages = source.pages;
-      pageLabels = source.pageLabels && source.pageLabels.length ? source.pageLabels : pageLabels;
-      totalPages = source.totalPages || totalPages || textPages.length;
+      pageLabels = source.pageLabels;
+      totalPages = source.totalPages;
     }
-    if (!pageLabels.some((label) => label)) {
-      const inferred = NO.inferPageLabels(textPages.map((page) => page.text), totalPages);
-      if (inferred.length) pageLabels = inferred;
-    }
-    const result = NO.detectLocalOutline(layout, textPages, { totalPages, pageLabels });
-    assertCurrent();
+    onProgress(totalPages, totalPages);
+    // Let the completed page count paint before evaluating headings.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (signal.aborted) throw outlineAbortError();
+    result ||= NO.detectLocalOutline(layout, textPages, { totalPages, pageLabels });
     const payload = {
-      version: 1, origin: "detected", source: result.source, confidence: result.confidence,
-      reliable: result.reliable, engine: "local-v1", signature,
+      version: 1, origin: result.origin, source: result.source, confidence: result.confidence,
+      reliable: result.reliable, engine: result.engine || "local-v1", signature,
       libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title,
-      totalPages, pageLabels, entries: result.entries, detectedAt: Date.now(),
+      totalPages, pageLabels: result.pageLabels, entries: result.entries, detectedAt: Date.now(),
     };
-    let cached = null;
-    try { cached = await outlineStore.saveDetection(payload); } catch (e) { logOutline(e); }
-    assertCurrent();
-    outlineState.detectionCache = cached || payload;
-    outlineState.detection = {
-      status: "done", progress: totalPages, total: totalPages,
-      reliable: !!result.reliable, confidence: Number(result.confidence) || 0, error: "",
-    };
-    if (result.reliable && result.entries.length) outlineApplyProposal(outlineState.detectionCache, doc);
-    renderOutlineAll();
+    let cached = payload;
+    let saveError;
+    try { cached = await outlineStore.saveDetection(payload); }
+    catch (error) { logOutline(error); saveError = error; }
+    if (!signal.aborted) outlineApplyCachedDetection(cached, doc, view);
+    if (!signal.aborted && saveError) view.error = tf("ol.saveFailed", { error: friendlyErr(saveError.message || saveError) });
   } catch (error) {
-    if (outlineIsAbort(error) || !current()) return;
+    if (signal.aborted) return;
     logOutline(error);
-    outlineState.detection = {
+    view.detection = {
       status: "failed", progress: 0, total: 0, reliable: false, confidence: 0,
       error: friendlyErr(error && error.message ? error.message : error),
     };
-    renderOutlineAll();
   } finally {
-    if (outlineState.detectionAbort === controller) outlineState.detectionAbort = null;
+    if (view.detectionAbort === controller) view.detectionAbort = null;
+    outlineReleaseView(view);
+    outlineRefresh(view);
   }
 }
 async function outlineAcceptProposal() {
-  const doc = outlineState.doc;
-  if (!doc || !outlineState.data || !outlineStore || !outlineState.proposal) return;
-  if (outlineState.saved && !(await showConfirm(t("ol.confirmReplace"), t("ol.replace")))) return;
-  const candidate = Object.assign({}, outlineState.data, {
-    origin: NO.originFor(outlineState.data, outlineState.data.model),
+  const view = outlineState;
+  if (!view.doc || !view.proposal || !view.data || !outlineStore || view.busy || view.writing) return;
+  const candidate = Object.assign({}, view.data, {
+    origin: NO.originFor(view.data, view.data.model),
   });
+  view.writing = true;
+  renderOutlineAll();
   try {
-    const saved = await outlineStore.save(candidate);
-    if (outlineState.docKey !== doc.key) return;
-    outlineState.data = saved;
-    outlineState.saved = true;
-    outlineState.proposal = false;
-    outlineState.detectionCache = outlineState.detectionCache || null;
-    outlineState.error = "";
-    renderOutlineAll();
-    showToast(t("ol.accepted"));
+    view.data = await outlineStore.save(candidate);
+    view.saved = true;
+    view.proposal = false;
+    view.error = "";
+    if (outlineVisible(view)) showToast(t("ol.accepted"));
   } catch (error) {
     logOutline(error);
-    outlineState.error = tf("ol.saveFailed", { error: friendlyErr(error && error.message ? error.message : error) });
-    showToast(outlineState.error);
-    renderOutlineAll();
+    view.error = tf("ol.saveFailed", { error: friendlyErr(error && error.message ? error.message : error) });
+    if (outlineVisible(view)) showToast(view.error);
+  } finally {
+    view.writing = false;
+    outlineReleaseView(view);
+    outlineRefresh(view);
   }
 }
 
@@ -9333,105 +9870,69 @@ function outlineSyncDoc() {
   const doc = outlineDocument();
   const key = doc ? doc.key : "";
   if (key !== outlineState.docKey) {
-    outlineCancelDetection();
-    outlineState.detection = { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
-    outlineState.detectionCache = null;
-    outlineState.proposal = false;
-    outlineState.doc = doc;
-    outlineState.docKey = key;
-    outlineState.loaded = false;
-    outlineState.loading = false;
-    outlineState.data = null;
-    outlineState.totalPages = doc ? outlineReaderPageCount(doc.reader) : 0;
-    outlineState.pageLabels = [];
-    outlineState.page = -1;
-    outlineState.activeIndex = -1;
-    outlineState.renameId = null;
-    outlineState.pageEditId = null;
-    outlineState.menuId = null;
-    outlineState.dragId = null;
-    outlineState.error = "";
-    outlineState.status = "";
-    outlineState.saved = false;
-    outlineState.collapsedIds = new Set();
     closeOutlineMenu();
-  } else {
-    outlineState.doc = doc;
+    if (outlineState.doc) {
+      outlineBackground.set(outlineState.docKey, outlineState);
+      outlineState.doc = null;
+      outlineState.renameId = null;
+      outlineState.pageEditId = null;
+      outlineState.dragId = null;
+      outlineReleaseView(outlineState);
+    }
+    outlineState = outlineBackground.get(key) || outlineView(doc);
+    outlineBackground.delete(key);
   }
+  outlineState.doc = doc;
   return doc;
 }
-async function loadOutlineForDoc(doc) {
-  if (!doc || !outlineStore) return null;
-  if (outlineState.loaded && outlineState.loadedFor === doc.key) return outlineState.data;
-  const ref = { libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title, totalPages: outlineState.totalPages };
+async function loadOutlineForDoc(doc, view) {
+  const ref = { libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title, totalPages: view.totalPages };
+  let signature;
+  let detect = false;
   try {
-    // 0. A user-saved outline always wins. No detection runs for it.
     const data = await outlineStore.load(ref);
-    if (outlineState.docKey !== doc.key) return null;
+    if (outlineClosed) return;
     if (data) {
-      outlineState.data = data;
-      outlineState.proposal = false;
-      outlineState.saved = true;
-      outlineState.loaded = true;
-      outlineState.loadedFor = doc.key;
-      outlineState.detectionCache = null;
-      outlineState.totalPages = Number(data.totalPages) || outlineState.totalPages;
-      outlineState.pageLabels = Array.isArray(data.pageLabels) ? data.pageLabels : [];
-      outlineState.mode = data.mode === "thematic" ? "thematic" : "structural";
-      outlineState.detection = { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
-      return data;
+      view.data = data;
+      view.saved = true;
+      view.totalPages = Number(data.totalPages) || view.totalPages;
+      view.pageLabels = data.pageLabels;
+      view.mode = data.mode;
+      return;
     }
-    outlineState.data = null;
-    outlineState.proposal = false;
-    outlineState.saved = false;
-    // 1. The PDF's native outline, if it has one.
-    const native = await outlineNativeDetection(doc);
-    if (outlineState.docKey !== doc.key) return null;
+    if (!doc.isPdf) return;
+    const native = await outlineNativeDetection(doc, view);
+    if (outlineClosed) return;
     if (native) {
-      outlineApplyProposal(native, doc);
-      outlineState.loaded = true;
-      outlineState.loadedFor = doc.key;
-      return outlineState.data;
+      outlineApplyProposal(native, doc, view);
+      return;
     }
-    // 2. A previous local detection for this exact file. It may be a proposal or a
-    //    cached "nothing reliable", which is why it is saved even when empty.
-    const signature = await outlineFileSignature(doc.att);
-    if (outlineState.docKey !== doc.key) return null;
+    signature = await outlineFileSignature(doc.att);
     const cached = await outlineStore.loadDetection(ref, signature);
-    if (outlineState.docKey !== doc.key) return null;
-    outlineState.loaded = true;
-    outlineState.loadedFor = doc.key;
-    if (cached) {
-      outlineApplyCachedDetection(cached, doc);
-      return outlineState.data;
+    if (outlineClosed) return;
+    if (cached) outlineApplyCachedDetection(cached, doc, view);
+    else detect = true;
+  } finally {
+    view.loaded = true;
+    view.loading = false;
+    if (!outlineClosed && detect) outlineRunDetection(doc, view, signature).catch(logOutline);
+    else {
+      outlineReleaseView(view);
+      outlineRefresh(view);
     }
-    // 3. No cache: the tab renders at once and detection starts after this load.
-    outlineState.detection = { status: "idle", progress: 0, total: 0, reliable: false, confidence: 0, error: "" };
-    return null;
-  } catch (e) {
-    logOutline(e);
-    outlineState.loaded = true;
-    outlineState.loadedFor = doc.key;
-    return null;
   }
 }
 async function renderOutlineTab() {
   if (!NO || !outlineStore) return;
   const doc = outlineSyncDoc();
+  const view = outlineState;
   syncDocCard("#nd-ol-doc", "#nd-ol-doc-title", readerDocumentItem(), t("ol.noDocShort"));
-  const prefs = NS.getOutlinePrefs();
-  if (!outlineState.data) outlineState.mode = prefs.mode;
-  outlineState.collapsed = !!prefs.collapsed;
-  if (doc && !outlineState.loaded) {
-    outlineState.loading = true;
-    renderOutlineAll();
-    await loadOutlineForDoc(doc);
-    if (!outlineTabOpen()) return;
-    outlineState.loading = false;
-  }
+  if (!view.data && !view.busy && !view.loaded && !view.loading) view.mode = NS.getOutlinePrefs().mode;
+  const shouldLoad = doc && !view.loaded && !view.loading;
+  if (shouldLoad) view.loading = true;
   renderOutlineAll();
   startOutlineWatcher();
-  if (doc && !outlineState.data && outlineState.detection.status === "idle") outlineScheduleDetection(doc);
+  if (shouldLoad) await loadOutlineForDoc(doc, view);
 }
 function renderOutlineAll() {
   const entries = outlineState.data && Array.isArray(outlineState.data.entries) ? outlineState.data.entries : [];
@@ -9468,6 +9969,9 @@ function renderOutlineProposal() {
   const show = !!(outlineState.proposal && !outlineState.saved && !outlineState.busy && data && data.entries && data.entries.length);
   bar.hidden = !show;
   if (!show) return;
+  const accept = $("#nd-ol-accept"), ai = $("#nd-ol-ai");
+  if (accept) accept.disabled = outlineState.writing;
+  if (ai) ai.disabled = outlineState.writing;
   const origin = NO.originFor(data, data.model);
   const title = $("#nd-ol-proposal-title"), sub = $("#nd-ol-proposal-sub");
   if (title) title.textContent = t(origin === "native" ? "ol.nativeProposalTitle" : "ol.detectedProposalTitle");
@@ -9487,7 +9991,7 @@ function renderOutlineStatus() {
   const entries = data && Array.isArray(data.entries) ? data.entries : [];
   if (count) {
     if (outlineState.busy) count.textContent = t("ol.generating");
-    else if (!entries.length && (outlineState.detection.status === "queued" || outlineState.detection.status === "running")) count.textContent = t("ol.detectingShort");
+    else if (!entries.length && outlineState.detection.status === "running") count.textContent = t("ol.detectingShort");
     else if (entries.length) count.textContent = outlineCountText(data) + " · " + outlineTypeLabel(data.mode);
     else count.textContent = outlineTypeLabel(outlineState.mode);
   }
@@ -9495,6 +9999,7 @@ function renderOutlineStatus() {
   if (saved) saved.hidden = !(data && outlineState.saved && !outlineState.busy);
   if (regen) {
     regen.hidden = !(entries.length && !outlineState.busy);
+    regen.disabled = outlineState.writing;
     regen.title = t(outlineState.proposal ? "ol.regenerateAi" : "ol.regenerateShort");
     regen.setAttribute("aria-label", regen.title);
   }
@@ -9507,7 +10012,7 @@ function renderOutlineEmpty() {
   const entries = data && Array.isArray(data.entries) ? data.entries : [];
   const add = $("#nd-ol-add");
   box.hidden = !!(entries.length || outlineState.busy);
-  if (add) add.hidden = !outlineState.doc || outlineState.busy;
+  if (add) add.hidden = !outlineState.doc || !!outlineState.busy || outlineState.loading;
   if (box.hidden) return;
   const title = $("#nd-ol-empty-title"), text = $("#nd-ol-empty-text"), hint = $("#nd-ol-empty-hint");
   let heading, body, note;
@@ -9517,7 +10022,7 @@ function renderOutlineEmpty() {
     heading = t("ol.emptyTitle"); body = t("ol.loading"); note = "";
   } else if (!outlineState.doc.isPdf) {
     heading = t("ol.noDocShort"); body = t("ol.pdfOnly"); note = "";
-  } else if (outlineState.detection.status === "queued" || outlineState.detection.status === "running") {
+  } else if (outlineState.detection.status === "running") {
     heading = t("ol.detectingTitle"); body = t("ol.detectingText"); note = t("ol.detectingHint");
   } else if (outlineState.detection.status === "failed") {
     heading = t("ol.detectedNoneTitle");
@@ -9583,6 +10088,8 @@ function outlineApplyActive(silent) {
   }
 }
 function renderOutlineTree() {
+  const view = outlineState;
+  const editable = !view.busy;
   const host = $("#nd-ol-tree");
   if (!host) return;
   host.innerHTML = "";
@@ -9604,7 +10111,7 @@ function renderOutlineTree() {
     node.setAttribute("aria-level", String(row.depth + 1));
     if (row.hasChildren) node.setAttribute("aria-expanded", row.expanded ? "true" : "false");
     if (row.index === outlineState.activeIndex) { node.classList.add("nd-ol-row--active"); node.setAttribute("aria-current", "location"); }
-    node.draggable = true;
+    node.draggable = editable;
 
     const chev = el("button", "nd-ol-chev " + (row.hasChildren ? (row.expanded ? "nd-ol-chev--open" : "nd-ol-chev--closed") : "nd-ol-chev--none"));
     chev.type = "button";
@@ -9633,7 +10140,7 @@ function renderOutlineTree() {
       setTimeout(() => { try { input.focus(); input.select(); } catch (e) {} }, 20);
       let done = false;
       const commit = () => {
-        if (done) return; done = true;
+        if (done || outlineState !== view || view.busy) return; done = true;
         const value = input.value.trim();
         outlineState.renameId = null;
         if (value && value !== entry.title) outlinePersistEntries(NO.renameEntry(entries, entry.id, value)).catch(logOutline);
@@ -9666,7 +10173,7 @@ function renderOutlineTree() {
       setTimeout(() => { try { input.focus(); input.select(); } catch (e) {} }, 20);
       let done = false;
       const commit = () => {
-        if (done) return; done = true;
+        if (done || outlineState !== view || view.busy) return; done = true;
         const value = input.value.trim();
         outlineState.pageEditId = null;
         outlineCommitPage(entry, value).catch(logOutline);
@@ -9681,6 +10188,7 @@ function renderOutlineTree() {
     } else {
       const page = el("button", "nd-ol-pagenum", entry.pageLabel || String(entry.pageIndex + 1));
       page.type = "button";
+      page.disabled = !editable;
       page.title = t("ol.changePage");
       page.setAttribute("aria-label", t("ol.changePage") + " · " + (entry.pageLabel || String(entry.pageIndex + 1)));
       page.addEventListener("click", (event) => {
@@ -9692,6 +10200,7 @@ function renderOutlineTree() {
 
     const kebab = el("button", "nd-ol-kebab");
     kebab.type = "button"; kebab.tabIndex = -1;
+    kebab.disabled = !editable;
     kebab.innerHTML = ico("more", 14);
     kebab.setAttribute("aria-haspopup", "menu");
     kebab.setAttribute("aria-expanded", "false");
@@ -9708,6 +10217,7 @@ function renderOutlineTree() {
       outlineNavigate(entry).catch(logOutline);
     });
     node.addEventListener("dblclick", (event) => {
+      if (!editable) return;
       if (event.target.closest && event.target.closest("button, input")) return;
       outlineState.renameId = entry.id; outlineState.pageEditId = null; renderOutlineTree();
     });
@@ -9870,9 +10380,10 @@ function openOutlineMenu(entry, anchor) {
   if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
 }
 async function outlineDelete(entry) {
-  if (!outlineState.data) return;
+  const view = outlineState;
+  if (!view.data) return;
   if (!(await showConfirm(tf("ol.confirmDelete", { title: entry.title }), t("ol.delete")))) return;
-  await outlinePersistEntries(NO.removeEntry(outlineState.data.entries, entry.id));
+  if (view === outlineState && view.data) await outlinePersistEntries(NO.removeEntry(view.data.entries, entry.id));
 }
 async function outlineCommitPage(entry, value) {
   const data = outlineState.data;
@@ -9900,10 +10411,10 @@ function outlineEnsureData() {
   }, { libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title, totalPages: info.total });
   outlineState.saved = false;
   outlineState.loaded = true;
-  outlineState.loadedFor = doc.key;
   return outlineState.data;
 }
 async function outlineAdd(opts) {
+  if (outlineState.busy || outlineState.writing || outlineState.loading) return;
   const doc = outlineState.doc;
   if (!doc) { showToast(t("ol.noDoc")); return; }
   outlineEnsureData();
@@ -9927,57 +10438,50 @@ async function outlineAdd(opts) {
   await outlinePersistEntries(added.entries);
   setTimeout(() => { const input = $("#nd-ol-tree .nd-ol-rename"); if (input) { try { input.focus(); input.select(); } catch (e) {} } }, 30);
 }
-async function outlinePersistEntries(entries, opts) {
-  const doc = outlineState.doc;
-  if (!doc || !outlineStore) return;
-  outlineCancelDetection();
-  const previous = outlineState.data;
+async function outlinePersistEntries(entries) {
+  const view = outlineState;
+  const doc = view.doc;
+  if (!doc || !outlineStore || view.busy || view.writing || view.loading) return;
+  outlineCancelDetection(view);
   const info = outlinePageInfo();
-  const base = previous || {
+  const base = view.data || {
     libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title,
-    mode: outlineState.mode, lang: state.lang, source: "edited", totalPages: info.total,
-    pageLabels: outlineState.pageLabels || [], entries: [], createdAt: Date.now(),
+    mode: view.mode, lang: state.lang, source: "edited", totalPages: info.total,
+    pageLabels: view.pageLabels, entries: [], createdAt: Date.now(),
   };
-  const candidate = Object.assign({}, base, {
-    libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title,
-    totalPages: Number(base.totalPages) || info.total,
-    entries: entries || [],
-    // Any manual change turns the proposal or saved outline into an edited one.
-    origin: "edited",
+  const candidate = {
+    ...base, totalPages: Number(base.totalPages) || info.total, entries, origin: "edited",
+  };
+  Object.assign(view, {
+    error: "", proposal: false, data: NO.normalizeOutline(candidate, candidate),
+    saved: false, loaded: true, writing: true,
   });
-  outlineState.error = "";
-  outlineState.proposal = false;
-  outlineState.data = NO.normalizeOutline(candidate, candidate);
-  outlineState.saved = false;
-  outlineState.loaded = true;
-  outlineState.loadedFor = doc.key;
   renderOutlineAll();
-  if (!candidate.entries.length) {
-    try { await outlineStore.clear({ libraryID: doc.libraryID, attachmentKey: doc.attachmentKey }); } catch (e) {}
-    outlineState.data = null;
-    outlineState.proposal = false;
-    outlineState.saved = false;
-    outlineState.loaded = false;
-    outlineState.loadedFor = "";
-    renderOutlineAll();
-    return;
-  }
   try {
-    const saved = await outlineStore.save(candidate);
-    if (outlineState.docKey !== doc.key) return;
-    outlineState.data = saved;
-    outlineState.saved = true;
-    outlineState.totalPages = saved.totalPages || outlineState.totalPages;
-    outlineState.pageLabels = saved.pageLabels || outlineState.pageLabels;
+    if (entries.length) {
+      const saved = await outlineStore.save(candidate);
+      view.data = saved;
+      view.saved = true;
+      view.totalPages = saved.totalPages || view.totalPages;
+      view.pageLabels = saved.pageLabels;
+    } else {
+      await outlineStore.clear(doc);
+      view.data = null;
+      view.loaded = false;
+    }
   } catch (e) {
     logOutline(e);
-    outlineState.error = tf("ol.saveFailed", { error: friendlyErr(e && e.message ? e.message : e) });
-    showToast(outlineState.error);
+    view.error = tf("ol.saveFailed", { error: friendlyErr(e && e.message ? e.message : e) });
+    if (outlineVisible(view)) showToast(view.error);
+  } finally {
+    view.writing = false;
+    outlineReleaseView(view);
+    if (outlineVisible(view)) {
+      // Leave any active editor in place while updating the save status.
+      if (view.renameId || view.pageEditId) { renderOutlineStatus(); renderOutlineControls(); }
+      else renderOutlineAll();
+    }
   }
-  // While a name or page is being typed, a save must not rebuild the field under the
-  // cursor: only the bars are repainted until the edit is committed.
-  if (outlineState.renameId || outlineState.pageEditId) { renderOutlineStatus(); renderOutlineControls(); }
-  else renderOutlineAll();
 }
 
 // ── navigation and the current heading ───────────────────────────────────────
@@ -9996,10 +10500,10 @@ async function outlineNavigate(entry) {
 }
 function startOutlineWatcher() {
   updateOutlinePage();
-  if (outlineState.timer) return;
-  outlineState.timer = setInterval(() => {
+  if (outlineTimer) return;
+  outlineTimer = setInterval(() => {
     if (!outlineTabOpen()) {
-      clearInterval(outlineState.timer); outlineState.timer = null; return;
+      clearInterval(outlineTimer); outlineTimer = null; return;
     }
     updateOutlinePage();
   }, 800);
@@ -10192,47 +10696,51 @@ function outlineAnnotationModal(entry, rows) {
 }
 
 // ── generation ───────────────────────────────────────────────────────────────
-function setOutlineProgress(status, percent) {
-  outlineState.status = status || "";
-  outlineState.progress = Math.max(0, Math.min(100, Number(percent) || 0));
+function outlinePaintProgress(bar, fill, percent, waiting) {
+  if (bar) {
+    bar.classList.toggle("nd-ol-bar--waiting", waiting);
+    if (waiting) bar.removeAttribute("aria-valuenow");
+    else bar.setAttribute("aria-valuenow", String(percent));
+  }
+  if (fill) fill.style.width = percent + "%";
+}
+function renderOutlineProgress() {
+  const { busy, status, progress, waiting, error } = outlineState;
   const message = $("#nd-ol-statusmsg");
   const box = $("#nd-ol-progress");
-  const fill = $("#nd-ol-progress-fill");
+  const cancel = $("#nd-ol-cancel");
   if (message) {
-    message.textContent = outlineState.busy ? outlineState.status : (outlineState.error || "");
-    message.classList.toggle("nd-ol-statusmsg--error", !outlineState.busy && !!outlineState.error);
+    message.textContent = busy ? status : (error || status);
+    message.classList.toggle("nd-ol-statusmsg--error", !busy && !!error);
   }
-  if (box) box.hidden = !outlineState.busy;
-  if (fill) fill.style.width = outlineState.progress + "%";
+  if (box) box.hidden = !busy;
+  if (cancel) {
+    cancel.hidden = !busy;
+    cancel.disabled = progress >= 94;
+  }
+  outlinePaintProgress($("#nd-ol-bar"), $("#nd-ol-progress-fill"), progress, waiting);
 }
-function outlineCheckDoc(key) {
-  const doc = outlineDocument();
-  if (!doc || doc.key !== key) throw outlineAbortError();
+function setOutlineProgress(view, status, progress, waiting = false) {
+  Object.assign(view, { status, progress, waiting });
+  if (outlineVisible(view)) renderOutlineProgress();
 }
-async function outlineExtractSource(doc, signal, progress) {
+async function outlineExtractSource(doc, signal, pageLabels) {
   if (!doc.isPdf) throw new Error(t("ol.pdfOnly"));
-  progress(t("ol.readingDoc"), 8);
   let raw = null;
   try { raw = await Zotero.PDFWorker.getFullText(doc.att.id, null, true); }
   catch (e) {
+    if (signal.aborted) throw outlineAbortError();
     try { raw = { text: String((await doc.att.attachmentText) || ""), totalPages: 0 }; } catch (x) { raw = null; }
   }
   if (signal.aborted) throw outlineAbortError();
   const fullText = String((raw && raw.text) || "").replace(/\u0000/g, "");
   if (!fullText.trim()) throw new Error(t("ol.noText"));
   const parts = fullText.split("\f");
-  let totalPages = Number(raw && raw.totalPages) || parts.length;
-  if (totalPages < parts.length) totalPages = parts.length;
-  const labels = await outlinePdfPageLabels(doc.reader);
-  if (!labels.some((label) => label)) {
-    const inferred = NO.inferPageLabels(parts.slice(0, totalPages), totalPages);
-    if (inferred.length) labels.splice(0, labels.length, ...inferred);
-  }
+  const totalPages = Math.max(Number(raw && raw.totalPages) || 0, parts.length);
+  const labels = pageLabels.some(Boolean) ? pageLabels : NO.inferPageLabels(parts, totalPages);
   const pages = [];
   for (let i = 0; i < totalPages; i++) pages.push({ pageIndex: i, pageLabel: NO.pageLabelAt(labels, i, totalPages), text: String(parts[i] || "") });
-  progress(t("ol.readingContents"), 18);
-  const bookmarks = await outlinePdfBookmarks(doc.reader);
-  return { pages, totalPages, pageLabels: labels, bookmarks, toc: NO.detectTocPages(pages) };
+  return { pages, totalPages, pageLabels: labels, toc: NO.detectTocPages(pages) };
 }
 function outlineMergeEntries(primary, extra) {
   const seen = new Set((primary || []).map((entry) => NO.matchKey(entry.title)));
@@ -10246,141 +10754,102 @@ function outlineMergeEntries(primary, extra) {
   return out;
 }
 async function outlineGenerate() {
-  if (outlineState.busy) return;
-  const doc = outlineDocument();
+  const doc = outlineSyncDoc();
   if (!doc) { showToast(t("ol.noDoc")); return; }
-  outlineSyncDoc();
+  const view = outlineState;
+  if (view.busy || view.loading || view.writing) return;
   const blocker = outlineBlocker();
   if (blocker) { showToast(blocker); renderOutlineControls(); return; }
-  // An explicit generation replaces a saved index only after confirmation. A
-  // proposal is not saved yet, so replacing it needs no extra prompt.
-  if (outlineState.saved && !outlineState.proposal && outlineState.data && outlineState.data.entries.length) {
+  if (view.saved && !view.proposal && view.data && view.data.entries.length) {
     if (!(await showConfirm(t("ol.confirmReplace"), t("ol.replace")))) return;
+    if (outlineState !== view || outlineDocument()?.key !== doc.key || view.busy || view.writing) return;
   }
-  outlineCancelDetection();
-  const mode = outlineState.mode;
+  const mode = view.mode;
   const model = outlineTextModel();
   if (!model) { showToast(t("ol.noModels")); return; }
+  const lang = state.lang;
   NS.setOutlinePrefs({ mode });
-  const key = doc.key;
+  outlineCancelDetection(view);
   const controller = new AbortController();
-  outlineState.busy = controller;
-  outlineState.error = "";
-  outlineState.status = t("ol.generating");
-  outlineState.progress = 3;
-  outlineState.renameId = null;
-  outlineState.pageEditId = null;
+  const { signal } = controller;
+  const complete = async (prompt, maxTokens) => {
+    if (signal.aborted) throw outlineAbortError();
+    const raw = await completeText({ model, system: prompt.system, user: prompt.user, maxTokens, signal, schema: NO.SCHEMA });
+    if (signal.aborted) throw outlineAbortError();
+    return NO.readEntries(NO.parseJson(raw));
+  };
+  Object.assign(view, { busy: controller, error: "", renameId: null, pageEditId: null });
   closeOutlineMenu();
-  renderOutlineAll();
+  setOutlineProgress(view, t("ol.readingDoc"), 5, true);
+  outlineRefresh(view);
   try {
-    const source = await outlineExtractSource(doc, controller.signal, (status, progress) => setOutlineProgress(status, progress));
-    outlineCheckDoc(key);
-    const totalPages = source.totalPages;
-    outlineState.totalPages = totalPages;
-    outlineState.pageLabels = source.pageLabels;
-    let entries = [];
+    const source = await outlineExtractSource(doc, signal, view.pageLabels);
+    const { totalPages, pageLabels } = source;
+    const positions = { totalPages, pageLabels, pages: source.pages };
+    let entries;
     let sourceKind = mode === "thematic" ? "thematic" : "headings";
-    let usedAi = false;
     if (mode === "thematic") {
       const groups = NO.pageGroups(source.pages, { mode: "thematic", pageWindow: 5000, maxGroups: 10 });
-      if (!groups.length) throw new Error(t("ol.noText"));
       const collected = [];
       for (let i = 0; i < groups.length; i++) {
-        outlineCheckDoc(key);
-        setOutlineProgress(tf("ol.readingPart", { i: i + 1, n: groups.length }), 22 + Math.round((i / groups.length) * 58));
-        const prompt = NO.thematicPrompt(groups[i], { lang: state.lang });
-        const raw = await completeText({ model, system: prompt.system, user: prompt.user, maxTokens: 1500, signal: controller.signal, schema: NO.SCHEMA });
-        const validated = NO.thematicEntries(NO.readEntries(NO.parseJson(raw)), { totalPages, pageLabels: source.pageLabels });
-        collected.push(...validated);
+        setOutlineProgress(view, tf("ol.readingPart", { i: i + 1, n: groups.length }), 22 + Math.round((i / groups.length) * 58), true);
+        const items = await complete(NO.thematicPrompt(groups[i], { lang }), 1500);
+        collected.push(...NO.thematicEntries(items, positions));
       }
-      usedAi = true;
-      entries = NO.finalizeEntries(collected, { totalPages, pageLabels: source.pageLabels });
+      entries = NO.finalizeEntries(collected, positions);
     } else {
-      // The user explicitly asked for AI, so an existing native or detected tree is
-      // not reused silently. Printed contents are the strongest source; headings are
-      // read in bounded page groups otherwise.
       let trusted = [];
-      let tocEntries = [];
       if (source.toc.length) {
-        outlineCheckDoc(key);
-        setOutlineProgress(t("ol.readingContents"), 27);
-        const prompt = NO.tocPrompt(source.toc, { title: doc.title });
-        const raw = await completeText({ model, system: prompt.system, user: prompt.user, maxTokens: 2600, signal: controller.signal, schema: NO.SCHEMA });
-        tocEntries = NO.tocEntries(NO.readEntries(NO.parseJson(raw)), {
-          totalPages, pageLabels: source.pageLabels, pages: source.pages,
-          tocText: source.toc.map((page) => page.text).join("\n"),
-        });
-        trusted = tocEntries;
+        setOutlineProgress(view, t("ol.readingContents"), 22, true);
+        const items = await complete(NO.tocPrompt(source.toc, { title: doc.title }), 2600);
+        trusted = NO.tocEntries(items, { ...positions, tocText: source.toc.map((page) => page.text).join("\n") });
         sourceKind = "contents";
-        usedAi = true;
       }
       if (trusted.length < 4) {
         const groups = NO.pageGroups(source.pages, { mode: "structural", pageWindow: 1100, maxGroups: 10 });
         const found = [];
         for (let i = 0; i < groups.length; i++) {
-          outlineCheckDoc(key);
-          setOutlineProgress(tf("ol.readingPart", { i: i + 1, n: groups.length }), 30 + Math.round((i / Math.max(1, groups.length)) * 48));
-          const prompt = NO.structuralPrompt(groups[i]);
-          const raw = await completeText({ model, system: prompt.system, user: prompt.user, maxTokens: 1800, signal: controller.signal, schema: NO.SCHEMA });
-          const validated = NO.structuralEntries(NO.readEntries(NO.parseJson(raw)), { totalPages, pageLabels: source.pageLabels, pages: source.pages, trusted: false });
-          found.push(...validated);
-          usedAi = true;
+          setOutlineProgress(view, tf("ol.readingPart", { i: i + 1, n: groups.length }), 30 + Math.round((i / groups.length) * 48), true);
+          const items = await complete(NO.structuralPrompt(groups[i]), 1800);
+          found.push(...NO.structuralEntries(items, { ...positions, trusted: false }));
         }
-        const merged = outlineMergeEntries(trusted, found);
         if (found.length) sourceKind = trusted.length ? "mixed" : "headings";
-        trusted = merged;
+        trusted = outlineMergeEntries(trusted, found);
       }
-      entries = NO.finalizeEntries(trusted, { totalPages, pageLabels: source.pageLabels });
-      if (!entries.length) throw new Error(t("ol.noEntries"));
+      entries = NO.finalizeEntries(trusted, positions);
     }
-    outlineCheckDoc(key);
-    setOutlineProgress(t("ol.validating"), 88);
-    if (!entries.length) throw new Error(mode === "thematic" ? t("ol.noEntries") : t("ol.noEntries"));
-    const previous = outlineState.data;
+    if (signal.aborted) throw outlineAbortError();
+    if (!entries.length) throw new Error(t("ol.noEntries"));
     const data = {
       id: doc.attachmentKey, libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, itemKey: doc.itemKey, title: doc.title,
-      mode, lang: state.lang, model: { provider: model.provider, model: model.model },
-      source: sourceKind, origin: "ai", confidence: 0, totalPages, pageLabels: source.pageLabels, entries,
-      createdAt: previous && previous.createdAt ? previous.createdAt : Date.now(),
+      mode, lang, model: { provider: model.provider, model: model.model },
+      source: sourceKind, origin: "ai", confidence: 0, totalPages, pageLabels, entries,
+      createdAt: view.data?.createdAt || Date.now(),
     };
-    setOutlineProgress(t("ol.saving"), 94);
+    setOutlineProgress(view, t("ol.saving"), 94, true);
     let saved = null;
     try { saved = await outlineStore.save(data); }
     catch (e) {
       logOutline(e);
-      outlineState.error = tf("ol.saveFailed", { error: friendlyErr(e && e.message ? e.message : e) });
+      view.error = tf("ol.saveFailed", { error: friendlyErr(e && e.message ? e.message : e) });
     }
-    outlineCheckDoc(key);
-    outlineState.data = saved || NO.normalizeOutline(data, data);
-    outlineState.proposal = false;
-    outlineState.saved = !!saved;
-    outlineState.loaded = true;
-    outlineState.loadedFor = key;
-    outlineState.docKey = key;
-    outlineState.mode = mode;
-    outlineState.totalPages = totalPages;
-    outlineState.pageLabels = source.pageLabels;
-    outlineState.collapsedIds = new Set();
-    outlineState.activeIndex = -1;
-    outlineState.progress = 100;
-    setOutlineProgress(t("ol.done"), 100);
-    showToast(t("ol.done"));
+    Object.assign(view, {
+      data: saved || NO.normalizeOutline(data, data), proposal: false, saved: !!saved, loaded: true,
+      mode, totalPages, pageLabels, collapsedIds: new Set(), activeIndex: -1,
+    });
+    setOutlineProgress(view, "", 100);
+    if (outlineVisible(view)) showToast(view.error || t("ol.done"));
   } catch (e) {
-    if (outlineIsAbort(e)) outlineState.status = t("ol.cancelled");
-    else {
+    view.status = signal.aborted ? t("ol.cancelled") : "";
+    if (!signal.aborted) {
       logOutline(e);
-      outlineState.error = tf("ol.failed", { error: friendlyErr(e && e.message ? e.message : e) });
-      showToast(outlineState.error);
+      view.error = tf("ol.failed", { error: friendlyErr(e && e.message ? e.message : e) });
+      if (outlineVisible(view)) showToast(view.error);
     }
   } finally {
-    outlineState.busy = null;
-    renderOutlineAll();
-    const progress = $("#nd-ol-progress"); if (progress) progress.hidden = true;
-    const message = $("#nd-ol-statusmsg");
-    if (message) {
-      message.textContent = outlineState.error || "";
-      message.classList.toggle("nd-ol-statusmsg--error", !!outlineState.error);
-    }
+    view.busy = null;
+    outlineReleaseView(view);
+    outlineRefresh(view);
   }
 }
 
@@ -10400,10 +10869,10 @@ function renderOutlineControls() {
   const collapse = $("#nd-ol-collapse");
   const expand = $("#nd-ol-expand");
   const canCollapse = !!(data && data.entries && data.entries.length);
-  const showCollapsed = canCollapse && outlineState.collapsed;
+  const showCollapsed = canCollapse && outlineState.collapsed && !busy;
   if (controls) controls.hidden = showCollapsed;
   if (collapsedBox) collapsedBox.hidden = !showCollapsed;
-  if (collapse) { collapse.hidden = !canCollapse; collapse.setAttribute("aria-expanded", showCollapsed ? "false" : "true"); }
+  if (collapse) { collapse.hidden = !canCollapse || busy; collapse.setAttribute("aria-expanded", showCollapsed ? "false" : "true"); }
   if (expand) expand.hidden = !showCollapsed;
   const summary = $("#nd-ol-c-summary");
   if (summary) {
@@ -10461,23 +10930,13 @@ function renderOutlineControls() {
   }
   const generate = $("#nd-ol-generate");
   if (generate) {
-    generate.disabled = busy || !!why;
+    generate.disabled = busy || outlineState.loading || outlineState.writing || !!why;
     generate.title = data && data.entries && data.entries.length
       ? t(outlineState.proposal ? "ol.regenerateAi" : "ol.regenerate")
       : t("ol.generate");
     generate.setAttribute("aria-label", generate.title);
   }
-  const cancel = $("#nd-ol-cancel");
-  if (cancel) cancel.hidden = !busy;
-  const progress = $("#nd-ol-progress");
-  if (progress) progress.hidden = !busy;
-  const fill = $("#nd-ol-progress-fill");
-  if (fill) fill.style.width = (busy ? outlineState.progress : 0) + "%";
-  const message = $("#nd-ol-statusmsg");
-  if (message) {
-    message.textContent = busy ? (outlineState.status || t("ol.generating")) : (outlineState.error || "");
-    message.classList.toggle("nd-ol-statusmsg--error", !busy && !!outlineState.error);
-  }
+  renderOutlineProgress();
   const source = $("#nd-ol-source");
   if (source) {
     if (data) {
@@ -10546,9 +11005,13 @@ function wireOutline() {
     if (menu && !menu.hidden) { event.preventDefault(); closeOutlineMenu(); }
   });
   window.addEventListener("unload", () => {
-    if (outlineState.timer) { try { clearInterval(outlineState.timer); } catch (e) {} outlineState.timer = null; }
-    if (outlineState.busy) { try { outlineState.busy.abort(); } catch (e) {} }
-    outlineCancelDetection();
+    if (outlineTimer) { try { clearInterval(outlineTimer); } catch (e) {} outlineTimer = null; }
+    outlineClosed = true;
+    for (const view of [outlineState, ...outlineBackground.values()]) {
+      view.busy?.abort();
+      outlineCancelDetection(view);
+    }
+    outlineBackground.clear();
   });
   renderSectionScope();
 }
@@ -10560,7 +11023,7 @@ function wireOutline() {
 // are header buttons, not tabs. A tab whose module could not load stays out
 // (data-unavailable).
 const HEADER_TABS_MAX = 4;
-const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", posters: "image", concepts: "library", quiz: "exam", providers: "key", settings: "gear" };
+const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
 function tabAvailable(id) {
   const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
   return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || !!(RM && RM.enabled));
@@ -10769,6 +11232,7 @@ function switchTab(name) {
   if (name === "reading") renderReadingTab().catch(Zotero.logError);
   if (name === "outline") renderOutlineTab().catch(logOutline);
   if (name === "posters") renderPostersTab().catch(logPosters);
+  if (name === "podcast") renderPodcastTab().catch(logPosters);
   if (name === "quiz") renderQuizTab().catch(logPosters);
   if (name === "concepts") renderConceptsTab().catch(logPosters);
   syncMoreActive();
@@ -10897,6 +11361,7 @@ function wire() {
   wireLocalVoices();
   wireAccent();
   wirePosters();
+  wirePodcast();
   wireConcepts();
   wireDocCard("#nd-lp-doc"); wireDocCard("#nd-pt-doc"); wireDocCard("#nd-qz-doc");
   wireOutline();
@@ -11116,7 +11581,10 @@ function wire() {
   // Fallback poll ONLY for library list-selection, which Zotero exposes no
   // public event for. Tab switches and item edits arrive instantly via the
   // Notifier below, so this can be slow.
-  state.pollTimer = setInterval(() => scheduleRefresh(false), 2000);
+  state.pollTimer = setInterval(() => {
+    scheduleRefresh(false);
+    refreshPodcastItem();
+  }, 2000);
   // Coming back to Zotero is the moment right after "I just opened Nodus".
   window.addEventListener("focus", retryConnectionNow);
 }
@@ -11165,6 +11633,7 @@ function registerNotifier() {
           if (type === "tab") refreshListenTab();
           scheduleRefresh(false);
           if (outlineTabOpen()) renderOutlineTab().catch(logOutline);
+          if (podcastTabOpen()) renderPodcastTab().catch(logPosters);
         }
         else if (event === "modify" || event === "add" || event === "delete") {
           scheduleRefresh(true);

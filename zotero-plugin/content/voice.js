@@ -123,6 +123,109 @@
     try { await IOUtils.remove(cacheDir(), { recursive: true, ignoreAbsent: true }); } catch (e) {}
   }
 
+  // By default Gecko excludes media shorter than three seconds from its system controls.
+  // Give short PCM WAVs a long enough container and use the media fragment's
+  // end time to play only the original audio.
+  function systemWav(bytes) {
+    const original = { parts: [bytes], end: 0 };
+    if (bytes.byteLength < 44) return original;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const tag = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
+    if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return original;
+    let byteRate = 0, alignment = 0;
+    for (let offset = 12; offset + 8 <= bytes.length;) {
+      const length = view.getUint32(offset + 4, true);
+      const start = offset + 8;
+      if (start + length > bytes.length) break;
+      if (tag(offset) === "fmt " && length >= 16) {
+        if (view.getUint16(start, true) !== 1 || view.getUint16(start + 14, true) !== 16) break;
+        byteRate = view.getUint32(start + 8, true);
+        alignment = view.getUint16(start + 12, true);
+      }
+      if (tag(offset) === "data") {
+        if (!byteRate || !alignment || !length || length % alignment || length / byteRate >= 3) break;
+        const padded = Math.ceil(3.1 * byteRate / alignment) * alignment;
+        if (padded > 8 * 1024 * 1024) break;
+        const header = new Uint8Array(bytes.subarray(0, start));
+        const headerView = new DataView(header.buffer, header.byteOffset, header.byteLength);
+        headerView.setUint32(4, start + padded - 8, true);
+        headerView.setUint32(offset + 4, padded, true);
+        return { parts: [header, bytes.subarray(start, start + length), new Uint8Array(padded - length)], end: length / byteRate };
+      }
+      offset = start + length + (length % 2);
+    }
+    return original;
+  }
+
+  // A privileged sidebar has no Gecko media controller. Play in a dedicated
+  // in-process content browser, which Gecko can register with the OS.
+  async function openSystemAudio(metadata, handlers, signal) {
+    const doc = window.top?.document;
+    if (!doc?.createXULElement) return null;
+    if (typeof Services !== "undefined" && !Services.prefs.getBoolPref("media.hardwaremediakeys.enabled", true)) return null;
+    const browser = doc.createXULElement("browser");
+    browser.setAttribute("type", "content");
+    browser.setAttribute("remote", "false");
+    browser.setAttribute("disableglobalhistory", "true");
+    browser.setAttribute("data-nodus-audio", "");
+    browser.setAttribute("src", "about:blank");
+    browser.style.cssText = "position:fixed;width:0;height:0;opacity:0;pointer-events:none;";
+    try {
+      const loaded = await new Promise((resolve) => {
+        const done = (ok) => {
+          clearTimeout(timer);
+          signal.removeEventListener("abort", cancel);
+          browser.removeEventListener("load", ready, true);
+          resolve(ok);
+        };
+        const ready = () => done(true);
+        const cancel = () => done(false);
+        const timer = setTimeout(cancel, 1000);
+        browser.addEventListener("load", ready, true);
+        signal.addEventListener("abort", cancel, { once: true });
+        doc.documentElement.appendChild(browser);
+      });
+      if (!loaded || signal.aborted) { browser.remove(); return null; }
+      const content = browser.contentWindow;
+      const scope = content.wrappedJSObject;
+      const session = scope.navigator.mediaSession;
+      if (!session || !browser.browsingContext.mediaController) { browser.remove(); return null; }
+      const Cu = Components.utils;
+      session.metadata = new scope.MediaMetadata(Cu.cloneInto({ album: "Nodus for Zotero", ...metadata }, scope));
+      for (const [action, handler] of Object.entries(handlers)) {
+        try { session.setActionHandler(action, Cu.exportFunction(handler, scope)); } catch (e) {}
+      }
+      // Playback was requested from Nodus. Activate only this blank document.
+      content.document.notifyUserGestureActivation();
+      return {
+        create(bytes) {
+          const clip = systemWav(bytes);
+          const url = content.URL.createObjectURL(new Blob(clip.parts, { type: "audio/wav" }));
+          const audio = content.document.createElement("audio");
+          audio.src = clip.end ? url + "#t=0," + clip.end.toFixed(7) : url;
+          content.document.body.appendChild(audio);
+          return {
+            audio, end: clip.end,
+            release() { audio.remove(); content.URL.revokeObjectURL(url); },
+          };
+        },
+        state(value) { try { session.playbackState = value; } catch (e) {} },
+        position(audio, duration) {
+          if (!Number.isFinite(duration) || duration <= 0) return;
+          try {
+            session.setPositionState(Cu.cloneInto({
+              duration, position: Math.min(duration, audio.currentTime), playbackRate: audio.playbackRate,
+            }, scope));
+          } catch (e) {}
+        },
+        close() { browser.remove(); },
+      };
+    } catch (e) {
+      browser.remove();
+      return null;
+    }
+  }
+
   // ───────────────────────────── player ─────────────────────────────
   // stream(request, { signal, onEvent }) → Promise: posts to /api/z/tts/stream and
   // calls onEvent for every NDJSON event. Provided by the sidebar (it owns the link).
@@ -131,6 +234,43 @@
     let state = { key: null, phase: "idle", generated: 0, total: 0, played: 0, error: null, paused: false };
     let run = null;
     const emit = (patch) => { state = Object.assign({}, state, patch); for (const fn of listeners) { try { fn(state); } catch (e) {} } };
+    window.addEventListener?.("unload", stop, { once: true });
+
+    function seek(r, time, relative = false) {
+      const audio = r.audio;
+      if (!audio || !Number.isFinite(time)) return;
+      const duration = r.fragmentEnd || audio.duration;
+      if (!Number.isFinite(duration) || duration <= 0) return;
+      const limit = r.fragmentEnd ? Math.max(0, duration - 0.01) : duration;
+      audio.currentTime = Math.max(0, Math.min(limit, relative ? audio.currentTime + time : time));
+    }
+
+    async function attachSystemAudio(r) {
+      const opts = r.opts;
+      if (!opts.media) return;
+      const current = (callback) => (details) => {
+        if (run === r && !r.stopped) callback(details);
+      };
+      const handlers = {
+        play: current(resume),
+        pause: current(pause),
+        stop: current(stop),
+        seekto: current(({ seekTime }) => seek(r, seekTime)),
+        seekbackward: current(({ seekOffset }) => seek(r, -(seekOffset || 10), true)),
+        seekforward: current(({ seekOffset }) => seek(r, seekOffset || 10, true)),
+      };
+      if (opts.onPrevious) handlers.previoustrack = current(opts.onPrevious);
+      if (opts.onNext) handlers.nexttrack = current(opts.onNext);
+      const output = await openSystemAudio(opts.media, handlers, r.controller.signal);
+      if (run !== r || r.stopped) output?.close();
+      else r.systemAudio = output;
+    }
+
+    function detachSystemAudio(r) {
+      const output = r.systemAudio;
+      r.systemAudio = null;
+      if (output) { try { output.close(); } catch (e) {} }
+    }
 
     function makeLoader(r, item, useCache) {
       const loader = { fragments: [], done: false, error: null, total: 0, waiters: [], controller: new AbortController() };
@@ -170,8 +310,13 @@
       opts = opts || {};
       const prefetch = Math.max(0, opts.prefetch == null ? 2 : opts.prefetch);
       const useCache = opts.cache !== false;
-      const r = { key, items, loaders: [], stopped: false, paused: false, resumeWaiters: [], audio: null, url: null, doneS: 0, knownS: 0, knownCount: 0, opts };
+      const r = {
+        key, items, loaders: [], stopped: false, paused: false, resumeWaiters: [],
+        audio: null, fragmentEnd: 0, systemAudio: null, controller: new AbortController(),
+        doneS: 0, knownS: 0, knownCount: 0, opts,
+      };
       run = r;
+      r.systemReady = attachSystemAudio(r);
       emit({ key, phase: "starting", generated: 0, total: items.length > 1 ? items.length : 0, played: 0, error: null, paused: false });
       const loaderFor = (i) => {
         if (i >= items.length) return null;
@@ -187,6 +332,12 @@
         for (let k = i; k <= i + prefetch; k++) loaderFor(k);
         const loader = loaderFor(i);
         let started = false;
+        let playing = false;
+        const onPlaying = opts.onItemPlaying && (() => {
+          if (playing) return;
+          playing = true;
+          try { opts.onItemPlaying(i, items[i]); } catch (e) {}
+        });
         for (let j = 0; !r.stopped; j++) {
           // Waiting on generation: "starting" before the first sound, "buffering" after.
           if (!loader.fragments[j] && !loader.done) emit({ phase: r.knownCount ? "buffering" : "starting" });
@@ -194,7 +345,7 @@
           if (!fragment || r.stopped) break;
           if (!started) { started = true; if (opts.onItemStart) { try { opts.onItemStart(i, items[i]); } catch (e) {} } }
           r.knownS += fragment.durationS; r.knownCount += 1;
-          await playFragment(r, fragment, loader);
+          await playFragment(r, fragment, loader, onPlaying);
         }
         if (loader.error) lastError = loader.error;
         if (r.loaders[i]) r.loaders[i].fragments = []; // free memory as we go
@@ -202,6 +353,8 @@
       }
       if (run !== r) return;
       const reason = r.stopped ? "stopped" : lastError && !r.knownCount ? "error" : "done";
+      r.controller.abort();
+      detachSystemAudio(r);
       run = null;
       emit({ key: null, phase: "idle", played: reason === "done" ? 1 : state.played, error: reason === "error" ? lastError : null, paused: false });
       if (opts.onEnd) { try { opts.onEnd(reason, lastError); } catch (e) {} }
@@ -212,29 +365,50 @@
       try { audio.playbackRate = rate; } catch (e) {}
     }
 
-    function playFragment(r, fragment, loader) {
+    async function playFragment(r, fragment, loader, onPlaying) {
+      await r.systemReady;
       return new Promise((resolve) => {
         if (r.stopped) { resolve(); return; }
         // Paused between fragments: the next one waits for resume().
-        if (r.paused) { r.resumeWaiters.push(() => { playFragment(r, fragment, loader).then(resolve); }); return; }
-        const url = URL.createObjectURL(new Blob([fragment.bytes], { type: "audio/wav" }));
-        const audio = new Audio(url);
+        if (r.paused) { r.resumeWaiters.push(() => { playFragment(r, fragment, loader, onPlaying).then(resolve); }); return; }
+        let output = r.systemAudio;
+        let media;
+        if (output) {
+          try { media = output.create(fragment.bytes); }
+          catch (e) { detachSystemAudio(r); output = null; }
+        }
+        if (!media) {
+          const url = URL.createObjectURL(new Blob([fragment.bytes], { type: "audio/wav" }));
+          media = { audio: new Audio(url), end: 0, release: () => URL.revokeObjectURL(url) };
+        }
+        const { audio, end, release } = media;
         try { audio.preservesPitch = true; audio.mozPreservesPitch = true; } catch (e) {}
         const rate0 = Number(r.opts.rate) > 0 ? Number(r.opts.rate) : 1;
         // Loading resets playbackRate to defaultPlaybackRate: set both.
         audio.defaultPlaybackRate = rate0; audio.playbackRate = rate0;
-        r.audio = audio; r.url = url;
+        r.audio = audio; r.fragmentEnd = end;
         const total = r.items.length > 1 ? 0 : loader.total;
-        const progress = () => emit({ played: playedFraction(r.doneS, audio.currentTime || 0, r.knownS, r.knownCount, total) });
-        const finish = () => {
+        const progress = () => emit({ played: playedFraction(r.doneS, end ? Math.min(end, audio.currentTime) : audio.currentTime || 0, r.knownS, r.knownCount, total) });
+        const position = () => output?.position(audio, end || audio.duration);
+        let finished = false;
+        const finish = (retry = false) => {
+          if (finished) return;
+          finished = true;
           audio.ontimeupdate = audio.onended = audio.onerror = null;
-          try { URL.revokeObjectURL(url); } catch (e) {}
-          if (r.audio === audio) { r.audio = null; r.url = null; }
-          r.doneS += fragment.durationS;
+          audio.onpause = audio.onplaying = audio.onseeked = audio.onratechange = null;
+          try { release(); } catch (e) {}
+          r.audio = null;
+          r.fragmentEnd = 0;
           r.finishCurrent = null;
+          if (retry && output && !r.stopped) {
+            detachSystemAudio(r);
+            playFragment(r, fragment, loader, onPlaying).then(resolve);
+            return;
+          }
+          r.doneS += fragment.durationS;
           resolve();
         };
-        r.finishCurrent = finish;
+        r.finishCurrent = () => finish();
         // Some engines only take a new rate at the next timeupdate of a playing
         // element: re-apply it there when it was changed meanwhile.
         audio.ontimeupdate = () => {
@@ -242,11 +416,24 @@
           if (Math.abs((audio.playbackRate || 0) - want) > 0.001) applyRate(audio, want);
           progress();
         };
-        audio.onended = finish;
-        audio.onerror = finish; // an undecodable fragment is skipped, never stalls the rest
+        audio.onended = () => finish();
+        audio.onerror = () => finish(true);
+        audio.onpause = () => {
+          if (end && !r.paused && audio.currentTime >= end - 0.001) finish();
+          else position();
+        };
+        audio.onplaying = () => {
+          if (!r.paused && !r.stopped) {
+            output?.state("playing");
+            onPlaying?.();
+          }
+          position();
+        };
+        audio.onseeked = audio.onratechange = position;
         emit({ phase: "playing" });
+        if (finished || r.paused) return;
         const p = audio.play();
-        if (p && p.catch) p.catch(() => finish());
+        if (p && p.catch) p.catch(() => finish(true));
       });
     }
 
@@ -256,25 +443,32 @@
       if (!r || r.paused) return;
       r.paused = true;
       if (r.audio) { try { r.audio.pause(); } catch (e) {} }
+      r.systemAudio?.state("paused");
+      if (r.opts.onPause) { try { r.opts.onPause(); } catch (e) {} }
       emit({ paused: true });
     }
     function resume() {
       const r = run;
       if (!r || !r.paused) return;
       r.paused = false;
-      if (r.audio) { const p = r.audio.play(); if (p && p.catch) p.catch(() => {}); }
+      if (r.fragmentEnd && r.audio.currentTime >= r.fragmentEnd - 0.001) r.finishCurrent();
+      else if (r.audio) { const p = r.audio.play(); if (p && p.catch) p.catch(() => {}); }
       r.resumeWaiters.splice(0).forEach((fn) => fn());
+      r.systemAudio?.state("playing");
+      if (r.opts.onResume) { try { r.opts.onResume(); } catch (e) {} }
       emit({ paused: false });
     }
     function stop() {
       const r = run;
       if (!r) return;
       r.stopped = true;
+      r.controller.abort();
       r.paused = false;
       r.resumeWaiters.splice(0).forEach((fn) => fn());
       for (const l of r.loaders) { if (l) { try { l.controller.abort(); } catch (e) {} l.waiters.splice(0).forEach((fn) => fn()); } }
       if (r.audio) { try { r.audio.pause(); } catch (e) {} }
       if (r.finishCurrent) r.finishCurrent();
+      detachSystemAudio(r);
     }
     return {
       playItems, stop, pause, resume,

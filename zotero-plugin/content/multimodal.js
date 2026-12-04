@@ -103,12 +103,16 @@
   async function extractDocumentLayout(reader, opts) {
     opts = opts || {};
     const { app, rawIframe, iframe } = readerInternals(reader);
-    const pdf = unwrap(app && app.pdfDocument);
+    const pdf = opts.pdf || unwrap(app && app.pdfDocument);
     if (!pdf || !Number(pdf.numPages)) throw new Error("pdf-document-unavailable");
-    const pages = [];
-    for (let i = 0; i < Number(pdf.numPages); i++) {
+    const total = Number(pdf.numPages);
+    const pages = new Array(total);
+    const batchSize = Math.max(1, Math.min(4, Number(opts.batchSize) || 1));
+    // Use the reader's compartment for viewer pages and our own for a detached PDF.
+    const viewportOptions = opts.pdf ? { scale: 1 } : cloneForCompartment({ scale: 1 }, rawIframe || iframe);
+    let done = 0;
+    const readPage = async (i) => {
       if (opts.signal && opts.signal.aborted) throw new DOMException("Aborted", "AbortError");
-      if (typeof opts.onProgress === "function") opts.onProgress(i, Number(pdf.numPages));
       // PDF.js lives in a resource:// iframe. Values returned across that
       // compartment are Xray wrappers in chrome://nodus and must be unwrapped
       // before their prototype methods (getViewport/getTextContent) are visible.
@@ -116,12 +120,10 @@
       if (!page || typeof page.getViewport !== "function" || typeof page.getTextContent !== "function") {
         throw new Error("pdf-page-api-unavailable");
       }
-      // Firefox rejects a chrome-compartment object passed to a function from
-      // the PDF iframe. Clone the only structured argument into that iframe.
-      const viewportOptions = cloneForCompartment({ scale: 1 }, rawIframe || iframe);
       const viewport = unwrap(page.getViewport(viewportOptions));
       const content = unwrap(await page.getTextContent());
-      pages.push({
+      if (opts.signal && opts.signal.aborted) throw new DOMException("Aborted", "AbortError");
+      pages[i] = {
         pageIndex: i,
         pageLabel: String(i + 1),
         width: Number(viewport.width) || 0,
@@ -132,11 +134,17 @@
         items: Array.from(content && content.items ? content.items : [], unwrap)
           .filter((item) => item && typeof item.str === "string")
           .map((item) => layoutItem(item, viewport.height)),
-      });
+      };
+      done++;
+      if (typeof opts.onProgress === "function") opts.onProgress(done, total);
+    };
+    if (typeof opts.onProgress === "function") opts.onProgress(0, total);
+    for (let i = 0; i < total; i += batchSize) {
+      if (batchSize === 1) await readPage(i);
+      else await Promise.all(Array.from({ length: Math.min(batchSize, total - i) }, (_, offset) => readPage(i + offset)));
       // Let the reader paint/respond between pages on long monographs.
-      if (i % 4 === 3) await wait(0);
+      if (i + batchSize < total && (batchSize > 1 || i % 4 === 3)) await wait(0);
     }
-    if (typeof opts.onProgress === "function") opts.onProgress(Number(pdf.numPages), Number(pdf.numPages));
     return pages;
   }
   function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }

@@ -36,6 +36,7 @@
   // reading uses the whole page within the group budget; structural reading also
   // keeps each page's opening (where headings start) even in very long books.
   const GROUP_BUDGET = 48000;
+  const TARGET_GROUP_CHARS = 18000;
   const MAX_GROUPS = 10;
   const STRUCTURAL_PAGE_WINDOW = 1100;
   const THEMATIC_PAGE_WINDOW = 5000;
@@ -202,9 +203,13 @@
     opts = opts || {};
     const list = (Array.isArray(pages) ? pages : []).filter((p) => p && String(p.text || "").trim());
     if (!list.length) return [];
-    const groups = Math.max(1, Math.min(MAX_GROUPS, Number(opts.maxGroups) || MAX_GROUPS, list.length));
     const budget = Math.max(4000, Number(opts.budget) || GROUP_BUDGET);
     const windowChars = Math.max(300, Number(opts.pageWindow) || (opts.mode === "structural" ? STRUCTURAL_PAGE_WINDOW : THEMATIC_PAGE_WINDOW));
+    const estimatedChars = list.reduce((chars, page) => chars + Math.min(String(page.text).length, windowChars) + 60, 0);
+    const targetPages = opts.mode === "structural" ? 16 : 8;
+    const requestedGroups = Math.max(Math.ceil(list.length / targetPages),
+      Math.ceil(estimatedChars / Math.min(TARGET_GROUP_CHARS, budget)));
+    const groups = Math.max(1, Math.min(MAX_GROUPS, Number(opts.maxGroups) || MAX_GROUPS, list.length, requestedGroups));
     const out = [];
     for (let g = 0; g < groups; g++) {
       const from = Math.floor((g * list.length) / groups);
@@ -722,16 +727,15 @@
     }).filter((line) => line.text);
     return lines;
   }
-  function textPagesFromLayout(pages) {
-    return (Array.isArray(pages) ? pages : []).map((page) => ({
+  function textPagesFromLayout(pages, lineSets) {
+    return (Array.isArray(pages) ? pages : []).map((page, i) => ({
       pageIndex: Number(page.pageIndex) || 0,
       pageLabel: page.pageLabel || "",
-      text: layoutLines(page).map((line) => line.text).join("\n"),
+      text: (lineSets ? lineSets[i] : layoutLines(page)).map((line) => line.text).join("\n"),
     }));
   }
-  function lineMetrics(pages) {
-    const lines = [];
-    for (const page of pages || []) for (const line of layoutLines(page)) lines.push(line);
+  function lineMetrics(pages, lineSets) {
+    const lines = (lineSets || (pages || []).map(layoutLines)).flat();
     const sizeValues = [], boldValues = [], gaps = [];
     for (const line of lines) {
       if (line.text.length >= 12) {
@@ -812,7 +816,7 @@
   }
   function headingEntriesFromLayout(pages, opts) {
     opts = opts || {};
-    const metrics = lineMetrics(pages);
+    const metrics = lineMetrics(pages, opts.lineSets);
     if (!metrics.lines.length) return { entries: [], confidence: 0, reliable: false };
     const repeated = repeatedLineKeys(metrics.lines, metrics.bodySize);
     const tocPages = new Set(opts.tocPages || []);
@@ -904,16 +908,20 @@
   // own structure), then typographic heading detection. Nothing here calls a model.
   function detectLocalOutline(layoutPages, textPages, opts) {
     opts = opts || {};
-    const pages = (Array.isArray(textPages) && textPages.length ? textPages : textPagesFromLayout(layoutPages)).map((page) => ({
+    const hasText = Array.isArray(textPages) && textPages.length;
+    const lineSets = hasText ? null : (layoutPages || []).map(layoutLines);
+    const pages = (hasText ? textPages : textPagesFromLayout(layoutPages, lineSets)).map((page) => ({
       pageIndex: Number(page.pageIndex) || 0,
       pageLabel: page.pageLabel || "",
       text: String(page.text || ""),
     }));
     const totalPages = Number(opts.totalPages) || pages.length;
-    const pageLabels = opts.pageLabels || [];
+    const pageLabels = (opts.pageLabels || []).some(Boolean)
+      ? opts.pageLabels : inferPageLabels(pages.map((page) => page.text), totalPages);
     const tocPages = detectTocPages(pages);
     const printed = tocPages.length ? printedTocEntries(tocPages, { pages, pageLabels, totalPages }) : { entries: [], confidence: 0, reliable: false };
-    const layout = printed.reliable ? { entries: [], confidence: 0, reliable: false } : headingEntriesFromLayout(layoutPages, { pageLabels, totalPages, tocPages: tocPages.map((page) => page.pageIndex) });
+    const layout = printed.reliable ? { entries: [], confidence: 0, reliable: false }
+      : headingEntriesFromLayout(layoutPages, { lineSets, pageLabels, totalPages, tocPages: tocPages.map((page) => page.pageIndex) });
     let source, result;
     if (printed.reliable) { source = "contents"; result = printed; }
     else if (layout.reliable) { source = "layout"; result = layout; }

@@ -29,6 +29,7 @@
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
       <button id="nd-tab-reading" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-reading" tabindex="-1" data-tab="reading" data-i18n-title="reading.tab" hidden><span class="nd-tab-ico" data-ico="book" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="reading.tab"></span></button>
+      <button id="nd-tab-outline" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-outline" tabindex="-1" data-tab="outline" data-i18n-title="tab.outline" title="Outline"><span class="nd-tab-ico" data-ico="outline" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.outline">Outline</span></button>
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
       <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
       <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
@@ -55,6 +56,7 @@
       <!-- Mini-player of an answer being read: a drawer hanging below the document card. -->
       <div id="nd-mini-dock" class="nd-mini-dock" aria-hidden="true"><div class="nd-mini-drawer"></div></div>
       <div id="nd-embed-progress" class="nd-embed-progress" hidden><div id="nd-embed-progress-bar" class="nd-embed-progress-bar"></div></div>
+      <div id="nd-section-scope" class="nd-section-scope" hidden></div>
       <div id="nd-selection" hidden></div>
       <div id="nd-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div id="nd-prompt-menu" class="nd-menu" hidden></div>
@@ -258,6 +260,78 @@
         <p id="nd-reading-empty"></p>
         <button id="nd-reading-undo" class="nd-btn-ghost" type="button" data-i18n="reading.undo" disabled></button>
       </section>
+    </section>
+
+    <!-- OUTLINE (Índice): a navigable tree of the document open in the reader. The card
+         is the same document card as Listen, Visuals and Study; the controls stay at the
+         bottom like Chat's composer and can be collapsed once the outline exists. -->
+    <section id="nd-panel-outline" class="nd-panel nd-outline-panel" role="tabpanel" aria-labelledby="nd-tab-outline" aria-hidden="true" data-panel="outline" hidden>
+      <div class="nd-doc-card" id="nd-ol-doc">
+        <div class="nd-item-head">
+          <span class="nd-doc-ico"></span>
+          <div id="nd-ol-doc-title" class="nd-item-title"></div>
+        </div>
+      </div>
+
+      <div class="nd-ol-main">
+        <div class="nd-ol-statusbar">
+          <span id="nd-ol-count" class="nd-ol-count"></span>
+          <span class="nd-ol-spacer"></span>
+          <span id="nd-ol-saved" class="nd-ol-saved" hidden><span class="nd-ol-saved-ico" data-ico="check" aria-hidden="true"></span><span data-i18n="ol.saved">Saved</span></span>
+          <button id="nd-ol-locate" class="nd-iconbtn nd-ol-statusbtn" type="button" data-i18n-title="ol.goCurrent" title="Go to the section you are reading"></button>
+          <button id="nd-ol-regen" class="nd-iconbtn nd-ol-statusbtn" type="button" data-i18n-title="ol.regenerateShort" title="Regenerate the outline" hidden></button>
+        </div>
+
+        <div id="nd-ol-scroll" class="nd-ol-scroll">
+          <div id="nd-ol-empty" class="nd-ol-empty" hidden>
+            <span class="nd-ol-empty-ico" data-ico="outline" aria-hidden="true"></span>
+            <h3 id="nd-ol-empty-title" class="nd-ol-empty-title"></h3>
+            <p id="nd-ol-empty-text" class="nd-ol-empty-text"></p>
+            <p id="nd-ol-empty-hint" class="nd-ol-empty-hint"></p>
+          </div>
+          <div id="nd-ol-tree" class="nd-ol-tree" role="tree" data-i18n-aria="ol.title" aria-label="Outline"></div>
+          <button id="nd-ol-add" class="nd-ol-add" type="button"><span class="nd-ol-add-ico" data-ico="plus" aria-hidden="true"></span><span data-i18n="ol.addSection">Add section</span></button>
+        </div>
+      </div>
+
+      <footer id="nd-ol-foot" class="nd-ol-foot">
+        <button id="nd-ol-collapse" class="nd-ol-collapse" type="button" aria-expanded="true" aria-controls="nd-ol-controls" data-i18n-title="ol.collapse" title="Hide the generation controls"></button>
+        <div id="nd-ol-controls" class="nd-ol-controls">
+          <div class="nd-ol-pagerow">
+            <span data-i18n="ol.currentPage">Current page</span>
+            <b id="nd-ol-page" class="nd-ol-page">—</b>
+            <span id="nd-ol-total" class="nd-ol-total"></span>
+            <span class="nd-ol-spacer"></span>
+            <span id="nd-ol-source" class="nd-ol-source"></span>
+          </div>
+          <div class="nd-ol-field">
+            <div class="nd-ol-label" data-i18n="ol.type">Outline type</div>
+            <div id="nd-ol-mode" class="nd-seg nd-ol-mode" role="radiogroup" data-i18n-aria="ol.type" aria-label="Outline type">
+              <button class="nd-seg-btn" type="button" data-v="structural" data-i18n="ol.structural">Structural</button>
+              <button class="nd-seg-btn" type="button" data-v="thematic" data-i18n="ol.thematic">Thematic</button>
+            </div>
+            <div id="nd-ol-hint" class="nd-set-hint nd-ol-hint"></div>
+          </div>
+          <div class="nd-ol-field">
+            <div class="nd-ol-label" data-i18n="ol.textModel">Text model</div>
+            <div class="nd-ol-modelrow">
+              <div id="nd-ol-model"></div>
+              <button id="nd-ol-cancel" class="nd-btn-ghost nd-ol-cancel" type="button" data-i18n="ol.cancel" hidden>Cancel</button>
+              <button id="nd-ol-generate" class="nd-sendbtn nd-ol-send" type="button" data-i18n-title="ol.generate" title="Generate outline"></button>
+            </div>
+            <div id="nd-ol-blocked" class="nd-set-hint nd-ol-blocked" role="status"></div>
+            <div id="nd-ol-statusmsg" class="nd-ol-statusmsg" role="status" aria-live="polite"></div>
+          </div>
+          <div id="nd-ol-progress" class="nd-ol-progress" hidden><div class="nd-ol-bar"><span id="nd-ol-progress-fill"></span></div></div>
+        </div>
+        <div id="nd-ol-collapsed" class="nd-ol-collapsed" hidden>
+          <span class="nd-ol-collapsed-ico" data-ico="check" aria-hidden="true"></span>
+          <span id="nd-ol-c-summary" class="nd-ol-c-summary"></span>
+          <span class="nd-ol-spacer"></span>
+          <button id="nd-ol-expand" class="nd-iconbtn" type="button" data-i18n-title="ol.expand" title="Show the generation controls"></button>
+        </div>
+      </footer>
+      <div id="nd-ol-menu" class="nd-ol-menu" role="menu" hidden></div>
     </section>
 
     <section id="nd-panel-posters" class="nd-panel nd-posters-panel" role="tabpanel" aria-labelledby="nd-tab-posters" aria-hidden="true" data-panel="posters" hidden>
@@ -765,6 +839,7 @@
   <script src="chrome://nodus/content/highlighter.js"></script>
   <script src="chrome://nodus/content/voice.js"></script>
   <script src="chrome://nodus/content/posters.js"></script>
+  <script src="chrome://nodus/content/outline.js"></script>
   <script src="chrome://nodus/content/quiz.js"></script>
   <script src="chrome://nodus/content/concepts.js"></script>
   <script src="chrome://nodus/content/paper-reader.js"></script>

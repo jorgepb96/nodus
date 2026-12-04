@@ -4029,10 +4029,10 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'posters', 'concepts', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'outline', 'posters', 'concepts', 'quiz'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'outline', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   const html = readSource('zotero-plugin/content/sidebar.html');
@@ -4784,6 +4784,302 @@ test('Listen follows the active reader while another document has a paused sessi
   assert.equal(listen(null).canNavigate, false);
   context.paperPreparing = { reader: previous };
   assert.equal(listen(current).preparing, false);
+});
+
+// ─────────────────────────────────────────── Outline (Índice)
+const outlineApi = () => loadModule('outline.js').NodusOutline;
+function outlinePages(texts, labels) {
+  return texts.map((text, pageIndex) => ({ pageIndex, pageLabel: (labels && labels[pageIndex]) || String(pageIndex + 1), text }));
+}
+function memoryIo() {
+  const files = new Map();
+  const join = (...parts) => parts.filter(Boolean).join('/').replace(/\/+/g, '/');
+  return {
+    profileDir: '/profile',
+    PathUtils: { join, parent: (path) => path.slice(0, path.lastIndexOf('/')) },
+    IOUtils: {
+      readUTF8: async (path) => { if (!files.has(path)) throw new Error('NotFound'); return files.get(path); },
+      writeUTF8: async (path, data) => { files.set(path, String(data)); },
+      write: async (path, data) => { files.set(path, data); },
+      remove: async (path) => { files.delete(path); },
+      makeDirectory: async () => {},
+      _files: files,
+    },
+  };
+}
+
+test('outline: printed labels and physical pages are resolved separately', () => {
+  const O = outlineApi();
+  const labels = ['cover', 'i', 'ii', '1', '2', '3'];
+  assert.equal(O.resolvePage('1', labels, 6), 3, 'printed 1 is the fourth PDF page');
+  assert.equal(O.resolvePage('ii', labels, 6), 2, 'roman front matter');
+  assert.equal(O.resolvePage('6', labels, 6), 5, 'a physical fallback when the label is absent');
+  assert.equal(O.resolvePage('iv', labels, 6), -1, 'a label that does not exist is not guessed');
+  assert.equal(O.pageLabelAt(labels, 3, 6), '1');
+  assert.equal(O.pageLabelAt([], 4, 10), '5', 'without labels, the physical page is the honest label');
+  const inferred = O.inferPageLabels(Array.from({ length: 12 }, (_, i) => 'Body text\n' + (i + 16)), 12);
+  assert.equal(inferred[0], '16', 'a consistent footer offset is learned');
+  assert.equal(inferred[11], '27');
+});
+
+test('outline: a printed contents page is recognised and ordinary prose is not', () => {
+  const O = outlineApi();
+  const contents = outlinePages(['Table of Contents\n1. Introduction ........ 1\n2. Methods ..... 9\n3. Results .... 15\n4. Conclusions .... 20'], ['v']);
+  assert.equal(O.detectTocPages(contents).length, 1);
+  const prose = outlinePages(['The results show a clear pattern across the three cases. We discuss this below.'], ['1']);
+  assert.equal(O.detectTocPages(prose).length, 0);
+  const leaders = outlinePages(['Chapter One ……… 1\nChapter Two ……… 12\nChapter Three ……… 24\nChapter Four ……… 30'], ['ix']);
+  assert.equal(O.detectTocPages(leaders).length, 1, 'dotted leaders count even without the heading');
+});
+
+test('outline: long documents are read in bounded groups that keep every page', () => {
+  const O = outlineApi();
+  const pages = Array.from({ length: 70 }, (_, i) => ({ pageIndex: i, pageLabel: String(i + 1), text: ('Page ' + (i + 1) + ' heading\n') + 'word '.repeat(900) }));
+  const groups = O.pageGroups(pages, { mode: 'structural', maxGroups: 10, pageWindow: 1100 });
+  assert.ok(groups.length <= 10 && groups.length > 1);
+  assert.equal(groups[0].fromPage, 0);
+  assert.equal(groups[groups.length - 1].toPage, 69);
+  for (let i = 1; i < groups.length; i++) assert.equal(groups[i].fromPage, groups[i - 1].toPage + 1, 'no page is skipped');
+  for (const group of groups) {
+    assert.ok(group.text.length < 52000, 'a request stays inside the budget');
+    assert.ok(group.text.includes('physical page ' + (group.fromPage + 1)));
+    assert.ok(group.text.includes('physical page ' + (group.toPage + 1)));
+  }
+});
+
+test('outline: structural entries must be printed and cannot be invented', () => {
+  const O = outlineApi();
+  const pages = outlinePages(['1. Introduction\nThis is the opening.', '2. Methods\nWe used interviews.', '2.1 Sample\nForty cases.']);
+  const raw = [
+    { title: '1. Introduction', level: 0, page: 1, quote: '1. Introduction' },
+    { title: '2. Methods', level: 0, page: 9, quote: '2. Methods' },
+    { title: '2.1 Sample', level: 1, page: 3, quote: '2.1 Sample' },
+    { title: 'A chapter that does not exist', level: 1, page: 2 },
+  ];
+  const entries = O.structuralEntries(raw, { totalPages: 3, pageLabels: ['1', '2', '3'], pages });
+  const titles = (list) => Array.from(list, (entry) => entry.title);
+  assert.deepEqual(titles(entries), ['1. Introduction', '2. Methods', '2.1 Sample']);
+  assert.equal(entries[1].pageIndex, 1, 'a miscounted page is corrected from the text');
+  assert.equal(entries[2].level, 1);
+  assert.ok(entries.every((entry) => entry.generated === false));
+});
+
+test('outline: body positions are physical pages even when printed labels are offset', () => {
+  const O = outlineApi();
+  const labels = ['cover', 'i', '16', '17', '18'];
+  const pages = outlinePages(['Cover', 'Front matter', '3. Results\nResults begin here.', '4. Discussion\nWe discuss.', '5. Conclusions'], labels);
+  const entries = O.structuralEntries([
+    { title: '3. Results', level: 0, page: '3' },
+    { title: '4. Discussion', level: 0, page: '4' },
+  ], { totalPages: 5, pageLabels: labels, pages });
+  assert.deepEqual(Array.from(entries, (entry) => entry.pageIndex), [2, 3], 'physical page 3 is index 2, not the page printed "3"');
+  assert.deepEqual(Array.from(entries, (entry) => entry.pageLabel), ['16', '17'], 'the interface still shows the printed label');
+  const toc = O.tocEntries([{ title: '3. Results', level: 0, page: '16' }], { totalPages: 5, pageLabels: labels, tocText: '3. Results ... 16' });
+  assert.equal(toc[0].pageIndex, 2, 'printed contents entries keep resolving through the labels');
+  const thematic = O.thematicEntries([{ title: 'A theme', level: 0, page: '3' }], { totalPages: 5, pageLabels: labels });
+  assert.equal(thematic[0].pageIndex, 2, 'thematic sections start at the physical page they name');
+});
+
+test('outline: contents and embedded bookmarks are trusted sources with exact titles', () => {
+  const O = outlineApi();
+  const labels = ['cover', 'i', '1', '2', '3'];
+  const toc = O.tocEntries([
+    { title: 'Introduction', level: 0, page: '1' },
+    { title: 'Methods', level: 0, page: '2' },
+    { title: 'Methods', level: 0, page: '2' },
+    { title: 'An invented section', level: 0, page: '3' },
+  ], { totalPages: 5, pageLabels: labels, tocText: 'Contents\nIntroduction ........ 1\nMethods ..... 2' });
+  assert.deepEqual(Array.from(toc, (entry) => entry.title), ['Introduction', 'Methods']);
+  assert.deepEqual(Array.from(toc, (entry) => entry.pageIndex), [2, 3]);
+  assert.ok(toc.every((entry) => entry.generated === false && entry.pageLabel));
+  const marks = O.bookmarkEntries([
+    { title: 'Introduction', pageIndex: 2, level: 0 },
+    { title: 'Methods', pageIndex: 3, level: 0 },
+    { title: 'Sample', pageIndex: 4, level: 3 },
+    { title: 'Out of range', pageIndex: 99, level: 0 },
+  ], { totalPages: 5, pageLabels: labels });
+  assert.deepEqual(Array.from(marks, (entry) => entry.title), ['Introduction', 'Methods', 'Sample']);
+  assert.equal(marks[2].level, 1, 'a level that jumps two steps is clamped to keep the tree valid');
+  assert.equal(marks[2].pageLabel, '3');
+});
+
+test('outline: thematic titles are generated, marked and kept in page order', () => {
+  const O = outlineApi();
+  const entries = O.thematicEntries([
+    { title: 'Opening', level: 0, page: '2' },
+    { title: 'A detail', level: 1, page: '2' },
+    { title: 'Opening', level: 0, page: '2' },
+    { title: 'Findings', level: 0, page: '99' },
+  ], { totalPages: 5, pageLabels: ['i', '1', '2', '3', '4'] });
+  assert.deepEqual(Array.from(entries, (entry) => entry.title), ['Opening', 'A detail', 'Findings']);
+  assert.ok(entries.every((entry) => entry.generated === true));
+  assert.equal(entries[2].pageIndex, 4, 'a page beyond the document is clamped');
+});
+
+test('outline: the tree collapses, computes a section range and follows the reader', () => {
+  const O = outlineApi();
+  const entries = [
+    { id: 's1', title: 'I', level: 0, pageIndex: 0, pageLabel: '1' },
+    { id: 's2', title: '1.1', level: 1, pageIndex: 1, pageLabel: '2' },
+    { id: 's3', title: '1.2', level: 1, pageIndex: 3, pageLabel: '4' },
+    { id: 's4', title: 'II', level: 0, pageIndex: 5, pageLabel: '6' },
+  ];
+  assert.deepEqual(Array.from(O.rows(entries, new Set()), (row) => row.entry.id), ['s1', 's2', 's3', 's4']);
+  assert.deepEqual(Array.from(O.rows(entries, new Set(['s1'])), (row) => row.entry.id), ['s1', 's4']);
+  assert.deepEqual({ ...O.entryRange(entries, 1, 10) }, { startPage: 1, endPage: 2 });
+  assert.deepEqual({ ...O.entryRange(entries, 0, 10) }, { startPage: 0, endPage: 4 });
+  assert.equal(O.activeIndex(entries, 2), 1);
+  assert.equal(O.activeIndex(entries, 3), 2);
+  assert.equal(O.activeIndex(entries, 99), 3);
+});
+
+test('outline: editing keeps the hierarchy valid and moves whole subtrees', () => {
+  const O = outlineApi();
+  const entries = [
+    { id: 's1', title: 'A', level: 0, pageIndex: 0, pageLabel: '1' },
+    { id: 's2', title: 'A1', level: 1, pageIndex: 0, pageLabel: '1' },
+    { id: 's3', title: 'A2', level: 1, pageIndex: 1, pageLabel: '2' },
+    { id: 's4', title: 'B', level: 0, pageIndex: 2, pageLabel: '3' },
+  ];
+  const shape = (list) => Array.from(list, (entry) => [entry.title, entry.level]);
+  assert.deepEqual(Array.from(O.moveEntry(entries, 's1', 4), (entry) => entry.title), ['B', 'A', 'A1', 'A2']);
+  assert.deepEqual(Array.from(O.removeEntry(entries, 's1'), (entry) => entry.title), ['B']);
+  assert.deepEqual(shape(O.setLevel(entries, 's4', 1)), [['A', 0], ['A1', 1], ['A2', 1], ['B', 1]]);
+  assert.deepEqual(shape(O.setLevel(entries, 's2', 0)), [['A', 0], ['A1', 0], ['A2', 1], ['B', 0]]);
+  const added = O.addEntry(entries, { afterId: 's1', level: 2, title: 'A1.1', pageIndex: 1, totalPages: 4, id: 's5' });
+  assert.deepEqual(Array.from(added.entries, (entry) => entry.title), ['A', 'A1', 'A2', 'A1.1', 'B']);
+  assert.equal(added.entries[3].level, 2);
+  assert.equal(O.renameEntry(entries, 's2', '  New name  ')[1].title, 'New name');
+  assert.equal(O.setPage(entries, 's2', 3, '4')[1].pageIndex, 3);
+  assert.deepEqual(Array.from(O.normalizeLevels([{ level: 0 }, { level: 2 }]), (entry) => entry.level), [0, 1]);
+});
+
+test('outline: one JSON file per attachment round-trips and never needs a model to load', async () => {
+  const O = outlineApi();
+  const io = memoryIo();
+  const store = O.store(io);
+  const entry = { id: 's1', title: 'Introduction', level: 0, pageIndex: 1, pageLabel: '1', generated: false };
+  const saved = await store.save({ libraryID: 7, attachmentKey: 'ABCD1234', itemKey: 'PARENT', title: 'A book', mode: 'structural', lang: 'en', source: 'contents', totalPages: 4, pageLabels: ['i', '1', '2', '3'], entries: [entry] });
+  assert.equal(saved.attachmentKey, 'ABCD1234');
+  assert.ok(saved.updatedAt > 0);
+  assert.equal(io.IOUtils._files.size, 1);
+  const loaded = await store.load({ libraryID: 7, attachmentKey: 'ABCD1234' });
+  assert.equal(loaded.title, 'A book');
+  assert.equal(loaded.entries[0].title, 'Introduction');
+  assert.equal(loaded.entries[0].pageIndex, 1);
+  assert.equal(loaded.pageLabels[1], '1');
+  await io.IOUtils.writeUTF8(store.path({ libraryID: 7, attachmentKey: 'ABCD1234' }), '{not json');
+  assert.equal(await store.load({ libraryID: 7, attachmentKey: 'ABCD1234' }), null, 'a corrupt file reads as no outline');
+  assert.equal(await store.clear({ libraryID: 7, attachmentKey: 'ABCD1234' }), true);
+  assert.equal(await store.load({ libraryID: 7, attachmentKey: 'ABCD1234' }), null);
+  assert.equal(store.path({ libraryID: 7, attachmentKey: '../../evil' }).includes('..'), false, 'the file name is sanitised');
+});
+
+test('outline: prompts ask for exact headings, printed positions and the UI language', () => {
+  const O = outlineApi();
+  const group = { fromPage: 4, toPage: 6, text: '=== physical page 5 ===\nHeading' };
+  const structural = O.structuralPrompt(group);
+  assert.match(structural.system, /ONLY headings that appear literally/);
+  assert.match(structural.system, /Never invent/);
+  assert.match(structural.user, /physical pages 5–7/);
+  const thematic = O.thematicPrompt(group, { lang: 'es' });
+  assert.match(thematic.system, /Write titles in Spanish/);
+  assert.match(thematic.system, /THEMATIC outline/i);
+  const toc = O.tocPrompt([{ text: '1. Introduction ..... 1' }], { title: 'Book' });
+  assert.match(toc.system, /table of contents/);
+  assert.match(toc.user, /Introduction/);
+  assert.deepEqual(Array.from(O.readEntries(O.parseJson('```json\n{"entries":[{"title":"T","level":1,"page":"3"}]}\n```')), (entry) => entry.title), ['T']);
+  assert.equal(O.readEntries({ entries: [{ title: '' }] }).length, 0);
+});
+
+test('outline: generation reads in bounded parts, validates every position and uses the chosen model', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const model = readSource('zotero-plugin/content/outline.js');
+  // Bounded page groups, not the whole book in one request.
+  assert.match(js, /const groups = NO\.pageGroups\(source\.pages, \{ mode: "thematic", pageWindow: 5000, maxGroups: 10 \}\);/);
+  assert.match(js, /const groups = NO\.pageGroups\(source\.pages, \{ mode: "structural", pageWindow: 1100, maxGroups: 10 \}\);/);
+  assert.match(model, /const MAX_GROUPS = 10;/);
+  assert.match(model, /const GROUP_BUDGET = 48000;/);
+  // Original titles and positions: bookmarks, printed contents and verbatim headings.
+  assert.match(js, /NO\.bookmarkEntries\(source\.bookmarks/);
+  assert.match(js, /tocText: source\.toc\.map/);
+  assert.match(js, /NO\.structuralEntries\(NO\.readEntries\(NO\.parseJson\(raw\)\), \{ totalPages, pageLabels: source\.pageLabels, pages: source\.pages, trusted: false \}\)/);
+  assert.match(js, /NO\.pageLabelAt\(labels, i, totalPages\)/);
+  // The user's model, not the chat model, writes the outline.
+  assert.match(js, /const model = outlineTextModel\(\);/);
+  assert.match(js, /completeText\(\{ model, system: prompt\.system, user: prompt\.user, maxTokens: 1500, signal: controller\.signal, schema: NO\.SCHEMA \}\)/);
+  assert.match(js, /saved = await outlineStore\.save\(data\);/);
+  // Only PDFs expose physical pages and printed labels; the interface says why.
+  assert.match(js, /if \(!doc\.isPdf\) throw new Error\(t\("ol\.pdfOnly"\)\);/);
+});
+
+test('outline: a section is a real scope for chat, summary, study, listening and annotations', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const quiz = readSource('zotero-plugin/content/quiz.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(html, /<div id="nd-section-scope" class="nd-section-scope" hidden><\/div>/);
+  // Chat and summary: the evidence index is cut to the section's pages and the model is
+  // told which section it is answering about, in both plugin modes.
+  assert.match(js, /indexes = sectionScopedIndexes\(indexes\);/);
+  assert.match(js, /const scopeNote = sectionScopeNotice\(\); if \(scopeNote\) parts\.push\(scopeNote\);/);
+  assert.ok(js.includes('+ (sectionScopeNotice() ? "\\n\\n" + sectionScopeNotice() : "");'));
+  assert.match(js, /function sectionScopedIndexes\(indexes\)/);
+  assert.match(js, /function sectionScopedText\(doc, text\)/);
+  // Study: the questions only see the section and say so in the prompt.
+  assert.match(js, /if \(scope\) text = sectionScopedText\(doc, text\);/);
+  assert.match(js, /section: scope \? scope\.title : ""/);
+  assert.match(quiz, /The text is the section/);
+  // Listen: starts at the first paragraph of the section and stops when it ends.
+  assert.match(js, /await togglePaperReading\(null, null, doc\.reader, \{ startPage: scope\.startPage, endPage: scope\.endPage, title: scope\.title \}\);/);
+  assert.match(js, /session\.stopPage = scoped/);
+  assert.match(js, /outlineSentencePage\(session, item\.sentence\) > session\.stopPage/);
+  // Annotations: only those on the section's pages, with navigation.
+  assert.match(js, /async function outlineShowAnnotations\(entry, scope\)/);
+  assert.match(js, /pageIndex < scope\.startPage \|\| pageIndex > scope\.endPage/);
+  assert.match(js, /outlineAnnotationModal\(entry, rows\)/);
+  // The scope travels with the section and can be cleared without touching the outline.
+  assert.match(js, /function outlineScopeFor\(entry\)/);
+  assert.match(js, /host\.hidden = !scope;/);
+  assert.match(js, /clearSectionScope\(\)/);
+});
+
+test('outline: the UI is a sidebar tool with its own tab, card, fixed controls and no reader button', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const bootstrap = readSource('zotero-plugin/bootstrap.js');
+  const icons = readSource('zotero-plugin/content/icons.js');
+  assert.match(html, /data-tab="outline" data-i18n-title="tab\.outline"[^>]*><span class="nd-tab-ico" data-ico="outline"[^>]*><\/span><span class="nd-tab-label" data-i18n="tab\.outline">/);
+  assert.match(html, /<section id="nd-panel-outline" class="nd-panel nd-outline-panel"[^>]*data-panel="outline" hidden>/);
+  assert.match(html, /<div class="nd-doc-card" id="nd-ol-doc">\s*<div class="nd-item-head">\s*<span class="nd-doc-ico"><\/span>\s*<div id="nd-ol-doc-title" class="nd-item-title"><\/div>/, 'the same document card as the other tools');
+  assert.match(html, /id="nd-ol-mode"[\s\S]{0,420}data-v="structural"[\s\S]{0,260}data-v="thematic"/, 'both modalities');
+  assert.match(html, /id="nd-ol-model"/);
+  assert.match(html, /id="nd-ol-generate" class="nd-sendbtn nd-ol-send"/, 'the red circular action');
+  assert.match(html, /<footer id="nd-ol-foot" class="nd-ol-foot">[\s\S]{0,220}id="nd-ol-controls"/, 'controls pinned to the bottom');
+  assert.match(html, /id="nd-ol-collapse"[^>]*aria-controls="nd-ol-controls"/, 'the controls can be collapsed');
+  assert.match(html, /<div id="nd-ol-tree" class="nd-ol-tree" role="tree"/);
+  assert.match(css, /\.nd-outline-panel \{ padding: 0; gap: 0; overflow: hidden; \}/);
+  assert.match(css, /\.nd-ol-scroll \{ position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto;/, 'the tree scrolls on its own');
+  assert.match(css, /\.nd-ol-foot \{\s*position: relative; flex: 0 0 auto;/, 'the controls stay in place');
+  assert.match(js, /if \(name === "outline"\) renderOutlineTab\(\)\.catch\(logOutline\);/);
+  assert.match(js, /wireDocCard\("#nd-ol-doc"\)/);
+  assert.match(js, /wireOutline\(\);/);
+  assert.match(icons, /outline: '<path/);
+  assert.ok(!/nodus-outline|smart-outline/i.test(bootstrap), 'no independent reader button or floating panel');
+  assert.ok(!js.includes('nodus-outline-reader'), 'no reader toolbar button');
+  // Reading, editing and navigating the saved outline never asks a model.
+  const render = js.slice(js.indexOf('async function renderOutlineTab()'), js.indexOf('// ── status bar and empty area'));
+  assert.ok(!render.includes('completeText('), 'opening the outline does not call the model');
+  const edit = js.slice(js.indexOf('async function outlinePersistEntries('), js.indexOf('// ── navigation and the current heading'));
+  assert.ok(!edit.includes('completeText('), 'editing an outline does not call the model');
+  const nav = js.slice(js.indexOf('async function outlineNavigate('), js.indexOf('function startOutlineWatcher('));
+  assert.ok(!nav.includes('completeText('), 'navigating an outline does not call the model');
+  const keys = [...new Set([...js.matchAll(/t\("(ol\.[a-zA-Z.]+)"\)|tf\("(ol\.[a-zA-Z.]+)"/g)].map((match) => match[1] || match[2]))];
+  assert.ok(keys.length > 40);
+  for (const key of keys) assert.equal((js.match(new RegExp('"' + key.replace(/\./g, '\\.') + '":', 'g')) || []).length, 2, key + ' in both languages');
+  // Every dynamic key in the panel markup is also translated (ol.type once failed this).
+  const markupKeys = [...new Set([...html.matchAll(/data-i18n(?:-title|-ph|-aria)?="(ol\.[^"]+)"/g)].map((match) => match[1]))];
+  for (const key of markupKeys) assert.equal((js.match(new RegExp('"' + key.replace(/\./g, '\\.') + '":', 'g')) || []).length, 2, key + ' in both languages');
 });
 
 test('custom properties validate dates, URLs, booleans and numeric sorting', () => {

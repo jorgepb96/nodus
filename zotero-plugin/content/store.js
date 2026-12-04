@@ -53,7 +53,7 @@
   }
   // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
   // are fixed at the end and can be neither moved nor hidden.
-  const MOVABLE_TABS = ["chat", "listen", "reading", "posters", "concepts", "quiz"];
+  const MOVABLE_TABS = ["chat", "listen", "reading", "outline", "posters", "concepts", "quiz"];
   const FIXED_TABS = ["providers", "settings"];
   function getTabLayout() {
     const v = PJSON("tabLayout", {}) || {};
@@ -81,6 +81,26 @@
   }
   function setQuizPrefs(v) { SJSON("quizPrefs", Object.assign(getQuizPrefs(), v || {})); }
   function setPosterPrefs(v) { SJSON("posterPrefs", Object.assign(getPosterPrefs(), v || {})); }
+  // Outline (Índice): the last modality, the text model per plugin mode, and whether
+  // the generation controls are collapsed. The outline itself lives in its own file.
+  function getOutlinePrefs() {
+    const v = PJSON("outlinePrefs", {}) || {};
+    const ref = (r) => r && typeof r.provider === "string" && typeof r.model === "string" ? { provider: r.provider, model: r.model } : null;
+    return {
+      mode: v.mode === "thematic" ? "thematic" : "structural",
+      collapsed: v.collapsed === true,
+      textModels: { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) },
+    };
+  }
+  function setOutlinePrefs(v) {
+    const cur = getOutlinePrefs();
+    const next = Object.assign({}, cur, v || {});
+    if (next.mode !== "thematic" && next.mode !== "structural") next.mode = cur.mode;
+    next.collapsed = next.collapsed === true;
+    next.textModels = Object.assign({}, cur.textModels, (v && v.textModels) || {});
+    SJSON("outlinePrefs", next);
+    return getOutlinePrefs();
+  }
   const imageModelKey = (ref) => ref && ref.provider && ref.model ? ref.provider + ":" + ref.model : "";
   function getImageStars() { const v = PJSON("imageStars", []); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 100) : []; }
   function isImageStarred(ref) { return getImageStars().includes(imageModelKey(ref)); }
@@ -925,7 +945,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
-    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
+    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getOutlinePrefs, setOutlinePrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

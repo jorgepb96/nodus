@@ -103,6 +103,19 @@ export function buildXpi() {
     }
     const runtimeDir = path.join(staging, 'content', 'runtime');
     mkdirSync(runtimeDir, { recursive: true });
+    cpSync(path.join(repoRoot, 'site', 'assets', 'nodus-logo.png'), path.join(runtimeDir, 'nodus-logo.png'));
+    // Load only when saving a multi-reference report. Gecko lays out the
+    // pages and the PDF runtime makes the contents links portable.
+    buildSync({
+      stdin: { contents: "export { PDFDocument, PDFArray, PDFName } from 'pdf-lib';", resolveDir: repoRoot },
+      outfile: path.join(runtimeDir, 'annotation-pdf.mjs'),
+      bundle: true,
+      minify: true,
+      platform: 'browser',
+      format: 'esm',
+      target: ['firefox128'],
+      logLevel: 'warning',
+    });
     buildSync({
       entryPoints: [workerEntry],
       outfile: path.join(runtimeDir, 'local-embedding-worker.js'),
@@ -149,6 +162,8 @@ export function buildXpi() {
       'content/runtime/ort-wasm-simd-threaded.jspi.wasm',
       'content/runtime/local-embedding-worker.js',
       'content/runtime/tts-shared.js',
+      'content/runtime/annotation-pdf.mjs',
+      'content/runtime/nodus-logo.png',
       ...TTS_SIDECAR_FILES.map((name) => `content/runtime/tts/${name}`),
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',

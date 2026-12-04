@@ -50,3 +50,20 @@
 .nd-rm-moving { font-weight: 700; }
 .nd-rm-dialog-buttons { display: flex; justify-content: end; gap: 8px; }
 .nd-rm-dialog button { padding: 4px 12px; font: inherit; }
+
+/* The Progress column: the meter and its value have the cell to themselves. */
+.nd-rm-progress-cell { gap: 7px; }
+.nd-rm-progress-cell .nd-rm-meter {
+  flex: 1 1 auto;
+  min-width: 18px;
+  max-width: none;
+  height: 5px;
+}
+.nd-rm-progress-cell .nd-rm-percentage {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  text-align: right;
+  opacity: .9;
+}
+.nd-rm-progress-cell.nd-rm-unstarted .nd-rm-percentage,
+.nd-rm-progress-cell.nd-rm-pending .nd-rm-percentage { opacity: .55; }

@@ -131,6 +131,10 @@ async function startup({ id, version, rootURI, resourceURI }) {
   } catch (e) { Zotero.logError(e); }
   registerReaderToolbarButton();
   registerSelectionPopup();
+  try {
+    Nodus.annotationCenter = importNodusModule("annotation-center.sys.mjs").AnnotationCenter;
+    await Nodus.annotationCenter.start({ pluginID: PLUGIN_ID });
+  } catch (e) { Zotero.logError(e); }
   eachMainWindow(loadMainWindow);
   try {
     Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
@@ -144,11 +148,13 @@ function loadMainWindow(window) {
   addLibraryButton(window);
   Nodus.readingManager?.attachWindow(window);
   Nodus.customProperties?.attachWindow(window);
+  Nodus.annotationCenter?.attachWindow(window);
 }
 function onMainWindowLoad({ window }) {
   try { loadMainWindow(window); } catch (e) { Zotero.logError(e); }
 }
 function onMainWindowUnload({ window }) {
+  Nodus.annotationCenter?.detachWindow(window);
   Nodus.customProperties?.detachWindow(window);
   Nodus.readingManager?.detachWindow(window);
   try { removeLibraryButton(window); removeSidebar(window); } catch (e) {}
@@ -157,6 +163,8 @@ function onMainWindowUnload({ window }) {
 // bootstrap reason codes (Firefox AddonManager): disable = 4, uninstall = 6.
 const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
 async function shutdown(data, reason) {
+  try { Nodus.annotationCenter?.shutdown(); } catch (e) { Zotero.logError(e); }
+  Nodus.annotationCenter = null;
   // Main windows may already be gone. The module still owns their connections,
   // and Zotero awaits this promise before finishing application shutdown.
   try { await Nodus.customProperties?.shutdown(); } catch (e) { Zotero.logError(e); }

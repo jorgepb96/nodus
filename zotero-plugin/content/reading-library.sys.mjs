@@ -11,7 +11,7 @@ const labelFor = (item) => item?.getDisplayTitle() || "";
 export function createLibraryIntegration(Zotero, manager, pluginID, css) {
   const { tr } = manager;
   const windows = new Map();
-  let statusColumn, queueColumn, menu, unsubscribe, drag, sortingView;
+  let statusColumn, queueColumn, progressColumn, menu, unsubscribe, drag, sortingView;
 
   const make = (doc, tag, className, text) => {
     const node = doc.createElementNS(HTML, tag);
@@ -33,21 +33,32 @@ export function createLibraryIntegration(Zotero, manager, pluginID, css) {
     if (!item) return cell;
     const record = manager.getRecord(itemKey(item));
     const label = tr(record.status);
-    const showProgress = expanded(record);
-    const value = tr("percent", { n: record.progress });
     cell.classList.add("nd-rm-" + record.status);
-    cell.title = showProgress ? label + " · " + value : label;
-    cell.setAttribute("aria-label", cell.title);
+    cell.title = label;
+    cell.setAttribute("aria-label", label);
     const icon = make(doc, "span", "nd-rm-icon", STATUS_ICON[record.status]);
     icon.setAttribute("aria-hidden", "true");
     cell.append(icon, make(doc, "span", "cell-text nd-rm-status-label", label));
-    if (showProgress) {
-      const meter = make(doc, "span", "nd-rm-meter");
-      const fill = make(doc, "span");
-      fill.style.width = record.progress + "%";
-      meter.append(fill);
-      cell.append(meter, make(doc, "span", "nd-rm-percentage", value));
-    }
+    return cell;
+  }
+
+  // The meter has a column of its own: Status stays short and the bar has room for
+  // its percentage at any tree width.
+  function progressCell(index, data, column, _first, doc) {
+    const cell = make(doc, "span", "cell " + column.className + " nd-rm-cell nd-rm-progress-cell");
+    const item = itemAt(doc, index);
+    if (!item) return cell;
+    const record = manager.getRecord(itemKey(item));
+    const value = tr("percent", { n: record.progress });
+    const empty = !record.progress && !expanded(record) && record.status !== "read";
+    cell.classList.add("nd-rm-" + record.status);
+    cell.title = empty ? tr("progressColumn") : tr("progress") + " · " + value;
+    cell.setAttribute("aria-label", cell.title);
+    const meter = make(doc, "span", "nd-rm-meter");
+    const fill = make(doc, "span");
+    fill.style.width = record.progress + "%";
+    meter.append(fill);
+    cell.append(meter, make(doc, "span", "nd-rm-percentage", empty ? "—" : value));
     return cell;
   }
 
@@ -102,11 +113,12 @@ export function createLibraryIntegration(Zotero, manager, pluginID, css) {
   function registerColumns() {
     if (statusColumn) Zotero.ItemTreeManager.unregisterColumn(statusColumn);
     if (queueColumn) Zotero.ItemTreeManager.unregisterColumn(queueColumn);
-    statusColumn = queueColumn = null;
+    if (progressColumn) Zotero.ItemTreeManager.unregisterColumn(progressColumn);
+    statusColumn = queueColumn = progressColumn = null;
     if (!manager.enabled) return;
     const options = { pluginID, hidden: true, enabledTreeIDs: ["main"], zoteroPersist: ["width", "hidden", "sortDirection"] };
     statusColumn = Zotero.ItemTreeManager.registerColumn({
-      ...options, dataKey: "reading-status", label: tr("status"), width: "156", minWidth: 75,
+      ...options, dataKey: "reading-status", label: tr("status"), width: "118", minWidth: 64,
       dataProvider(item) {
         const ref = manager.reference(item);
         if (!ref) return "";
@@ -116,11 +128,22 @@ export function createLibraryIntegration(Zotero, manager, pluginID, css) {
       renderCell: statusCell,
     });
     queueColumn = Zotero.ItemTreeManager.registerColumn({
-      ...options, dataKey: "reading-queue", label: tr("queue"), width: "130", minWidth: 52,
+      ...options, dataKey: "reading-queue", label: tr("queue"), width: "92", minWidth: 46,
       dataProvider(item) {
         return sortingView ? sortNumber(position(item, sortingView)) : "";
       },
       renderCell: queueCell,
+    });
+    // Progress is the reason this release adds a column; show it alongside the two
+    // existing reading columns instead of making everyone hunt for it in the picker.
+    progressColumn = Zotero.ItemTreeManager.registerColumn({
+      ...options, hidden: false, dataKey: "reading-progress", label: tr("progressColumn"), width: "118", minWidth: 70,
+      dataProvider(item) {
+        const ref = manager.reference(item);
+        if (!ref) return "";
+        return sortNumber(manager.getRecord(itemKey(ref)).progress);
+      },
+      renderCell: progressCell,
     });
   }
 
@@ -153,7 +176,7 @@ export function createLibraryIntegration(Zotero, manager, pluginID, css) {
     if (!view?.tree || !rowsFor(view).length) return;
     if (view.invalidateRowCache) view.invalidateRowCache(true);
     else view._rowCache = {}; // Zotero 9
-    if (reSort && [statusColumn, queueColumn].includes(view.getSortField?.())) {
+    if (reSort && [statusColumn, queueColumn, progressColumn].includes(view.getSortField?.())) {
       Promise.resolve(view.sort()).catch(Zotero.logError);
     } else {
       view.tree.invalidate();
@@ -378,6 +401,7 @@ export function createLibraryIntegration(Zotero, manager, pluginID, css) {
       if (menu) Zotero.MenuManager.unregisterMenu(menu);
       if (statusColumn) Zotero.ItemTreeManager.unregisterColumn(statusColumn);
       if (queueColumn) Zotero.ItemTreeManager.unregisterColumn(queueColumn);
+      if (progressColumn) Zotero.ItemTreeManager.unregisterColumn(progressColumn);
       for (const win of windows.keys()) this.detach(win);
     },
   };

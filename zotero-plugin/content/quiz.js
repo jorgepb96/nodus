@@ -49,10 +49,11 @@
     opts = opts || {};
     const n = Math.max(1, Math.min(10, Number(opts.count) || 5));
     const previous = (opts.previous || []).slice(-MAX_PREVIOUS);
-    const header = [opts.title ? "Title: " + opts.title : "", opts.authors ? "Authors: " + opts.authors : "", opts.part ? "This is part " + opts.part.index + " of " + opts.part.total + " of the document." : ""].filter(Boolean).join("\n");
+    const header = [opts.title ? "Title: " + opts.title : "", opts.authors ? "Authors: " + opts.authors : "", opts.section ? "Section: " + opts.section : "", opts.part ? "This is part " + opts.part.index + " of " + opts.part.total + " of the document." : ""].filter(Boolean).join("\n");
     return {
       system: [
         "You write exam questions that check whether a student understood one document.",
+        opts.section ? "The text is the section \"" + opts.section + "\" of that document: every question must come from this section." : "",
         "Write exactly " + n + " multiple-choice questions based only on the text given. Each has exactly 4 options, one of them correct, and plausible wrong options of similar length.",
         "Ask about ideas, arguments, evidence, definitions and relations, not trivia such as page numbers or the author's name. Mix easy and harder questions and cover different parts of the text.",
         "For each question give: the index of the correct option (0 to 3), a short explanation of why it is right, and a short exact quote from the text that supports it.",

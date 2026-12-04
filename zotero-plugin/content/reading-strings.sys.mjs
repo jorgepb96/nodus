@@ -2,7 +2,7 @@
  * Use the same keys and {argument} interpolation as the sidebar dictionary. */
 const I18N = {
   en: {
-    title: "Reading Manager", tab: "Reading", status: "Reading Status", queue: "Reading Queue",
+    title: "Reading Manager", tab: "Reading", status: "Status", queue: "Queue", progressColumn: "Progress",
     unstarted: "Not started", pending: "Pending", reading: "In progress", paused: "Paused", read: "Read",
     progress: "Reading progress", editProgress: "Set reading progress…", resume: "Continue reading",
     add: "Add to queue", remove: "Remove from queue", toStart: "Move to start", toEnd: "Move to end",
@@ -29,7 +29,7 @@ const I18N = {
     snapshotPosition: "Scroll position {n}%", loadingPosition: "Waiting for reader position…",
   },
   es: {
-    title: "Gestor de lecturas", tab: "Lecturas", status: "Estado de lectura", queue: "Cola de lectura",
+    title: "Gestor de lecturas", tab: "Lecturas", status: "Estado", queue: "Cola", progressColumn: "Progreso",
     unstarted: "Sin iniciar", pending: "Pendiente", reading: "En curso", paused: "En pausa", read: "Leído",
     progress: "Progreso de lectura", editProgress: "Cambiar el progreso…", resume: "Continuar leyendo",
     add: "Añadir a la cola", remove: "Retirar de la cola", toStart: "Mover al principio", toEnd: "Mover al final",

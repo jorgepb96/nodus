@@ -53,7 +53,7 @@
   }
   // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
   // are fixed at the end and can be neither moved nor hidden.
-  const MOVABLE_TABS = ["chat", "listen", "reading", "outline", "posters", "concepts", "quiz"];
+  const MOVABLE_TABS = ["chat", "listen", "reading", "outline", "posters", "concepts", "quiz", "podcast"];
   const FIXED_TABS = ["providers", "settings"];
   function getTabLayout() {
     const v = PJSON("tabLayout", {}) || {};

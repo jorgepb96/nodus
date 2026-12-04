@@ -2554,6 +2554,153 @@ test('voice: the player plays fragments in order, prefetches the next items and 
   assert.equal(player.isActive(), false);
 });
 
+test('podcast: four formats write voice-independent scripts with a validated cast', () => {
+  const { NodusPodcast: P } = loadModule('podcast.js');
+  const systems = Object.keys(P.PRESETS).map((preset) => P.messages({
+    title: 'Evidencia', text: 'Una fuente breve.', preset, hosts: 2, lang: 'es',
+  }));
+  assert.equal(new Set(systems.map((prompt) => prompt.system)).size, 4);
+  assert.match(systems[0].system, /both speakers A and B/);
+  assert.match(systems[0].system, /Spanish/);
+  assert.equal(JSON.parse(systems[0].user).source, 'Una fuente breve.');
+  const draft = { title: ' Evidence ', turns: [{ speaker: 'A', text: ' Open. ' }, { speaker: 'B', text: 'Respond.' }, { speaker: 'C', text: 'Ignored.' }] };
+  assert.equal(P.script(draft, 1).turns.length, 1);
+  assert.equal(P.script(draft, 2).turns.length, 2);
+  assert.equal(P.script({ ...draft, turns: draft.turns.slice(0, 1) }, 2), null);
+  assert.equal(P.hostName({ name: 'Dora (Spanish)' }), 'Dora');
+  assert.equal(P.hostName({ name: 'Alex — narrator' }), 'Alex');
+});
+
+test('podcast: a solo presenter reads sentences within a turn while a dialogue keeps whole turns', () => {
+  const { NodusPodcast: P } = loadModule('podcast.js');
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  const first = 'La Dra. García introdujo el método.  Después explicó los resultados.';
+  const second = 'Gracias por la explicación.';
+  const turns = [{ speaker: 'A', text: first }, { speaker: 'A', text: second }];
+  const solo = P.readingPlan({ hosts: 1, turns }, R.splitSentences);
+  assert.deepEqual(Array.from(solo[0], (sentence) => sentence.text), [
+    'La Dra. García introdujo el método.', 'Después explicó los resultados.',
+  ]);
+  assert.equal(first.slice(solo[0][0].end, solo[0][1].start), '  ');
+  assert.equal(solo[1][0].text, second);
+  const dialogue = P.readingPlan({ hosts: 2, turns }, R.splitSentences);
+  assert.equal(dialogue[0].length, 1);
+  assert.equal(dialogue[0][0].text, first);
+});
+
+test('podcast: saved scripts and voice choices remain independent per Zotero item', async () => {
+  const { NodusPodcast: P } = loadModule('podcast.js');
+  const files = new Map();
+  const store = P.store({
+    PathUtils: { join: path.join, profileDir: '/profile' },
+    IOUtils: {
+      exists: async (name) => files.has(name), readUTF8: async (name) => files.get(name),
+      makeDirectory: async () => {}, writeUTF8: async (name, data) => files.set(name, data),
+    },
+  });
+  const a = '1:ITEM0001', b = '1:ITEM0002';
+  await Promise.all([
+    store.add(a, { id: 'one', title: 'First episode', voices: [] }),
+    store.add(a, { id: 'two', title: 'Second episode', voices: [] }),
+    store.add(b, { id: 'three', title: 'Other item', voices: [] }),
+  ]);
+  await store.voice(a, 'two', 1, { id: 'v1', name: 'Alex', gender: 'male' });
+  assert.equal((await store.list(a)).length, 2);
+  assert.equal((await store.list(a))[0].voices[1].name, 'Alex');
+  assert.equal((await store.list(b))[0].title, 'Other item');
+  await store.remove(a, 'two');
+  assert.equal((await store.list(a))[0].id, 'one');
+  assert.equal((await store.list(b))[0].id, 'three');
+});
+
+test('voice: native media actions share player state and short audio keeps its spoken duration', async () => {
+  const handlers = new Map(), clips = [], positions = [];
+  const mediaSession = {
+    setActionHandler: (action, fn) => handlers.set(action, fn),
+    setPositionState: (position) => positions.push(position),
+  };
+  let audio, onLoad, closeCount = 0;
+  const content = {
+    wrappedJSObject: { navigator: { mediaSession }, MediaMetadata: class { constructor(meta) { Object.assign(this, meta); } } },
+    URL: { createObjectURL: (blob) => { clips.push(blob.parts); return 'blob:voice-test'; }, revokeObjectURL() {} },
+    document: {
+      notifyUserGestureActivation() {},
+      body: { appendChild() {} },
+      createElement() {
+        audio = {
+          duration: 3.1, currentTime: 0, paused: true,
+          play() { this.paused = false; this.onplaying?.(); return Promise.resolve(); },
+          pause() { this.paused = true; this.onpause?.(); },
+          remove() {},
+        };
+        return audio;
+      },
+    },
+  };
+  const win = { top: { document: {
+    documentElement: { appendChild() { onLoad(); } },
+    createXULElement() {
+      return {
+        style: {}, contentWindow: content, browsingContext: { mediaController: {} },
+        setAttribute() {}, addEventListener(_type, fn) { onLoad = fn; }, removeEventListener() {},
+        remove() { closeCount++; },
+      };
+    },
+  } } };
+  const { NodusVoice: V } = loadModule('voice.js', {
+    window: win, AbortController, setTimeout, clearTimeout,
+    Blob: class { constructor(parts) { this.parts = parts; } },
+    Components: { utils: { cloneInto: (value) => value, exportFunction: (fn) => fn } },
+  });
+  const bytes = new Uint8Array(4044);
+  const header = new DataView(bytes.buffer);
+  for (const [offset, tag] of [[0, 'RIFF'], [8, 'WAVE'], [12, 'fmt '], [36, 'data']]) {
+    bytes.set(Array.from(tag, (char) => char.charCodeAt(0)), offset);
+  }
+  for (const [offset, value] of [[4, 4036], [16, 16], [24, 8000], [28, 16000], [40, 4000]]) header.setUint32(offset, value, true);
+  for (const [offset, value] of [[20, 1], [22, 1], [32, 2], [34, 16]]) header.setUint16(offset, value, true);
+  const player = V.createPlayer({ stream: async (_request, { onEvent }) => {
+    onEvent({ type: 'fragment', bytes, durationS: 0.25, total: 1 });
+  } });
+  let next = 0, paused = 0, resumed = 0;
+  const reasons = [], playing = [];
+  const play = (title) => player.playItems(title, [{ request: {} }], {
+    cache: false, media: { title }, onNext: () => next++,
+    onItemPlaying: () => playing.push(title), onPause: () => paused++, onResume: () => resumed++, onEnd: (reason) => reasons.push(reason),
+  });
+  const first = play('Reading QA');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(mediaSession.metadata.title, 'Reading QA');
+  assert.deepEqual(playing, ['Reading QA']);
+  assert.equal(mediaSession.playbackState, 'playing');
+  assert.equal(positions.at(-1).duration, 0.25);
+  assert.match(audio.src, /#t=0,0\.2500000$/);
+  assert.equal(clips[0].reduce((length, part) => length + part.byteLength, 0), 49644);
+  assert.equal(header.getUint32(40, true), 4000, 'padding does not modify the cached WAV');
+  handlers.get('pause')();
+  assert.equal(player.state.paused && audio.paused, true);
+  assert.equal(mediaSession.playbackState, 'paused');
+  handlers.get('seekto')({ seekTime: 0.2 });
+  assert.equal(audio.currentTime, 0.2);
+  handlers.get('play')();
+  handlers.get('nexttrack')();
+  assert.deepEqual([next, paused, resumed], [1, 1, 1]);
+  assert.deepEqual(playing, ['Reading QA'], 'resuming the same audio does not advance the highlight');
+  const oldPause = handlers.get('pause');
+  audio.currentTime = 0.25;
+  audio.pause();
+  await first;
+  assert.deepEqual(reasons, ['done']);
+  const second = play('Next document');
+  await new Promise((resolve) => setImmediate(resolve));
+  oldPause();
+  assert.equal(player.state.paused, false, 'a stale system action cannot pause the next run');
+  handlers.get('stop')();
+  await second;
+  assert.deepEqual(reasons, ['done', 'stopped']);
+  assert.equal(closeCount, 2);
+});
+
 test('voice: listen buttons, standalone tooltip and Settings pickers are wired', () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
@@ -2790,8 +2937,8 @@ test('listen balloon: transport, status, options and keyboard in the reader', ()
   assert.match(js, /NH\.annotateSpans\(s\.reader, s\.pages, cur\.spans, cur\.text/);
   assert.match(js, /range\.min = "0\.5"; range\.max = "4"; range\.step = "0\.05";/, 'speed 0.50–4.00 in 0.05 steps');
   assert.match(js, /voicePlayer\.setRate\(readerSpeed\)/, 'speed applies while reading');
-  assert.match(js, /if \(active && voicePlayer\.state\.paused\) \{\s*clearListenBookmarkFor\(reader\);[\s\S]{0,120}voicePlayer\.resume\(\);/, 'resuming removes the pause bookmark');
-  assert.match(js, /else if \(active\) \{\s*saveListenBookmark\(session\);[\s\S]{0,120}voicePlayer\.pause\(\);/, 'pausing saves the sentence and its bookmark');
+  assert.match(js, /onResume: \(\) => clearListenBookmarkFor\(reader\)/, 'resuming from either control removes the pause bookmark');
+  assert.match(js, /onPause: \(\) => saveListenBookmark\(session\)/, 'pausing from either control saves the sentence and its bookmark');
   assert.match(js, /else if \(session && session\.finished\) \{\s*togglePaperReading\(0, 0, reader\)/, 'finished audio replays from the beginning');
   assert.match(js, /s\.finished \? "rotate" : "play"/, 'a circular arrow replaces play when the audio finished');
   assert.match(js, /e\.key === " "\) \{ e\.preventDefault\(\); play\.click\(\); \}/);
@@ -3956,7 +4103,7 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(html, /data-tab="quiz" data-i18n-title="tab\.quiz"[^>]*><span class="nd-tab-ico" data-ico="exam"/);
   assert.ok(html.indexOf('chrome://nodus/content/quiz.js') < html.indexOf('chrome://nodus/content/sidebar.js'));
-  for (const id of ['nd-qz-textmodel', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-stats', 'nd-qz-mastery', 'nd-qz-trend', 'nd-qz-actions', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
+  for (const id of ['nd-qz-textmodel', 'nd-qz-count', 'nd-qz-lang', 'nd-qz-stats', 'nd-qz-mastery', 'nd-qz-trend', 'nd-qz-actions', 'nd-qz-loading', 'nd-qz-loading-cancel', 'nd-qz-run', 'nd-qz-back', 'nd-qz-stop', 'nd-qz-options', 'nd-qz-feedback',
     'nd-qz-prev', 'nd-qz-fwd', 'nd-qz-bank', 'nd-qz-result', 'nd-qz-anim', 'nd-qz-more', 'nd-qz-finish', 'nd-qz-list', 'nd-qz-search']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
@@ -3976,7 +4123,7 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(js, /const previous = data\.questions\.map\(\(q\) => q\.question\);/);
   assert.match(js, /completeText\(\{ model: quizTextModel\(\), system: m\.system, user: m\.user, maxTokens: 600 \+ count \* 500, signal, schema: NQ\.SCHEMA \}\)/);
   assert.match(js, /on\("#nd-qz-more", \(\) => startQuiz\(true\)\);/);
-  // Stop at any time: while questions are written (the loading card's Cancel) and during the exam (Stop shows the count).
+  // Cancel generation from its loading card.
   assert.match(js, /on\("#nd-qz-loading-cancel", \(\) => \{ if \(quizState\.busy\) quizState\.busy\.abort\(\); \}\);/);
   // Writing questions shows a large spinning circle, at the start and for more.
   assert.match(js, /if \(s\.mode === "new"\) \{[\s\S]{0,200}showQuizScreen\("loading"\);/);
@@ -3985,11 +4132,12 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(css, /\.nd-qz-result \.nd-pt-actions \{ width: 100%; justify-content: center; \}/);
   assert.match(css, /\.nd-qz-result \.nd-pt-actions > button \{ flex: 1 1 0;/);
   assert.match(js, /on\("#nd-qz-stop", \(\) => endQuizBlock\(\)\);/);
+  assert.match(js, /on\("#nd-qz-back", \(\) => endQuizBlock\(true\)\);/);
   // Saved questions only in the initial menu; arrows (icons only) go back and forward.
   assert.match(js, /const bank = \$\("#nd-qz-bank"\); if \(bank\) bank\.hidden = which !== "setup";/);
   assert.ok(!/id="nd-qz-next"/.test(html), 'arrows replace the Next button');
   assert.match(html, /<button id="nd-qz-prev" class="nd-iconbtn nd-qz-nav"[^>]*><\/button>/); assert.match(html, /<button id="nd-qz-fwd" class="nd-iconbtn nd-qz-nav"[^>]*><\/button>/);
-  assert.match(js, /if \(prev\) prev\.disabled = s\.index === 0;/); assert.match(js, /fwd\.disabled = !q\._answered;/);
+  assert.match(css, /\.nd-qz-navigation \{ justify-content: center; \}/);
   assert.match(js, /if \(q\._answered\) markQuizAnswer\(q, q\._choice\);/, 'going back shows the answer given');
   // The section is called Study.
   assert.match(js, /"tab\.quiz": "Study"/); assert.match(js, /"tab\.quiz": "Estudio"/);
@@ -4001,11 +4149,104 @@ test('exam: tab for the open document, batches with more on demand, stop, result
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.nd-qz-badge--pass, \.nd-qz-badge--fail, \.nd-qz-confetti \{ animation: none; \}/);
   // Saved questions: one by one, after a confirmation; answers counted.
   assert.match(js, /if \(!\(await showConfirm\(t\("qz\.deleteConfirm"\), t\("modal\.delete"\)\)\)\) return;\s*await quizStore\.removeQuestion\(quizState\.docKey, q\.id\);/);
-  assert.match(js, /quizState\.data = await quizStore\.recordAnswer\(s\.docKey, q\.id, right\);/);
+  assert.match(js, /await quizStore\.recordAnswer\(s\.docKey, q\.id, right\);/);
   assert.match(js, /quizStore\.recordSession\(s\.docKey, s\.block\.correct, s\.block\.total\)/);
   const keys = [...new Set([...js.matchAll(/t\("(qz\.[a-zA-Z.]+)"\)|tf\("(qz\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]))];
   for (const key of keys) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
   assert.match(readSource('zotero-plugin/content/store.js'), /function getQuizPrefs\(\)/);
+});
+
+test('exam: skip questions, keep prior answers and confirm before returning to Study', async () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const nodes = new Map();
+  const doc = makeDoc();
+  const el = (tag, cls, value) => {
+    const node = makeEl(tag, doc);
+    node.className = cls;
+    node.textContent = value;
+    node.style = {};
+    node.dataset = {};
+    node.focus = () => {};
+    node.querySelector = () => node.children[0];
+    node.addEventListener = (name, fn) => { node[name] = fn; };
+    Object.defineProperty(node, 'innerHTML', { set() { node.children = []; } });
+    return node;
+  };
+  for (const id of ['run', 'setup', 'prev', 'fwd', 'counter', 'score', 'bar', 'question', 'options', 'feedback', 'back', 'stop', 'result']) {
+    nodes.set('#nd-qz-' + id, el('div'));
+  }
+  const $ = (sel) => nodes.get(sel);
+  const queue = ['One', 'Two', 'Three'].map((question) => ({
+    id: question, question, options: ['A', 'B', 'C', 'D'], answer: 0,
+  }));
+  const s = {
+    docKey: '1:PDF00001', queue, index: 0, block: { correct: 0, total: 0 }, all: { correct: 0, total: 0 },
+    asked: [], pendingAnswers: Promise.resolve(),
+  };
+  const quizState = { docKey: s.docKey, session: s };
+  const writes = [], prompts = [];
+  let releaseAnswer, confirm;
+  const sandbox = vm.createContext({
+    $, $$: (selector) => selector === '#nd-qz-options .nd-qz-option' ? $('#nd-qz-options').children : [],
+    el, quizState, NQ: {}, NS: {},
+    quizStore: {
+      async recordAnswer(key, id, right) {
+        writes.push([id, right]);
+        if (id === 'Two') await new Promise((resolve) => { releaseAnswer = resolve; });
+        return {};
+      },
+      async recordSession(key, correct, total) { writes.push([key, correct, total]); return {}; },
+    },
+    t: (key) => key,
+    tf: (key, vars) => key + JSON.stringify(vars),
+    showConfirm: (...args) => { prompts.push(args); return new Promise((resolve) => { confirm = resolve; }); },
+    renderQuizBank() {}, renderQuizHome() {}, renderQuizOptions() {}, logPosters: (error) => { throw error; },
+    ico() {}, setInterval() {},
+  });
+  const screen = js.slice(js.indexOf('function showQuizScreen('), js.indexOf('function setQuizProgress('));
+  const run = js.slice(js.indexOf('function showQuizQuestion('), js.indexOf('function renderQuizResult('));
+  const finish = js.slice(js.indexOf('function finishQuiz('), js.indexOf('function renderQuizBank('));
+  const wire = js.slice(js.indexOf('function wireQuiz('), js.indexOf('// ─────────────────────────────────────────── concepts'));
+  vm.runInContext(screen + run + finish + wire + 'wireQuiz(); showQuizScreen("run"); showQuizQuestion();', sandbox);
+  const key = (k) => $('#nd-qz-run').keydown({ key: k, preventDefault() {} });
+  const clickOption = () => $('#nd-qz-options').children[0].click();
+  assert.equal($('#nd-qz-fwd').disabled, false);
+  $('#nd-qz-fwd').click();
+  assert.equal(s.index, 1);
+  assert.equal(queue[0]._answered, undefined);
+  const second = clickOption();
+  key('ArrowRight');
+  assert.equal(s.index, 2);
+  assert.equal($('#nd-qz-fwd').disabled, true, 'the last question stays open with skipped questions');
+  key('ArrowLeft');
+  assert.equal(s.index, 1);
+  assert.equal($('#nd-qz-options').children[0].getAttribute('aria-checked'), 'true');
+  assert.equal($('#nd-qz-feedback').hidden, false);
+  $('#nd-qz-prev').click();
+  assert.equal($('#nd-qz-feedback').hidden, true);
+  const first = clickOption();
+  assert.equal($('#nd-qz-bar').style.width, '67%');
+
+  const cancelled = $('#nd-qz-back').click();
+  assert.deepEqual(prompts[0], ['qz.endConfirm', 'qz.endAttempt']);
+  confirm(false);
+  await cancelled;
+  assert.equal(quizState.session, s);
+  assert.equal($('#nd-qz-run').hidden, false);
+  assert.equal(s.index, 0);
+
+  const leaving = $('#nd-qz-back').click();
+  await $('#nd-qz-back').click();
+  assert.equal(prompts.length, 2, 'one dialog per exit request');
+  confirm(true);
+  await Promise.resolve();
+  assert.deepEqual(writes, [['Two', true]], 'the attempt waits for pending answers');
+  releaseAnswer();
+  await Promise.all([first, second, leaving]);
+  assert.deepEqual(writes, [['Two', true], ['One', true], [s.docKey, 2, 2]]);
+  assert.equal(quizState.session, null);
+  assert.equal($('#nd-qz-setup').hidden, false);
+  assert.equal($('#nd-qz-run').hidden, true);
 });
 
 test('screens: Info, Providers and Settings open from the header over the tools and give them back untouched', () => {
@@ -4051,10 +4292,10 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'outline', 'posters', 'concepts', 'quiz'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'outline', 'posters', 'concepts', 'quiz', 'podcast'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'outline', 'posters', 'concepts'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'outline', 'posters', 'concepts', 'podcast'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   const html = readSource('zotero-plugin/content/sidebar.html');
@@ -4869,6 +5110,21 @@ test('outline: long documents are read in bounded groups that keep every page', 
   }
 });
 
+test('outline: a short PDF fits in one model request in both modes', () => {
+  const O = outlineApi();
+  const pages = Array.from({ length: 5 }, (_, pageIndex) => ({
+    pageIndex,
+    pageLabel: String(pageIndex + 1),
+    text: 'Example heading\n' + 'Example body text. '.repeat(140),
+  }));
+  for (const mode of ['structural', 'thematic']) {
+    const groups = O.pageGroups(pages, { mode });
+    assert.equal(groups.length, 1);
+    assert.equal(groups[0].pages.length, 5);
+    assert.match(groups[0].text, /physical page 5/);
+  }
+});
+
 test('outline: structural entries must be printed and cannot be invented', () => {
   const O = outlineApi();
   const pages = outlinePages(['1. Introduction\nThis is the opening.', '2. Methods\nWe used interviews.', '2.1 Sample\nForty cases.']);
@@ -5026,11 +5282,11 @@ test('outline: generation reads in bounded parts, validates every position and u
   assert.match(model, /const GROUP_BUDGET = 48000;/);
   // Original titles and positions: printed contents and verbatim headings.
   assert.match(js, /tocText: source\.toc\.map/);
-  assert.match(js, /NO\.structuralEntries\(NO\.readEntries\(NO\.parseJson\(raw\)\), \{ totalPages, pageLabels: source\.pageLabels, pages: source\.pages, trusted: false \}\)/);
+  assert.match(js, /NO\.structuralEntries\(items, \{ \.\.\.positions, trusted: false \}\)/);
   assert.match(js, /NO\.pageLabelAt\(labels, i, totalPages\)/);
   // The user's model, not the chat model, writes the outline.
   assert.match(js, /const model = outlineTextModel\(\);/);
-  assert.match(js, /completeText\(\{ model, system: prompt\.system, user: prompt\.user, maxTokens: 1500, signal: controller\.signal, schema: NO\.SCHEMA \}\)/);
+  assert.match(js, /completeText\(\{ model, system: prompt\.system, user: prompt\.user, maxTokens, signal, schema: NO\.SCHEMA \}\)/);
   assert.match(js, /saved = await outlineStore\.save\(data\);/);
   // An explicit Generate always asks the model, even when a native bookmark tree
   // existed: the native tree is for the automatic proposal, not a silent substitute.
@@ -5043,30 +5299,118 @@ test('outline: generation reads in bounded parts, validates every position and u
   assert.match(js, /if \(!doc\.isPdf\) throw new Error\(t\("ol\.pdfOnly"\)\);/);
 });
 
+test('outline: switching documents preserves progress, cancellation and saves per attachment', async () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const O = outlineApi();
+  const saved = new Map(), pending = [], errors = [];
+  const files = [1, 2].map((id) => ({
+    id, key: 'PDF' + id, libraryID: 1, attachmentContentType: 'application/pdf',
+    isAttachment: () => true, getDisplayTitle: () => 'Document ' + id,
+  }));
+  const nodes = new Map(['#nd-panel-outline', '#nd-ol-progress', '#nd-ol-progress-fill',
+    '#nd-ol-bar', '#nd-ol-statusmsg', '#nd-ol-cancel'].map((selector) => [selector, {
+    hidden: false, style: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
+  }]));
+  let selected = 1;
+  const sandbox = vm.createContext({
+    window: { NodusOutline: { ...O, store: () => ({
+      load: async (ref) => saved.get(ref.attachmentKey),
+      save: async (data) => { saved.set(data.attachmentKey, data); return data; },
+    }) } },
+    AbortController, DOMException, NV: null, IOUtils: {}, PathUtils: {},
+    Zotero: {
+      Items: { get: (id) => files[id - 1] },
+      PDFWorker: { getFullText: async (id) => ({
+        text: '1. Introduction\nDocument ' + id + '\f2. Methods\nSome text.\f3. Results\nSome more text.\f4. Conclusion',
+        totalPages: 4,
+      }) },
+      logError: (error) => errors.push(error),
+    },
+    NS: { getOutlinePrefs: () => ({ textModels: {} }), setOutlinePrefs() {} },
+    state: { lang: 'en', mode: 'standalone' },
+    activeReader: () => selected ? { itemID: selected } : null,
+    availableModels: () => [{ provider: 'openai', model: 'outline-test' }],
+    completeText: (request) => new Promise((resolve) => pending.push({ request, resolve })),
+    $: (selector) => nodes.get(selector),
+    t: (key) => key,
+    tf: (key, vars) => key + JSON.stringify(vars),
+    renderOutlineAll() {}, closeOutlineMenu() {}, showToast() {},
+  });
+  const sidebar = js.slice(js.indexOf('const NO = window.NodusOutline;'), js.indexOf('function renderOutlineAll()'));
+  const generation = js.slice(js.indexOf('function outlinePaintProgress('), js.indexOf('// ── controls'));
+  const api = vm.runInContext(sidebar + generation + `
+    ({ sync: () => { outlineSyncDoc(); renderOutlineProgress(); },
+       generate: outlineGenerate, cancel: () => outlineState.busy.abort(),
+       load: () => loadOutlineForDoc(outlineState.doc, outlineState),
+       view: () => outlineState })
+  `, sandbox);
+  const nextTick = () => new Promise((resolve) => setImmediate(resolve));
+  const answer = JSON.stringify({ entries: [{ title: '1. Introduction', level: 0, page: '1' }] });
+  api.sync();
+  const a = api.generate();
+  await nextTick();
+  assert.equal(pending.length, 1);
+  const progressA = nodes.get('#nd-ol-progress-fill').style.width;
+  assert.ok(parseInt(progressA, 10) > 0);
+
+  selected = 2;
+  api.sync();
+  assert.equal(nodes.get('#nd-ol-progress').hidden, true);
+  const b = api.generate();
+  await nextTick();
+  assert.equal(pending.length, 2);
+
+  selected = 1;
+  api.sync();
+  assert.equal(nodes.get('#nd-ol-progress').hidden, false);
+  assert.equal(nodes.get('#nd-ol-progress-fill').style.width, progressA);
+  await api.generate();
+  assert.equal(pending.length, 2, 'returning to A reuses its existing job');
+
+  selected = 2;
+  api.sync();
+  api.cancel();
+  assert.equal(pending[0].request.signal.aborted, false, 'cancelling B leaves A active');
+  assert.equal(pending[1].request.signal.aborted, true);
+  selected = 0;
+  api.sync();
+  pending[0].resolve(answer);
+  pending[1].resolve(answer);
+  await Promise.all([a, b]);
+  assert.deepEqual([...saved.keys()], ['PDF1']);
+  assert.equal(api.view().data, null, 'background jobs leave the library view alone');
+  assert.deepEqual(errors, []);
+
+  selected = 1;
+  api.sync();
+  await api.load();
+  assert.equal(api.view().data.entries[0].title, '1. Introduction');
+  assert.equal(api.view().saved, true);
+});
+
 test('outline: opening prefers saved, then native, then cached detection, and never calls AI automatically', () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const load = js.slice(js.indexOf('async function loadOutlineForDoc('), js.indexOf('async function renderOutlineTab('));
   const savedAt = load.indexOf('await outlineStore.load(ref)');
-  const nativeAt = load.indexOf('await outlineNativeDetection(doc)');
+  const nativeAt = load.indexOf('await outlineNativeDetection(doc, view)');
   const cacheAt = load.indexOf('await outlineStore.loadDetection(ref, signature)');
   assert.ok(savedAt >= 0 && nativeAt > savedAt && cacheAt > nativeAt, 'saved outline wins, then the native tree, then the local cache');
   assert.ok(!load.includes('completeText('), 'opening a document never calls a model');
   const run = js.slice(js.indexOf('async function outlineRunDetection('), js.indexOf('async function outlineAcceptProposal('));
   assert.ok(!run.includes('completeText('), 'local detection never calls a model');
   assert.match(run, /NO\.detectLocalOutline\(layout, textPages,/);
-  assert.match(run, /NV\.extractDocumentLayout\(doc\.reader/);
+  assert.match(run, /outlineWithReader\(doc, \(\) => NV\.extractDocumentLayout\(doc\.reader/);
+  assert.match(run, /await outlineDetachedLayout\(doc, options\)/);
   assert.match(run, /outlineStore\.saveDetection\(payload\)/);
-  assert.match(run, /if \(layout\.length\) \{[\s\S]{0,240}NO\.textPagesFromLayout\(layout\)/, 'layout text feeds the printed contents check');
-  assert.match(js, /function outlineScheduleDetection\(doc\)[\s\S]{0,220}if \(outlineState\.data && outlineState\.data\.entries && outlineState\.data\.entries\.length\) return;/);
-  assert.match(js, /if \(doc && !outlineState\.data && outlineState\.detection\.status === "idle"\) outlineScheduleDetection\(doc\);/);
+  assert.match(load, /if \(!outlineClosed && detect\) outlineRunDetection\(doc, view, signature\)/);
   // The proposal is visible and reviewable, not silently saved or generated.
   assert.match(html, /<div id="nd-ol-detect" class="nd-ol-detect" hidden>/);
   assert.match(html, /<div id="nd-ol-proposal" class="nd-ol-proposal" hidden>/);
   assert.match(html, /id="nd-ol-accept"[^>]*data-i18n="ol\.accept"/);
   assert.match(html, /id="nd-ol-ai"[^>]*data-i18n="ol\.regenerateAi"/);
   assert.match(js, /async function outlineAcceptProposal\(\)/);
-  assert.match(js, /outlineState\.saved = true;\s*outlineState\.proposal = false;/);
+  assert.match(js, /view\.saved = true;\s*view\.proposal = false;/);
   // Provenance is discreet and explicit on screen.
   assert.match(js, /function renderOutlineOrigin\(\)/);
   assert.match(js, /t\("ol\.origin\." \+ origin\)/);
@@ -5076,10 +5420,9 @@ test('outline: opening prefers saved, then native, then cached detection, and ne
   assert.match(js, /ol\.detectedProposalSub/);
   // A manual edit marks the outline as edited; accepting keeps its native/detected origin.
   assert.match(js, /origin: "edited",/);
-  assert.match(js, /origin: NO\.originFor\(outlineState\.data, outlineState\.data\.model\)/);
+  assert.match(js, /origin: NO\.originFor\(view\.data, view\.data\.model\)/);
   // Replacing a saved index asks first; replacing an unsaved proposal does not.
-  assert.match(js, /if \(outlineState\.saved && !outlineState\.proposal && outlineState\.data && outlineState\.data\.entries\.length\) \{\s*if \(!\(await showConfirm\(t\("ol\.confirmReplace"\), t\("ol\.replace"\)\)\)\) return;/);
-  assert.match(js, /outlineCancelDetection\(\);/);
+  assert.match(js, /if \(view\.saved && !view\.proposal && view\.data && view\.data\.entries\.length\) \{\s*if \(!\(await showConfirm\(t\("ol\.confirmReplace"\), t\("ol\.replace"\)\)\)\) return;/);
   // Dynamic provenance/proposal labels are not seen by the t("ol.x") scan: check them.
   const keys = ['ol.origin.native', 'ol.origin.detected', 'ol.origin.ai', 'ol.origin.edited', 'ol.proposal',
     'ol.nativeProposalTitle', 'ol.detectedProposalTitle', 'ol.nativeProposalSub', 'ol.detectedProposalSub',

@@ -31,6 +31,16 @@ const workerEntry = path.join(repoRoot, 'scripts', 'zotero-local-embedding-worke
 // Standalone voices: Nodus Research's catalogues and pure helpers, and its Python sidecar.
 const ttsSharedEntry = path.join(repoRoot, 'scripts', 'zotero-tts-shared.mjs');
 const ttsSidecarDir = path.join(repoRoot, 'runtime', 'ming-tts');
+// Translation Center: the BabelDOC driver, its hash-locked requirements and the pinned
+// python-build-standalone (the same build and SHA-256 as the other Python runtimes).
+const translateDir = path.join(repoRoot, 'runtime', 'babeldoc');
+export const TRANSLATE_FILES = ['nodus_babeldoc.py', 'requirements-babeldoc.lock'];
+export function translatePythonManifest() {
+  const m = JSON.parse(readFileSync(path.join(repoRoot, 'runtime', 'zotero-mcp', 'manifest.json'), 'utf8'));
+  const platforms = {};
+  for (const [key, value] of Object.entries(m.platforms || {})) platforms[key] = { triple: value.triple, sha256: value.sha256 };
+  return { version: m.python, build: m.pythonBuild, platforms };
+}
 export const TTS_SIDECAR_FILES = [
   'serve.py', 'ming_text.py', 'fragment_guard.py', 'prompt_audio.py',
   'backend_kokoro.py', 'backend_phonon.py', 'backend_pocket.py',
@@ -144,6 +154,10 @@ export function buildXpi() {
     const ttsDir = path.join(runtimeDir, 'tts');
     mkdirSync(ttsDir, { recursive: true });
     for (const name of TTS_SIDECAR_FILES) cpSync(path.join(ttsSidecarDir, name), path.join(ttsDir, name));
+    const translateOut = path.join(runtimeDir, 'translate');
+    mkdirSync(translateOut, { recursive: true });
+    for (const name of TRANSLATE_FILES) cpSync(path.join(translateDir, name), path.join(translateOut, name));
+    writeFileSync(path.join(translateOut, 'python.json'), JSON.stringify(translatePythonManifest(), null, 2) + '\n');
     for (const name of ['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm', 'ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm', 'ort-wasm-simd-threaded.jspi.mjs', 'ort-wasm-simd-threaded.jspi.wasm']) {
       cpSync(path.join(repoRoot, 'node_modules', '@nodus', 'embeddinggemma-transformers', 'node_modules', 'onnxruntime-web', 'dist', name), path.join(runtimeDir, name));
     }
@@ -165,6 +179,12 @@ export function buildXpi() {
       'content/runtime/annotation-pdf.mjs',
       'content/runtime/nodus-logo.png',
       ...TTS_SIDECAR_FILES.map((name) => `content/runtime/tts/${name}`),
+      ...TRANSLATE_FILES.map((name) => `content/runtime/translate/${name}`),
+      'content/runtime/translate/python.json',
+      'content/translation-center.html',
+      'content/translation-service.sys.mjs',
+      'content/translation-core.sys.mjs',
+      'content/translation-strings.sys.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
       'icons/nodus.svg',

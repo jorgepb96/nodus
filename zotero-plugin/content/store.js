@@ -58,6 +58,14 @@
   // A tab added in a newer version joins the header next to the tool it belongs with
   // instead of being buried under More; the user can still drag it anywhere.
   const NEW_TAB_AFTER = { notes: "reading" };
+  // How many tools the header shows before More: the user's choice, from two up to
+  // every movable tab. Four unless they change it.
+  const HEADER_TABS_MIN = 2;
+  const HEADER_TABS_DEFAULT = 4;
+  function headerTabCount(v) {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) && n > 0 ? Math.max(HEADER_TABS_MIN, Math.min(MOVABLE_TABS.length, n)) : HEADER_TABS_DEFAULT;
+  }
   function getTabLayout() {
     const v = PJSON("tabLayout", {}) || {};
     const order = [];
@@ -69,11 +77,15 @@
       else order.push(id);
     }
     const hidden = (Array.isArray(v.hidden) ? v.hidden : []).filter((id, i, a) => MOVABLE_TABS.includes(id) && a.indexOf(id) === i);
-    return { order, hidden };
+    return { order, hidden, max: headerTabCount(v.max) };
   }
   function setTabLayout(v) {
     const cur = getTabLayout();
-    SJSON("tabLayout", { order: Array.isArray(v && v.order) ? v.order : cur.order, hidden: Array.isArray(v && v.hidden) ? v.hidden : cur.hidden });
+    SJSON("tabLayout", {
+      order: Array.isArray(v && v.order) ? v.order : cur.order,
+      hidden: Array.isArray(v && v.hidden) ? v.hidden : cur.hidden,
+      max: v && v.max !== undefined ? headerTabCount(v.max) : cur.max,
+    });
     return getTabLayout();
   }
   // Exam: last options used and the text model per plugin mode.
@@ -975,7 +987,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
-    MOVABLE_TABS, FIXED_TABS, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getOutlinePrefs, setOutlinePrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
+    MOVABLE_TABS, FIXED_TABS, HEADER_TABS_MIN, HEADER_TABS_DEFAULT, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getOutlinePrefs, setOutlinePrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

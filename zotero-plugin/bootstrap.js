@@ -17,6 +17,9 @@ const BTN_CLASS = "nodus-tb-button";
 const READER_BTN_ID = "nodus-reader-btn";
 const READ_BTN_ID = "nodus-read-btn";
 const READER_GROUP_ID = "nodus-reader-group";
+// Translation Center buttons: one per library view, one per PDF reader.
+const TRANSLATE_BTN_CLASS = "nodus-translate-btn";
+const READER_TRANSLATE_ID = "nodus-translate-btn";
 const READ_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>' +
@@ -149,6 +152,14 @@ async function startup({ id, version, rootURI, resourceURI }) {
       pluginID: PLUGIN_ID, ai: createPropertyAI(popupModules, () => Zotero.getMainWindow()),
     });
   } catch (e) { Zotero.logError(e); }
+  // Translation Center: its queue lives for the whole session, apart from any window.
+  try {
+    Nodus.translation = importNodusModule("translation-service.sys.mjs").TranslationService;
+    await Nodus.translation.start({ version, pluginID: PLUGIN_ID, modules: popupModules });
+    Nodus.translationOff = Nodus.translation.onChange((ev) => {
+      if (ev.kind === "jobs" || ev.kind === "settings") refreshTranslateButtons();
+    });
+  } catch (e) { Zotero.logError(e); Nodus.translation = null; }
   registerReaderToolbarButton();
   registerSelectionPopup();
   try {
@@ -161,6 +172,7 @@ async function startup({ id, version, rootURI, resourceURI }) {
   eachMainWindow(loadMainWindow);
   try {
     Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
+    Nodus.langObserver = Zotero.Prefs.registerObserver("nodus.lang", refreshTranslateButtons);
     refreshLibraryButtonIcons();
   } catch (e) { log("accent observer: " + e); }
   log("startup complete v" + version);
@@ -216,6 +228,11 @@ function onMainWindowUnload({ window }) {
 // bootstrap reason codes (Firefox AddonManager): disable = 4, uninstall = 6.
 const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
 async function shutdown(data, reason) {
+  try { Nodus.translationOff?.(); } catch (e) {}
+  Nodus.translationOff = null;
+  // Running translations stop here and resume first in the next session.
+  try { await Nodus.translation?.shutdown(); } catch (e) { Zotero.logError(e); }
+  Nodus.translation = null;
   try { Nodus.annotationCenter?.shutdown(); } catch (e) { Zotero.logError(e); }
   Nodus.annotationCenter = null;
   Nodus.annotationShared = null;
@@ -231,6 +248,10 @@ async function shutdown(data, reason) {
   if (Nodus.accentObserver) {
     try { Zotero.Prefs.unregisterObserver(Nodus.accentObserver); } catch (e) {}
     Nodus.accentObserver = null;
+  }
+  if (Nodus.langObserver) {
+    try { Zotero.Prefs.unregisterObserver(Nodus.langObserver); } catch (e) {}
+    Nodus.langObserver = null;
   }
   if (Nodus.readerToolbarListener) {
     try { Zotero.Reader.unregisterEventListener("renderToolbar", Nodus.readerToolbarListener); } catch (e) {}
@@ -410,6 +431,20 @@ function addLibraryButton(window, libraryView) {
   const after = find(LIB_INSERT_AFTER);
   if (after && after.parentNode === group) group.insertBefore(btn, after.nextSibling);
   else group.appendChild(btn);
+  if (Nodus.translation) {
+    const tbtn = doc.createXULElement("toolbarbutton");
+    tbtn.classList.add("zotero-tb-button", TRANSLATE_BTN_CLASS);
+    tbtn.setAttribute("tabindex", "-1");
+    tbtn.style.width = "40px";
+    tbtn.style.paddingInline = "10px";
+    tbtn.addEventListener("command", () => {
+      let ids = [];
+      try { ids = window.ZoteroPane.getSelectedItems().map((item) => item.id); } catch (e) {}
+      Nodus.translation?.openCenter({ itemIDs: ids, tab: ids.length ? "translate" : "" });
+    });
+    group.insertBefore(tbtn, btn.nextSibling);
+    paintTranslateButton(tbtn, window);
+  }
 }
 function libraryButtons(window) {
   return [...window.document.querySelectorAll("." + BTN_CLASS + ", #" + BTN_ID)];
@@ -421,10 +456,85 @@ function refreshLibraryButtonIcons() {
   eachMainWindow((w) => {
     for (const b of libraryButtons(w)) b.style.listStyleImage = icon;
   });
+  refreshTranslateButtons();
 }
 
 function removeLibraryButton(window) {
   for (const b of libraryButtons(window)) b.remove();
+  for (const b of window.document.querySelectorAll("." + TRANSLATE_BTN_CLASS)) b.remove();
+}
+
+// ------------------------------------------------- Translation Center buttons
+
+// The Lucide "languages" glyph, with the number of queued translations in a pill.
+function translateIconSvg(color, count) {
+  const glyph = '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>';
+  if (!count) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + "</svg>";
+  }
+  const label = count > 9 ? "9+" : String(count);
+  const accent = accentHex();
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">' +
+    '<g fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2) scale(0.88)">' + glyph + "</g>" +
+    '<rect x="' + (label.length > 1 ? 10 : 13) + '" y="0" width="' + (label.length > 1 ? 14 : 11) + '" height="11" rx="5.5" fill="' + accent + '"/>' +
+    '<text x="' + (label.length > 1 ? 17 : 18.5) + '" y="8.6" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="' + onAccent(accent) + '">' + label + "</text></svg>";
+}
+function translateTip() {
+  try {
+    const t = Nodus.translation.strings();
+    const n = Nodus.translation.activeCount();
+    return n ? t("btn.tipActive", { n }) : t("btn.tip");
+  } catch (e) { return "Translation Center"; }
+}
+function paintTranslateButton(btn, win) {
+  if (!btn || !Nodus.translation) return;
+  const n = Nodus.translation.activeCount();
+  const tip = translateTip();
+  btn.setAttribute("tooltiptext", tip);
+  btn.setAttribute("aria-label", tip);
+  btn.style.listStyleImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(translateIconSvg(accentText(win), n)) + '")';
+}
+// The reader's button: Zotero's toolbar-button box, with the count as a small grey pill
+// beside the glyph while translations wait or run.
+function paintReaderTranslateButton(btn, doc) {
+  if (!btn || !Nodus.translation) return;
+  const n = Nodus.translation.activeCount();
+  const tip = translateTip();
+  btn.title = tip;
+  btn.setAttribute("aria-label", tip);
+  btn.style.color = accentText(doc.defaultView);
+  btn.style.width = n ? "auto" : "";
+  btn.style.paddingInline = n ? "4px 5px" : "";
+  btn.style.gap = n ? "3px" : "";
+  btn.innerHTML = translateIconSvg("currentColor", 0).replace('width="20" height="20"', 'width="18" height="18"') +
+    (n ? '<span style="font:600 10.5px/16px system-ui,sans-serif;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:rgba(128,128,128,.22);color:inherit;text-align:center">' + (n > 99 ? "99+" : n) + "</span>" : "");
+}
+function makeReaderTranslateButton(doc, reader) {
+  const btn = doc.createElement("button");
+  btn.id = READER_TRANSLATE_ID;
+  btn.className = "toolbar-button";
+  btn.tabIndex = -1;
+  btn.style.display = "inline-flex";
+  btn.style.alignItems = "center";
+  btn.style.justifyContent = "center";
+  btn.addEventListener("click", () => {
+    Nodus.translation?.openCenter({ itemIDs: reader && reader.itemID ? [reader.itemID] : [], tab: "translate" });
+  });
+  paintReaderTranslateButton(btn, doc);
+  return btn;
+}
+function refreshTranslateButtons() {
+  if (!Nodus.translation) return;
+  try {
+    eachMainWindow((w) => { for (const b of w.document.querySelectorAll("." + TRANSLATE_BTN_CLASS)) paintTranslateButton(b, w); });
+  } catch (e) {}
+  for (const reader of (Zotero.Reader && Zotero.Reader._readers) || []) {
+    try {
+      const doc = reader && reader._iframeWindow && reader._iframeWindow.document;
+      const btn = doc && doc.getElementById(READER_TRANSLATE_ID);
+      if (btn) paintReaderTranslateButton(btn, doc);
+    } catch (e) {}
+  }
 }
 
 // ----------------------------------------------------------- reader toolbar
@@ -519,6 +629,7 @@ function makeReaderGroup(doc, reader) {
       .reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
     return { accent, text: accentText(doc.defaultView), on: luminance > .18 ? "#111" : "#fff" };
   });
+  if (Nodus.translation && reader && (reader.type === "pdf" || reader._type === "pdf")) group.append(makeReaderTranslateButton(doc, reader));
   return group;
 }
 // Drop a button left by an earlier version, and its section if that empties it.

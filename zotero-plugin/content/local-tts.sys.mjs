@@ -153,7 +153,7 @@ async function run(command, args, { timeoutMs = 300_000, signal, workdir } = {})
 async function logLine(text) {
   try {
     await IOUtils.makeDirectory(PathUtils.parent(P.log()), { createAncestors: true, ignoreExisting: true });
-    await IOUtils.writeUTF8(P.log(), new Date().toISOString() + " " + String(text).replace(/\s+$/, "") + "\n", { mode: "append" });
+    await IOUtils.writeUTF8(P.log(), new Date().toISOString() + " " + String(text).replace(/\s+$/, "") + "\n", { mode: "appendOrCreate" });
   } catch (e) {}
 }
 

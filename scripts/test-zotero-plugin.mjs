@@ -3200,7 +3200,9 @@ test('tabs: an icon with a small name under it on every tab', () => {
   assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
   assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
   // Narrow sidebar: icons only, decided by the real room per visible slot, live.
-  assert.match(js, /const shown = more && !more\.hidden \? tabs\.concat\(more\) : tabs;[\s\S]{0,240}const each = nav\.clientWidth \/ shown\.length;[\s\S]{0,160}nav\.classList\.toggle\("nd-tabs--compact", each < TAB_LABEL_MIN \|\| cut\);/);
+  assert.match(js, /const shown = more && !more\.hidden \? tabs\.concat\(more\) : tabs;[\s\S]{0,240}const many = tabs\.length >= HEADER_TABS_ICONS_FROM;\s*const each = nav\.clientWidth \/ shown\.length;[\s\S]{0,160}nav\.classList\.toggle\("nd-tabs--compact", many \|\| each < TAB_LABEL_MIN \|\| cut\);/);
+  assert.match(js, /const HEADER_TABS_ICONS_FROM = 5;/, 'five tools or more: icons only');
+  assert.match(js, /const TAB_LABEL_MIN = 76;/, 'names need air: a narrow sidebar shows icons only');
   assert.match(js, /new ResizeObserver\(\(\) => fitTabLabels\(\)\)\.observe\(nav\)/);
   assert.match(css, /#nd-tabs\.nd-tabs--compact \.nd-tab-label \{ display: none; \}/);
   assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
@@ -4489,13 +4491,32 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'notes', 'outline', 'posters', 'concepts', 'podcast'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
+  // How many tools the header shows: four by default, two at least, every tool at most.
+  assert.equal(store.getTabLayout().max, 4, 'four by default');
+  store.setTabLayout({ max: 7 });
+  assert.equal(store.getTabLayout().max, 7);
+  assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'changing the count keeps the hidden tabs');
+  store.setTabLayout({ order: ['chat'] });
+  assert.equal(store.getTabLayout().max, 7, 'reordering keeps the count');
+  store.setTabLayout({ max: 1 });
+  assert.equal(store.getTabLayout().max, 2, 'never fewer than two + More');
+  store.setTabLayout({ max: 99 });
+  assert.equal(store.getTabLayout().max, store.MOVABLE_TABS.length, 'at most every tool');
+  store.setTabLayout({ max: 'x' });
+  assert.equal(store.getTabLayout().max, 4, 'garbage falls back to four');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const js = readSource('zotero-plugin/content/sidebar.js');
   const general = html.slice(html.indexOf('<section class="nd-set" data-set="general">'), html.indexOf('<section class="nd-set" data-set="chat">'));
   assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-list" class="nd-tabs-list" role="list"/, 'the option lives in General');
+  assert.match(general, /id="nd-tabs-row"[\s\S]*id="nd-tabs-count-less"[\s\S]*id="nd-tabs-count-value"[\s\S]*id="nd-tabs-count-more"[\s\S]*id="nd-tabs-count-hint"/, 'a stepper for the number of tabs in the header');
+  assert.match(js, /NS\.setTabLayout\(\{ max: Math\.max\(low, Math\.min\(top, next\)\) \}\);\s*applyTabLayout\(\); renderTabCount\(\);/, 'the header follows the count at once');
+  assert.match(js, /if \(less\) less\.disabled = max <= low;\s*if \(more\) more\.disabled = max >= top;/);
+  assert.match(js, /hint\.textContent = t\(max >= HEADER_TABS_ICONS_FROM \? "tabs\.countIcons" : "tabs\.countNames"\);/);
+  assert.match(js, /function renderTabSettings\(focusId\) \{\s*renderTabCount\(\);/, 'redrawn with the list (language changes too)');
+  assert.ok(!/header shows 4 tabs|muestra 4 pestañas/.test(js + html), 'no hard-coded four in the hint');
   // The tab bar follows the layout: four tabs in the header, the rest under More.
-  assert.match(js, /const HEADER_TABS_MAX = 4;/);
-  assert.match(js, /const head = available\.filter\(\(id\) => !hidden\.includes\(id\)\)\.slice\(0, HEADER_TABS_MAX\);/);
+  assert.match(js, /const HEADER_TABS_DEFAULT = 4;/);
+  assert.match(js, /const head = available\.filter\(\(id\) => !hidden\.includes\(id\)\)\.slice\(0, headerTabsMax\(\)\);/);
   assert.match(js, /const more = available\.filter\(\(id\) => !head\.includes\(id\)\);/);
   assert.match(js, /for \(const id of plan\.order\) \{[\s\S]{0,220}nav\.insertBefore\(tab, moreBtn\);\s*tab\.hidden = !plan\.head\.includes\(id\);/, 'More stays last; only the header tabs are shown');
   assert.match(js, /if \(active && active\.hidden && !plan\.more\.includes\(active\.getAttribute\("data-tab"\)\)\) \{[\s\S]{0,160}if \(first\) switchTab\(first\);/, 'a tool with no place in the bar moves to the first tab in the header');
@@ -4513,7 +4534,7 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   assert.ok(!store.MOVABLE_TABS.includes('more'), 'More is never stored as a movable tab, so it cannot be hidden');
   assert.match(js, /wireQuiz\(\);\s*applyTabLayout\(\);\s*renderTabSettings\(\);/, 'applied at start-up');
   assert.ok(!js.includes('"tabs.fixed"'), 'the "always shown" label is gone');
-  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.more', 'tabs.moreTip']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
+  for (const key of ['tabs.title', 'tabs.hint', 'tabs.show', 'tabs.hide', 'tabs.more', 'tabs.moreTip', 'tabs.count', 'tabs.countLess', 'tabs.countMore', 'tabs.countNames', 'tabs.countIcons']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key);
   const icons = readSource('zotero-plugin/content/icons.js');
   for (const name of ['eye: ', '"eye-off": ', 'grip: ']) assert.ok(icons.includes(name), name);
 });
@@ -4527,8 +4548,8 @@ test('tabs: the header keeps four tools plus More; hidden or overflowing tools l
   assert.match(html, /id="nd-more" class="nd-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="nd-more-menu"[^>]*data-i18n-title="tabs\.moreTip"[^>]*><span class="nd-tab-ico" data-ico="more"[^>]*><\/span><span class="nd-tab-label" data-i18n="tabs\.more">More<\/span><\/button>/);
   assert.match(html, /<div id="nd-more-menu" class="nd-more-menu" role="menu"[^>]*hidden><\/div>/);
   assert.ok(html.indexOf('id="nd-more"') > html.lastIndexOf('class="nd-tab"'), 'More is the fifth and last slot');
-  // Four tabs + More at most; the menu lists the overflow and the deliberately hidden ones.
-  assert.match(js, /const head = available\.filter\(\(id\) => !hidden\.includes\(id\)\)\.slice\(0, HEADER_TABS_MAX\);/);
+  // The chosen number of tabs + More; the menu lists the overflow and the deliberately hidden ones.
+  assert.match(js, /const head = available\.filter\(\(id\) => !hidden\.includes\(id\)\)\.slice\(0, headerTabsMax\(\)\);/);
   assert.match(js, /const more = available\.filter\(\(id\) => !head\.includes\(id\)\);/);
   assert.match(js, /if \(moreBtn\) moreBtn\.hidden = plan\.more\.length === 0;/, 'More appears when it has something to show');
   // The balloon hangs below the bar, above the panels.

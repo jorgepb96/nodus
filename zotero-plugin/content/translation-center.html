@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Jorge Pérez Burgueño and Nodus contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html windowtype="nodus:translation-center">
+<head>
+  <meta charset="utf-8" />
+  <title>Translation Center · Nodus for Zotero</title>
+  <script src="chrome://nodus/content/translation-style-loader.js"></script>
+</head>
+<body>
+  <div id="tc-app" class="tc-app" hidden>
+    <header class="tc-header">
+      <span class="tc-tile" data-ico="languages" aria-hidden="true"></span>
+      <div class="tc-heading">
+        <h1 id="tc-title"></h1>
+        <p id="tc-subtitle" class="tc-muted"></p>
+      </div>
+      <span class="tc-brand"><span id="tc-mark" aria-hidden="true"></span><span>Nodus for Zotero</span></span>
+    </header>
+    <nav id="tc-tabs" class="tc-tabs" role="tablist"></nav>
+    <main id="tc-main" class="tc-main">
+      <section id="tc-panel-translate" class="tc-panel" role="tabpanel"></section>
+      <section id="tc-panel-queue" class="tc-panel" role="tabpanel" hidden></section>
+      <section id="tc-panel-documents" class="tc-panel" role="tabpanel" hidden></section>
+      <section id="tc-panel-settings" class="tc-panel" role="tabpanel" hidden></section>
+    </main>
+    <div id="tc-toast" class="tc-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <div id="tc-modal-root"></div>
+  <script src="chrome://nodus/content/providers.js"></script>
+  <script src="chrome://nodus/content/store.js"></script>
+  <script src="chrome://nodus/content/outline.js"></script>
+  <script src="chrome://nodus/content/icons.js"></script>
+  <script src="chrome://nodus/content/translation-center.js"></script>
+</body>
+</html>

@@ -1218,6 +1218,14 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 
 /* Settings → General → Tabs: drag to reorder, the eye shows or hides. */
 .nd-tabs-list { display: flex; flex-direction: column; gap: 5px; }
+/* Settings → Tabs: how many tools the header shows before More. */
+.nd-tabs-count { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 2px; }
+.nd-tabs-count-label { font-size: 12px; font-weight: 600; color: var(--nd-fg); min-width: 0; }
+.nd-tabs-stepper { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.nd-tabs-stepper .nd-iconbtn { width: 28px; height: 26px; font-size: 15px; font-weight: 600; }
+.nd-tabs-stepper .nd-iconbtn:disabled { opacity: 0.4; cursor: default; }
+.nd-tabs-count-value { min-width: 22px; text-align: center; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--nd-fg); }
+.nd-tabs-count-hint { margin: 0 0 8px; }
 .nd-tabs-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-bg); font-size: 12.5px; user-select: none; }
 .nd-tabs-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--nd-accent-line); }
 .nd-tabs-item[draggable="true"] { cursor: grab; }

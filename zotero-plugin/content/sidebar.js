@@ -173,7 +173,7 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. The header shows 4 tabs and More: anything hidden or beyond 4 waits under More, which is always shown.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
+    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Anything hidden, or beyond the number of tabs in the header, waits under More.", "tabs.count": "Tabs in the header", "tabs.countLess": "One tab fewer in the header", "tabs.countMore": "One more tab in the header", "tabs.countNames": "Plus More. Each tab shows its icon and its name; in a narrow sidebar, the icon alone.", "tabs.countIcons": "Plus More. With five tabs or more the header shows icons only; the name is in the tooltip.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -490,7 +490,7 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. La cabecera muestra 4 pestañas y Más: lo que ocultes o no quepa queda en Más, que siempre está visible.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Lo que ocultes, o lo que pase del número de pestañas de la cabecera, queda en Más.", "tabs.count": "Pestañas en la cabecera", "tabs.countLess": "Una pestaña menos en la cabecera", "tabs.countMore": "Una pestaña más en la cabecera", "tabs.countNames": "Más el botón Más. Cada pestaña muestra su icono y su nombre; con el panel estrecho, solo el icono.", "tabs.countIcons": "Más el botón Más. Con cinco pestañas o más la cabecera muestra solo iconos; el nombre sale al pasar el ratón.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -11157,12 +11157,19 @@ function wireOutline() {
 }
 
 // ─────────────────────────────────────────── tab bar layout (Settings → General → Tabs)
-// The tabs keep the user's order. The header holds at most four; the fifth slot is
-// always More, which gathers the ones beyond the fourth and the ones hidden in
-// Settings, in the same order. More cannot be hidden. Info, Providers and Settings
-// are header buttons, not tabs. A tab whose module could not load stays out
-// (data-unavailable).
-const HEADER_TABS_MAX = 4;
+// The tabs keep the user's order. The header holds as many as the user chose in
+// Settings (two at least, four by default); the next slot is More, which gathers
+// the ones beyond that count and the ones hidden in Settings, in the same order.
+// More cannot be hidden. Info, Providers and Settings are header buttons, not tabs.
+// A tab whose module could not load stays out (data-unavailable).
+const HEADER_TABS_DEFAULT = 4;
+// From this many tools in the header the names give way to icons alone: five
+// names and More do not fit side by side in a sidebar.
+const HEADER_TABS_ICONS_FROM = 5;
+function headerTabsMax() {
+  const max = NS.getTabLayout ? Number(NS.getTabLayout().max) : NaN;
+  return Number.isFinite(max) && max > 0 ? max : HEADER_TABS_DEFAULT;
+}
 const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", notes: "notes", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
 function tabAvailable(id) {
   const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
@@ -11174,7 +11181,7 @@ function tabAvailable(id) {
 function tabPlan() {
   const { order, hidden } = NS.getTabLayout();
   const available = order.filter(tabAvailable);
-  const head = available.filter((id) => !hidden.includes(id)).slice(0, HEADER_TABS_MAX);
+  const head = available.filter((id) => !hidden.includes(id)).slice(0, headerTabsMax());
   const more = available.filter((id) => !head.includes(id));
   return { order, available, head, more, hidden };
 }
@@ -11277,10 +11284,11 @@ function handleMoreMenuKey(event) {
   const next = from < 0 ? 0 : (from + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
   items[next].focus();
 }
-// Tab names show only when every slot has room for its whole name (and at least
-// 56 px); otherwise icons only. Follows the sidebar's width and the slots shown
-// (the tabs plus More when it is there).
-const TAB_LABEL_MIN = 56;
+// Tab names show only when the header holds fewer than five tools and every slot
+// has room for its whole name with air around it (at least 76 px a slot);
+// otherwise icons only, never names squeezed edge to edge. Follows the sidebar's
+// width and the slots shown (the tabs plus More when it is there).
+const TAB_LABEL_MIN = 76;
 function fitTabLabels() {
   const nav = $("#nd-tabs"); if (!nav) return;
   const tabs = $$(".nd-tab").filter((tab) => !tab.hidden);
@@ -11288,9 +11296,40 @@ function fitTabLabels() {
   const shown = more && !more.hidden ? tabs.concat(more) : tabs;
   if (!shown.length) return;
   nav.classList.remove("nd-tabs--compact");
+  const many = tabs.length >= HEADER_TABS_ICONS_FROM;
   const each = nav.clientWidth / shown.length;
   const cut = shown.some((tab) => { const l = tab.querySelector(".nd-tab-label"); return l && l.scrollWidth > l.clientWidth + 1; });
-  nav.classList.toggle("nd-tabs--compact", each < TAB_LABEL_MIN || cut);
+  nav.classList.toggle("nd-tabs--compact", many || each < TAB_LABEL_MIN || cut);
+}
+// Settings → General → Tabs: how many tools the header shows before More, from
+// two up to every tool there is.
+function tabCountBounds() {
+  const low = NS.HEADER_TABS_MIN || 2;
+  const top = Math.max(low, NS.getTabLayout().order.filter(tabAvailable).length);
+  return { low, top };
+}
+function renderTabCount() {
+  const value = $("#nd-tabs-count-value"); if (!value || !NS.getTabLayout) return;
+  const { low, top } = tabCountBounds();
+  const max = Math.min(headerTabsMax(), top);
+  value.textContent = String(max);
+  const less = $("#nd-tabs-count-less"), more = $("#nd-tabs-count-more");
+  if (less) less.disabled = max <= low;
+  if (more) more.disabled = max >= top;
+  const hint = $("#nd-tabs-count-hint");
+  if (hint) hint.textContent = t(max >= HEADER_TABS_ICONS_FROM ? "tabs.countIcons" : "tabs.countNames");
+}
+function setTabCount(next) {
+  if (!NS.getTabLayout) return;
+  const { low, top } = tabCountBounds();
+  NS.setTabLayout({ max: Math.max(low, Math.min(top, next)) });
+  applyTabLayout(); renderTabCount();
+}
+function wireTabCount() {
+  const less = $("#nd-tabs-count-less"), more = $("#nd-tabs-count-more");
+  if (less) less.addEventListener("click", () => setTabCount(Math.min(headerTabsMax(), tabCountBounds().top) - 1));
+  if (more) more.addEventListener("click", () => setTabCount(headerTabsMax() + 1));
+  renderTabCount();
 }
 function moveTab(id, toIndex) {
   const { order } = NS.getTabLayout();
@@ -11299,6 +11338,7 @@ function moveTab(id, toIndex) {
   NS.setTabLayout({ order: next }); applyTabLayout(); renderTabSettings(id);
 }
 function renderTabSettings(focusId) {
+  renderTabCount();
   const list = $("#nd-tabs-list"); if (!list || !NS.getTabLayout) return;
   const { order, hidden } = NS.getTabLayout();
   list.innerHTML = "";
@@ -11509,6 +11549,7 @@ function wire() {
   wireQuiz();
   applyTabLayout();
   renderTabSettings();
+  wireTabCount();
   // The names come and go with the sidebar's width.
   try { const nav = $("#nd-tabs"); if (nav && window.ResizeObserver) new ResizeObserver(() => fitTabLabels()).observe(nav); } catch (e) {}
   window.addEventListener("resize", fitTabLabels);

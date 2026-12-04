@@ -658,8 +658,17 @@
           </div>
           <div class="nd-set-row" id="nd-tabs-row">
             <div class="nd-set-label" data-i18n="tabs.title">Tabs</div>
+            <div class="nd-tabs-count">
+              <span id="nd-tabs-count-label" class="nd-tabs-count-label" data-i18n="tabs.count">Tabs in the header</span>
+              <div class="nd-tabs-stepper" role="group" aria-labelledby="nd-tabs-count-label">
+                <button id="nd-tabs-count-less" class="nd-iconbtn" type="button" data-i18n-title="tabs.countLess" data-i18n-aria="tabs.countLess" title="One tab fewer in the header" aria-label="One tab fewer in the header">−</button>
+                <output id="nd-tabs-count-value" class="nd-tabs-count-value" aria-live="polite">4</output>
+                <button id="nd-tabs-count-more" class="nd-iconbtn" type="button" data-i18n-title="tabs.countMore" data-i18n-aria="tabs.countMore" title="One more tab in the header" aria-label="One more tab in the header">+</button>
+              </div>
+            </div>
+            <div id="nd-tabs-count-hint" class="nd-set-hint nd-tabs-count-hint"></div>
             <div id="nd-tabs-list" class="nd-tabs-list" role="list"></div>
-            <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. The header shows 4 tabs and More: anything hidden or beyond 4 waits under More, which is always shown.</div>
+            <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Anything hidden, or beyond the number of tabs in the header, waits under More.</div>
           </div>
           <div class="nd-set-row" id="nd-reading-settings">
             <div class="nd-set-label" data-i18n="reading.title"></div>

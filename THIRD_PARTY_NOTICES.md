@@ -347,6 +347,20 @@ download.pytorch.org); the exact versions are listed in `runtime/ming-tts/*.lock
 They include mlx and mlx-audio (MIT, Apple Silicon), PyTorch (BSD-3-Clause),
 transformers, diffusers and accelerate (Apache-2.0), and onnxruntime (MIT).
 
+The Translation Center of Nodus for Zotero installs BabelDOC 0.8.1 by funstory.ai
+(AGPL-3.0) only when the user asks for it from its settings; it is not bundled with
+the plugin. The plugin downloads the same pinned python-build-standalone CPython as
+the managed runtimes above, then installs the unmodified `babeldoc` wheel and its
+dependencies from PyPI, each pinned by SHA-256 in
+`runtime/babeldoc/requirements-babeldoc.lock` (among them PyMuPDF, AGPL-3.0;
+OpenCV, Apache-2.0; and onnxruntime, MIT). BabelDOC then fetches its layout model
+and fonts from its official GitHub and Hugging Face repositories, each checked
+against the SHA3-256 pinned in the wheel. The license texts travel inside the
+installed distributions. Nodus drives BabelDOC from `runtime/babeldoc/nodus_babeldoc.py`
+(AGPL-3.0-only), which adjusts its behaviour at run time without changing its files.
+
+- Source: https://github.com/funstory-ai/BabelDOC and https://pypi.org/project/babeldoc/0.8.1/
+
 ## Downloadable models and voices
 
 Model weights are not included in the Nodus installer. When the user requests

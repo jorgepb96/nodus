@@ -390,6 +390,44 @@ function startup() {
           app.engine.select([annEl.id]);
           await delay(500);
           await snapWindow(cw, 'canvas-inspector-annotation');
+          const d = cw.document;
+          // The default colours are painted (custom properties need setProperty).
+          const fills = new Set([...d.querySelectorAll('.rc-right .rc-swatchbtn:not(.rc-custom)')].map(b => cw.getComputedStyle(b).backgroundColor));
+          report.swatchFills = fills.size;
+          expect(fills.size >= 6, 'Default colour swatches are blank: ' + [...fills].join(' | '));
+          // A narrow inspector shows the display choices as icons, a wide one as labels.
+          const disp = () => [...d.querySelectorAll('.rc-right .rc-seg--fit')].find(x => x.querySelector('.rc-seg-label') && /Passage|Fragment/.test(x.textContent));
+          expect(disp() && !disp().classList.contains('rc-seg--icons'), 'Display choices should show labels at 330 px');
+          d.querySelector('.rc-right').style.width = '232px';
+          await delay(600);
+          expect(disp().classList.contains('rc-seg--icons'), 'Display choices should collapse to icons when narrow');
+          await snapWindow(cw, 'canvas-inspector-narrow');
+          d.querySelector('.rc-right').style.width = '';
+          app.setPanel('right', true);
+          await delay(400);
+          // Submenus close when another item is hovered or the pointer leaves them.
+          cw.RC.menu([{ label: 'With options', sub: [{ label: 'Option', run() {} }] }, { label: 'Plain', run() {} }], { x: 300, y: 300 });
+          const items = [...d.querySelectorAll('.rc-menu:not(.rc-submenu) > button')];
+          items[0].dispatchEvent(new cw.MouseEvent('mouseover', { bubbles: true }));
+          expect(d.querySelectorAll('.rc-submenu').length === 1, 'Submenu did not open');
+          items[1].dispatchEvent(new cw.MouseEvent('mouseover', { bubbles: true }));
+          expect(d.querySelectorAll('.rc-submenu').length === 0, 'Submenu stayed open over another item');
+          items[0].dispatchEvent(new cw.MouseEvent('mouseover', { bubbles: true }));
+          d.querySelector('.rc-submenu').dispatchEvent(new cw.MouseEvent('mouseleave'));
+          await delay(500);
+          expect(d.querySelectorAll('.rc-submenu').length === 0, 'Submenu stayed open after the pointer left');
+          cw.RC.closeMenu();
+          // Filters open as a popover over the canvas, not inside the panel.
+          const filterBtn = d.querySelector('.rc-left [aria-haspopup="dialog"]');
+          filterBtn.click();
+          await delay(300);
+          const pop = d.querySelector('.rc-popover');
+          expect(pop && !d.querySelector('.rc-left').contains(pop) && pop.querySelector('.rc-ex-filters'), 'Filters must open as a popover');
+          expect(!/(^|\s)null(\s|$)/.test(pop.textContent), 'A stray "null" in the filters popover');
+          await snapWindow(cw, 'canvas-filters-popover');
+          d.querySelector('.rc-stage').dispatchEvent(new cw.MouseEvent('mousedown', { bubbles: true }));
+          await delay(200);
+          expect(!d.querySelector('.rc-popover'), 'The filters popover must close on a click outside');
           // Connect two cards with a relation; undo and redo.
           const noteEl = snap1.elements.find(e => e.type === 'note' && e.data.origin === 'chat');
           const edgesBefore = app.model.edges.length;
@@ -426,14 +464,17 @@ function startup() {
           const restored = await svc.importBackup(JSON.stringify(backup));
           expect(restored.elements.length === saved.elements.length, 'Backup round trip');
           // Gallery and the Spanish interface.
-          await app.showGallery();
+          // The labelled button (and the brand) lead back to the canvas manager.
+          expect(d.getElementById('rc-back-gallery') && d.querySelector('button.rc-brand'), 'Way back to the gallery');
+          d.getElementById('rc-back-gallery').click();
+          await waitUntil(() => app.view === 'gallery' && !d.querySelector('.rc-gallery').hidden, 'gallery after the back button');
           await delay(800);
           await snapWindow(cw, 'canvas-gallery');
           Zotero.Prefs.set('nodus.lang', 'es');
           await api.receive({ canvasId: created.id });
           await delay(1200);
           await snapWindow(cw, 'canvas-board-es');
-          const cut = [...cw.document.querySelectorAll('.rc-seg button > span')].filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth + 1).map(el => el.textContent);
+          const cut = [...cw.document.querySelectorAll('.rc-seg button > span:not(.rc-ico)')].filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth + 1).map(el => el.textContent);
           expect(!cut.length, 'Segment labels cut off in Spanish: ' + cut.join(', '));
           Zotero.Prefs.set('nodus.lang', 'en');
           // The reader has its own Research Canvas button.

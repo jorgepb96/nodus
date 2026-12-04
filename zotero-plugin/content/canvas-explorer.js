@@ -54,6 +54,7 @@
     }
     function applyFilters() {
       st.filtered = sources.filterRows(st.rows, st, { props: app.customProperties() });
+      paintFilterCount();
       const rank = { item: 0, attachment: 1, note: 2 };
       const coll = new Intl.Collator(RC.lang, { numeric: true, sensitivity: "base" });
       st.filtered.sort((a, b) => coll.compare(a.docTitle || "", b.docTitle || "") || (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3)
@@ -71,7 +72,8 @@
     const resultsHead = h("div", { class: "rc-ex-resultshead" });
     const results = h("div", { class: "rc-ex-results", role: "list" });
     const foot = h("div", { class: "rc-ex-foot" });
-    const scroll = h("div", { class: "rc-panel-scroll" }, scopeBar, treeBox, searchBox, filterBox, resultsHead, results);
+    const scroll = h("div", { class: "rc-panel-scroll" }, scopeBar, treeBox, searchBox, resultsHead, results);
+    let filterPop = null, filterAnchor = null;
     container.append(head, scroll, foot);
 
     function render() {
@@ -79,7 +81,7 @@
       head.append(h("span", { class: "rc-panel-title" }, icon("library", 15), h("span", { text: t("ex.title") })), iconBtn("chevrons-left", t("ex.collapse"), () => app.setPanel("left", false)));
       scopeBar.textContent = "";
       scopeBar.append(RC.segmented([
-        { value: "item", label: t("ex.scope.item") }, { value: "document", label: t("ex.scope.document") }, { value: "library", label: t("ex.scope.library") },
+        { value: "item", icon: "book", label: t("ex.scope.item") }, { value: "document", icon: "pdf", label: t("ex.scope.document") }, { value: "library", icon: "library", label: t("ex.scope.library") },
       ], st.scope === "collection" ? "" : st.scope, (v) => setScope(v, { collectionID: v === "library" ? null : st.collectionID }), { className: "rc-seg--full" }));
       renderTree();
       renderSearch();
@@ -128,14 +130,25 @@
         oninput: () => { st.query = input.value; refilter(); } });
       const kindsLabel = st.kinds.size ? t("ex.kindsN", { n: st.kinds.size }) : t("ex.kindsAll");
       const kindsBtn = h("button", { type: "button", class: "rc-dropdown", onclick: () => kindsMenu(kindsBtn) }, h("span", { class: "rc-dropdown-label", text: kindsLabel }), icon("chevron", 14));
-      const activeFilters = st.tags.size + st.authors.size + st.documents.size + (st.from || st.to ? 1 : 0) + (st.comment !== "any" ? 1 : 0) + (st.property ? 1 : 0);
-      const filterBtn = h("button", { type: "button", class: "rc-chipbtn" + (st.showFilters ? " rc-on" : ""), "aria-expanded": String(st.showFilters), onclick: () => { st.showFilters = !st.showFilters; renderSearch(); renderFilters(); } },
+      const activeFilters = countFilters();
+      const filterBtn = filterAnchor = h("button", { type: "button", class: "rc-chipbtn" + (st.showFilters ? " rc-on" : ""), "aria-haspopup": "dialog", "aria-expanded": String(st.showFilters), onclick: () => { st.showFilters = !st.showFilters; renderSearch(); renderFilters(); } },
         icon("filter", 13), h("span", { text: t("ex.filters") }), activeFilters ? h("span", { class: "rc-count", text: String(activeFilters) }) : null);
       const colors = h("div", { class: "rc-colorrow", role: "group", "aria-label": t("ex.colors") }, ZCOLORS.map((c) => h("button", {
         type: "button", class: "rc-colordot" + (st.colors.has(c) ? " rc-on" : ""), style: { background: c }, title: t("zc." + c.slice(1)), "aria-pressed": String(st.colors.has(c)),
         onclick: (e) => { if (st.colors.has(c)) st.colors.delete(c); else st.colors.add(c); e.currentTarget.classList.toggle("rc-on"); refilter(); },
       })));
       searchBox.append(input, h("div", { class: "rc-row" }, kindsBtn, filterBtn), colors);
+      if (filterPop) filterPop.anchor = filterBtn;
+    }
+    function countFilters() { return st.tags.size + st.authors.size + st.documents.size + (st.from || st.to ? 1 : 0) + (st.comment !== "any" ? 1 : 0) + (st.property ? 1 : 0); }
+    /** The count on the Filters button follows the popover while it is open. */
+    function paintFilterCount() {
+      if (!filterAnchor) return;
+      const n = countFilters();
+      let badge = filterAnchor.querySelector(".rc-count");
+      if (!n) { if (badge) badge.remove(); return; }
+      if (!badge) { badge = h("span", { class: "rc-count" }); filterAnchor.append(badge); }
+      badge.textContent = String(n);
     }
     function kindsMenu(anchor) {
       const items = sources.KINDS.map((k) => ({ label: t("kind." + k), icon: kindIcon(k), checked: st.kinds.has(k), run: () => { if (st.kinds.has(k)) st.kinds.delete(k); else st.kinds.add(k); renderSearch(); refilter(); } }));
@@ -145,8 +158,7 @@
 
     function renderFilters() {
       filterBox.textContent = "";
-      filterBox.hidden = !st.showFilters;
-      if (!st.showFilters) return;
+      if (!st.showFilters) { if (filterPop) { const p = filterPop; filterPop = null; RC.closePopover(p); } return; }
       const fac = sources.facets(st.rows);
       const picker = (label, set, values, fmt) => {
         const btn = h("button", { type: "button", class: "rc-dropdown", disabled: !values.length || null, onclick: () => {
@@ -195,13 +207,19 @@
           }
         }
       }
-      filterBox.append(
+      filterBox.append(...[
+        h("div", { class: "rc-ex-filters-head" }, h("strong", { text: t("ex.filters") }), iconBtn("x", t("c.close"), () => { st.showFilters = false; renderSearch(); renderFilters(); })),
         h("div", { class: "rc-row rc-row--wrap" }, picker(t("ex.tags"), st.tags, fac.tags, (v) => v.value), picker(t("ex.authors"), st.authors, fac.authors, (v) => v.value), picker(t("ex.documents"), st.documents, fac.documents, (v) => v.label)),
         summary,
         h("div", { class: "rc-field" }, h("span", { class: "rc-label", text: t("ex.dates") }), h("div", { class: "rc-row" }, from, h("span", { class: "rc-muted", text: "–" }), to)),
         h("div", { class: "rc-field" }, h("span", { class: "rc-label", text: t("ex.comments") }), RC.segmented([{ value: "any", label: t("ex.cAny") }, { value: "with", label: t("ex.cWith") }, { value: "without", label: t("ex.cWithout") }], st.comment, (v) => { st.comment = v; refilter(); }, { small: true })),
         fields.length ? h("div", { class: "rc-field" }, h("span", { class: "rc-label", text: t("ex.property") }), propRow) : null,
-      );
+      ].filter(Boolean));
+      if (filterPop && filterPop.el.isConnected) { filterPop.place(filterAnchor); return; }
+      const pop = filterPop = RC.popover(filterBox, { anchor: filterAnchor, label: t("ex.filters"), className: "rc-popover--filters", onClose: () => {
+        if (filterPop === pop) filterPop = null;
+        if (st.showFilters) { st.showFilters = false; renderSearch(); }
+      } });
     }
 
     function resetFilters() {

@@ -30,6 +30,7 @@
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
       <button id="nd-tab-reading" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-reading" tabindex="-1" data-tab="reading" data-i18n-title="reading.tab" hidden><span class="nd-tab-ico" data-ico="book" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="reading.tab"></span></button>
       <button id="nd-tab-outline" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-outline" tabindex="-1" data-tab="outline" data-i18n-title="tab.outline" title="Outline"><span class="nd-tab-ico" data-ico="outline" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.outline">Outline</span></button>
+      <button id="nd-tab-notes" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-notes" tabindex="-1" data-tab="notes" data-i18n-title="tab.notes" title="Reading Notes"><span class="nd-tab-ico" data-ico="notes" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.notes">Notes</span></button>
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
       <button id="nd-tab-concepts" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-concepts" tabindex="-1" data-tab="concepts" data-i18n-title="tab.concepts" title="Concepts"><span class="nd-tab-ico" data-ico="library" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.concepts">Concepts</span></button>
       <button id="nd-tab-quiz" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-quiz" tabindex="-1" data-tab="quiz" data-i18n-title="tab.quiz" title="Study"><span class="nd-tab-ico" data-ico="exam" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.quiz">Study</span></button>
@@ -356,6 +357,10 @@
       <div id="nd-ol-menu" class="nd-ol-menu" role="menu" hidden></div>
     </section>
 
+    <section id="nd-panel-notes" class="nd-panel nd-posters-panel nd-notes-panel" role="tabpanel" aria-labelledby="nd-tab-notes" aria-hidden="true" data-panel="notes" hidden>
+      <div id="nd-notes-root"></div>
+    </section>
+
     <section id="nd-panel-posters" class="nd-panel nd-posters-panel" role="tabpanel" aria-labelledby="nd-tab-posters" aria-hidden="true" data-panel="posters" hidden>
       <div class="nd-doc-card" id="nd-pt-doc">
         <div class="nd-item-head">
@@ -459,6 +464,10 @@
           </div>
           <h3 id="nd-pod-title"></h3>
           <div id="nd-pod-meta" class="nd-set-hint"></div>
+          <div id="nd-pod-voicebar" class="nd-pod-voicebar" hidden>
+            <span class="nd-pt-label" data-i18n="voice.model">Voice model</span>
+            <div id="nd-pod-voice-filter" class="nd-pod-voice-filter"></div>
+          </div>
           <div id="nd-pod-voices"></div>
           <div class="nd-pt-actions">
             <button id="nd-pod-play" class="nd-btn-primary nd-pt-go" type="button"></button>

@@ -4,8 +4,8 @@
  * line/paragraph breaks, ignorable line-end hyphens) build a reading plan of
  * body paragraphs and their sentences, each mapped back to char ranges:
  *  - body text = the document's dominant font size; smaller text (footnotes,
- *    captions) is skipped, and so are running heads, page numbers and
- *    superscript note markers;
+ *    captions) is skipped, and so are running heads, page numbers, superscript
+ *    note markers and rotated margin stamps ("Downloaded by … at 05:33");
  *  - reading stops at a References / Bibliography heading;
  *  - a paragraph cut by a page break is joined to its continuation.
  *
@@ -32,12 +32,19 @@
   const REFERENCES_RE = /^\s*(?:\d+[.)]?\s*)?(references|reference list|bibliography|works cited|literature cited|referencias|referencias bibliográficas|bibliografía|bibliografia|obras citadas|fuentes y bibliografía|fuentes y bibliografia|références|bibliographie|literaturverzeichnis|literatur|riferimenti bibliografici|bibliografia citata|referências)\s*[.:]?\s*$/i;
   const round = (n) => Math.round(Number(n || 0) * 2) / 2;
   const norm4 = (r) => [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])];
+  // Vertical text (rotation 90/270) is never body prose: journal stamps ("Downloaded
+  // by [University] at 05:33 24 June 2016"), rotated margin notes and sideways labels
+  // are drawn as text objects of their own. Zotero keeps the rotation on every char.
+  const isVerticalChar = (ch) => {
+    const rotation = Number(ch && ch.rotation) || 0;
+    return rotation === 90 || rotation === 270;
+  };
 
   // Dominant font size across pages, weighted by characters.
   function bodyFontSize(pages) {
     const counts = new Map();
     for (const page of pages || []) for (const ch of page.chars || []) {
-      if (!ch || !ch.fontSize || !ch.c || /\s/.test(ch.c)) continue;
+      if (!ch || isVerticalChar(ch) || !ch.fontSize || !ch.c || /\s/.test(ch.c)) continue;
       const k = round(ch.fontSize); counts.set(k, (counts.get(k) || 0) + 1);
     }
     let best = 0, bestN = -1;
@@ -85,7 +92,7 @@
     let cur = null;
     for (let i = 0; i < chars.length; i++) {
       const ch = chars[i];
-      if (!ch) continue;
+      if (!ch || isVerticalChar(ch)) continue;
       if (!cur) cur = { idx: [], left: Infinity, right: -Infinity, top: -Infinity, bottom: Infinity };
       cur.idx.push(i);
       if (ch.rect && ch.c && !/\s/.test(ch.c)) {
@@ -177,7 +184,9 @@
     const chars = page.chars || [];
     const out = [];
     const { order, flags } = readingOrder(chars);
-    const seq = order || chars.map((_, i) => i);
+    // With a plain reading order (few lines, no line pieces to re-chain) the vertical
+    // chars are already skipped by readingOrder; keep them out of the fallback too.
+    const seq = order || chars.map((_, i) => i).filter((i) => !isVerticalChar(chars[i]));
     const flagsOf = (i) => (flags && flags.get(i)) || charFlags(chars[i]);
     let cur = null;
     // lineLeft/lineRight: extent of the paragraph's last line (joinContinuations).
@@ -350,6 +359,12 @@
       for (const raw of paras) {
         const p = withoutHeadLine(raw, vb, heads);
         const text = p.text.trim();
+        // Vertical text an OCR text layer lost the rotation for, split into one-character
+        // lines ("D / o / w / n…"): a block six times taller than wide is a margin stamp,
+        // never body prose.
+        const width = p.right - p.left;
+        const tall = p.top - p.bottom;
+        if (Number.isFinite(width) && width > 0 && tall > width * 6 && tall > height * 0.2) continue;
         // The heading alone, or, once body text has been read (not on a cover page
         // such as JSTOR's "REFERENCES / Linked references are available…"), as the
         // first line of a block OCR merged with the first entries ("BIBLIOGRAFÍA" +

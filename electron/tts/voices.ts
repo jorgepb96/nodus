@@ -72,7 +72,7 @@ export class TtsVoiceLibrary {
       voices.push({ id: bundled.id, name: bundled.name, origin: 'bundled', language: bundled.language, transcript: transcript.trim(), attribution: bundled.attribution, readOnly: true });
     }
     for (const voice of MING_BUILTIN_VOICES) {
-      voices.push({ id: builtinVoiceId(voice.id), name: voice.id, origin: 'builtin', language: voice.language, readOnly: true });
+      voices.push({ id: builtinVoiceId(voice.id), name: voice.id, origin: 'builtin', language: voice.language, gender: voice.gender, readOnly: true });
     }
     for (const voice of PHONON_VOICES) {
       voices.push({ id: `phonon:${voice.id}`, name: voice.name, origin: 'phonon', language: voice.language, locale: voice.locale, gender: voice.gender, description: voice.description, attribution: 'Gradium · Apache-2.0', readOnly: true });

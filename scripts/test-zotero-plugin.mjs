@@ -11,12 +11,14 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import AdmZip from 'adm-zip';
+import { JSDOM } from 'jsdom';
 import { buildXpi } from './build-zotero-xpi.mjs';
 import { checkPluginTag, compareVersions, mergeUpdates, notesProblems, parsePluginOnlyVersion, pluginVersionAllowed } from './zotero-plugin-release.mjs';
 import { EMPTY_READING, bookmarkKey, changeProgress, changeStatus, moveInQueue, recordPosition } from '../zotero-plugin/content/reading-state.sys.mjs';
 import { readingText } from '../zotero-plugin/content/reading-strings.sys.mjs';
 import { cleanDefinition, matchesFilter, normalizeFilter, normalizeValue, pruneValue, readSuggestion, sortKey } from '../zotero-plugin/content/custom-properties-model.sys.mjs';
-import { annotationSort, filterAnnotations, searchText } from '../zotero-plugin/content/annotation-data.sys.mjs';
+import { annotationSort, collectDocumentAnnotations, filterAnnotations, searchText } from '../zotero-plugin/content/annotation-data.sys.mjs';
+import { READING_NOTES_STRINGS, groupNotes, headingForRow, readingNotesStrings, sortNotes } from '../zotero-plugin/content/reading-notes.sys.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -2588,6 +2590,62 @@ test('podcast: a solo presenter reads sentences within a turn while a dialogue k
   assert.equal(dialogue[0][0].text, first);
 });
 
+test('podcast: voices and the model filter follow the language of the script', () => {
+  const { NodusPodcast: P } = loadModule('podcast.js');
+  const catalog = {
+    available: true,
+    models: [
+      { id: 'kokoro', label: 'Kokoro 82M', engine: 'kokoro', languages: ['en', 'es'] },
+      { id: 'phonon-es', label: 'Phonon ES', engine: 'phonon', languages: ['es'] },
+      { id: 'phonon-multi', label: 'Phonon Multilingual', engine: 'phonon', languages: ['en', 'es', 'fr'] },
+      { id: 'ming', label: 'Ming', engine: 'ming', languages: ['en'] },
+    ],
+    voices: [
+      { id: 'kokoro:heart', name: 'Heart', language: 'en', engines: ['kokoro'] },
+      { id: 'kokoro:dora', name: 'Dora', language: 'es', engines: ['kokoro'] },
+      { id: 'phonon:ava', name: 'Ava', language: 'en', engines: ['phonon'] },
+      { id: 'phonon:lucia', name: 'Lucía', language: 'es', engines: ['phonon'] },
+      { id: 'phonon:emile', name: 'Émile', language: 'fr', engines: ['phonon'] },
+      { id: 'ming:james', name: 'US_James', language: 'en', engines: ['ming'] },
+    ],
+  };
+  assert.deepEqual(Array.from(P.voiceModels(catalog, 'en'), (m) => m.id), ['kokoro', 'phonon-multi', 'ming'], 'only models with English voices that declare English');
+  assert.deepEqual(Array.from(P.voiceModels(catalog, 'es'), (m) => m.id), ['kokoro', 'phonon-es', 'phonon-multi']);
+  assert.deepEqual(Array.from(P.voiceModels(catalog, 'de')), [], 'no model speaks German');
+  assert.deepEqual(Array.from(P.voicesFor(catalog, 'en'), (v) => v.id), ['kokoro:heart', 'phonon:ava', 'ming:james']);
+  assert.deepEqual(Array.from(P.voicesFor(catalog, 'en', 'phonon-multi'), (v) => v.id), ['phonon:ava'], 'the model filter never brings another language');
+  assert.deepEqual(Array.from(P.voicesFor(catalog, 'es', 'phonon-es'), (v) => v.id), ['phonon:lucia']);
+  assert.deepEqual(Array.from(P.voicesFor(catalog, 'en', 'phonon-es')), [], 'a Spanish-only model is not offered for an English script');
+  assert.equal(P.voicesFor({ available: false, models: catalog.models, voices: catalog.voices }, 'en').length, 0, 'no ready runtime, no voices');
+  const first = { id: 'a', name: 'A', gender: 'female' }, second = { id: 'b', name: 'B', gender: 'male' }, clone = { id: 'c', name: 'C', gender: '' };
+  assert.deepEqual(Array.from(P.hostVoices({ hosts: 2, voices: [] }, [first, second, clone])), [first, second]);
+  assert.deepEqual(Array.from(P.hostVoices({ hosts: 2, voices: [{ id: 'c' }, { id: 'a' }] }, [first, second, clone])), [clone, first], 'saved voices win while the catalogue still offers them');
+  assert.deepEqual(Array.from(P.hostVoices({ hosts: 2, voices: [{ id: 'gone' }, { id: 'b' }] }, [first, second])), [first, second], 'a voice that disappeared falls back inside the script language');
+});
+
+test('podcast: a host keeps an illustration when its voice has no gender', () => {
+  const { NodusPodcast: P } = loadModule('podcast.js');
+  const female = { id: 'f', gender: 'female' }, male = { id: 'm', gender: 'male' }, pocket = { id: 'p', gender: '' }, clone = { id: 'c' };
+  assert.deepEqual(Array.from(P.avatarGenders([female, male], 2, [])), ['female', 'male']);
+  assert.deepEqual(Array.from(P.avatarGenders([female, clone], 2, ['female', 'male'])), ['female', 'male'], 'an unknown voice keeps the picture the host already had');
+  assert.deepEqual(Array.from(P.avatarGenders([pocket, male], 2, [])), ['female', 'male'], 'a voice without gender never leaves a host blank');
+  assert.deepEqual(Array.from(P.avatarGenders([pocket, female], 2, [])), ['male', 'female'], 'the fallback keeps the two hosts distinguishable');
+  assert.deepEqual(Array.from(P.avatarGenders([clone], 1, [])), ['female'], 'a single host always has a picture');
+  assert.deepEqual(Array.from(P.avatarGenders([male], 1, [])), ['male']);
+});
+
+test('podcast: progress lives in the Generate button, and the model filter only lists usable models', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const render = js.slice(js.indexOf('function renderPodcast()'), js.indexOf('async function podcastSource'));
+  assert.match(render, /setPodcastBusy\(!!job\)/);
+  assert.doesNotMatch(render, /pod\.writing/, 'the status line no longer says the script is being written');
+  assert.match(js, /function setPodcastBusy[\s\S]*?nd-pt-spinner[\s\S]*?pod\.generating/, 'the button shows a spinner and its own label while it works');
+  assert.match(html, /id="nd-pod-voicebar"/);
+  assert.match(html, /id="nd-pod-voice-filter"/);
+  assert.match(js, /NPod\.voiceModels\(state\.voiceCatalog, lang\)/, 'the model filter comes from the strict language filter');
+});
+
 test('podcast: saved scripts and voice choices remain independent per Zotero item', async () => {
   const { NodusPodcast: P } = loadModule('podcast.js');
   const files = new Map();
@@ -2742,6 +2800,58 @@ function synthPage(pageIndex, lines) {
   }
   return { pageIndex, chars, viewBox: [0, 0, 600, 800] };
 }
+
+// A vertical text object, as Zotero's structured chars report the "Downloaded by …"
+// journal stamps (rotation 90/270, one glyph after another down the margin).
+function verticalChars(chars, text, size, x, yTop, rotation) {
+  let y = yTop;
+  for (const c of text) {
+    if (c === ' ') { if (chars.length) chars[chars.length - 1].spaceAfter = true; continue; }
+    chars.push({ c, fontSize: size, rect: [x, y - size / 2, x + size / 2, y], inlineRect: [x, y - size / 2, x + size / 2, y], rotation });
+    y -= size * 0.5;
+  }
+  const last = chars[chars.length - 1];
+  last.lineBreakAfter = true; last.paragraphBreakAfter = true;
+}
+
+// The same stamp when an OCR text layer lost the rotation and split it into one
+// character per horizontal line down the margin.
+function ocrStampChars(chars, text, size, x, yTop) {
+  let y = yTop;
+  for (const c of text) {
+    if (c === ' ') { if (chars.length) chars[chars.length - 1].spaceAfter = true; continue; }
+    chars.push({ c, fontSize: size, rect: [x, y - size / 2, x + size / 2, y], inlineRect: [x, y - size / 2, x + size / 2, y], rotation: 0 });
+    chars[chars.length - 1].lineBreakAfter = true;
+    y -= size * 0.5;
+  }
+  if (chars.length) chars[chars.length - 1].paragraphBreakAfter = true;
+}
+
+test('paper reader: a vertical journal stamp in the margin is never read aloud', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  const page = synthPage(0, [
+    ['El texto del cuerpo empieza aquí y sigue con normalidad.', 11, 700, { para: true }],
+    ['Y termina en este segundo párrafo del artículo.', 11, 686, { para: true }],
+  ]);
+  // The real stamp of the reported PDF: "Downloaded by [Australian National
+  // University] at 05:33 24 June 2016", 10 pt in the left margin, rotation 90.
+  verticalChars(page.chars, 'Downloaded by [Australian National University] at 05:33 24 June 2016', 10, 10, 760, 90);
+  verticalChars(page.chars, 'Author copy', 10, 570, 760, 270);
+  const plan = R.buildReadingPlan([page]);
+  const all = plan.paragraphs.map((p) => p.text).join('\n');
+  assert.doesNotMatch(all, /Downloaded by|Australian National|05:33|Author copy/, 'rotated margin text never becomes a paragraph');
+  assert.deepEqual([...plan.paragraphs.map((p) => p.text)], [
+    'El texto del cuerpo empieza aquí y sigue con normalidad.',
+    'Y termina en este segundo párrafo del artículo.',
+  ]);
+  assert.ok(plan.sentences.every((s) => !/Downloaded|Author copy/.test(s.text)));
+  assert.equal(R.bodyFontSize([page]), 11, 'the stamp does not vote on the body size');
+
+  // The same stamp from an OCR text layer without rotation metadata: one char per line.
+  const ocr = synthPage(1, [['Otro párrafo del cuerpo que sí se lee entero.', 11, 700, { para: true }]]);
+  ocrStampChars(ocr.chars, 'Downloaded by [Australian National University] at 05:33 24 June 2016', 10, 10, 760);
+  assert.deepEqual([...R.buildReadingPlan([ocr]).paragraphs.map((p) => p.text)], ['Otro párrafo del cuerpo que sí se lee entero.']);
+});
 
 test('paper reader: body paragraphs only, joined across pages, split into sentences, stops at References', () => {
   const { NodusPaperReader: R } = loadModule('paper-reader.js');
@@ -4292,10 +4402,10 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'outline', 'posters', 'concepts', 'quiz', 'podcast'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'notes', 'outline', 'posters', 'concepts', 'quiz', 'podcast'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'outline', 'posters', 'concepts', 'podcast'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'notes', 'outline', 'posters', 'concepts', 'podcast'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   const html = readSource('zotero-plugin/content/sidebar.html');
@@ -5626,12 +5736,12 @@ test('annotation filters combine facets and inclusive creation dates without alt
   const reference = { id: '1:REF', title: 'Álbum' };
   const shared = { reference, tags: ['Archivo'], authors: ['Ana'], document: reference.id, attachmentKey: '1:PDF', text };
   const rows = [
-    { ...shared, id: 'a', color: '#ffd400', type: 'highlight', page: '10', pageIndex: 9,
-      date: '2026-12-04', created: '2026-12-04 10:45:00', search: searchText(text) },
-    { ...shared, id: 'b', color: '#ff6666', type: 'underline', page: '2', pageIndex: 1,
+    { ...shared, id: 'a', color: '#ffd400', type: 'highlight', page: '10', pageIndex: 9, comment: 'Mi nota sobre <b>archivo</b>',
+      date: '2026-12-04', created: '2026-12-04 10:45:00', search: searchText(text + ' Mi nota sobre archivo') },
+    { ...shared, id: 'b', color: '#ff6666', type: 'underline', page: '2', pageIndex: 1, comment: '',
       date: '2026-12-04', created: '2026-12-04 13:15:00', search: searchText(text) },
-    { ...shared, id: 'c', color: '#ffd400', type: 'highlight', page: '1', pageIndex: 0,
-      date: '2026-12-03', created: '2026-12-03 10:45:00', search: searchText(text) },
+    { ...shared, id: 'c', color: '#ffd400', type: 'highlight', page: '1', pageIndex: 0, comment: 'Fuente primaria',
+      date: '2026-12-03', created: '2026-12-03 10:45:00', search: searchText(text + ' Fuente primaria') },
   ];
   const facets = { color: new Set(['#ffd400', '#ff6666']), tags: new Set(['Archivo']), authors: new Set(['Ana']) };
   const matched = filterAnnotations(rows, { query: 'relacion imagenes', facets, from: '2026-12-04', to: '2026-12-04' });
@@ -5642,6 +5752,188 @@ test('annotation filters combine facets and inclusive creation dates without alt
   assert.deepEqual([...matched].sort(order.newest).map(row => row.id), ['b', 'a']);
   assert.deepEqual(filterAnnotations(rows, { query: 'fuente primaria', facets }, { '#ffd400': 'Fuente primaria' })
     .map(row => row.id), ['a', 'c']);
+  assert.deepEqual(filterAnnotations(rows, { comment: 'with' }).map(row => row.id), ['a', 'c']);
+  assert.deepEqual(filterAnnotations(rows, { comment: 'without' }).map(row => row.id), ['b']);
+  assert.deepEqual(filterAnnotations(rows, { pages: new Set(['10']) }).map(row => row.id), ['a']);
+  assert.deepEqual(filterAnnotations(rows, { query: 'archivo' }).map(row => row.id), ['a'], 'search sees the words of a rich comment, not its tags');
+});
+
+test('reading notes: the open document is read from Zotero annotations, never from a private store', () => {
+  const fakeItem = (values) => ({
+    deleted: false, isFeedItem: false, libraryID: 1, key: 'ITEM0001', itemTypeID: 1,
+    isRegularItem: () => false, isAttachment: () => false, isAnnotation: () => false,
+    getField: () => '', getDisplayTitle: () => '', getCreators: () => [], getTags: () => [],
+    ...values,
+  });
+  const parent = fakeItem({
+    itemID: 1, key: 'BOOK0001', isRegularItem: () => true,
+    getDisplayTitle: () => 'The persistence of the rural idyll',
+    getField: (field) => field === 'year' ? '2016' : '',
+    getCreators: () => [{ firstName: 'F.', lastName: 'Molina', creatorTypeID: 1 }],
+    getTags: () => [{ tag: 'Parent tag' }],
+  });
+  const annotation = {
+    id: 3, libraryID: 1, key: 'ANN00001', deleted: false,
+    annotationType: 'highlight', annotationColor: '#FFD400', annotationText: 'Social change began in the 1950s…',
+    annotationComment: '<b>Important</b> for the rural imagery', annotationPageLabel: '12',
+    annotationPosition: JSON.stringify({ pageIndex: 11 }), annotationSortIndex: '00001|000000|00010',
+    dateAdded: '2026-12-04 10:45:00', annotationAuthorName: '',
+    getTags: () => [{ tag: 'Rural imagery' }],
+  };
+  const second = { ...annotation, id: 4, key: 'ANN00002', annotationPageLabel: '', annotationComment: '',
+    annotationPosition: JSON.stringify({ pageIndex: 0 }), getTags: () => [] };
+  const deleted = { ...annotation, id: 5, key: 'ANN00003', deleted: true };
+  const attachment = fakeItem({
+    itemID: 2, key: 'PDF00001', isAttachment: () => true, isFileAttachment: () => true,
+    attachmentReaderType: 'pdf', parentItemID: parent.itemID, parentItem: parent,
+    getDisplayTitle: () => 'Full text PDF',
+    getAnnotations: () => [annotation, second, deleted],
+  });
+  const Zotero = {
+    Items: { get: (id) => [parent, attachment].find((item) => item.itemID === id) },
+    Users: { getName: () => 'Nodus' },
+    CreatorTypes: { getPrimaryIDForType: () => 1 },
+  };
+  const collected = collectDocumentAnnotations(Zotero, attachment);
+  assert.equal(collected.reference, parent);
+  assert.equal(collected.rows.length, 2, 'deleted annotations are skipped');
+  const row = collected.rows[0];
+  assert.equal(row.annotationID, annotation.id);
+  assert.equal(row.annotationKey, 'ANN00001');
+  assert.equal(row.reference.title, 'The persistence of the rural idyll');
+  assert.equal(row.page, '12');
+  assert.equal(row.pageIndex, 11);
+  assert.equal(row.color, '#ffd400', 'colours are normalized like the centre does');
+  assert.equal(row.text, 'Social change began in the 1950s…');
+  assert.equal(row.comment, '<b>Important</b> for the rural imagery', 'the native comment is untouched');
+  assert.deepEqual([...row.tags], ['Rural imagery'], 'document tags are not mixed into annotation tags');
+  assert.match(row.search, /important/, 'the words of a rich comment are indexed');
+  assert.doesNotMatch(row.search, /<b>/, 'markup is not searched');
+  assert.equal(collected.rows[1].page, '1', 'an annotation without a page label falls back to its page index');
+  assert.deepEqual(collectDocumentAnnotations(Zotero, { ...attachment, attachmentReaderType: '' }).rows, [], 'non-reader attachments have no notes');
+
+  const strings = READING_NOTES_STRINGS;
+  assert.deepEqual(Object.keys(strings.en).sort(), Object.keys(strings.es).sort(), 'Reading Notes translates every string');
+  for (const key of Object.keys(strings.en)) {
+    assert.deepEqual([...String(strings.en[key]).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(),
+      [...String(strings.es[key]).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(), 'placeholders differ for ' + key);
+  }
+  assert.equal(readingNotesStrings('en')('page', { n: 12 }), 'Page 12');
+  assert.equal(readingNotesStrings('es')('page', { n: 12 }), 'Página 12');
+
+  const rows = [
+    { id: 'a', page: '12', pageIndex: 11, date: '2026-12-04', created: '2026-12-04 10:45', color: '#ff6666', comment: 'A', sortIndex: '3', type: 'highlight' },
+    { id: 'b', page: '2', pageIndex: 1, date: '2026-12-03', created: '2026-12-03 10:45', color: '#ffd400', comment: '', sortIndex: '2', type: 'underline' },
+    { id: 'c', page: '1', pageIndex: 0, date: '2026-11-01', created: '2026-11-01 10:45', color: '#5fb236', comment: 'C', sortIndex: '1', type: 'highlight' },
+  ];
+  const outline = { entries: [{ title: 'Introduction', level: 0, pageIndex: 0 }, { title: 'Rural imagery', level: 0, pageIndex: 10 }] };
+  assert.equal(headingForRow(outline, rows[0]).title, 'Rural imagery');
+  assert.equal(headingForRow(outline, rows[2]).title, 'Introduction');
+  assert.equal(headingForRow({ entries: [] }, rows[0]), null);
+  assert.deepEqual(sortNotes(rows, 'page').map((row) => row.id), ['c', 'b', 'a']);
+  assert.deepEqual(sortNotes(rows, 'date').map((row) => row.id), ['a', 'b', 'c']);
+  assert.deepEqual(sortNotes(rows, 'color').map((row) => row.id), ['b', 'a', 'c']);
+  assert.deepEqual(sortNotes(rows, 'heading', { outline }).map((row) => row.id), ['c', 'b', 'a']);
+  assert.deepEqual(groupNotes(rows, 'page', { language: 'en' }).map((group) => group.label), ['Page 1', 'Page 2', 'Page 12']);
+  assert.deepEqual(groupNotes(rows, 'color', { language: 'es', colorLabel: (color) => color }).map((group) => group.key), ['color:#ffd400', 'color:#ff6666', 'color:#5fb236']);
+  assert.deepEqual(groupNotes(rows, 'heading', { language: 'en', outline }).map((group) => group.label), ['Introduction', 'Rural imagery']);
+  assert.deepEqual(groupNotes(rows, 'none').map((group) => group.rows.length), [3]);
+});
+
+test('reading notes: the tab, native edits, shared PDF export and the fourth popup button are wired', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const store = readSource('zotero-plugin/content/store.js');
+  const notes = readSource('zotero-plugin/content/reading-notes.sys.mjs');
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  const center = readSource('zotero-plugin/content/annotation-center-ui.sys.mjs');
+  assert.match(html, /id="nd-tab-notes"/);
+  assert.match(html, /id="nd-panel-notes"/);
+  assert.match(html, /id="nd-notes-root"/);
+  assert.match(store, /MOVABLE_TABS = \[[^\]]*"notes"/);
+  assert.match(js, /reading-notes\.sys\.mjs/);
+  assert.match(js, /function renderNotesTab\(\)/);
+  assert.match(js, /if \(notesTabOpen\(\)\) renderNotesTab\(\)/);
+  assert.match(js, /scheduleReadingNotesRefresh\(\)/);
+  assert.match(notes, /collectDocumentAnnotations/);
+  assert.match(notes, /item\.annotationComment = patch\.comment/);
+  assert.match(notes, /item\.setTags\(/);
+  assert.match(notes, /item\.annotationColor = patch\.color/);
+  assert.match(notes, /await item\.saveTx\(\)/);
+  assert.match(notes, /await item\.eraseTx\(\)/);
+  assert.match(notes, /previewAnnotationReport/);
+  assert.match(notes, /openAnnotation/);
+  assert.doesNotMatch(notes, /IOUtils|PathUtils|localStorage|indexedDB/, 'no annotation database of its own');
+  assert.match(center, /renderComment/);
+  assert.match(center, /openAnnotation/);
+  assert.match(boot, /comment: "Comment"/);
+  assert.match(boot, /POPUP_ICO\.comment/);
+  assert.match(boot, /commentBtn/);
+  assert.match(boot, /buildCommentUI/);
+  assert.match(boot, /addReaderAnnotation/);
+  assert.match(boot, /createRichEditor/);
+  assert.match(css, /\.nd-note \{/);
+  assert.match(css, /\.nd-notes-filters \{/);
+});
+
+test('reading notes: the fourth popup button creates one native annotation with the excerpt and a rich comment', async () => {
+  const { AnnotationShared } = await import('../zotero-plugin/content/annotation-shared.sys.mjs');
+  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: 'https://example.test' });
+  const win = dom.window, doc = win.document;
+  let listener = null, created = 0, captured = null, popupClosed = false;
+  const logErrors = [];
+  const Zotero = {
+    Prefs: { get: (key) => key === 'nodus.lang' ? 'en' : key === 'nodus.accent' ? '#cc2936' : null },
+    getMainWindow: () => win,
+    logError: (error) => logErrors.push(error),
+    Reader: { registerEventListener: (_type, fn) => { listener = fn; } },
+  };
+  const Components = { utils: { getGlobalForObject: () => win, cloneInto: (obj) => JSON.parse(JSON.stringify(obj)) } };
+  const sandbox = {
+    window: win, document: doc, Zotero, Components, console,
+    ChromeUtils: { importESModule: () => ({}) }, Services: {},
+    URL, URLSearchParams, fetch, TextDecoder, TextEncoder, AbortController, setTimeout, clearTimeout,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(readSource('zotero-plugin/bootstrap.js'), sandbox, { filename: 'bootstrap.js' });
+  sandbox.Nodus.annotationShared = AnnotationShared;
+  vm.runInContext('registerSelectionPopup()', sandbox);
+  const draft = { type: 'highlight', sortIndex: '00001|000010|00010', pageLabel: '12',
+    position: { pageIndex: 11, rects: [[10, 10, 100, 20]] }, text: 'Social change began in the 1950s…' };
+  const manager = { addAnnotation: (annotation) => { created++; captured = annotation; return { id: 'NEW' }; } };
+  const reader = { _internalReader: { _annotationManager: manager, _primaryView: { _onSetSelectionPopup: () => { popupClosed = true; } } } };
+  const container = doc.createElement('div');
+  doc.body.append(container);
+  listener({ doc, reader, params: { annotation: draft }, append: (node) => container.append(node) });
+  const buttons = [...container.querySelectorAll('button')];
+  assert.deepEqual(buttons.map((button) => button.title), ['Cite', 'Explain', 'Translate', 'Comment'], 'the Nodus balloon has a fourth action');
+  buttons[3].click();
+  const input = container.querySelector('.nd-rich-input');
+  assert.ok(input, 'the comment editor opens in the balloon');
+  assert.equal(container.querySelector('blockquote').textContent, draft.text, 'the selected excerpt is shown');
+  assert.equal([...container.querySelectorAll('button[data-color]')].length, 8, 'all Zotero highlight colors are offered');
+  // A comment with Zotero-supported rich text, then underline and green.
+  input.replaceChildren(doc.createTextNode('A '));
+  const bold = doc.createElement('b');
+  bold.textContent = 'bold';
+  input.append(bold, doc.createTextNode(' comment'));
+  input.dispatchEvent(new win.Event('input', { bubbles: true }));
+  container.querySelector('button[data-color="#5fb236"]').click();
+  [...container.querySelectorAll('button')].find((button) => button.textContent === 'Underline').click();
+  container.querySelector('button[data-action="save-comment"]').click();
+  assert.equal(await waitFor(() => created === 1), true, 'one annotation is created');
+  assert.equal(created, 1);
+  assert.equal(captured.type, 'underline');
+  assert.equal(captured.color, '#5fb236');
+  assert.equal(captured.comment, 'A <b>bold</b> comment', 'the comment keeps Zotero\'s rich-text dialect');
+  assert.equal(captured.text, draft.text);
+  assert.deepEqual(captured.position, draft.position);
+  assert.equal(captured.sortIndex, draft.sortIndex);
+  assert.deepEqual(captured.tags, []);
+  assert.equal(popupClosed, true, 'the native selection popup is dismissed after creating the annotation');
+  assert.deepEqual(logErrors, []);
+  dom.window.close();
 });
 
 test('custom properties preserve selected option IDs and validate generated and filter values', () => {

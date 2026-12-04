@@ -2,43 +2,10 @@ import {
   COLORS, FACETS, annotationSort, collectAnnotations, colorName, facetOptions, filterAnnotations, isImage, searchText,
 } from "./annotation-data.sys.mjs";
 import { previewAnnotationReport } from "./annotation-report.sys.mjs";
+import { annotationImageLoader, element, openAnnotation, renderComment } from "./annotation-shared.sys.mjs";
 
 const PAGE_SIZE = 50;
-const HTML = "http://www.w3.org/1999/xhtml";
 export const MARKER = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cc2936" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 9-9m-4 5 5 5m-4 4 8-8M6 15l-3 3v3h6l3-3"/></svg>';
-
-export function element(doc, tag, className = "", text) {
-  const node = doc.createElementNS(HTML, tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
-
-export function annotationImageLoader(Zotero) {
-  const pending = new Map();
-  return async (row, renderMissing = false) => {
-    const item = Zotero.Items.get(row.annotationID);
-    if (!item || item.deleted) return "";
-    const read = async () => {
-      if (!await Zotero.Annotations.hasCacheImage(item)) return "";
-      return Zotero.File.generateDataURI(Zotero.Annotations.getCacheImagePath(item), "image/png");
-    };
-    try {
-      const existing = await read();
-      if (existing || !renderMissing) return existing;
-      if (!pending.has(row.attachmentID)) {
-        const job = Zotero.PDFWorker.renderAttachmentAnnotations(row.attachmentID)
-          .catch(error => Zotero.logError(error)).finally(() => pending.delete(row.attachmentID));
-        pending.set(row.attachmentID, job);
-      }
-      await pending.get(row.attachmentID);
-      return await read();
-    } catch (error) {
-      Zotero.logError(error);
-      return "";
-    }
-  };
-}
 
 export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, tr, style, reportStyle, readMeanings, writeMeanings }) {
   const doc = win.document;
@@ -324,7 +291,9 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
     }
     if (row.comment) {
       const comment = make("div", "nd-ann-comment");
-      comment.append(make("div", "nd-ann-copy-label", tr("comment")), make("p", "nd-ann-copy", row.comment));
+      const body = make("div", "nd-ann-copy");
+      renderComment(doc, body, row.comment);
+      comment.append(make("div", "nd-ann-copy-label", tr("comment")), body);
       main.append(comment);
     }
     const citation = make("p", "nd-ann-citation");
@@ -342,11 +311,7 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
     }
     item.append(check, main, button("open", async () => {
       try {
-        const attachment = Zotero.Items.get(row.attachmentID);
-        if (!attachment || attachment.deleted) throw new Error("Missing attachment");
-        const location = { annotationID: row.annotationKey };
-        if (await attachment.fileExists()) await Zotero.Reader.open(attachment.id, location);
-        else await win.ZoteroPane.viewAttachment(attachment.id, null, false, { location });
+        await openAnnotation(Zotero, win, row);
         close();
       } catch (error) {
         Zotero.logError(error);

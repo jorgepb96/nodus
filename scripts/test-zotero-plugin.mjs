@@ -3675,6 +3675,33 @@ test('reading manager: bookmarks and native labels use their supported location 
   assert.equal(readingText('es', 'pageOf', { page: 2, total: 5 }), 'Página 2 de 5');
 });
 
+test('reading manager: the top actions are compact icon buttons with tooltips', () => {
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const actions = [
+    ['nd-reading-resume', 'play', 'reading.resumeLast'],
+    ['nd-reading-next', 'chevron-right', 'reading.next'],
+    ['nd-reading-mark-read', 'check', 'reading.markRead'],
+  ];
+  for (const [id, ico, key] of actions) {
+    const start = html.indexOf(`id="${id}"`);
+    const tag = html.slice(start, html.indexOf('</button>', start));
+    assert.match(tag, new RegExp(`data-ico="${ico}"`), id + ' keeps its icon');
+    assert.match(tag, new RegExp(`data-i18n-title="${key}"`), id + ' has an action tooltip');
+    assert.match(tag, new RegExp(`data-i18n-aria="${key}"`), id + ' has an accessible name');
+    assert.doesNotMatch(tag, /data-i18n="reading\./, id + ' has no visible text label');
+  }
+  const top = css.slice(css.indexOf('.nd-reading-actions--top'), css.indexOf('.nd-reading-card'));
+  assert.match(top, /width: 32px/);
+  assert.match(top, /height: 30px/);
+  assert.doesNotMatch(top, /flex: 1 1 0/, 'the buttons no longer stretch and wrap');
+  assert.match(js, /bindOpen\("#nd-reading-resume", last, "resumeLast"\)/);
+  assert.match(js, /bindOpen\("#nd-reading-next", next, "next"\)/);
+  assert.match(js, /button\.title = item \? label \+ " · " \+ item\.getDisplayTitle\(\) : label;/, 'the tooltip names the action and the document');
+  assert.match(js, /button\.setAttribute\("aria-label", button\.title\)/);
+});
+
 test('reading manager: Status and Queue sit beside a Progress column of their own', () => {
   const lib = readSource('zotero-plugin/content/reading-library.sys.mjs');
   const css = readSource('zotero-plugin/content/reading-library.css');
@@ -5851,6 +5878,14 @@ test('reading notes: the tab, native edits, shared PDF export and the fourth pop
   assert.match(html, /id="nd-tab-notes"/);
   assert.match(html, /id="nd-panel-notes"/);
   assert.match(html, /id="nd-notes-root"/);
+  // The open-item card is the shared one and sits above the module, like Listen,
+  // Outline, Visuals and Study; the module no longer has a title of its own.
+  const notesPanel = html.slice(html.indexOf('id="nd-panel-notes"'), html.indexOf('</section>', html.indexOf('id="nd-panel-notes"')));
+  assert.match(notesPanel, /class="nd-doc-card" id="nd-notes-doc"/);
+  assert.ok(notesPanel.indexOf('id="nd-notes-doc"') < notesPanel.indexOf('id="nd-notes-root"'), 'the card comes before the list');
+  assert.match(js, /syncDocCard\("#nd-notes-doc", "#nd-notes-doc-title", readerDocumentItem\(\), t\("pt\.noDocShort"\)\)/);
+  assert.match(js, /wireDocCard\("#nd-notes-doc"\)/);
+  assert.doesNotMatch(notes, /nd-notes-head|nd-notes-doc|nd-notes-title|nd-notes-mark|exportButton|docLine/, 'no custom header or document line inside the module');
   assert.match(store, /MOVABLE_TABS = \[[^\]]*"notes"/);
   assert.match(js, /reading-notes\.sys\.mjs/);
   assert.match(js, /function renderNotesTab\(\)/);
@@ -5875,6 +5910,15 @@ test('reading notes: the tab, native edits, shared PDF export and the fourth pop
   assert.match(boot, /createRichEditor/);
   assert.match(css, /\.nd-note \{/);
   assert.match(css, /\.nd-notes-filters \{/);
+  // One compact toolbar row: sort, grouping, filters, view toggles and download.
+  assert.match(notes, /tools\.append\(sortSelect, groupSelect, filterWrap, compactButton, hideButton, exportTool\)/);
+  assert.match(notes, /root\.append\(search, segments, colors, tools, message, list, foot, filters\)/);
+  assert.match(notes, /foot\.append\(sync, count, footExport\)/);
+  assert.match(notes, /exportTool\.disabled = !matched\.length \|\| !!state\.preview/);
+  assert.match(css, /\.nd-notes-tools \{[^}]*flex-wrap: nowrap;/);
+  assert.match(css, /\.nd-notes-select \{[^}]*flex: 1 1 0;/);
+  assert.match(css, /\.nd-notes-tool \{[^}]*width: 27px; height: 27px;/);
+  assert.match(css, /\.nd-notes-panel \{ padding: 12px; overflow: hidden; gap: 10px; \}/);
 });
 
 test('reading notes: the fourth popup button creates one native annotation with the excerpt and a rich comment', async () => {

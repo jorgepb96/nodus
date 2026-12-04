@@ -226,9 +226,9 @@
     <!-- POSTERS: posters of the document open in the reader, and their gallery -->
     <section id="nd-panel-reading" class="nd-panel nd-reading-panel" role="tabpanel" aria-labelledby="nd-tab-reading" aria-hidden="true" data-panel="reading" hidden>
       <div class="nd-reading-actions nd-reading-actions--top">
-        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="play" aria-hidden="true"></span><span data-i18n="reading.resumeLast"></span></button>
-        <button id="nd-reading-next" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="chevron-right" aria-hidden="true"></span><span data-i18n="reading.next"></span></button>
-        <button id="nd-reading-mark-read" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="check" aria-hidden="true"></span><span data-i18n="reading.markRead"></span></button>
+        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" disabled title="Continue last reading" aria-label="Continue last reading" data-i18n-title="reading.resumeLast" data-i18n-aria="reading.resumeLast"><span class="nd-btn-ico" data-ico="play" aria-hidden="true"></span></button>
+        <button id="nd-reading-next" class="nd-btn-ghost" type="button" disabled title="Next in reading queue" aria-label="Next in reading queue" data-i18n-title="reading.next" data-i18n-aria="reading.next"><span class="nd-btn-ico" data-ico="chevron-right" aria-hidden="true"></span></button>
+        <button id="nd-reading-mark-read" class="nd-btn-ghost" type="button" disabled title="Mark as read" aria-label="Mark as read" data-i18n-title="reading.markRead" data-i18n-aria="reading.markRead"><span class="nd-btn-ico" data-ico="check" aria-hidden="true"></span></button>
       </div>
       <section class="nd-reading-card nd-reading-help">
         <h2 data-i18n="readingHelp.title"></h2>
@@ -358,6 +358,12 @@
     </section>
 
     <section id="nd-panel-notes" class="nd-panel nd-posters-panel nd-notes-panel" role="tabpanel" aria-labelledby="nd-tab-notes" aria-hidden="true" data-panel="notes" hidden>
+      <div class="nd-doc-card" id="nd-notes-doc">
+        <div class="nd-item-head">
+          <span class="nd-doc-ico"></span>
+          <div id="nd-notes-doc-title" class="nd-item-title"></div>
+        </div>
+      </div>
       <div id="nd-notes-root"></div>
     </section>
 

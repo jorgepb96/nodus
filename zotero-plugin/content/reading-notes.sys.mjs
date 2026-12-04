@@ -208,22 +208,6 @@ export function mountReadingNotes(win, options = {}) {
   root.classList.add("nd-notes");
   root.replaceChildren();
 
-  const head = el("header", "nd-notes-head");
-  const titleWrap = el("div", "nd-notes-title");
-  const mark = el("span", "nd-notes-mark");
-  mark.setAttribute("aria-hidden", "true");
-  mark.innerHTML = icon("notes", 19);
-  const titles = el("div");
-  titles.append(el("h2", "", tr("title")), el("p", "", tr("subtitle")));
-  titleWrap.append(mark, titles);
-  const exportButton = el("button", "nd-notes-icon", "");
-  exportButton.type = "button";
-  exportButton.innerHTML = icon("download", 17);
-  exportButton.title = tr("exportPdf");
-  exportButton.setAttribute("aria-label", tr("exportHint"));
-  head.append(titleWrap, exportButton);
-
-  const docLine = el("p", "nd-notes-doc");
   const search = el("input", "nd-notes-search");
   search.type = "search";
   search.placeholder = tr("search");
@@ -304,8 +288,15 @@ export function mountReadingNotes(win, options = {}) {
   hideButton.innerHTML = icon("eye-off", 15);
   hideButton.setAttribute("aria-pressed", "false");
   hideButton.addEventListener("click", () => { state.hideOriginals = !state.hideOriginals; render(); });
+  const exportTool = el("button", "nd-notes-tool", "");
+  exportTool.type = "button";
+  exportTool.innerHTML = icon("download", 15);
+  exportTool.title = tr("exportPdf");
+  exportTool.setAttribute("aria-label", tr("exportHint"));
   filterWrap.append(filterButton);
-  tools.append(count, sortSelect, groupSelect, filterWrap, compactButton, hideButton);
+  // Sort, grouping and every action share one compact row. The count moved to the
+  // footer so the two dropdowns and the four icon buttons fit without wrapping.
+  tools.append(sortSelect, groupSelect, filterWrap, compactButton, hideButton, exportTool);
 
   const filters = el("div", "nd-notes-filters");
   filters.hidden = true;
@@ -349,9 +340,9 @@ export function mountReadingNotes(win, options = {}) {
   footExport.type = "button";
   footExport.innerHTML = icon("download", 14) + "<span></span>";
   footExport.lastChild.textContent = tr("exportPdf");
-  foot.append(sync, footExport);
+  foot.append(sync, count, footExport);
 
-  root.append(head, docLine, search, segments, colors, tools, message, list, foot, filters);
+  root.append(search, segments, colors, tools, message, list, foot, filters);
 
   function setMessage(text) {
     clearTimeout(statusTimer);
@@ -451,10 +442,8 @@ export function mountReadingNotes(win, options = {}) {
     const badge = filterButton.querySelector(".nd-notes-filtern");
     badge.hidden = !activeFilters;
     badge.textContent = activeFilters ? String(activeFilters) : "";
-    exportButton.disabled = !matched.length || !!state.preview;
-    footExport.disabled = exportButton.disabled;
-    docLine.textContent = options.title ? [options.title, options.authors, options.year].filter(Boolean).join(" · ") : "";
-    docLine.hidden = !docLine.textContent;
+    exportTool.disabled = !matched.length || !!state.preview;
+    footExport.disabled = exportTool.disabled;
   }
 
   function emptyState(text) {
@@ -868,7 +857,7 @@ export function mountReadingNotes(win, options = {}) {
     closeFilters();
     try { filterButton.focus(); } catch { /* detached */ }
   });
-  exportButton.addEventListener("click", () => { void exportPdf(); });
+  exportTool.addEventListener("click", () => { void exportPdf(); });
   footExport.addEventListener("click", () => { void exportPdf(); });
 
   load();

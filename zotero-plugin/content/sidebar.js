@@ -1677,7 +1677,11 @@ function syncReadingMarkButton() {
   if (!button) return;
   const item = readerDocumentItem();
   button.disabled = !item;
-  button.title = item ? item.getDisplayTitle() : "";
+  // The button is icon-only: keep the action and the document in the native tooltip,
+  // which is also its accessible name.
+  const label = t("reading.markRead");
+  button.title = item ? label + " · " + item.getDisplayTitle() : label;
+  button.setAttribute("aria-label", button.title);
 }
 async function renderReadingTab() {
   const panel = $("#nd-panel-reading");
@@ -1689,14 +1693,18 @@ async function renderReadingTab() {
   if (generation !== readingRenderID || panel.hidden) return;
   const { current, scope, statistics, last, next, items } = result;
   const open = (item) => RM.run(() => RM.openReading(pane, item), "openError");
-  const bindOpen = (id, item) => {
+  const bindOpen = (id, item, labelKey) => {
     const button = $(id);
     button.disabled = !item;
-    button.title = item?.getDisplayTitle() || "";
+    // Icon-only buttons: the tooltip and accessible name say what the action does and
+    // on which document, instead of taking a full line of text in a narrow sidebar.
+    const label = t("reading." + labelKey);
+    button.title = item ? label + " · " + item.getDisplayTitle() : label;
+    button.setAttribute("aria-label", button.title);
     button.onclick = item ? () => open(item) : null;
   };
-  bindOpen("#nd-reading-resume", last);
-  bindOpen("#nd-reading-next", next);
+  bindOpen("#nd-reading-resume", last, "resumeLast");
+  bindOpen("#nd-reading-next", next, "next");
   $("#nd-reading-undo").disabled = !RM.canUndo;
   syncReadingMarkButton();
   $("#nd-reading-current").setAttribute("aria-pressed", String(!readingGlobal));
@@ -8301,6 +8309,9 @@ function closeReadingNotes() {
 }
 async function renderNotesTab() {
   if (!notesTabOpen()) return;
+  // The open-item card is the same one Listen, Outline, Visuals and Study use, in the
+  // same place at the top of the panel. The module below only owns search and cards.
+  syncDocCard("#nd-notes-doc", "#nd-notes-doc-title", readerDocumentItem(), t("pt.noDocShort"));
   const doc = posterDocument();
   const key = doc ? doc.key : "";
   const root = $("#nd-notes-root");
@@ -8318,11 +8329,7 @@ async function renderNotesTab() {
     notesView = mod.mountReadingNotes(window, {
       Zotero, root, mainWindow: Zotero.getMainWindow(), language: state.lang,
       attachmentID: current?.att?.id ?? null,
-      attachmentKey: current?.att?.key ?? "",
-      libraryID: current?.att?.libraryID ?? null,
       title: current?.title || "",
-      authors: current?.authors || "",
-      year: current?.year || "",
       loadOutline: current?.att ? async () => {
         try { return (outlineStore && await outlineStore.load({ libraryID: current.att.libraryID, attachmentKey: current.att.key })) || null; } catch (e) { return null; }
       } : null,
@@ -11503,7 +11510,7 @@ function wire() {
   wirePosters();
   wirePodcast();
   wireConcepts();
-  wireDocCard("#nd-lp-doc"); wireDocCard("#nd-pt-doc"); wireDocCard("#nd-qz-doc");
+  wireDocCard("#nd-lp-doc"); wireDocCard("#nd-pt-doc"); wireDocCard("#nd-qz-doc"); wireDocCard("#nd-notes-doc");
   wireOutline();
   wireQuiz();
   applyTabLayout();

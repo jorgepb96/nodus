@@ -16,6 +16,7 @@ import { checkPluginTag, compareVersions, mergeUpdates, notesProblems, parsePlug
 import { EMPTY_READING, bookmarkKey, changeProgress, changeStatus, moveInQueue, recordPosition } from '../zotero-plugin/content/reading-state.sys.mjs';
 import { readingText } from '../zotero-plugin/content/reading-strings.sys.mjs';
 import { cleanDefinition, matchesFilter, normalizeFilter, normalizeValue, pruneValue, readSuggestion, sortKey } from '../zotero-plugin/content/custom-properties-model.sys.mjs';
+import { annotationSort, filterAnnotations, searchText } from '../zotero-plugin/content/annotation-data.sys.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -4795,6 +4796,29 @@ test('custom properties validate dates, URLs, booleans and numeric sorting', () 
   const values = [10, 2, -3, 0, -0.5, 1.25, -100];
   assert.deepEqual(values.sort((a, b) => sortKey(number, a).localeCompare(sortKey(number, b))),
     [-100, -3, -0.5, 0, 1.25, 2, 10]);
+});
+
+test('annotation filters combine facets and inclusive creation dates without altering source text', () => {
+  const text = 'Relación de imágenes <original>';
+  const reference = { id: '1:REF', title: 'Álbum' };
+  const shared = { reference, tags: ['Archivo'], authors: ['Ana'], document: reference.id, attachmentKey: '1:PDF', text };
+  const rows = [
+    { ...shared, id: 'a', color: '#ffd400', type: 'highlight', page: '10', pageIndex: 9,
+      date: '2026-12-04', created: '2026-12-04 10:45:00', search: searchText(text) },
+    { ...shared, id: 'b', color: '#ff6666', type: 'underline', page: '2', pageIndex: 1,
+      date: '2026-12-04', created: '2026-12-04 13:15:00', search: searchText(text) },
+    { ...shared, id: 'c', color: '#ffd400', type: 'highlight', page: '1', pageIndex: 0,
+      date: '2026-12-03', created: '2026-12-03 10:45:00', search: searchText(text) },
+  ];
+  const facets = { color: new Set(['#ffd400', '#ff6666']), tags: new Set(['Archivo']), authors: new Set(['Ana']) };
+  const matched = filterAnnotations(rows, { query: 'relacion imagenes', facets, from: '2026-12-04', to: '2026-12-04' });
+  assert.deepEqual(matched.map(row => row.text), [text, text]);
+  assert.deepEqual(matched.map(row => row.id), ['a', 'b']);
+  const order = annotationSort('es');
+  assert.deepEqual([...matched].sort(order.pageSort).map(row => row.page), ['2', '10']);
+  assert.deepEqual([...matched].sort(order.newest).map(row => row.id), ['b', 'a']);
+  assert.deepEqual(filterAnnotations(rows, { query: 'fuente primaria', facets }, { '#ffd400': 'Fuente primaria' })
+    .map(row => row.id), ['a', 'c']);
 });
 
 test('custom properties preserve selected option IDs and validate generated and filter values', () => {

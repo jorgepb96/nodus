@@ -49,6 +49,7 @@ const STRINGS = {
     loadError: "Could not load the annotations.", saveError: "Could not save the change.", deleteError: "Could not delete the annotation.", openError: "Could not show this annotation in Zotero.",
     exportPdf: "Export PDF", exportHint: "Export the notes shown", preparing: "Preparing PDF preview…", saved: "PDF saved.",
     synced: "Synced with Zotero annotations",
+    toCanvas: "Add to Research Canvas",
     bold: "Bold", italic: "Italic", subscript: "Subscript", superscript: "Superscript", removeFormat: "Remove formatting",
     note: "Note", highlight: "Highlight", underline: "Underline", image: "Image", ink: "Drawing", text: "Text", other: "Annotation",
   },
@@ -74,6 +75,7 @@ const STRINGS = {
     loadError: "No se pudieron cargar las anotaciones.", saveError: "No se pudo guardar el cambio.", deleteError: "No se pudo eliminar la anotación.", openError: "No se pudo mostrar esta anotación en Zotero.",
     exportPdf: "Exportar PDF", exportHint: "Exportar las notas mostradas", preparing: "Preparando la vista previa del PDF…", saved: "PDF guardado.",
     synced: "Sincronizado con las anotaciones de Zotero",
+    toCanvas: "Añadir a Research Canvas",
     bold: "Negrita", italic: "Cursiva", subscript: "Subíndice", superscript: "Superíndice", removeFormat: "Quitar formato",
     note: "Nota", highlight: "Resaltado", underline: "Subrayado", image: "Imagen", ink: "Dibujo", text: "Texto", other: "Anotación",
   },
@@ -452,6 +454,14 @@ export function mountReadingNotes(win, options = {}) {
     footExport.disabled = exportTool.disabled;
   }
 
+  // Research Canvas, only when the host passes a way to reach it: the canvas keeps the
+  // annotation's id and reads it from Zotero, so nothing is copied or changed here.
+  function sendToCanvas(rows) {
+    const ids = rows.map((row) => row.annotationID).filter((id) => Number.isInteger(id));
+    if (!ids.length || !options.addToCanvas) return;
+    Promise.resolve(options.addToCanvas(ids.map((id) => ({ kind: "item", id })))).catch((error) => Zotero.logError(error));
+  }
+
   function emptyState(text) {
     const box = el("div", "nd-notes-empty");
     const mark = el("span", "nd-notes-emptyico");
@@ -505,7 +515,13 @@ export function mountReadingNotes(win, options = {}) {
     remove.type = "button"; remove.innerHTML = icon("trash", 14);
     remove.title = tr("delete"); remove.setAttribute("aria-label", tr("delete"));
     remove.addEventListener("click", () => deleteRow(row));
-    actions.append(navigate, edit, remove);
+    const toCanvas = options.addToCanvas && row.annotationID ? el("button", "nd-notes-icon nd-note-act", "") : null;
+    if (toCanvas) {
+      toCanvas.type = "button"; toCanvas.innerHTML = icon("canvas", 14);
+      toCanvas.title = tr("toCanvas"); toCanvas.setAttribute("aria-label", tr("toCanvas"));
+      toCanvas.addEventListener("click", () => sendToCanvas([row]));
+    }
+    actions.append(navigate, edit, ...(toCanvas ? [toCanvas] : []), remove);
     head.append(dot, meta, actions);
     article.append(head);
 

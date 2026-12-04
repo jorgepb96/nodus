@@ -7,7 +7,7 @@ import { annotationImageLoader, element, openAnnotation, renderComment } from ".
 const PAGE_SIZE = 50;
 export const MARKER = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cc2936" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 9-9m-4 5 5 5m-4 4 8-8M6 15l-3 3v3h6l3-3"/></svg>';
 
-export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, tr, style, reportStyle, readMeanings, writeMeanings }) {
+export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, tr, style, reportStyle, readMeanings, writeMeanings, addToCanvas }) {
   const doc = win.document;
   const make = (tag, cls, text) => element(doc, tag, cls, text);
   const localDate = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" });
@@ -132,7 +132,15 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
     selected.clear();
     syncSelection();
   });
-  tools.append(counts, labeled("sort", sort), selectResults, clearSelection);
+  // Research Canvas keeps the annotation ids and reads them from Zotero: nothing is copied.
+  const sendToCanvas = list => {
+    const payloads = list.map(row => row.annotationID).filter(Number.isInteger).map(id => ({ kind: "item", id }));
+    if (payloads.length && addToCanvas) Promise.resolve(addToCanvas(payloads)).catch(error => Zotero.logError(error));
+  };
+  const selectedToCanvas = addToCanvas
+    ? button("toCanvasSelected", () => sendToCanvas(rows.filter(row => selected.has(row.id))))
+    : null;
+  tools.append(counts, labeled("sort", sort), selectResults, clearSelection, ...(selectedToCanvas ? [selectedToCanvas] : []));
 
   const results = make("div", "nd-ann-results");
   results.tabIndex = 0;
@@ -156,6 +164,7 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
     }
     selectResults.disabled = !matches.some(row => !selected.has(row.id));
     clearSelection.disabled = !selected.size;
+    if (selectedToCanvas) selectedToCanvas.disabled = !selected.size;
     const exportCount = exportMode.value === "exportAll" ? rows.length
       : exportMode.value === "exportSelected" ? selected.size : matches.length;
     preview.disabled = !!loading || previewing || !exportCount;
@@ -309,7 +318,8 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
       for (const tag of row.tags) tags.append(make("li", "", tag));
       main.append(tags);
     }
-    item.append(check, main, button("open", async () => {
+    const actions = make("div", "nd-ann-card-actions");
+    actions.append(button("open", async () => {
       try {
         await openAnnotation(Zotero, win, row);
         close();
@@ -318,6 +328,8 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
         status.textContent = tr("openError");
       }
     }, "nd-ann-icon", "↗"));
+    if (addToCanvas && Number.isInteger(row.annotationID)) actions.append(button("toCanvas", () => sendToCanvas([row]), "nd-ann-icon", "+"));
+    item.append(check, main, actions);
     return item;
   }
 

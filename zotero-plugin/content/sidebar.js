@@ -339,7 +339,7 @@ const I18N = {
     "item.multi": "{n} documents selected",
     "meta.title": "Document details", "meta.open": "View metadata", "meta.reorder": "Drag to reorder", "meta.hint": "Drag a field to change the order of the metadata.", "meta.titleField": "Title", "meta.save": "Save changes", "meta.edit": "Edit", "meta.readHint": "Read-only. Click Edit to change the metadata.", "meta.copy": "Copy", "meta.copied": "Copied", "meta.copyFailed": "Could not copy the value.", "meta.saved": "Saved in Zotero.", "meta.saveFailed": "Could not save: {error}", "meta.discard": "Discard the changes to the metadata?", "meta.discardOk": "Discard", "meta.kind": "Type", "meta.creators": "Creators", "meta.tags": "Tags", "meta.close": "Close", "meta.empty": "No metadata to show.",
     "msg.copy": "Copy", "msg.edit": "Edit & resend", "msg.regenerate": "Regenerate",
-    "msg.saveNote": "Save as note", "msg.noteSaved": "Response saved as a Zotero note ✓", "msg.noteTitle": "Nodus — {title}",
+    "msg.saveNote": "Save as note", "msg.toCanvas": "Add to Research Canvas", "cn.toCanvas": "Add to Research Canvas", "pt.toCanvas": "Add to Research Canvas", "msg.noteSaved": "Response saved as a Zotero note ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Thinking / reasoning effort (if the model supports it)",
     "reasoning.default": "Auto", "reasoning.off": "Off", "reasoning.low": "Low", "reasoning.medium": "Medium", "reasoning.high": "High",
     "hl.btn": "Auto-highlight the document", "hl.title": "Auto-highlight colors", "hl.high": "Very important", "hl.medium": "Important",
@@ -656,7 +656,7 @@ const I18N = {
     "item.multi": "{n} documentos seleccionados",
     "meta.title": "Detalles del documento", "meta.open": "Ver metadatos", "meta.reorder": "Arrastra para reordenar", "meta.hint": "Arrastra un campo para cambiar el orden de los metadatos.", "meta.titleField": "Título", "meta.save": "Guardar cambios", "meta.edit": "Editar", "meta.readHint": "Solo lectura. Pulsa Editar para cambiar los metadatos.", "meta.copy": "Copiar", "meta.copied": "Copiado", "meta.copyFailed": "No se pudo copiar el valor.", "meta.saved": "Guardado en Zotero.", "meta.saveFailed": "No se pudo guardar: {error}", "meta.discard": "¿Descartar los cambios de los metadatos?", "meta.discardOk": "Descartar", "meta.kind": "Tipo", "meta.creators": "Autores", "meta.tags": "Etiquetas", "meta.close": "Cerrar", "meta.empty": "No hay metadatos que mostrar.",
     "msg.copy": "Copiar", "msg.edit": "Editar y reenviar", "msg.regenerate": "Regenerar",
-    "msg.saveNote": "Guardar como nota", "msg.noteSaved": "Respuesta guardada como nota de Zotero ✓", "msg.noteTitle": "Nodus — {title}",
+    "msg.saveNote": "Guardar como nota", "msg.toCanvas": "Añadir a Research Canvas", "cn.toCanvas": "Añadir a Research Canvas", "pt.toCanvas": "Añadir a Research Canvas", "msg.noteSaved": "Respuesta guardada como nota de Zotero ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Razonamiento / esfuerzo de pensamiento (si el modelo lo permite)",
     "reasoning.default": "Auto", "reasoning.off": "No", "reasoning.low": "Bajo", "reasoning.medium": "Medio", "reasoning.high": "Alto",
     "hl.btn": "Auto-subrayar el documento", "hl.title": "Colores de auto-subrayado", "hl.high": "Muy importante", "hl.medium": "Importante",
@@ -2893,6 +2893,12 @@ function attachMessageActions(wrap, role, index, rawText) {
       finally { note.disabled = false; }
     });
     row.appendChild(note);
+    const toCanvas = el("button", "nd-msg-act"); toCanvas.innerHTML = ico("canvas", 14); toCanvas.title = t("msg.toCanvas");
+    toCanvas.addEventListener("click", () => {
+      const body = wrap.querySelector(".nd-body");
+      addToResearchCanvas([{ kind: "html", html: body ? body.innerHTML : "", origin: "chat", ...(body ? {} : { kind: "text", text: String(rawText || "") }) }]);
+    });
+    row.appendChild(toCanvas);
     if (NC) {
       const toConcepts = el("button", "nd-msg-act"); toConcepts.innerHTML = ico("library", 14); toConcepts.title = t("msg.toConcepts");
       toConcepts.addEventListener("click", () => openConceptsWith({ fromText: String(rawText || "").slice(0, 60000), kind: "ai" }));
@@ -2903,6 +2909,14 @@ function attachMessageActions(wrap, role, index, rawText) {
   // A citation audit drawn before the actions moves into the row, first.
   const audit = wrap.querySelector(":scope > .nd-audit-btn"); if (audit) row.insertBefore(audit, row.firstChild);
   wrap.appendChild(row);
+}
+// Research Canvas (canvas-store.sys.mjs): the picker asks which canvas, or a new one.
+// The canvas cleans the HTML it receives; nothing here changes Zotero.
+function addToResearchCanvas(payloads) {
+  let svc = null;
+  try { svc = NS.importModule("canvas-store.sys.mjs").CanvasService; } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+  if (!svc) return Promise.resolve(null);
+  return svc.addToCanvas(payloads, { parent: Zotero.getMainWindow() }).catch((e) => { try { Zotero.logError(e); } catch (x) {} showToast(t("agent.fail")); return null; });
 }
 // Save ONE assistant answer as a Zotero note, attached to the open item (or
 // standalone when nothing is open). Titled after the question it answers.
@@ -7665,6 +7679,14 @@ function openPosterViewer(entry) {
   setTimeout(() => { const c = $("#nd-pt-v-close"); if (c) c.focus(); }, 30);
 }
 function closePosterViewer() { const v = $("#nd-pt-viewer"); if (v) v.hidden = true; posterState.viewer = null; }
+// A poster as an image card of Research Canvas (the canvas keeps its own copy of the file).
+async function posterToCanvas(entry) {
+  const bytes = await posterStore.read(entry);
+  const ext = entry.file.split(".").pop().toLowerCase();
+  const img = $("#nd-pt-v-img");
+  await addToResearchCanvas([{ kind: "image", bytes, name: (entry.title || "poster").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 90) + "." + ext,
+    width: img && img.naturalWidth, height: img && img.naturalHeight }]);
+}
 async function savePosterFile(entry) {
   const bytes = await posterStore.read(entry);
   const ext = entry.file.split(".").pop();
@@ -7729,7 +7751,7 @@ function wirePosters() {
   if (!NPT || !posterStore) { const tab = $("#nd-tab-posters"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
   const set = (sel, name, size) => { const e = $(sel); if (e) e.innerHTML = ico(name, size); };
   $$(".nd-pt-head-ico, .nd-pt-go-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
-  set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
+  set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-canvas", "canvas", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
   for (const [id, key] of [["#nd-pt-orient", "orientation"], ["#nd-pt-scope", "scope"]]) {
     $$(id + " .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setPosterPrefs({ [key]: b.dataset.v }); renderPosterOptions(); }));
   }
@@ -7751,6 +7773,7 @@ function wirePosters() {
   on("#nd-pt-v-fit", () => posterState.viewer && posterState.viewer.fitNow());
   on("#nd-pt-v-close", () => closePosterViewer());
   on("#nd-pt-v-save", () => posterState.viewer && savePosterFile(posterState.viewer.entry).catch(logPosters));
+  on("#nd-pt-v-canvas", () => posterState.viewer && posterToCanvas(posterState.viewer.entry).catch(logPosters));
   on("#nd-pt-v-attach", () => posterState.viewer && attachPoster(posterState.viewer.entry).catch(logPosters));
   on("#nd-pt-v-delete", () => posterState.viewer && deletePoster(posterState.viewer.entry).catch(logPosters));
   if (stage) {
@@ -8329,6 +8352,7 @@ async function renderNotesTab() {
       } : null,
       confirm: (message, okLabel) => showConfirm(message, okLabel),
       readMeanings: readAnnotationColorMeanings,
+      addToCanvas: (payloads) => addToResearchCanvas(payloads),
     });
     notesKey = currentKey;
   } else {
@@ -9085,6 +9109,7 @@ function renderConceptDetail() {
   tools.appendChild(cnIconButton("star", c.starred ? t("cn.unstar") : t("cn.star"), async () => { await cnUpdate((lib) => { const x = lib.concepts.find((y) => y.id === c.id); x.starred = !x.starred; }); renderConcepts(); }, c.starred ? "nd-cn-ib--on" : ""));
   tools.appendChild(cnIconButton("pencil", t("cn.edit"), () => openConceptForm({ mode: "edit", id: c.id })));
   tools.appendChild(cnIconButton("note-add", t("cn.toNote"), () => conceptToZoteroNote(c.id)));
+  tools.appendChild(cnIconButton("canvas", t("cn.toCanvas"), () => { const html = NC.toNoteHtml(cnState.lib, c.id); if (html) addToResearchCanvas([{ kind: "html", html, origin: "concepts", color: "purple" }]); }));
   tools.appendChild(cnIconButton("trash", t("cn.delete"), async () => {
     if (!(await showConfirm(tf("cn.deleteConfirm", { name: c.name }), t("modal.delete")))) return;
     await cnUpdate((lib) => { lib.concepts = lib.concepts.filter((x) => x.id !== c.id); for (const x of lib.concepts) x.relations = x.relations.filter((r) => r.to !== c.id); });

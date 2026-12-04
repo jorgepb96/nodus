@@ -20,6 +20,9 @@ const READER_GROUP_ID = "nodus-reader-group";
 // Translation Center buttons: one per library view, one per PDF reader.
 const TRANSLATE_BTN_CLASS = "nodus-translate-btn";
 const READER_TRANSLATE_ID = "nodus-translate-btn";
+// Research Canvas buttons: one per library view, one per reader.
+const CANVAS_BTN_CLASS = "nodus-canvas-btn";
+const READER_CANVAS_ID = "nodus-canvas-btn";
 const READ_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>' +
@@ -160,6 +163,11 @@ async function startup({ id, version, rootURI, resourceURI }) {
       if (ev.kind === "jobs" || ev.kind === "settings") refreshTranslateButtons();
     });
   } catch (e) { Zotero.logError(e); Nodus.translation = null; }
+  // Research Canvas: local canvases, its window and the "Add to Research Canvas" menus.
+  try {
+    Nodus.canvas = importNodusModule("canvas-store.sys.mjs").CanvasService;
+    await Nodus.canvas.start({ version, pluginID: PLUGIN_ID });
+  } catch (e) { Zotero.logError(e); Nodus.canvas = null; }
   registerReaderToolbarButton();
   registerSelectionPopup();
   try {
@@ -172,7 +180,7 @@ async function startup({ id, version, rootURI, resourceURI }) {
   eachMainWindow(loadMainWindow);
   try {
     Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
-    Nodus.langObserver = Zotero.Prefs.registerObserver("nodus.lang", refreshTranslateButtons);
+    Nodus.langObserver = Zotero.Prefs.registerObserver("nodus.lang", refreshToolButtons);
     refreshLibraryButtonIcons();
   } catch (e) { log("accent observer: " + e); }
   log("startup complete v" + version);
@@ -228,6 +236,9 @@ function onMainWindowUnload({ window }) {
 // bootstrap reason codes (Firefox AddonManager): disable = 4, uninstall = 6.
 const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
 async function shutdown(data, reason) {
+  // The canvas window saves pending changes before it closes.
+  try { await Nodus.canvas?.shutdown(); } catch (e) { Zotero.logError(e); }
+  Nodus.canvas = null;
   try { Nodus.translationOff?.(); } catch (e) {}
   Nodus.translationOff = null;
   // Running translations stop here and resume first in the next session.
@@ -445,6 +456,17 @@ function addLibraryButton(window, libraryView) {
     group.insertBefore(tbtn, btn.nextSibling);
     paintTranslateButton(tbtn, window);
   }
+  if (Nodus.canvas) {
+    const cbtn = doc.createXULElement("toolbarbutton");
+    cbtn.classList.add("zotero-tb-button", CANVAS_BTN_CLASS);
+    cbtn.setAttribute("tabindex", "-1");
+    cbtn.style.width = "40px";
+    cbtn.style.paddingInline = "10px";
+    cbtn.addEventListener("command", () => Nodus.canvas?.openWindow({}));
+    const last = group.querySelector("." + TRANSLATE_BTN_CLASS) || btn;
+    group.insertBefore(cbtn, last.nextSibling);
+    paintCanvasButton(cbtn, window);
+  }
 }
 function libraryButtons(window) {
   return [...window.document.querySelectorAll("." + BTN_CLASS + ", #" + BTN_ID)];
@@ -456,12 +478,63 @@ function refreshLibraryButtonIcons() {
   eachMainWindow((w) => {
     for (const b of libraryButtons(w)) b.style.listStyleImage = icon;
   });
-  refreshTranslateButtons();
+  refreshToolButtons();
 }
+function refreshToolButtons() { refreshTranslateButtons(); refreshCanvasButtons(); }
 
 function removeLibraryButton(window) {
   for (const b of libraryButtons(window)) b.remove();
   for (const b of window.document.querySelectorAll("." + TRANSLATE_BTN_CLASS)) b.remove();
+  for (const b of window.document.querySelectorAll("." + CANVAS_BTN_CLASS)) b.remove();
+}
+
+// ---------------------------------------------------- Research Canvas buttons
+
+// The Lucide "workflow" glyph: two cards and the line between them.
+function canvasIconSvg(color, size) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>';
+}
+function canvasTip() { try { return Nodus.canvas.strings()("btn.tip"); } catch (e) { return "Research Canvas"; } }
+function paintCanvasButton(btn, win) {
+  if (!btn || !Nodus.canvas) return;
+  const tip = canvasTip();
+  btn.setAttribute("tooltiptext", tip);
+  btn.setAttribute("aria-label", tip);
+  btn.style.listStyleImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(canvasIconSvg(accentText(win), 20)) + '")';
+}
+function paintReaderCanvasButton(btn, doc) {
+  if (!btn || !Nodus.canvas) return;
+  const tip = canvasTip();
+  btn.title = tip;
+  btn.setAttribute("aria-label", tip);
+  btn.style.color = accentText(doc.defaultView);
+  btn.innerHTML = canvasIconSvg("currentColor", 18);
+}
+function makeReaderCanvasButton(doc, reader) {
+  const btn = doc.createElement("button");
+  btn.id = READER_CANVAS_ID;
+  btn.className = "toolbar-button";
+  btn.tabIndex = -1;
+  btn.style.display = "inline-flex";
+  btn.style.alignItems = "center";
+  btn.style.justifyContent = "center";
+  btn.addEventListener("click", () => Nodus.canvas?.openWindow({ focus: reader && reader.itemID ? { kind: "document", attachmentID: reader.itemID } : null }));
+  paintReaderCanvasButton(btn, doc);
+  return btn;
+}
+function refreshCanvasButtons() {
+  if (!Nodus.canvas) return;
+  try {
+    eachMainWindow((w) => { for (const b of w.document.querySelectorAll("." + CANVAS_BTN_CLASS)) paintCanvasButton(b, w); });
+  } catch (e) {}
+  for (const reader of (Zotero.Reader && Zotero.Reader._readers) || []) {
+    try {
+      const doc = reader && reader._iframeWindow && reader._iframeWindow.document;
+      const btn = doc && doc.getElementById(READER_CANVAS_ID);
+      if (btn) paintReaderCanvasButton(btn, doc);
+    } catch (e) {}
+  }
 }
 
 // ------------------------------------------------- Translation Center buttons
@@ -630,6 +703,7 @@ function makeReaderGroup(doc, reader) {
     return { accent, text: accentText(doc.defaultView), on: luminance > .18 ? "#111" : "#fff" };
   });
   if (Nodus.translation && reader && (reader.type === "pdf" || reader._type === "pdf")) group.append(makeReaderTranslateButton(doc, reader));
+  if (Nodus.canvas) group.append(makeReaderCanvasButton(doc, reader));
   return group;
 }
 // Drop a button left by an earlier version, and its section if that empties it.

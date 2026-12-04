@@ -44,6 +44,11 @@ const keepProfile = process.argv.includes('--keep-profile');
 const layoutSmoke = process.argv.includes('--layout-smoke');
 const updateSmoke = process.argv.includes('--update-smoke');
 const classicScrollbars = process.argv.includes('--classic-scrollbars');
+// --canvas-smoke: Research Canvas in the real window with synthetic sources: the library
+// button, Add to Canvas, cards linked to Zotero, sanitized HTML, PNG/SVG/PDF export, a
+// backup round trip, a removed card that leaves Zotero alone, and a source deleted in
+// Zotero shown as unavailable. Captures go to --shots-dir.
+const canvasSmoke = process.argv.includes('--canvas-smoke');
 const timeoutMs = Number(argValue('--timeout-ms') || process.env.ZOTERO_SMOKE_TIMEOUT_MS || 90_000);
 const xpiPath = path.resolve(argValue('--xpi') || path.join(repoRoot, 'dist-zotero', 'nodus-zotero.xpi'));
 const defaultBins = {
@@ -75,7 +80,7 @@ cpSync(xpiPath, installedXpi);
 // A minimal authored PDF exercises the actual Zotero reader/text extractor.
 const automaticPdfPath = path.join(profileDir, 'synthetic-automatic.pdf');
 const shotsDir = path.resolve(argValue('--shots-dir') || path.join(profileDir, 'shots'));
-if (layoutSmoke) mkdirSync(shotsDir, { recursive: true });
+if (layoutSmoke || canvasSmoke) mkdirSync(shotsDir, { recursive: true });
 // The update build: the same XPI at a higher version whose store.js announces itself.
 const updateVersion = manifest.version.split('.').slice(0, -1).concat('999').join('.');
 const updateXpiPath = path.join(profileDir, 'nodus-update.xpi');
@@ -89,7 +94,7 @@ if (updateSmoke) {
   next.updateFile('content/reading-notes.sys.mjs', Buffer.concat([next.readFile('content/reading-notes.sys.mjs'), Buffer.from('\nexport { NODUS_UPDATE_PROBE as updateProbe } from "./annotation-data.sys.mjs";\n')]));
   next.writeZip(updateXpiPath);
 }
-if (automaticPreparationSmoke || layoutSmoke) {
+if (automaticPreparationSmoke || layoutSmoke || canvasSmoke) {
   const stream = 'BT /F1 12 Tf 50 750 Td (Randomization balances confounders between treatment groups.) Tj 0 -20 Td (Allocation concealment prevents prediction of treatment assignment.) Tj ET';
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'];
   let pdf = '%PDF-1.4\n'; const offsets = [0];
@@ -308,6 +313,136 @@ function startup() {
           await IOUtils.writeUTF8(shots + '/layout.json', JSON.stringify(report, null, 2));
           Zotero.debug('[Nodus smoke] layout passed ' + JSON.stringify(report));
         }
+        if (phase === 'save-credentials' && ${canvasSmoke}) {
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const waitUntil = async (fn, label, ms = 60000) => { const deadline = Date.now() + ms; while (!(await fn())) { if (Date.now() > deadline) throw new Error('Canvas timeout: ' + label); await delay(100); } };
+          const shots = ${JSON.stringify(shotsDir)};
+          const snapWindow = async (target, name) => {
+            const w = Math.ceil(target.innerWidth), h = Math.ceil(target.innerHeight);
+            const canvas = target.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawWindow(target, 0, 0, w, h, 'rgb(255,255,255)');
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            await IOUtils.write(shots + '/' + name + '.png', new Uint8Array(await blob.arrayBuffer()));
+          };
+          const report = { zotero: Zotero.version };
+          // Synthetic sources only.
+          const parent = new Zotero.Item('journalArticle');
+          parent.setField('title', 'Synthetic canvas reference');
+          parent.setCreators([{ firstName: 'Ada', lastName: 'Example', creatorType: 'author' }]);
+          parent.setField('date', '2024');
+          await parent.saveTx();
+          const attachment = await Zotero.Attachments.importFromFile({ file: ${JSON.stringify(automaticPdfPath)}, parentItemID: parent.id });
+          const annotations = [];
+          for (const [i, [type, color, text, comment]] of [
+            ['highlight', '#ffd400', 'Randomization balances confounders between treatment groups.', 'A first synthetic comment.'],
+            ['underline', '#2ea8e5', 'Allocation concealment prevents prediction of treatment assignment.', ''],
+            ['highlight', '#5fb236', 'A second synthetic passage for the canvas check.', 'Another synthetic comment.'],
+          ].entries()) {
+            const y = 745 - i * 20;
+            annotations.push(await Zotero.Annotations.saveFromJSON(attachment, {
+              key: Zotero.DataObjectUtilities.generateKey(), type, color, pageLabel: '1', text, comment,
+              sortIndex: '00000|' + String(1000 - y).padStart(6, '0') + '|00050', position: { pageIndex: 0, rects: [[50, y, 420, y + 14]] },
+            }));
+          }
+          const childNote = new Zotero.Item('note');
+          childNote.parentID = parent.id;
+          childNote.setNote('<h1>Synthetic note</h1><p>Child note <script>window.nodusCanvasXss = 1</script><b>kept bold</b></p>');
+          await childNote.saveTx();
+          await waitUntil(() => win.document.querySelector('.nodus-canvas-btn'), 'library toolbar button');
+          const svc = store.importModule('canvas-store.sys.mjs').CanvasService;
+          const created = await svc.create({ name: 'Synthetic canvas', template: 'concept-map' });
+          const added = await svc.addToCanvas([
+            { kind: 'item', id: parent.id }, ...annotations.map(a => ({ kind: 'item', id: a.id })), { kind: 'item', id: childNote.id },
+            { kind: 'html', html: '<p>Free note <img src=x onerror="window.nodusCanvasXss=2"><b>bold</b></p>', origin: 'chat' },
+            { kind: 'url', url: 'https://www.youtube.com/watch?v=abcdefghijk&t=30' },
+          ], { canvasId: created.id, open: false });
+          expect(added && added.added === 7, 'Add to Canvas without the window: ' + JSON.stringify(added));
+          const cw = svc.openWindow({ canvasId: created.id });
+          await waitUntil(() => cw.document && cw.document.readyState === 'complete' && cw.NodusResearchCanvas && cw.NodusResearchCanvas.currentId() === created.id, 'canvas window');
+          const api = cw.NodusResearchCanvas, app = cw.RC.app;
+          await waitUntil(() => cw.document.querySelectorAll('.rc-el').length >= 13, 'cards on screen');
+          cw.resizeTo(1440, 900);
+          await delay(1200);
+          app.engine.fit(null, { animate: false });
+          await delay(1500);
+          const snap1 = api.snapshot();
+          report.elements = snap1.elements.length; report.edges = snap1.edges.length;
+          report.types = [...new Set(snap1.elements.map(e => e.type))].sort();
+          expect(['zotero-item', 'zotero-annotation', 'zotero-note', 'note', 'youtube'].every(t => report.types.includes(t)), 'Card types: ' + report.types);
+          const allHtml = snap1.elements.map(e => (e.data.html || '') + ((e.data.cache && e.data.cache.html) || '')).join('');
+          expect(!/<script|onerror|<img/i.test(allHtml) && allHtml.includes('<b>kept bold</b>'), 'HTML must be sanitized: ' + allHtml.slice(0, 400));
+          expect(!cw.nodusCanvasXss && !win.nodusCanvasXss, 'Injected script ran');
+          for (const panel of ['.rc-left', '.rc-right', '.rc-toolbar', '.rc-minimap', '.rc-header']) expect(cw.document.querySelector(panel), 'Missing ' + panel);
+          await snapWindow(cw, 'canvas-board');
+          const fits = () => { const tb = cw.document.querySelector('.rc-toolbar'); const st = cw.document.querySelector('.rc-stage').getBoundingClientRect(); const r = tb.getBoundingClientRect(); return tb.scrollWidth <= tb.clientWidth + 1 && r.left >= st.left && r.right <= st.right; };
+          expect(fits(), 'Toolbar clipped at 1440 px');
+          expect(!/(^|\s)null(\s|$)/.test(cw.document.querySelector('.rc-left').textContent), 'A stray "null" in the sources panel');
+          cw.resizeTo(1100, 800);
+          await delay(1200);
+          expect(fits(), 'Toolbar clipped at 1100 px');
+          report.toolbarAt1100 = cw.document.querySelector('.rc-toolbar').className;
+          await snapWindow(cw, 'canvas-board-1100');
+          cw.resizeTo(1440, 900);
+          await delay(800);
+          // Select an annotation card: the inspector adapts and offers Zotero actions.
+          const annEl = snap1.elements.find(e => e.type === 'zotero-annotation');
+          app.engine.select([annEl.id]);
+          await delay(500);
+          await snapWindow(cw, 'canvas-inspector-annotation');
+          // Connect two cards with a relation; undo and redo.
+          const noteEl = snap1.elements.find(e => e.type === 'note' && e.data.origin === 'chat');
+          const edgesBefore = app.model.edges.length;
+          app.model.addEdge({ from: { id: annEl.id }, to: { id: noteEl.id }, relation: 'supports', label: { text: 'supports' } });
+          expect(app.model.edges.length === edgesBefore + 1, 'Connection');
+          app.model.undo(); expect(app.model.edges.length === edgesBefore, 'Undo');
+          app.model.redo(); expect(app.model.edges.length === edgesBefore + 1, 'Redo');
+          // Export: PNG, SVG and PDF of the whole canvas, written for real.
+          for (const format of ['png', 'svg', 'pdf']) {
+            const file = shots + '/export.' + format;
+            expect(await app.exportFile(format, { path: file, background: 'white', scale: 1 }), 'Export ' + format + ' failed');
+            const bytes = await IOUtils.read(file);
+            report['export_' + format] = bytes.length;
+            const head = String.fromCharCode(...bytes.slice(0, 5));
+            expect(format === 'png' ? head.slice(1, 4) === 'PNG' : format === 'pdf' ? head === '%PDF-' : head === '<svg ', 'Bad ' + format + ' file: ' + head);
+            expect(bytes.length > 2000, format + ' too small: ' + bytes.length);
+          }
+          // Removing a card never removes anything from Zotero.
+          app.model.remove([annEl.id]);
+          await api.flush();
+          const stillThere = Zotero.Items.get(annotations[0].id);
+          expect(stillThere && !stillThere.deleted, 'Removing a card must not touch the Zotero annotation');
+          app.model.undo();
+          // A source deleted in Zotero stays on the canvas, marked unavailable.
+          const noteCard = app.model.elements.find(e => e.type === 'zotero-note');
+          await childNote.eraseTx();
+          await waitUntil(() => app.model.get(noteCard.id) && app.model.get(noteCard.id).data.missing === true, 'unavailable source', 15000);
+          expect(cw.document.querySelector('.rc-missing'), 'The card says the source is unavailable');
+          // Autosave and backup round trip.
+          await api.flush();
+          const saved = (await svc.load(created.id)).doc;
+          expect(saved.elements.length === app.model.elements.length && saved.edges.length === app.model.edges.length, 'Autosave lost content');
+          const backup = await svc.exportBackup(created.id);
+          const restored = await svc.importBackup(JSON.stringify(backup));
+          expect(restored.elements.length === saved.elements.length, 'Backup round trip');
+          // Gallery and the Spanish interface.
+          await app.showGallery();
+          await delay(800);
+          await snapWindow(cw, 'canvas-gallery');
+          Zotero.Prefs.set('nodus.lang', 'es');
+          await api.receive({ canvasId: created.id });
+          await delay(1200);
+          await snapWindow(cw, 'canvas-board-es');
+          const cut = [...cw.document.querySelectorAll('.rc-seg button > span')].filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth + 1).map(el => el.textContent);
+          expect(!cut.length, 'Segment labels cut off in Spanish: ' + cut.join(', '));
+          Zotero.Prefs.set('nodus.lang', 'en');
+          // The reader has its own Research Canvas button.
+          await Zotero.Reader.open(attachment.id);
+          await waitUntil(() => Zotero.Reader._readers.some(r => r.itemID === attachment.id && r._iframeWindow && r._iframeWindow.document.getElementById('nodus-canvas-btn')), 'reader toolbar button', 30000);
+          cw.close();
+          await IOUtils.writeUTF8(shots + '/canvas.json', JSON.stringify(report, null, 2));
+          Zotero.debug('[Nodus smoke] canvas passed ' + JSON.stringify(report));
+        }
         if (phase === 'save-credentials') {
           expect(store.getHistoryEnabled(), 'Local conversation history should default on');
           expect(await store.saveConversations([{
@@ -436,7 +571,7 @@ const startZotero = () => {
     env: { ...globalThis.process.env, MOZ_NO_REMOTE: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke) writeFileSync(path.join(profileDir, 'live.log'), output); };
+  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke || canvasSmoke) writeFileSync(path.join(profileDir, 'live.log'), output); };
   process.stdout.on('data', append);
   process.stderr.on('data', append);
   return process;
@@ -508,7 +643,7 @@ try {
     throw new Error(`Zotero did not start the registered add-on within ${timeoutMs} ms\nstate=${JSON.stringify(readState())}\n${diagnostic()}`);
   }
   writeFileSync(quitRequestPath, 'save-credentials');
-  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke) ? 240_000 : 20_000);
+  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke) ? 240_000 : 20_000);
   while (child.exitCode === null && child.signalCode === null && Date.now() < shutdownDeadline) {
     if (output.includes('[Nodus smoke] FAILED:')) throw new Error(diagnostic());
     await wait(100);
@@ -522,6 +657,7 @@ try {
   if (embeddingSwitchSmoke && !output.includes('[Nodus smoke] embedding activation, binary reuse and cancellation passed')) throw new Error('Missing model-switch proof');
   if (layoutSmoke && !output.includes('[Nodus smoke] layout passed')) throw new Error('Missing layout proof');
   if (updateSmoke && !output.includes('[Nodus smoke] in-place update ran the new sidebar scripts')) throw new Error('Missing in-place update proof');
+  if (canvasSmoke && !output.includes('[Nodus smoke] canvas passed')) throw new Error('Missing Research Canvas proof');
   const encryptedLogins = JSON.parse(readFileSync(path.join(profileDir, 'logins.json'), 'utf8'));
   const providerLogins = encryptedLogins.logins.filter((login) => login.hostname === 'chrome://nodus');
   if (providerLogins.length !== 3 || providerLogins.some((login) => !login.encryptedUsername || !login.encryptedPassword)
@@ -548,7 +684,7 @@ try {
   }
   succeeded = true;
   console.log(`Zotero live smoke passed: ${addon.id} v${manifest.version} on ${zoteroBin}`);
-  if (layoutSmoke) console.log(`Layout captures: ${shotsDir}`);
+  if (layoutSmoke || canvasSmoke) console.log(`Captures: ${shotsDir}`);
   console.log('registered=true active=true appDisabled=false userDisabled=false backgroundUpdates=disabled startup=true ui=true evidence=true normalShutdown=true credentials=encrypted migration=true credentialRestart=true credentialDeletion=true itemHistory=true historyRestart=true historyDeletion=true');
 } finally {
   await stopZotero();

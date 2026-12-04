@@ -261,12 +261,23 @@
     }
     return secretStorage;
   }
-  function providerLogin(provider) {
+  // Firefox 153 (Zotero 11) made Login Manager access asynchronous: findLogins() throws
+  // and addLogin(), modifyLogin() and removeLogin() are gone. Their Async versions exist
+  // on every supported Zotero, so they are used whenever present; the synchronous ones
+  // are only a fallback for an older platform.
+  async function findSecretLogins(manager) {
+    const found = typeof manager.searchLoginsAsync === "function"
+      ? await manager.searchLoginsAsync({ origin: SECRET_ORIGIN, httpRealm: SECRET_REALM })
+      : manager.findLogins(SECRET_ORIGIN, null, SECRET_REALM);
+    return Array.from(found || []).filter((login) => login
+      && (login.origin == null || login.origin === SECRET_ORIGIN)
+      && (login.httpRealm == null || login.httpRealm === SECRET_REALM));
+  }
+  async function providerLogin(provider) {
     const storage = loginManager();
     if (!storage.manager) return null;
     try {
-      return (storage.manager.findLogins(SECRET_ORIGIN, null, SECRET_REALM) || [])
-        .find((login) => login.username === String(provider || "")) || null;
+      return (await findSecretLogins(storage.manager)).find((login) => login.username === String(provider || "")) || null;
     } catch (e) { return null; }
   }
   function newProviderLogin(provider, password) {
@@ -280,23 +291,30 @@
   async function writeSecureKey(provider, value) {
     const storage = loginManager();
     if (!storage.manager) return false;
+    const manager = storage.manager;
     try {
-      const existing = providerLogin(provider);
+      const existing = await providerLogin(provider);
       if (!value) {
-        if (existing) storage.manager.removeLogin(existing);
+        if (existing) {
+          if (typeof manager.removeLoginAsync === "function") await manager.removeLoginAsync(existing);
+          else manager.removeLogin(existing);
+        }
         return true;
       }
       const next = newProviderLogin(provider, value);
       if (!next) return false;
-      if (existing) storage.manager.modifyLogin(existing, next);
+      if (existing) {
+        if (typeof manager.modifyLoginAsync === "function") await manager.modifyLoginAsync(existing, next);
+        else manager.modifyLogin(existing, next);
+      }
       // Current Zotero exposes addLoginAsync; its obsolete addLogin stub throws.
-      else if (typeof storage.manager.addLoginAsync === "function") await storage.manager.addLoginAsync(next);
-      else storage.manager.addLogin(next);
+      else if (typeof manager.addLoginAsync === "function") await manager.addLoginAsync(next);
+      else manager.addLogin(next);
       return true;
     } catch (e) { return false; }
   }
   async function getKey(provider) {
-    const login = providerLogin(provider);
+    const login = await providerLogin(provider);
     if (login && login.password) return String(login.password);
     const legacy = P("key." + provider, "") || "";
     if (legacy && await writeSecureKey(provider, legacy)) { S("key." + provider, ""); return legacy; }
@@ -380,7 +398,7 @@
   // ---- conversation manual (nodus) connection override (advanced) ----
   const MANUAL_TOKEN_LOGIN = "__nodus_bridge_manual__";
   async function getManual() {
-    const login = providerLogin(MANUAL_TOKEN_LOGIN);
+    const login = await providerLogin(MANUAL_TOKEN_LOGIN);
     if (login && login.password) return { port: Number(P("port", 0)) || 0, token: String(login.password) };
     const legacy = P("token", "") || "";
     if (legacy && await writeSecureKey(MANUAL_TOKEN_LOGIN, legacy)) { S("token", ""); return { port: Number(P("port", 0)) || 0, token: legacy }; }
@@ -682,11 +700,14 @@
     }
     return copy;
   }
-  // The same per-version module URL as bootstrap.js (sidebar.html?v=<version>).
+  // The same per-version module URL as bootstrap.js: chrome://nodus-<version>/content/,
+  // so a module and its relative imports all come from this plugin version.
   function importNodusModule(name) {
     const base = "chrome://nodus/content/" + name;
     let version = typeof NODUS_VERSION === "string" ? NODUS_VERSION : "";
     try { if (!version && typeof location !== "undefined") version = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+    const pkg = version ? "nodus-" + String(version).toLowerCase().replace(/[^0-9a-z]+/g, "-") : "";
+    if (pkg) { try { return ChromeUtils.importESModule("chrome://" + pkg + "/content/" + name); } catch (e) {} }
     if (version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)); } catch (e) {} }
     return ChromeUtils.importESModule(base);
   }
@@ -945,6 +966,7 @@
       let list = []; try { list = JSON.parse(P("embeddingCached", "[]")) || []; } catch (e) {}
       if (!list.includes(String(fingerprint))) { list.push(String(fingerprint)); S("embeddingCached", JSON.stringify(list.slice(-12))); }
     },
+    importModule: importNodusModule,
     getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     getReadTags, setReadTags,
     ZOTERO_COLORS, getMarkColor, setMarkColor,

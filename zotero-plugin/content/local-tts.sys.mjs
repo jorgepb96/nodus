@@ -606,20 +606,49 @@ const HF = {
   redirectUri() { const port = Number(Zotero.Prefs.get("httpServer.port")) || 23119; return "http://127.0.0.1:" + port + "/nodus/hf-oauth"; },
   client() { return { clientId: this.clientId, redirectUri: this.redirectUri() }; },
   pending: null,
-  readSession() {
+  // Firefox 153 (Zotero 11) made Login Manager access asynchronous (findLogins() throws;
+  // addLogin, modifyLogin and removeLogin are gone). The session is read with
+  // searchLoginsAsync and kept in memory for status(), which the panel calls without
+  // awaiting; the synchronous calls remain only as a fallback for an older platform.
+  session: null,
+  sessionLoaded: null,
+  async logins() {
+    const L = Services.logins;
+    const found = typeof L.searchLoginsAsync === "function"
+      ? await L.searchLoginsAsync({ origin: "chrome://nodus", httpRealm: HF_SESSION_REALM })
+      : L.findLogins("chrome://nodus", null, HF_SESSION_REALM);
+    return Array.from(found || []).filter((login) => login && (login.httpRealm == null || login.httpRealm === HF_SESSION_REALM));
+  },
+  async removeLogins() {
+    const L = Services.logins;
+    for (const old of await this.logins()) {
+      if (typeof L.removeLoginAsync === "function") await L.removeLoginAsync(old);
+      else L.removeLogin(old);
+    }
+  },
+  async readSession() {
     try {
-      const logins = Services.logins.findLogins("chrome://nodus", null, HF_SESSION_REALM);
-      return logins.length ? JSON.parse(logins[0].password) : null;
-    } catch (e) { return null; }
+      const logins = await this.logins();
+      this.session = logins.length ? JSON.parse(logins[0].password) : null;
+    } catch (e) { this.session = null; }
+    return this.session;
+  },
+  loadSession() {
+    if (!this.sessionLoaded) this.sessionLoaded = this.readSession().then(() => emit({ kind: "hf" }), () => {});
+    return this.sessionLoaded;
   },
   async writeSession(session) {
     const info = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(Ci.nsILoginInfo);
     info.init("chrome://nodus", null, HF_SESSION_REALM, "huggingface", JSON.stringify(session), "", "");
-    for (const old of Services.logins.findLogins("chrome://nodus", null, HF_SESSION_REALM)) Services.logins.removeLogin(old);
+    await this.removeLogins();
     await Services.logins.addLoginAsync(info);
+    this.session = session;
   },
-  clearSession() { try { for (const old of Services.logins.findLogins("chrome://nodus", null, HF_SESSION_REALM)) Services.logins.removeLogin(old); } catch (e) {} },
-  status() { const s = this.readSession(); return { signedIn: !!(s && s.accessToken), account: (s && s.account) || null }; },
+  async clearSession() {
+    this.session = null;
+    try { await this.removeLogins(); } catch (e) {}
+  },
+  status() { const s = this.session; return { signedIn: !!(s && s.accessToken), account: (s && s.account) || null }; },
   async post(fields) {
     const xhr = await Zotero.HTTP.request("POST", S().oauth.HF_OAUTH_TOKEN, {
       body: S().oauth.tokenRequestBody(fields), headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, responseType: "json", successCodes: false, timeout: 20_000,
@@ -655,7 +684,7 @@ const HF = {
     emit({ kind: "hf" });
     return this.status();
   },
-  signOut() { this.clearSession(); emit({ kind: "hf" }); return this.status(); },
+  async signOut() { await this.clearSession(); emit({ kind: "hf" }); return this.status(); },
   // Sign out and delete everything kept for Hugging Face: the session (access and refresh
   // tokens, account name) in Zotero's login manager, any sign-in in progress, the downloads
   // that were using the token and, if asked, the gated models and voices downloaded with
@@ -664,20 +693,20 @@ const HF = {
     if (this.pending) { try { this.pending.reject(new Error("HF_OAUTH_CANCELLED")); } catch (e) {} this.pending = null; }
     const gated = S().models.filter((m) => m.gated);
     for (const m of gated) { const job = state.downloads.get(m.id); if (job) job.controller.abort(); }
-    this.clearSession();
+    await this.clearSession();
     if (removeModels) {
       for (const m of gated) { if (host.modelId === m.id) await host.stop(); await IOUtils.remove(P.models(m.id), { recursive: true, ignoreAbsent: true }).catch(() => {}); }
       await IOUtils.remove(P.voices("pocket"), { recursive: true, ignoreAbsent: true }).catch(() => {});
     }
     let left = 0;
-    try { left = Services.logins.findLogins("chrome://nodus", null, HF_SESSION_REALM).length; } catch (e) {}
+    try { left = (await this.logins()).length; } catch (e) {}
     emit({ kind: "hf" }); emit({ kind: "model", id: "*", phase: "removed" });
     if (left) throw new Error("HF_PURGE_INCOMPLETE");
     return this.status();
   },
   // A fresh access token, refreshed when it expired.
   async token() {
-    const session = this.readSession();
+    const session = await this.readSession();
     if (!session || !session.accessToken) return null;
     if (!S().oauth.sessionExpired(session, Date.now())) return session.accessToken;
     if (!session.refreshToken) return null;
@@ -686,7 +715,7 @@ const HF = {
       await this.writeSession(next);
       return next.accessToken;
     } catch (error) {
-      if (error && error.message === "HF_OAUTH_EXPIRED") { this.clearSession(); emit({ kind: "hf" }); }
+      if (error && error.message === "HF_OAUTH_EXPIRED") { await this.clearSession(); emit({ kind: "hf" }); }
       return null;
     }
   },
@@ -795,7 +824,7 @@ export const LocalTTS = {
     }
   },
 
-  start(version) { pluginVersion = String(version || ""); HF.register(); },
+  start(version) { pluginVersion = String(version || ""); HF.register(); void HF.loadSession(); },
   async shutdown() {
     HF.unregister();
     for (const [, job] of state.downloads) job.controller.abort();

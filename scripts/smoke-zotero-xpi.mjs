@@ -36,6 +36,14 @@ const embeddingBenchmark = process.argv.includes('--embedding-benchmark');
 const benchmarkOutput = path.resolve(argValue('--benchmark-output') || path.join(repoRoot, 'audit/zotero-embeddings/native-results.json'));
 const benchmarkFixture = JSON.parse(readFileSync(path.join(repoRoot, 'scripts/fixtures/zotero-embeddings/retrieval.json'), 'utf8'));
 const keepProfile = process.argv.includes('--keep-profile');
+// --layout-smoke: Reading Notes, Reading and the podcast-free tabs measured in the real
+// Gecko of this Zotero, at a narrow and a wide sidebar, with PNG captures in --shots-dir.
+// --update-smoke: an in-place update to a newer build while the sidebar is open must run
+// the new build's scripts without restarting Zotero.
+// --classic-scrollbars: always-visible scrollbars (a mouse, or "Show scroll bars: Always").
+const layoutSmoke = process.argv.includes('--layout-smoke');
+const updateSmoke = process.argv.includes('--update-smoke');
+const classicScrollbars = process.argv.includes('--classic-scrollbars');
 const timeoutMs = Number(argValue('--timeout-ms') || process.env.ZOTERO_SMOKE_TIMEOUT_MS || 90_000);
 const xpiPath = path.resolve(argValue('--xpi') || path.join(repoRoot, 'dist-zotero', 'nodus-zotero.xpi'));
 const defaultBins = {
@@ -66,7 +74,22 @@ mkdirSync(extensionsDir, { recursive: true });
 cpSync(xpiPath, installedXpi);
 // A minimal authored PDF exercises the actual Zotero reader/text extractor.
 const automaticPdfPath = path.join(profileDir, 'synthetic-automatic.pdf');
-if (automaticPreparationSmoke) {
+const shotsDir = path.resolve(argValue('--shots-dir') || path.join(profileDir, 'shots'));
+if (layoutSmoke) mkdirSync(shotsDir, { recursive: true });
+// The update build: the same XPI at a higher version whose store.js announces itself.
+const updateVersion = manifest.version.split('.').slice(0, -1).concat('999').join('.');
+const updateXpiPath = path.join(profileDir, 'nodus-update.xpi');
+if (updateSmoke) {
+  const next = new AdmZip(xpiPath);
+  next.updateFile('manifest.json', Buffer.from(JSON.stringify({ ...manifest, version: updateVersion }, null, 2)));
+  next.updateFile('content/store.js', Buffer.concat([Buffer.from(`window.NodusUpdateProbe = ${JSON.stringify(updateVersion)};\n`), next.readFile('content/store.js')]));
+  // A dependency gains an export that the updated Reading Notes module needs, as in
+  // 5.21.0.3: a stale cached dependency makes the new module fail to load.
+  next.updateFile('content/annotation-data.sys.mjs', Buffer.concat([next.readFile('content/annotation-data.sys.mjs'), Buffer.from(`\nexport const NODUS_UPDATE_PROBE = ${JSON.stringify(updateVersion)};\n`)]));
+  next.updateFile('content/reading-notes.sys.mjs', Buffer.concat([next.readFile('content/reading-notes.sys.mjs'), Buffer.from('\nexport { NODUS_UPDATE_PROBE as updateProbe } from "./annotation-data.sys.mjs";\n')]));
+  next.writeZip(updateXpiPath);
+}
+if (automaticPreparationSmoke || layoutSmoke) {
   const stream = 'BT /F1 12 Tf 50 750 Td (Randomization balances confounders between treatment groups.) Tj 0 -20 Td (Allocation concealment prevents prediction of treatment assignment.) Tj ET';
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'];
   let pdf = '%PDF-1.4\n'; const offsets = [0];
@@ -83,7 +106,7 @@ const driverID = 'nodus-live-smoke@example.invalid';
 driver.addFile('manifest.json', Buffer.from(JSON.stringify({
   manifest_version: 2, name: 'Nodus isolated smoke driver', version: '1.0',
   applications: { zotero: {
-    id: driverID, strict_min_version: '9.0', strict_max_version: '10.*',
+    id: driverID, strict_min_version: '9.0', strict_max_version: '11.*',
     update_url: 'https://example.invalid/updates.json',
   } },
 })));
@@ -102,7 +125,11 @@ function startup() {
         const win = Zotero.getMainWindow();
         const store = win?.document.getElementById('nodus-sidebar-frame')?.contentWindow?.NodusStore;
         // Bootstrap finishes before the sidebar's content scripts necessarily do.
-        if (!store || !win.document.getElementById('nodus-tb-button')) {
+        // Zotero 11 loads a library tab only when it is selected: with a restored reader
+        // tab in front there is no library toolbar yet, so no button to wait for.
+        const views = Array.isArray(win?.ZoteroPane?.libraryViews) ? win.ZoteroPane.libraryViews : null;
+        const libraryPending = !!views && !views.some(view => view.loaded);
+        if (!store || (!libraryPending && !win.document.getElementById('nodus-tb-button'))) {
           timer = setTimeout(check, 250);
           return;
         }
@@ -209,6 +236,78 @@ function startup() {
             Zotero.debug('[Nodus benchmark] ' + JSON.stringify(row));
           }
         }
+        if (phase === 'save-credentials' && ${layoutSmoke}) {
+          const frame = win.document.getElementById('nodus-sidebar-frame').contentWindow;
+          const fdoc = frame.document;
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const waitUntil = async (fn, label) => { const deadline = Date.now() + 60000; while (!(await fn())) { if (Date.now() > deadline) throw new Error('Layout timeout: ' + label); await delay(100); } };
+          const shots = ${JSON.stringify(shotsDir)};
+          const snap = async (name) => {
+            const w = Math.ceil(frame.innerWidth), h = Math.ceil(frame.innerHeight);
+            const canvas = win.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
+            canvas.width = w * 2; canvas.height = h * 2;
+            const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+            ctx.drawWindow(frame, 0, 0, w, h, 'rgb(255,255,255)', 0x04);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            await IOUtils.write(shots + '/' + name + '.png', new Uint8Array(await blob.arrayBuffer()));
+          };
+          const parent = new Zotero.Item('journalArticle'); parent.setField('title', 'Synthetic layout check'); await parent.saveTx();
+          const attachment = await Zotero.Attachments.importFromFile({ file: ${JSON.stringify(automaticPdfPath)}, parentItemID: parent.id });
+          const colors = ['#ffd400', '#ff6666', '#5fb236', '#2ea8e5', '#a28ae5', '#e56eee', '#f19837', '#aaaaaa'];
+          for (let i = 0; i < 8; i++) {
+            const y = 745 - i * 20;
+            await Zotero.Annotations.saveFromJSON(attachment, {
+              key: Zotero.DataObjectUtilities.generateKey(), type: 'highlight', color: colors[i], pageLabel: '1',
+              text: 'Randomization balances confounders between treatment groups, passage ' + (i + 1) + '.',
+              comment: i % 2 ? '' : 'Comment on passage ' + (i + 1) + ' about allocation and concealment.',
+              sortIndex: '00000|' + String(1000 - y).padStart(6, '0') + '|00050', position: { pageIndex: 0, rects: [[50, y, 420, y + 14]] },
+            });
+          }
+          await Zotero.Reader.open(attachment.id);
+          await waitUntil(() => Zotero.Reader._readers.some(reader => reader.itemID === attachment.id), 'reader');
+          const sidebar = win.document.getElementById('nodus-sidebar');
+          sidebar.hidden = false; win.document.getElementById('nodus-splitter').hidden = false;
+          await delay(500);
+          frame.switchTab('notes');
+          await waitUntil(() => fdoc.querySelectorAll('.nd-note').length >= 8, 'reading notes');
+          const report = { zotero: Zotero.version, platform: Services.appinfo.platformVersion, classicScrollbars: ${classicScrollbars}, widths: [] };
+          const box = (el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10 }; };
+          for (const width of [330, 640]) {
+            sidebar.style.width = width + 'px';
+            await delay(700);
+            const list = fdoc.querySelector('.nd-notes-list');
+            const seg = fdoc.querySelector('.nd-notes-seg');
+            const tools = [...fdoc.querySelectorAll('.nd-notes-tools > *')];
+            const row = {
+              width, frameWidth: frame.innerWidth, gutter: list.offsetWidth - list.clientWidth,
+              card: box(fdoc.querySelector('.nd-note')), tools: box(fdoc.querySelector('.nd-notes-tools')), seg: box(seg),
+              docCard: box(fdoc.getElementById('nd-notes-doc')), search: box(fdoc.querySelector('.nd-notes-search')),
+              lastToolRight: Math.round(Math.max(...tools.map(el => el.getBoundingClientRect().right)) * 10) / 10,
+              selects: [...fdoc.querySelectorAll('.nd-notes-select')].map(el => ({ width: Math.round(el.getBoundingClientRect().width), appearance: frame.getComputedStyle(el).appearance })),
+              icons: seg.classList.contains('nd-notes-seg--icons'),
+              cutLabels: [...fdoc.querySelectorAll('.nd-notes-seg-label')].filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth + 1).length,
+            };
+            report.widths.push(row);
+            await snap('notes-' + width);
+            const edge = row.card.right + 0.5;
+            expect(row.lastToolRight <= edge && row.tools.right <= edge, 'Notes toolbar sticks out past the cards at ' + width + ': ' + JSON.stringify(row));
+            expect(row.seg.right <= edge && row.search.right <= edge && row.docCard.right <= edge, 'Notes rows stick out past the cards at ' + width + ': ' + JSON.stringify(row));
+            expect(row.selects.every(s => s.appearance === 'none' && s.width >= 40), 'Unstyled or crushed dropdowns at ' + width + ': ' + JSON.stringify(row.selects));
+            expect(row.cutLabels === 0, 'Comment filters cut off at ' + width);
+          }
+          expect(report.widths[0].icons === true, 'A narrow sidebar should show the comment filters as icons');
+          expect(report.widths[1].icons === false, 'A wide sidebar should keep the comment filter labels');
+          frame.switchTab('reading');
+          await delay(700);
+          const actions = fdoc.querySelector('.nd-reading-actions--top');
+          const outer = actions.getBoundingClientRect();
+          const buttons = [...actions.children].map(el => el.getBoundingClientRect());
+          report.reading = { left: Math.round(buttons[0].left - outer.left), right: Math.round(outer.right - buttons[buttons.length - 1].right) };
+          await snap('reading-' + 640);
+          expect(Math.abs(report.reading.left - report.reading.right) <= 2, 'Reading actions are not centred: ' + JSON.stringify(report.reading));
+          await IOUtils.writeUTF8(shots + '/layout.json', JSON.stringify(report, null, 2));
+          Zotero.debug('[Nodus smoke] layout passed ' + JSON.stringify(report));
+        }
         if (phase === 'save-credentials') {
           expect(store.getHistoryEnabled(), 'Local conversation history should default on');
           expect(await store.saveConversations([{
@@ -232,6 +331,22 @@ function startup() {
           expect(Zotero.Prefs.get('nodus.key.openai') === '' && Zotero.Prefs.get('nodus.token') === '', 'Plaintext credentials remain in prefs');
           Zotero.debug('[Nodus smoke] encrypted credential saves, updates and migrations passed on Zotero ' + Zotero.version);
         } else if (phase === 'verify-credentials') {
+          if (views) {
+            // Zotero 11 library tabs: the Nodus button joins every library view when it
+            // loads (onLibraryViewLoad), including a library tab opened later.
+            const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+            const buttonIn = view => !!view.getElement('zotero-items-toolbar')?.querySelector('.nodus-tb-button');
+            const waitFor = async (fn, label) => { const deadline = Date.now() + 30000; while (!fn()) { if (Date.now() > deadline) throw new Error(label); await delay(100); } };
+            const libraryTab = win.Zotero_Tabs._tabs.find(tab => tab.type === 'library' || tab.type === 'library-unloaded');
+            if (libraryTab && !win.Zotero_Tabs.selectedIsLibrary) win.Zotero_Tabs.select(libraryTab.id);
+            await waitFor(() => win.ZoteroPane.libraryViews.some(view => view.loaded && buttonIn(view)), 'No Nodus button in the first library view');
+            const second = win.Zotero_Tabs.addLibraryTab({ title: 'Second library tab', select: true });
+            await waitFor(() => win.ZoteroPane.libraryViews.filter(view => view.loaded && buttonIn(view)).length >= 2, 'No Nodus button in a second library tab');
+            const buttons = win.document.querySelectorAll('.nodus-tb-button');
+            expect(buttons.length === 2 && win.document.querySelectorAll('#nodus-tb-button').length === 1, 'One Nodus button per library view, one id');
+            win.Zotero_Tabs.close(second);
+            Zotero.debug('[Nodus smoke] library tabs each have the Nodus button (' + buttons.length + ')');
+          }
           const history = await store.loadConversations();
           expect(history.length === 1 && history[0].id === 'nodus-smoke-conversation', 'Conversation lost after restart');
           expect(history[0].zoteroItem.key === 'SMOKEKEY'
@@ -245,6 +360,34 @@ function startup() {
           expect(await store.setKey('openai', '') && await store.setKey('gemini', '') && await store.setManual(0, ''), 'Credential deletion failed');
           expect(await store.getKey('openai') === '' && await store.getKey('gemini') === '' && (await store.getManual()).token === '', 'Deleted credentials remain readable');
           Zotero.debug('[Nodus smoke] encrypted credential restart and deletion passed');
+        }
+        if (phase === 'save-credentials' && ${updateSmoke}) {
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const nextVersion = ${JSON.stringify(updateVersion)};
+          win.document.getElementById('nodus-sidebar').hidden = false;
+          const before = win.document.getElementById('nodus-sidebar-frame').contentWindow;
+          expect(before.NodusStore && !before.NodusUpdateProbe, 'The sidebar must have loaded the current build before the update');
+          const beforeNotes = await before.loadReadingNotesModule();
+          expect(beforeNotes && !beforeNotes.updateProbe, 'Reading Notes must load from the current build before the update');
+          const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
+          const install = await AddonManager.getInstallForFile(Zotero.File.pathToFile(${JSON.stringify(updateXpiPath)}));
+          await install.install();
+          const deadline = Date.now() + 60000;
+          let after = null;
+          while (!after) {
+            if (Date.now() > deadline) throw new Error('The updated sidebar did not load');
+            const panel = win.document.getElementById('nodus-sidebar');
+            if (panel) panel.hidden = false;
+            const frame = win.document.getElementById('nodus-sidebar-frame')?.contentWindow;
+            if (frame && String(frame.location.search).includes(nextVersion) && frame.NodusStore && frame.document.readyState === 'complete') after = frame;
+            else await delay(100);
+          }
+          const scripts = [...after.document.querySelectorAll('script[src]')].map(el => el.getAttribute('src'));
+          expect(after.NodusUpdateProbe === nextVersion, 'After the in-place update the sidebar still ran the previous store.js (probe=' + after.NodusUpdateProbe + ')');
+          expect(after.NodusStore.getTabLayout().order.includes('notes'), 'Reading Notes missing from the tab layout after the update');
+          const notes = await after.loadReadingNotesModule();
+          expect(notes && notes.updateProbe === nextVersion, 'After the in-place update Reading Notes did not load with its own dependencies (module=' + !!notes + ', probe=' + (notes && notes.updateProbe) + ')');
+          Zotero.debug('[Nodus smoke] in-place update ran the new sidebar scripts: ' + scripts.filter(src => /store\.js/.test(src)).join(','));
         }
         Zotero.debug('[Nodus smoke] UI and evidence database ready; requesting normal quit');
         Services.startup.quit(Components.interfaces.nsIAppStartup.eAttemptQuit);
@@ -266,6 +409,8 @@ writeFileSync(path.join(profileDir, 'prefs.js'), [
   'user_pref("extensions.zoteroMacWordIntegration.skipInstallation", true);',
   'user_pref("extensions.zoteroOpenOfficeIntegration.skipInstallation", true);',
   'user_pref("extensions.zotero.nodus.mode", "standalone");',
+  ...(layoutSmoke ? ['user_pref("extensions.zotero.nodus.lang", "es");'] : []),
+  ...(classicScrollbars ? ['user_pref("ui.useOverlayScrollbars", 0);'] : []),
   'user_pref("extensions.zotero.useDataDir", true);',
   `user_pref("extensions.zotero.dataDir", ${JSON.stringify(dataDir)});`,
   '',
@@ -291,7 +436,7 @@ const startZotero = () => {
     env: { ...globalThis.process.env, MOZ_NO_REMOTE: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) writeFileSync(path.join(profileDir, 'live.log'), output); };
+  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke) writeFileSync(path.join(profileDir, 'live.log'), output); };
   process.stdout.on('data', append);
   process.stderr.on('data', append);
   return process;
@@ -363,7 +508,7 @@ try {
     throw new Error(`Zotero did not start the registered add-on within ${timeoutMs} ms\nstate=${JSON.stringify(readState())}\n${diagnostic()}`);
   }
   writeFileSync(quitRequestPath, 'save-credentials');
-  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : 20_000);
+  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke) ? 240_000 : 20_000);
   while (child.exitCode === null && child.signalCode === null && Date.now() < shutdownDeadline) {
     if (output.includes('[Nodus smoke] FAILED:')) throw new Error(diagnostic());
     await wait(100);
@@ -375,6 +520,8 @@ try {
   }
   if (automaticPreparationSmoke && !output.includes('[Nodus smoke] automatic model download, reader vectors and six-pixel divider passed')) throw new Error('Missing automatic preparation proof');
   if (embeddingSwitchSmoke && !output.includes('[Nodus smoke] embedding activation, binary reuse and cancellation passed')) throw new Error('Missing model-switch proof');
+  if (layoutSmoke && !output.includes('[Nodus smoke] layout passed')) throw new Error('Missing layout proof');
+  if (updateSmoke && !output.includes('[Nodus smoke] in-place update ran the new sidebar scripts')) throw new Error('Missing in-place update proof');
   const encryptedLogins = JSON.parse(readFileSync(path.join(profileDir, 'logins.json'), 'utf8'));
   const providerLogins = encryptedLogins.logins.filter((login) => login.hostname === 'chrome://nodus');
   if (providerLogins.length !== 3 || providerLogins.some((login) => !login.encryptedUsername || !login.encryptedPassword)
@@ -400,7 +547,8 @@ try {
     if (report.models.length !== 3 || report.models.some(model => model.error)) throw new Error('Local embedding benchmark incomplete: inspect ' + benchmarkOutput);
   }
   succeeded = true;
-  console.log(`Zotero live smoke passed: ${addon.id} v${manifest.version}`);
+  console.log(`Zotero live smoke passed: ${addon.id} v${manifest.version} on ${zoteroBin}`);
+  if (layoutSmoke) console.log(`Layout captures: ${shotsDir}`);
   console.log('registered=true active=true appDisabled=false userDisabled=false backgroundUpdates=disabled startup=true ui=true evidence=true normalShutdown=true credentials=encrypted migration=true credentialRestart=true credentialDeletion=true itemHistory=true historyRestart=true historyDeletion=true');
 } finally {
   await stopZotero();

@@ -217,8 +217,14 @@ export function mountReadingNotes(win, options = {}) {
   segments.setAttribute("role", "group");
   segments.setAttribute("aria-label", tr("withComments"));
   const segmentButtons = new Map();
-  for (const [mode, label] of [["", tr("all")], ["with", tr("withComments")], ["without", tr("withoutComments")]]) {
-    const button = el("button", "nd-notes-seg-btn", label);
+  for (const [mode, label, glyph] of [["", tr("all"), "highlighter"], ["with", tr("withComments"), "message"], ["without", tr("withoutComments"), "message-off"]]) {
+    const button = el("button", "nd-notes-seg-btn", "");
+    const mark = el("span", "nd-notes-seg-ico");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = icon(glyph, 14);
+    button.append(mark, el("span", "nd-notes-seg-label", label));
+    button.title = label;
+    button.setAttribute("aria-label", label);
     button.type = "button";
     button.dataset.mode = mode;
     button.setAttribute("aria-pressed", "false");
@@ -798,6 +804,8 @@ export function mountReadingNotes(win, options = {}) {
     doc.removeEventListener("click", onDocumentClick, true);
     doc.removeEventListener("keydown", onDocumentKey, true);
     win.removeEventListener("resize", onResize);
+    segmentsObserver?.disconnect();
+    gutterHost.style.removeProperty("--nd-notes-gutter");
     try { state.preview?.close(); } catch { /* already closed */ }
     root.replaceChildren();
     root.classList.remove("nd-notes");
@@ -824,6 +832,38 @@ export function mountReadingNotes(win, options = {}) {
   doc.addEventListener("keydown", onDocumentKey, true);
   const onResize = () => { if (state.filtersOpen) closeFilters(); };
   win.addEventListener("resize", onResize);
+
+  // The three comment filters keep their words while they fit; when the panel is too
+  // narrow for any of them, all three become icons rather than words cut mid-way.
+  let segmentsWidth = -1;
+  function fitSegments() {
+    if (closed) return;
+    const width = segments.clientWidth;
+    if (!width || width === segmentsWidth) return;
+    segmentsWidth = width;
+    segments.classList.remove("nd-notes-seg--icons");
+    const cut = [...segmentButtons.values()].some((button) => {
+      const label = button.querySelector(".nd-notes-seg-label");
+      return !!label && label.scrollWidth > label.clientWidth + 1;
+    });
+    segments.classList.toggle("nd-notes-seg--icons", cut);
+  }
+  // A classic (always visible) scrollbar narrows the cards by its width. The panel keeps
+  // that width as a right gutter for every row above and below the list, so the toolbar,
+  // filters and document card end exactly where the cards end.
+  const gutterHost = root.parentElement && root.parentElement.classList.contains("nd-notes-panel") ? root.parentElement : root;
+  let gutter = -1;
+  function syncGutter() {
+    if (closed || !list.offsetWidth) return;
+    const next = Math.max(0, list.offsetWidth - list.clientWidth);
+    if (next === gutter) return;
+    gutter = next;
+    gutterHost.style.setProperty("--nd-notes-gutter", next + "px");
+  }
+  const segmentsObserver = typeof win.ResizeObserver === "function"
+    ? new win.ResizeObserver(() => { syncGutter(); fitSegments(); }) : null;
+  segmentsObserver?.observe(segments);
+  segmentsObserver?.observe(list);
 
   search.addEventListener("input", () => { state.query = search.value; render(); });
   from.addEventListener("change", () => { state.from = from.value; render(); });

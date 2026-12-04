@@ -1511,6 +1511,45 @@ test('security: provider credentials use Zotero Login Manager and migrate plaint
   assert.equal(await NodusStore.getKey('openai'), 'new-secret');
 });
 
+test('security: Zotero 11 async-only Login Manager stores, updates and removes provider keys', async () => {
+  // Zotero 11 (Firefox 153) removed the synchronous calls: findLogins throws and
+  // addLogin/modifyLogin/removeLogin are gone.
+  const prefs = new Map([['nodus.key.openai', 'legacy-secret']]);
+  const logins = [];
+  const calls = [];
+  const manager = {
+    findLogins: () => { throw new Error('findLogins is not available'); },
+    searchLoginsAsync: async (query) => { calls.push(['search', query]); return logins.filter((l) => l.origin === query.origin && l.httpRealm === query.httpRealm); },
+    addLoginAsync: async (login) => { calls.push(['add']); logins.push(login); return login; },
+    modifyLoginAsync: async (oldLogin, next) => { calls.push(['modify']); Object.assign(oldLogin, { password: next.password, username: next.username }); },
+    removeLoginAsync: async (login) => { calls.push(['remove']); logins.splice(logins.indexOf(login), 1); },
+  };
+  const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) }, logError() {} };
+  const LoginInfo = function () { this.init = (origin, form, httpRealm, username, password) => Object.assign(this, { origin, httpRealm, username, password }); };
+  const { NodusStore } = loadModule('store.js', {
+    ChromeUtils: { importESModule: () => ({ Zotero }) },
+    Services: { logins: manager, dirsvc: { get: () => ({ path: '/tmp' }) } },
+    Components: { classes: { '@mozilla.org/login-manager/loginInfo;1': { createInstance: () => new LoginInfo() } }, interfaces: { nsILoginInfo: {}, nsIFile: {} } },
+    PathUtils: { join: (...parts) => parts.join('/') }, IOUtils: {},
+  });
+  assert.equal(await NodusStore.getKey('openai'), 'legacy-secret', 'the plaintext key migrates through addLoginAsync');
+  assert.equal(logins.length, 1);
+  assert.equal(prefs.get('nodus.key.openai'), '');
+  assert.equal(await NodusStore.setKey('openai', 'new-secret'), true);
+  assert.equal(await NodusStore.getKey('openai'), 'new-secret');
+  assert.ok(calls.some(([kind]) => kind === 'modify'), 'an existing login is updated with modifyLoginAsync');
+  assert.ok(calls.every(([kind, query]) => kind !== 'search' || (query.origin && query.httpRealm)), 'searches are scoped to the Nodus origin and realm');
+  await NodusStore.setKey('openai', '');
+  assert.equal(logins.length, 0, 'clearing a key removes its login with removeLoginAsync');
+  assert.equal(await NodusStore.getKey('openai'), '');
+  // The Hugging Face session in local TTS uses the same async calls, with a cached status.
+  const tts = readSource('zotero-plugin/content/local-tts.sys.mjs');
+  assert.match(tts, /searchLoginsAsync/);
+  assert.match(tts, /addLoginAsync\(info\)/);
+  assert.match(tts, /removeLoginAsync/);
+  assert.doesNotMatch(tts, /\.(?:addLogin|modifyLogin)\(/, 'no synchronous login writes remain');
+});
+
 test('security: legacy plaintext credentials fail closed without Login Manager', async () => {
   const prefs = new Map([['nodus.key.openai', 'must-not-leak'], ['nodus.token', 'bridge-secret'], ['nodus.port', 4321]]);
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) }, logError() {} };
@@ -1672,7 +1711,7 @@ test('security: Zotero-required update feed is HTTPS while background updates st
     'Zotero 9 and 10 reject extensions without applications.zotero.update_url',
   );
   assert.equal(manifest.applications.zotero.strict_min_version, '9.0');
-  assert.equal(manifest.applications.zotero.strict_max_version, '10.*');
+  assert.equal(manifest.applications.zotero.strict_max_version, '11.*', 'Zotero 11 is declared once the live smoke passes on its beta');
   assert.match(bootstrap, /applyBackgroundUpdates\s*=\s*AddonManager\.AUTOUPDATE_DISABLE/);
   assert.doesNotMatch(bootstrap, /updater\.js|configureAutoUpdate|findUpdates/);
   assert.doesNotMatch(html, /nd-autoupdate|updater\.js/);
@@ -2644,6 +2683,20 @@ test('podcast: progress lives in the Generate button, and the model filter only 
   assert.match(html, /id="nd-pod-voicebar"/);
   assert.match(html, /id="nd-pod-voice-filter"/);
   assert.match(js, /NPod\.voiceModels\(state\.voiceCatalog, lang\)/, 'the model filter comes from the strict language filter');
+});
+
+test('podcast: a single presenter reads as prose, without a speaker header on every turn', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const render = js.slice(js.indexOf('const list = $("#nd-pod-turns");'), js.indexOf('function syncPodcastPlayback()'));
+  assert.match(render, /const solo = episode\.hosts === 1;/);
+  assert.match(render, /list\.classList\.toggle\("nd-pod-turns--solo", solo\)/, 'the class is cleared again for a dialogue');
+  assert.match(render, /const heading = solo \? null : el\("div", "nd-pod-turn-head"\)/, 'no avatar and name per turn when solo');
+  assert.match(render, /if \(heading\) row\.append\(heading, paragraph\);\s*else row\.append\(paragraph, play\);/, 'each solo passage keeps its play button');
+  assert.match(render, /play\.onclick = \(\) => playPodcast\(episode, index\)/);
+  assert.match(css, /\.nd-pod-turns--solo \.nd-pod-turn \{ display: flex;/);
+  assert.match(css, /\.nd-pod-turns--solo \.nd-pod-turn \+ \.nd-pod-turn \{ border-top: 0; \}/);
+  assert.match(css, /\.nd-pod-turns--solo \.nd-pod-turn-play:focus-visible \{ opacity: 1; \}/, 'the quiet play button stays reachable by keyboard');
 });
 
 test('podcast: saved scripts and voice choices remain independent per Zotero item', async () => {
@@ -3696,6 +3749,7 @@ test('reading manager: the top actions are compact icon buttons with tooltips', 
   assert.match(top, /width: 32px/);
   assert.match(top, /height: 30px/);
   assert.doesNotMatch(top, /flex: 1 1 0/, 'the buttons no longer stretch and wrap');
+  assert.match(css, /\.nd-reading-actions--top \{[^}]*justify-content: center;/, 'the three actions sit centred');
   assert.match(js, /bindOpen\("#nd-reading-resume", last, "resumeLast"\)/);
   assert.match(js, /bindOpen\("#nd-reading-next", next, "next"\)/);
   assert.match(js, /button\.title = item \? label \+ " · " \+ item\.getDisplayTitle\(\) : label;/, 'the tooltip names the action and the document');
@@ -4722,15 +4776,24 @@ test('chat welcome: setup with a button when there is no model, quick actions wh
   assert.match(js, /\{ id: "insights", icon: "bulb" \}/);
 });
 
-test('session modules: each plugin version imports its own module URL (no stale module after an update)', () => {
+test('session modules: each plugin version imports its own module graph (no stale module or dependency after an update)', () => {
   const boot = readSource('zotero-plugin/bootstrap.js');
   const sidebar = readSource('zotero-plugin/content/sidebar.js');
   const store = readSource('zotero-plugin/content/store.js');
   // 5.20.0.6 shipped a fixed local-tts.sys.mjs, but Zotero kept serving 5.20.0.5's until restart.
+  // 5.21.0.3: reading-notes.sys.mjs?v= was new, but its ./annotation-data.sys.mjs import resolved
+  // to the bare URL that the previous version had already loaded, so the module failed to load.
   for (const [name, src] of [['bootstrap', boot], ['sidebar', sidebar], ['store', store]]) {
     assert.ok(!/importESModule\("chrome:\/\/nodus\/content\/[^"]+\.sys\.mjs"\)/.test(src), name + ' never imports a session module at its bare URL first');
-    assert.match(src, /"\?v=" \+ encodeURIComponent\((Nodus\.)?version\)/, name + ' uses the ?v=<version> URL');
   }
+  assert.doesNotMatch(sidebar, /ChromeUtils\.importESModule\("chrome:\/\/nodus\/content\//, 'the sidebar imports its modules through NodusStore.importModule');
+  assert.match(sidebar, /NS\.importModule\("reading-manager\.sys\.mjs"\)/);
+  assert.match(sidebar, /NS\.importModule\("local-tts\.sys\.mjs"\)/);
+  assert.match(sidebar, /NS\.importModule\("reading-notes\.sys\.mjs"\)/);
+  assert.match(store, /importModule: importNodusModule,/);
+  // One chrome package per plugin version, registered next to chrome://nodus/.
+  assert.match(boot, /packages\.push\(\["content", modulePackage\(Nodus\.version\), rootURI \+ "content\/"\]\)/);
+  assert.match(boot, /chromeHandle = aomStartup\.registerChrome\(manifestURI, packages\);/);
   assert.match(boot, /iframe\.setAttribute\("src", "chrome:\/\/nodus\/content\/sidebar\.html" \+ \(Nodus\.version \? "\?v=" \+ encodeURIComponent\(Nodus\.version\)/, 'the sidebar learns the version from its own URL');
   assert.match(boot, /NODUS_VERSION: Nodus\.version \|\| ""/, 'the translate popup scope gets it too');
   assert.match(boot, /Nodus\.databases = importNodusModule\("evidence-db\.sys\.mjs"\)\.EvidenceDatabases;/);
@@ -4738,14 +4801,76 @@ test('session modules: each plugin version imports its own module URL (no stale 
   // Same URL on both sides: the bootstrap and a sidebar of the same version share one instance.
   const calls = [];
   const ChromeUtils = { importESModule: (url) => { calls.push(url); return { LocalTTS: { url } }; } };
-  const sidebarLTTS = vm.runInNewContext(sidebar.slice(sidebar.indexOf('const LTTS = (() => {'), sidebar.indexOf('\n})();', sidebar.indexOf('const LTTS = (() => {')) + 6) + '; LTTS', { ChromeUtils, URLSearchParams, location: { search: '?v=5.20.0.7' } });
-  const bootSrc = boot.slice(boot.indexOf('function importNodusModule('), boot.indexOf('\n}\n', boot.indexOf('function importNodusModule(')) + 2);
-  const bootLTTS = vm.runInNewContext(bootSrc + '; importNodusModule("local-tts.sys.mjs").LocalTTS', { ChromeUtils, Nodus: { version: '5.20.0.7' } });
-  assert.equal(sidebarLTTS.url, 'chrome://nodus/content/local-tts.sys.mjs?v=5.20.0.7');
-  assert.equal(bootLTTS.url, sidebarLTTS.url);
-  // A Zotero that refused the query would still load the module.
-  const strict = { importESModule: (url) => { if (url.includes('?')) throw new Error('bad'); return { LocalTTS: { url } }; } };
-  assert.equal(vm.runInNewContext(bootSrc + '; importNodusModule("local-tts.sys.mjs").LocalTTS', { ChromeUtils: strict, Nodus: { version: '1' } }).url, 'chrome://nodus/content/local-tts.sys.mjs');
+  const bootSrc = boot.slice(boot.indexOf('function modulePackage('), boot.indexOf('\n}\n', boot.indexOf('function importNodusModule(')) + 2);
+  const bootLTTS = vm.runInNewContext(bootSrc + '; importNodusModule("local-tts.sys.mjs").LocalTTS', { ChromeUtils, Zotero: { logError() {} }, Nodus: { version: '5.21.0.5' } });
+  const { NodusStore } = loadModule('store.js', { ChromeUtils, location: { search: '?v=5.21.0.5' }, URLSearchParams });
+  assert.equal(bootLTTS.url, 'chrome://nodus-5-21-0-5/content/local-tts.sys.mjs');
+  assert.equal(NodusStore.importModule('local-tts.sys.mjs').LocalTTS.url, bootLTTS.url);
+  // The module's own relative imports stay inside the version's package.
+  assert.equal(new URL('./annotation-data.sys.mjs', 'chrome://nodus-5-21-0-5/content/reading-notes.sys.mjs').href, 'chrome://nodus-5-21-0-5/content/annotation-data.sys.mjs');
+  // A Zotero that refused the versioned package falls back to ?v=, then to the bare URL.
+  const noPackage = { importESModule: (url) => { if (url.startsWith('chrome://nodus-')) throw new Error('no package'); return { LocalTTS: { url } }; } };
+  assert.equal(vm.runInNewContext(bootSrc + '; importNodusModule("local-tts.sys.mjs").LocalTTS', { ChromeUtils: noPackage, Zotero: { logError() {} }, Nodus: { version: '1' } }).url, 'chrome://nodus/content/local-tts.sys.mjs?v=1');
+  const strict = { importESModule: (url) => { if (url.startsWith('chrome://nodus-') || url.includes('?')) throw new Error('bad'); return { LocalTTS: { url } }; } };
+  assert.equal(vm.runInNewContext(bootSrc + '; importNodusModule("local-tts.sys.mjs").LocalTTS', { ChromeUtils: strict, Zotero: { logError() {} }, Nodus: { version: '1' } }).url, 'chrome://nodus/content/local-tts.sys.mjs');
+});
+
+test('Zotero 11: every library tab gets one Nodus button, through onLibraryViewLoad', () => {
+  const src = readSource('zotero-plugin/bootstrap.js');
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const win = dom.window, doc = win.document;
+  doc.createXULElement = (tag) => doc.createElement(tag);
+  const makeView = (n) => {
+    const root = doc.createElement('div');
+    root.innerHTML = '<div class="items-toolbar"><button class="note-add"></button><span class="spacer"></span></div>';
+    doc.body.append(root);
+    const ids = { 'zotero-items-toolbar': root.querySelector('.items-toolbar'), 'zotero-tb-note-add': root.querySelector('.note-add') };
+    return { loaded: true, root, getElement: (id) => ids[id] || null, n };
+  };
+  const attached = [];
+  const ctx = { Zotero: { debug() {}, logError(e) { throw e; }, Prefs: { get: () => null } }, Services: {}, ChromeUtils: {}, Components: {} };
+  vm.runInNewContext(src + `
+    ;injectSidebar = (w) => { const s = w.document.createElement('div'); s.id = SIDEBAR_ID; w.document.body.append(s); };
+    attachLibraryFeatures = (w) => __attached.push(w);
+    this.__t = { loadMainWindow, onLibraryViewLoad, libraryButtons, removeLibraryButton };`, Object.assign(ctx, { __attached: attached }));
+  const { loadMainWindow, onLibraryViewLoad, libraryButtons, removeLibraryButton } = ctx.__t;
+  // Before the sidebar exists (startup, view loaded first) a view load is a no-op.
+  const first = makeView(1);
+  win.ZoteroPane = { libraryViews: [first] };
+  onLibraryViewLoad({ window: win, libraryView: first });
+  assert.equal(libraryButtons(win).length, 0);
+  // The main window loads with one library view already open.
+  loadMainWindow(win);
+  assert.equal(libraryButtons(win).length, 1);
+  const btn = first.root.querySelector('.nodus-tb-button');
+  assert.ok(btn, 'the button lands in the view\'s own toolbar');
+  assert.equal(btn.id, 'nodus-tb-button', 'the primary view keeps the base id');
+  assert.equal(btn.previousElementSibling, first.getElement('zotero-tb-note-add'), 'after the new-note button');
+  // A second library tab opened later.
+  const second = makeView(2);
+  win.ZoteroPane.libraryViews.push(second);
+  onLibraryViewLoad({ window: win, libraryView: second });
+  onLibraryViewLoad({ window: win, libraryView: second });
+  assert.equal(libraryButtons(win).length, 2, 'one button per view, never twice');
+  assert.equal(doc.querySelectorAll('#nodus-tb-button').length, 1, 'ids stay unique');
+  assert.ok(second.root.querySelector('.nodus-tb-button'));
+  assert.ok(attached.length >= 2);
+  // A view not loaded yet (a background library tab) is skipped until its own load event.
+  const pending = makeView(3); pending.loaded = false;
+  win.ZoteroPane.libraryViews.push(pending);
+  loadMainWindow(win);
+  assert.equal(pending.root.querySelector('.nodus-tb-button'), null);
+  removeLibraryButton(win);
+  assert.equal(libraryButtons(win).length, 0, 'shutdown removes the button from every view');
+  // Zotero 9/10: no libraryViews, the document's own toolbar.
+  const old = new JSDOM('<!doctype html><html><body><div id="zotero-items-toolbar"></div></body></html>').window;
+  old.document.createXULElement = (tag) => old.document.createElement(tag);
+  old.ZoteroPane = {};
+  loadMainWindow(old);
+  assert.equal(old.document.querySelectorAll('#zotero-items-toolbar > .nodus-tb-button').length, 1);
+  const manifest = JSON.parse(readSource('zotero-plugin/manifest.json'));
+  assert.equal(manifest.applications.zotero.strict_max_version, '11.*');
+  assert.match(src, /^function onLibraryViewLoad\(\{ window, libraryView \}\)/m, 'Zotero 11 calls the bootstrap-scope hook');
 });
 
 // ─────────────────────────────────────────── #9 packaging
@@ -5915,8 +6040,20 @@ test('reading notes: the tab, native edits, shared PDF export and the fourth pop
   assert.match(notes, /root\.append\(search, segments, colors, tools, message, list, foot, filters\)/);
   assert.match(notes, /foot\.append\(sync, count, footExport\)/);
   assert.match(notes, /exportTool\.disabled = !matched\.length \|\| !!state\.preview/);
-  assert.match(css, /\.nd-notes-tools \{[^}]*flex-wrap: nowrap;/);
-  assert.match(css, /\.nd-notes-select \{[^}]*flex: 1 1 0;/);
+  // A grid whose two dropdown columns share the free width, so the row never sticks out past the cards.
+  assert.match(css, /\.nd-notes-tools \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) repeat\(4, 27px\);/);
+  assert.match(css, /\.nd-notes-select \{[^}]*appearance: none;[^}]*box-sizing: border-box; width: 100%;[^}]*min-width: 0;/);
+  assert.match(css, /\.nd-notes-select \{[^}]*background-image: url\("data:image\/svg\+xml/, 'the dropdowns draw the panel chevron');
+  assert.match(css, /\.nd-notes-select:focus-visible \{/);
+  // Classic scrollbars: the rows above the list leave the same gutter as the list.
+  assert.match(css, /\.nd-notes-tools, \.nd-notes-message, \.nd-notes-foot \{ margin-inline-end: var\(--nd-notes-gutter, 0px\); \}/);
+  assert.match(notes, /list\.offsetWidth - list\.clientWidth/);
+  // A narrow sidebar shows icons in the three-way filter instead of cut-off labels.
+  assert.match(css, /\.nd-notes-seg--icons \.nd-notes-seg-ico \{ display: inline-flex; \}/);
+  assert.match(css, /\.nd-notes-seg--icons \.nd-notes-seg-label \{ display: none; \}/);
+  assert.match(notes, /label\.scrollWidth > label\.clientWidth \+ 1/);
+  assert.match(notes, /"message-off"/);
+  assert.match(notes, /segmentsObserver\?\.disconnect\(\)/, 'the observer is released when the panel closes');
   assert.match(css, /\.nd-notes-tool \{[^}]*width: 27px; height: 27px;/);
   assert.match(css, /\.nd-notes-panel \{ padding: 12px; overflow: hidden; gap: 10px; \}/);
 });

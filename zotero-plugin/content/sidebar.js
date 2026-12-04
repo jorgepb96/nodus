@@ -15,23 +15,17 @@ const NH = window.NodusHighlighter;
 const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
 const NDR = window.NodusDomReader; // EPUB and HTML snapshots
+// Session-long modules, imported from this plugin version's own chrome package like
+// bootstrap.js (NodusStore.importModule): a module cached from the previous version
+// (until Zotero restarts) is never used after an update, nor are its dependencies.
 const RM = (() => {
   if (typeof location === "undefined" || typeof URLSearchParams === "undefined") return null;
-  try {
-    const version = new URLSearchParams(location.search).get("v");
-    const url = "chrome://nodus/content/reading-manager.sys.mjs";
-    return ChromeUtils.importESModule(url + (version ? "?v=" + encodeURIComponent(version) : "")).ReadingManager;
-  }
+  try { return NS.importModule("reading-manager.sys.mjs").ReadingManager; }
   catch (error) { Zotero.logError(error); return null; }
 })();
 // Standalone voices: a session-long module (survives this page), see local-tts.sys.mjs.
-// Imported at this plugin version's URL, like bootstrap.js: a module cached from the
-// previous version (until Zotero restarts) is never used after an update.
 const LTTS = (() => {
-  const base = "chrome://nodus/content/local-tts.sys.mjs";
-  const version = (() => { try { return new URLSearchParams(location.search).get("v") || ""; } catch (e) { return ""; } })();
-  if (version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)).LocalTTS; } catch (e) {} }
-  try { return ChromeUtils.importESModule(base).LocalTTS; } catch (e) { return null; }
+  try { return NS.importModule("local-tts.sys.mjs").LocalTTS; } catch (e) { return null; }
 })();
 const NI = window.NodusIcons;
 const NE = window.NodusEvidence;
@@ -367,7 +361,7 @@ const I18N = {
     "agent.on": "Agent mode ON — Nodus can now propose actions on your Zotero (create notes, highlight, tag). It asks permission each time you chat.",
     "agent.off": "Agent mode off.",
     "update.title": "Updates", "update.manualDesc": "Install updates with Zotero's official plugin manager.",
-    "update.hint": "Save the verified XPI from Nodus, or download a newer plugin-only release (Nodus for Zotero) from the Nodus releases page on GitHub, then open Tools → Plugins → ⚙ → Install Add-on From File in Zotero. Zotero 9 and 10 require an update feed, but background updates are disabled for Nodus.",
+    "update.hint": "Save the verified XPI from Nodus, or download a newer plugin-only release (Nodus for Zotero) from the Nodus releases page on GitHub, then open Tools → Plugins → ⚙ → Install Add-on From File in Zotero. Zotero requires an update feed, but background updates are disabled for Nodus.",
     "update.disable": "Turn off",
     "update.disableConfirm": "Turn off automatic updates? You'll then have to update the Nodus plugin manually to get new features and fixes.",
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
@@ -684,7 +678,7 @@ const I18N = {
     "agent.on": "Modo agente ACTIVADO — Nodus podrá proponer acciones sobre tu Zotero (crear notas, subrayar, etiquetar). Pedirá permiso cada vez que chatees.",
     "agent.off": "Modo agente desactivado.",
     "update.title": "Actualizaciones", "update.manualDesc": "Instala las actualizaciones con el gestor oficial de complementos de Zotero.",
-    "update.hint": "Guarda el XPI verificado desde Nodus, o descarga una versión más reciente solo del complemento (Nodus for Zotero) desde la página de releases de Nodus en GitHub, y, en Zotero, abre Herramientas → Complementos → ⚙ → Instalar complemento desde archivo. Zotero 9 y 10 exigen un canal de actualización, pero Nodus desactiva las actualizaciones en segundo plano para este complemento.",
+    "update.hint": "Guarda el XPI verificado desde Nodus, o descarga una versión más reciente solo del complemento (Nodus for Zotero) desde la página de releases de Nodus en GitHub, y, en Zotero, abre Herramientas → Complementos → ⚙ → Instalar complemento desde archivo. Zotero exige un canal de actualización, pero Nodus desactiva las actualizaciones en segundo plano para este complemento.",
     "update.disable": "Desactivar",
     "update.disableConfirm": "¿Desactivar las actualizaciones automáticas? Tendrás que actualizar el plugin de Nodus manualmente para recibir nuevas funciones y correcciones.",
     "update.on": "Actualizaciones automáticas activadas.", "update.off": "Actualizaciones automáticas desactivadas.",
@@ -6203,7 +6197,7 @@ function wireLocalVoices() {
   if (!LTTS) { const card = $("#nd-local-voices"); if (card) card.hidden = true; return; }
   const help = $("#nd-hf-help"); if (help) { help.innerHTML = ico("help", 14); help.addEventListener("click", showHfHelp); }
   const hfBtn = $("#nd-hf-btn");
-  if (hfBtn) hfBtn.addEventListener("click", () => { if (LTTS.hf.status().signedIn) { LTTS.hf.signOut(); scheduleLocalVoices(); } else hfSignIn(); });
+  if (hfBtn) hfBtn.addEventListener("click", () => { if (LTTS.hf.status().signedIn) Promise.resolve(LTTS.hf.signOut()).catch(logPosters).finally(scheduleLocalVoices); else hfSignIn(); });
   const purgeBtn = $("#nd-hf-purge"); if (purgeBtn) purgeBtn.addEventListener("click", showHfPurge);
   const clear = $("#nd-ls-clear"); if (clear) clear.addEventListener("click", async () => { try { await NVoice.cachePurge(); showToast(t("voice.purged")); } catch (e) {} scheduleLocalVoices(); refreshVoiceCacheLine(); });
   const remove = $("#nd-ls-remove"); if (remove) remove.addEventListener("click", async () => {
@@ -8124,19 +8118,22 @@ function renderPodcastEpisode(episode) {
   });
   const list = $("#nd-pod-turns");
   list.replaceChildren();
+  // With one presenter every turn has the same speaker: the script reads as prose, with
+  // no avatar and name repeated on each paragraph (the voice is shown once above).
+  const solo = episode.hosts === 1;
+  list.classList.toggle("nd-pod-turns--solo", solo);
   const plan = NPod.readingPlan(episode, NPR?.splitSentences);
   episode.turns.forEach((turn, index) => {
     const speaker = turn.speaker === "B" ? 1 : 0;
     const voice = voices[speaker];
     const row = el("div", "nd-pod-turn");
     row.dataset.turn = String(index);
-    const heading = el("div", "nd-pod-turn-head");
-    heading.append(podcastAvatar(avatars[speaker]), el("strong", null, podcastHostLabel(voice, speaker)));
     const play = el("button", "nd-iconbtn nd-pod-turn-play");
     play.type = "button"; play.title = t("pod.playFrom"); play.setAttribute("aria-label", play.title);
     play.innerHTML = ico("play", 13); play.disabled = !options.length || !!voiceBlocker();
     play.onclick = () => playPodcast(episode, index);
-    heading.appendChild(play);
+    const heading = solo ? null : el("div", "nd-pod-turn-head");
+    if (heading) heading.append(podcastAvatar(avatars[speaker]), el("strong", null, podcastHostLabel(voice, speaker)), play);
     const paragraph = el("p");
     if (episode.hosts === 1) {
       let offset = 0;
@@ -8148,7 +8145,8 @@ function renderPodcastEpisode(episode) {
       });
       paragraph.append(turn.text.slice(offset));
     } else paragraph.textContent = turn.text;
-    row.append(heading, paragraph);
+    if (heading) row.append(heading, paragraph);
+    else row.append(paragraph, play);
     list.appendChild(row);
   });
   syncPodcastPlayback();
@@ -8283,12 +8281,8 @@ let notesModulePromise = null, notesView = null, notesKey = "", notesTimer = nul
 function notesTabOpen() { return $("#nd-panel-notes")?.hidden === false; }
 function loadReadingNotesModule() {
   if (!notesModulePromise) {
-    const base = "chrome://nodus/content/reading-notes.sys.mjs";
-    const version = (() => { try { return new URLSearchParams(location.search).get("v") || ""; } catch (e) { return ""; } })();
-    notesModulePromise = Promise.resolve().then(() => {
-      try { return version ? ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(version)) : ChromeUtils.importESModule(base); }
-      catch (error) { if (!version) throw error; return ChromeUtils.importESModule(base); }
-    }).catch((error) => { Zotero.logError(error); notesModulePromise = null; return null; });
+    notesModulePromise = Promise.resolve().then(() => NS.importModule("reading-notes.sys.mjs"))
+      .catch((error) => { Zotero.logError(error); notesModulePromise = null; return null; });
   }
   return notesModulePromise;
 }

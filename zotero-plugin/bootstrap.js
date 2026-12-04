@@ -13,6 +13,7 @@ var Nodus = { rootURI: null, readerToolbarListener: null, selectionListener: nul
 
 const PLUGIN_ID = "nodus-zotero@nodus.app";
 const BTN_ID = "nodus-tb-button";
+const BTN_CLASS = "nodus-tb-button";
 const READER_BTN_ID = "nodus-reader-btn";
 const READ_BTN_ID = "nodus-read-btn";
 const READER_GROUP_ID = "nodus-reader-group";
@@ -67,10 +68,20 @@ async function disableBackgroundUpdates() {
   }
 }
 
-// Session modules (.sys.mjs) stay cached until Zotero quits: after an update the plugin would
-// keep talking to the previous version's module. Each version imports its own URL; the
-// sidebar (sidebar.html?v=) and store.js build the same one, so they share the instance.
+// Session modules (.sys.mjs) stay cached until Zotero quits, keyed by URL, and a module's
+// relative imports resolve against its own URL. Each plugin version therefore loads its
+// modules from a chrome package of its own (chrome://nodus-5-21-0-5/content/): after an
+// in-place update the whole module graph is the new version's. A version query
+// (?v=<version>) only renewed the module named here, while its dependencies
+// (./annotation-data.sys.mjs) still came from the previous version, so Reading Notes
+// failed to load until Zotero restarted. The sidebar and store.js build the same URL
+// (NodusStore.importModule), so they share the instance.
+function modulePackage(version) {
+  return version ? "nodus-" + String(version).toLowerCase().replace(/[^0-9a-z]+/g, "-") : "";
+}
 function importNodusModule(name) {
+  const pkg = modulePackage(Nodus.version);
+  if (pkg) { try { return ChromeUtils.importESModule("chrome://" + pkg + "/content/" + name); } catch (e) { Zotero.logError(e); } }
   const base = "chrome://nodus/content/" + name;
   if (Nodus.version) { try { return ChromeUtils.importESModule(base + "?v=" + encodeURIComponent(Nodus.version)); } catch (e) {} }
   return ChromeUtils.importESModule(base);
@@ -113,7 +124,9 @@ async function startup({ id, version, rootURI, resourceURI }) {
   const aomStartup = Components.classes["@mozilla.org/addons/addon-manager-startup;1"]
     .getService(Components.interfaces.amIAddonManagerStartup);
   const manifestURI = Services.io.newURI(rootURI + "manifest.json");
-  chromeHandle = aomStartup.registerChrome(manifestURI, [["content", "nodus", rootURI + "content/"]]);
+  const packages = [["content", "nodus", rootURI + "content/"]];
+  if (modulePackage(Nodus.version)) packages.push(["content", modulePackage(Nodus.version), rootURI + "content/"]);
+  chromeHandle = aomStartup.registerChrome(manifestURI, packages);
   Nodus.databases = importNodusModule("evidence-db.sys.mjs").EvidenceDatabases;
   Nodus.databases.start();
   // Standalone voices (Kokoro, Phonon, Pocket) run in this session-long module, so a
@@ -153,15 +166,45 @@ async function startup({ id, version, rootURI, resourceURI }) {
   log("startup complete v" + version);
 }
 
-function loadMainWindow(window) {
-  injectSidebar(window);
-  addLibraryButton(window);
+// Zotero 11 builds the library (its toolbar and item tree) inside <library-view>
+// elements, one per library tab, which finish loading after onMainWindowLoad and are
+// reached through libraryView.getElement(). Zotero 9 and 10 have one library in the
+// window document, ready when the window loads.
+function libraryViewsOf(window) {
+  const views = window && window.ZoteroPane && window.ZoteroPane.libraryViews;
+  return Array.isArray(views) ? views : null;
+}
+// The window-level library features. Each attach is idempotent.
+function attachLibraryFeatures(window) {
   Nodus.readingManager?.attachWindow(window);
   Nodus.customProperties?.attachWindow(window);
   Nodus.annotationCenter?.attachWindow(window);
 }
+function loadMainWindow(window) {
+  injectSidebar(window);
+  const views = libraryViewsOf(window);
+  if (!views) {
+    addLibraryButton(window, null);
+    attachLibraryFeatures(window);
+    return;
+  }
+  // Started while Zotero 11 is open (install, update): the views already loaded never
+  // call onLibraryViewLoad for this plugin, so they are attached here.
+  for (const libraryView of views) if (libraryView && libraryView.loaded) loadLibraryView(window, libraryView);
+}
+function loadLibraryView(window, libraryView) {
+  addLibraryButton(window, libraryView);
+  attachLibraryFeatures(window);
+}
 function onMainWindowLoad({ window }) {
   try { loadMainWindow(window); } catch (e) { Zotero.logError(e); }
+}
+// Zotero 11: a library view (the first one, or a new library tab) finished loading.
+function onLibraryViewLoad({ window, libraryView }) {
+  try { if (window && window.document.getElementById(SIDEBAR_ID)) loadLibraryView(window, libraryView); } catch (e) { Zotero.logError(e); }
+}
+function onLibraryViewUnload() {
+  // The view's toolbar, and the Nodus button in it, leave with the view.
 }
 function onMainWindowUnload({ window }) {
   Nodus.annotationCenter?.detachWindow(window);
@@ -338,20 +381,23 @@ function sendSelectionToSidebar(window, message) {
 
 // ---------------------------------------------------------- library toolbar
 
-function addLibraryButton(window) {
+function addLibraryButton(window, libraryView) {
   const doc = window.document;
-  if (doc.getElementById(BTN_ID)) return;
+  const find = (id) => (libraryView && typeof libraryView.getElement === "function" ? libraryView.getElement(id) : doc.getElementById(id));
   // Inside #zotero-items-toolbar, not the surrounding toolbar: the native
   // sizing/hover rules target `#zotero-items-toolbar toolbarbutton` (28×28,
   // 4px gaps). Outside it the button fell back to a 24px-wide, 40px-tall box.
-  const group = doc.getElementById(LIB_GROUP_ID) || doc.getElementById(LIB_TOOLBAR_ID);
+  const group = find(LIB_GROUP_ID) || find(LIB_TOOLBAR_ID);
   if (!group) { log("library toolbar not found"); return; }
+  if (group.querySelector("." + BTN_CLASS + ", #" + BTN_ID)) return;
   const btn = doc.createXULElement("toolbarbutton");
-  btn.id = BTN_ID;
+  // One button per library view (Zotero 11 library tabs). The first keeps the id the
+  // other toolbar buttons are placed against; every one carries the class.
+  if (!doc.getElementById(BTN_ID)) btn.id = BTN_ID;
   btn.setAttribute("tooltiptext", "Nodus");
   btn.setAttribute("aria-label", "Nodus");
   btn.setAttribute("tabindex", "-1");
-  btn.classList.add("zotero-tb-button");
+  btn.classList.add("zotero-tb-button", BTN_CLASS);
   // Same 40×28 footprint, 4px gap and hover square as the new-item buttons
   // beside it (Zotero's icon-only width is 28; the extra room is padding, so the
   // mark stays centred). Height and margins stay native.
@@ -361,23 +407,24 @@ function addLibraryButton(window) {
   btn.addEventListener("command", () => toggleSidebar(window));
   // Last of the new-item group (new item, lookup, attachment, note), before the
   // flexible spacer and the search box.
-  const after = doc.getElementById(LIB_INSERT_AFTER);
+  const after = find(LIB_INSERT_AFTER);
   if (after && after.parentNode === group) group.insertBefore(btn, after.nextSibling);
   else group.appendChild(btn);
+}
+function libraryButtons(window) {
+  return [...window.document.querySelectorAll("." + BTN_CLASS + ", #" + BTN_ID)];
 }
 
 // The mark follows Settings → General while Zotero is open.
 function refreshLibraryButtonIcons() {
   const icon = 'url("' + markDataUri(20) + '")';
   eachMainWindow((w) => {
-    const b = w.document.getElementById(BTN_ID);
-    if (b) b.style.listStyleImage = icon;
+    for (const b of libraryButtons(w)) b.style.listStyleImage = icon;
   });
 }
 
 function removeLibraryButton(window) {
-  const b = window.document.getElementById(BTN_ID);
-  if (b) b.remove();
+  for (const b of libraryButtons(window)) b.remove();
 }
 
 // ----------------------------------------------------------- reader toolbar
@@ -542,8 +589,10 @@ function popupModules() {
   if (_popupMods) return _popupMods;
   const mw = Zotero.getMainWindow();
   const scope = { window: {}, ChromeUtils: ChromeUtils, Components: Components, Services: Services, fetch: mw.fetch.bind(mw), TextDecoder: mw.TextDecoder, AbortController: mw.AbortController, NODUS_VERSION: Nodus.version || "" };
-  Services.scriptloader.loadSubScript("chrome://nodus/content/providers.js", scope);
-  Services.scriptloader.loadSubScript("chrome://nodus/content/store.js", scope);
+  // ignoreCache: the startup cache would otherwise hand back the previous version's
+  // copy after an in-place update.
+  Services.scriptloader.loadSubScriptWithOptions("chrome://nodus/content/providers.js", { target: scope, ignoreCache: true });
+  Services.scriptloader.loadSubScriptWithOptions("chrome://nodus/content/store.js", { target: scope, ignoreCache: true });
   _popupMods = { NP: scope.window.NodusProviders, NS: scope.window.NodusStore };
   return _popupMods;
 }

@@ -38,7 +38,7 @@ export async function launchIndependentZotero({ root, port, policy, records, col
   const extensionId = 'nodus-fixture-preparer@tests.invalid';
   const zip = new AdmZip();
   zip.addFile('manifest.json', Buffer.from(JSON.stringify({ manifest_version: 2, name: 'Nodus isolated fixture preparer', version: '1.0',
-    applications: { zotero: { id: extensionId, update_url: 'https://tests.invalid/no-update', strict_min_version: '9.0', strict_max_version: '10.*' } } })));
+    applications: { zotero: { id: extensionId, update_url: 'https://tests.invalid/no-update', strict_min_version: '9.0', strict_max_version: '11.*' } } })));
   zip.addFile('bootstrap.js', Buffer.from(`
   function install() {}
   function uninstall() {}

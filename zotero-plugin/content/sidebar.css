@@ -1472,7 +1472,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 /* The three reading actions are compact icon buttons: the labels live in the tooltip
    (and the action + document title in the accessible name), so the row does not wrap or
    take width away from the list when the sidebar is narrow. */
-.nd-reading-actions--top { flex-wrap: nowrap; gap: 6px; }
+.nd-reading-actions--top { flex-wrap: nowrap; justify-content: center; gap: 6px; }
 .nd-reading-actions--top .nd-btn-ghost { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; gap: 0; }
 .nd-reading-actions--top .nd-btn-ghost:disabled { opacity: .5; }
 .nd-reading-actions--top .nd-btn-ico { flex: 0 0 auto; display: inline-flex; }
@@ -1858,6 +1858,15 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-pod-turn-head .nd-pod-avatar { width: 25px; height: 25px; }
 .nd-pod-turn-play { width: 25px; height: 25px; margin-inline-start: auto; }
 .nd-pod-turn p { margin: 6px 0 0 33px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+/* One presenter: the script reads as continuous prose. No avatar and name on every
+   paragraph (the voice is shown once above); "play from here" sits in the margin. */
+#nd-pod-turns.nd-pod-turns--solo { padding: 6px 0; }
+.nd-pod-turns--solo .nd-pod-turn { display: flex; align-items: flex-start; gap: 6px; padding: 5px 8px 5px 12px; }
+.nd-pod-turns--solo .nd-pod-turn + .nd-pod-turn { border-top: 0; }
+.nd-pod-turns--solo .nd-pod-turn[aria-current="true"] { background: transparent; }
+.nd-pod-turns--solo .nd-pod-turn p { flex: 1 1 auto; min-width: 0; margin: 0; }
+.nd-pod-turns--solo .nd-pod-turn-play { flex: 0 0 auto; order: 2; margin: 0; opacity: .35; transition: opacity .12s; }
+.nd-pod-turns--solo .nd-pod-turn:hover .nd-pod-turn-play, .nd-pod-turns--solo .nd-pod-turn-play:focus-visible { opacity: 1; }
 
 .nd-pod-sentence[aria-current="true"] {
   background: var(--nd-accent-soft);
@@ -1873,10 +1882,12 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-notes-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--nd-accent-text); cursor: pointer; }
 .nd-notes-icon:hover { background: var(--nd-accent-soft); border-color: var(--nd-accent-line); }
 .nd-notes-icon:disabled { opacity: .45; cursor: default; }
-.nd-notes-search { box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12.5px; outline: none; }
+.nd-notes-search { box-sizing: border-box; width: auto; align-self: stretch; min-width: 0; margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12.5px; outline: none; }
 .nd-notes-search:focus { border-color: var(--nd-accent-line); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
 .nd-notes-seg { display: flex; gap: 3px; margin: 0 0 8px; padding: 3px; border-radius: 9px; background: var(--nd-accent-soft); }
-.nd-notes-seg-btn { flex: 1 1 0; min-width: 0; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--nd-fg); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-notes-seg-btn { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--nd-fg); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.nd-notes-seg-ico { display: none; flex: 0 0 auto; }
+.nd-notes-seg-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nd-notes-seg-btn--active { background: var(--nd-bg); color: var(--nd-accent-text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .nd-notes-colors { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 0 0 9px; }
 .nd-notes-color { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 24px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: var(--nd-fg); font: inherit; cursor: pointer; }
@@ -1884,13 +1895,24 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-notes-color--active { border-color: var(--nd-accent); box-shadow: 0 0 0 2px var(--nd-accent-soft); }
 .nd-notes-color--all { width: auto; min-width: 30px; padding: 0 7px; border: 1px solid var(--nd-border); border-radius: 7px; font-size: 10.5px; font-weight: 650; }
 .nd-notes-color--all.nd-notes-color--active { border-color: var(--nd-accent); color: var(--nd-accent-text); }
-.nd-notes-tools { display: flex; align-items: center; flex-wrap: nowrap; gap: 5px; padding: 0 0 8px; }
+/* Sort, grouping and the four tools: a grid whose two dropdown columns share whatever
+   width is left (minmax(0, 1fr)), so the row is never wider than the cards below it. */
+.nd-notes-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) repeat(4, 27px); align-items: center; gap: 5px; padding: 0 0 8px; }
 .nd-notes-count { flex: 0 0 auto; color: var(--nd-muted); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
-.nd-notes-select { flex: 1 1 0; box-sizing: border-box; height: 27px; max-width: none; min-width: 0; padding: 0 5px; border: 1px solid var(--nd-border); border-radius: 7px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11px; cursor: pointer; text-overflow: ellipsis; }
+/* Native selects drawn flat like the tool buttons, with the panel's own chevron instead
+   of the platform's grey dropmarker box. */
+.nd-notes-select {
+  appearance: none; -moz-appearance: none; box-sizing: border-box; width: 100%; height: 27px; max-width: none; min-width: 0;
+  padding: 0 22px 0 8px; border: 1px solid var(--nd-border); border-radius: 7px; background-color: var(--nd-bg); color: var(--nd-fg);
+  font: inherit; font-size: 11px; font-weight: 550; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 7px center; background-size: 12px 12px;
+}
+.nd-notes-select:hover { background-color: var(--nd-accent-soft); }
 .nd-notes-select:hover { border-color: var(--nd-accent-line); }
 .nd-notes-select:focus-visible { border-color: var(--nd-accent); outline: 2px solid var(--nd-accent-soft); }
-.nd-notes-filterwrap { position: relative; }
-.nd-notes-tool { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 27px; height: 27px; padding: 0; border: 1px solid var(--nd-border); border-radius: 7px; background: var(--nd-bg); color: var(--nd-muted); cursor: pointer; }
+.nd-notes-filterwrap { position: relative; display: flex; }
+.nd-notes-tool { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box; width: 27px; height: 27px; padding: 0; border: 1px solid var(--nd-border); border-radius: 7px; background: var(--nd-bg); color: var(--nd-muted); cursor: pointer; }
 .nd-notes-tool:hover, .nd-notes-tool--on { border-color: var(--nd-accent-line); color: var(--nd-accent-text); background: var(--nd-accent-soft); }
 .nd-notes-tool:focus-visible { border-color: var(--nd-accent); outline: 2px solid var(--nd-accent-soft); }
 .nd-notes-tool:disabled { opacity: .45; cursor: default; }
@@ -1908,7 +1930,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-notes-clear { align-self: flex-start; padding: 4px 8px; border: 1px solid var(--nd-border); border-radius: 7px; background: transparent; color: var(--nd-accent-text); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .nd-notes-message { margin: 0 0 6px; padding: 6px 9px; border-radius: 7px; background: var(--nd-accent-soft); color: var(--nd-fg); font-size: 11.5px; line-height: 1.4; }
 .nd-notes-message[hidden] { display: none !important; }
-.nd-notes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 0 0 12px; }
+.nd-notes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 9px; padding: 0 0 12px; }
 .nd-notes-group { display: flex; align-items: baseline; gap: 6px; padding: 6px 1px 1px; color: var(--nd-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; position: sticky; top: 0; background: var(--nd-bg); z-index: 2; }
 .nd-notes-group-count { margin-inline-start: auto; font-weight: 600; opacity: .8; }
 .nd-note { display: flex; flex-direction: column; gap: 7px; padding: 11px 12px 9px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-card); min-width: 0; }
@@ -1957,8 +1979,22 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-notes-export:disabled { opacity: .45; cursor: default; }
 .nd-annotation-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
 @media (max-width: 360px) {
-  .nd-notes-tools { gap: 4px; }
-  .nd-notes-select { padding-inline: 3px; font-size: 10.5px; }
+  .nd-notes-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) repeat(4, 25px); gap: 4px; }
+  .nd-notes-select { padding: 0 18px 0 6px; font-size: 10.5px; background-position: right 5px center; }
   .nd-notes-tool { width: 25px; height: 25px; }
   .nd-notes-sync { font-size: 9.5px; }
 }
+@media (prefers-color-scheme: dark) {
+  .nd-notes-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0ac' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+/* The list's scrollbar width (0 with overlay scrollbars), measured by reading-notes.sys.mjs:
+   everything else in the panel stops where the cards stop. */
+.nd-notes-panel > .nd-doc-card, .nd-notes-search, .nd-notes-seg, .nd-notes-colors, .nd-notes-tools, .nd-notes-message, .nd-notes-foot { margin-inline-end: var(--nd-notes-gutter, 0px); }
+/* A narrow panel cannot fit "All annotations / With comments / Without comments": when
+   any label would be cut off, reading-notes.sys.mjs switches the three filters to icons
+   (their names stay in the tooltip and the accessible name). */
+.nd-notes-seg--icons .nd-notes-seg-btn { padding: 5px 4px; }
+.nd-notes-seg--icons .nd-notes-seg-ico { display: inline-flex; }
+.nd-notes-seg--icons .nd-notes-seg-label { display: none; }

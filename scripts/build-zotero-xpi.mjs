@@ -185,6 +185,11 @@ export function buildXpi() {
       'content/translation-service.sys.mjs',
       'content/translation-core.sys.mjs',
       'content/translation-strings.sys.mjs',
+      // Research Canvas: the window, its picker and the session modules it loads.
+      ...['research-canvas.html', 'research-canvas.css', 'canvas-picker.html', 'canvas-picker.js', 'canvas-style-loader.js',
+        'canvas-app.js', 'canvas-engine.js', 'canvas-explorer.js', 'canvas-inspector.js', 'canvas-ui.js',
+        'canvas-core.sys.mjs', 'canvas-render.sys.mjs', 'canvas-sources.sys.mjs', 'canvas-store.sys.mjs', 'canvas-strings.sys.mjs']
+        .map((name) => `content/${name}`),
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
       'icons/nodus.svg',

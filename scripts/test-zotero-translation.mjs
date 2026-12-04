@@ -265,7 +265,9 @@ test('strings: the interface follows the Nodus language, never Zotero\'s', () =>
   assert.match(serviceJs, /Zotero\.Prefs\.get\("nodus\.lang"\) === "es"/);
   assert.doesNotMatch(centerJs + serviceJs, /Zotero\.locale|intl\.locale|getResolvedLocale/);
   assert.match(centerJs, /registerObserver\("nodus\.lang"/, 'the open window follows a language change');
-  assert.match(bootstrapJs, /registerObserver\("nodus\.lang", refreshTranslateButtons\)/);
+  // One observer repaints every tool button (Translate and Research Canvas).
+  assert.match(bootstrapJs, /registerObserver\("nodus\.lang", refreshToolButtons\)/);
+  assert.match(bootstrapJs, /function refreshToolButtons\(\) \{ refreshTranslateButtons\(\);/);
 });
 
 // ── wiring ──────────────────────────────────────────────────────────────────

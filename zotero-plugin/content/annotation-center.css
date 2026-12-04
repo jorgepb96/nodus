@@ -109,6 +109,7 @@
   padding: 10px;
 }
 .nd-ann-card > input { align-self: start; margin-top: 6px !important; }
+.nd-ann-card-actions { display: flex; flex-direction: column; gap: 2px; }
 .nd-ann-card-body { display: grid; gap: 6px; }
 .nd-ann-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; color: var(--nd-muted); font-size: 11px; overflow-wrap: anywhere; }
 .nd-ann-citation { color: var(--nd-muted); overflow-wrap: anywhere; }

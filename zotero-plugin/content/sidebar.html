@@ -276,10 +276,31 @@
       <div class="nd-ol-main">
         <div class="nd-ol-statusbar">
           <span id="nd-ol-count" class="nd-ol-count"></span>
+          <span id="nd-ol-origin" class="nd-ol-origin" hidden></span>
           <span class="nd-ol-spacer"></span>
           <span id="nd-ol-saved" class="nd-ol-saved" hidden><span class="nd-ol-saved-ico" data-ico="check" aria-hidden="true"></span><span data-i18n="ol.saved">Saved</span></span>
           <button id="nd-ol-locate" class="nd-iconbtn nd-ol-statusbtn" type="button" data-i18n-title="ol.goCurrent" title="Go to the section you are reading"></button>
           <button id="nd-ol-regen" class="nd-iconbtn nd-ol-statusbtn" type="button" data-i18n-title="ol.regenerateShort" title="Regenerate the outline" hidden></button>
+        </div>
+
+        <div id="nd-ol-detect" class="nd-ol-detect" hidden>
+          <span class="nd-ol-detect-ico" data-ico="search" aria-hidden="true"></span>
+          <div class="nd-ol-detect-main">
+            <span id="nd-ol-detect-text" class="nd-ol-detect-text" role="status" aria-live="polite"></span>
+            <div class="nd-ol-detect-bar"><span id="nd-ol-detect-fill"></span></div>
+          </div>
+        </div>
+
+        <div id="nd-ol-proposal" class="nd-ol-proposal" hidden>
+          <span class="nd-ol-proposal-ico" data-ico="outline" aria-hidden="true"></span>
+          <div class="nd-ol-proposal-main">
+            <div id="nd-ol-proposal-title" class="nd-ol-proposal-title"></div>
+            <div id="nd-ol-proposal-sub" class="nd-ol-proposal-sub"></div>
+          </div>
+          <div class="nd-ol-proposal-actions">
+            <button id="nd-ol-ai" class="nd-btn-ghost nd-ol-proposal-ai" type="button" data-i18n="ol.regenerateAi">Regenerate with AI</button>
+            <button id="nd-ol-accept" class="nd-btn-primary nd-ol-proposal-accept" type="button" data-i18n="ol.accept">Use this outline</button>
+          </div>
         </div>
 
         <div id="nd-ol-scroll" class="nd-ol-scroll">

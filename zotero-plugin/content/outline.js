@@ -1,12 +1,15 @@
 /* Nodus for Zotero — Smart Outline of the document open in the reader. window.NodusOutline.
  *
  * An outline (índice) is a compact, navigable tree of a document, kept apart from the
- * file itself and generated only when the user asks for it:
+ * file itself. It is proposed automatically, without AI, from the document's own PDF
+ * outline or from local typographic detection; the model writes one only when the user
+ * explicitly asks for it:
  *
- *  - structural: the original headings, reproduced verbatim. What the printed table of
- *    contents says, and what the body actually prints, is never paraphrased. Headings
- *    survive validation only when they appear in the text (or in the document's own
- *    outline/table of contents), so the model cannot invent a chapter.
+ *  - structural: the original headings, reproduced verbatim. A native PDF outline is
+ *    used as it is; otherwise printed contents, font size, weight, numbering, spacing
+ *    and position are analysed locally. Headings survive validation only when they
+ *    appear in the text (or in the document's own outline/contents), so no model can
+ *    invent a chapter.
  *  - thematic: sections and subsections written by the model when the document has no
  *    usable headings. They are marked as generated and never presented as the author's.
  *
@@ -15,8 +18,9 @@
  * is stored twice — the physical 0-based PDF page (for navigation) and the printed page
  * label (for display) — because a book's "page 12" is rarely the 12th PDF page.
  *
- * Outlines live under <profile>/nodus-zotero-outlines/, one JSON file per attachment.
- * Reading, editing and navigating an outline never calls the model.
+ * Outlines and detection proposals live under <profile>/nodus-zotero-outlines/, one
+ * user file and one cache file per attachment. Reading, detecting, editing and
+ * navigating an outline never calls the model.
  *
  * Everything here is pure or takes its dependencies (IOUtils, PathUtils) as arguments,
  * so the unit tests run it in Node.
@@ -26,7 +30,7 @@
   "use strict";
 
   const MODES = ["structural", "thematic"];
-  const MAX_LEVEL = 2;
+  const MAX_LEVEL = 6;
   const MAX_TITLE = 160;
   // Pages are grouped so that one request carries at most this much text. Themed
   // reading uses the whole page within the group budget; structural reading also
@@ -446,7 +450,9 @@
       seen.add(key);
       out.push({
         title, level: item.level, pageIndex,
-        pageLabel: pageLabelAt(labels, pageIndex, totalPages),
+        // Keep the number the author printed in the contents, even when it differs
+        // from the physical PDF page used for navigation.
+        pageLabel: isPageLabel(item.page) ? String(item.page).trim() : pageLabelAt(labels, pageIndex, totalPages),
         quote: "", generated: false,
       });
     }
@@ -619,7 +625,324 @@
     return { entries: normalizeLevels(list), id };
   }
 
+  // ── local, model-free detection ─────────────────────────────────────────────
+  // The reader can usually tell us where headings are without sending a single
+  // character to a model: a printed contents page, or typography (size, weight,
+  // numbering, spacing, position). The result is a proposal, never a silent call.
+  const DETECT_MIN_CONFIDENCE = 0.55;
+  const DETECT_MIN_ENTRIES = 3;
+  const DETECT_MAX_ENTRIES = 400;
+  const BOLD_FONT = /bold|black|heavy|semibold|demi|extrabold|ultrabold|fat/i;
+  const HEADING_WORD = /^(?:abstract|resumen|introduction|introducción|conclusions?|conclusiones|references|bibliografía|bibliography|acknowledg(?:e)?ments?|agradecimientos|appendix|anexo|index|índice|contents|table of contents|preface|foreword|prólogo|prologue|methodology|metodología|results|resultados|discussion|discusión|background|marco teórico)\b/i;
+  const clampUnit = (value) => Math.max(0, Math.min(1, Number(value) || 0));
+  function weightedMedian(values) {
+    const list = (values || []).filter((item) => item && Number.isFinite(item.value) && item.weight > 0);
+    if (!list.length) return 0;
+    list.sort((a, b) => a.value - b.value);
+    const total = list.reduce((sum, item) => sum + item.weight, 0);
+    let seen = 0;
+    for (const item of list) {
+      seen += item.weight;
+      if (seen >= total / 2) return item.value;
+    }
+    return list[list.length - 1].value;
+  }
+  // Items → visual lines with the measurements a typographic detector needs.
+  function layoutLines(page) {
+    const items = (page && Array.isArray(page.items) ? page.items : [])
+      .map((item) => ({
+        str: String(item && item.str || "").trim(),
+        x: Number(item && item.x) || 0,
+        y: Number(item && item.y) || 0,
+        width: Math.max(0, Number(item && item.width) || 0),
+        height: Math.max(1, Number(item && item.height) || 10),
+        fontName: String(item && item.fontName || ""),
+      }))
+      .filter((item) => item.str && /\S/.test(item.str));
+    if (!items.length) return [];
+    items.sort((a, b) => a.y - b.y || a.x - b.x);
+    const groups = [];
+    for (const item of items) {
+      const last = groups[groups.length - 1];
+      const tolerance = Math.max(1.6, Math.min(item.height, (last && last.height) || item.height) * 0.5);
+      if (!last || Math.abs(item.y - last.y) > tolerance) {
+        groups.push({ items: [item], y: item.y, height: item.height, x: item.x, right: item.x + item.width });
+      } else {
+        last.items.push(item);
+        last.y = Math.min(last.y, item.y);
+        last.height = Math.max(last.height, item.height);
+        last.x = Math.min(last.x, item.x);
+        last.right = Math.max(last.right, item.x + item.width);
+      }
+    }
+    const pageHeight = Math.max(1, Number(page && page.height) || Math.max(...groups.map((group) => group.y + group.height), 1));
+    const pageWidth = Math.max(1, Number(page && page.width) || Math.max(...groups.map((group) => group.right), 1));
+    const lines = groups.map((group, index) => {
+      // Join the fragments the way they are printed: a real gap becomes a space, but
+      // adjacent glyph runs (a dotted leader, a word split by the PDF) stay together.
+      let joined = "";
+      let previousItem = null;
+      for (const item of group.items) {
+        if (!previousItem) joined = item.str;
+        else {
+          const gap = item.x - (previousItem.x + previousItem.width);
+          const space = gap > Math.max(1.5, item.height * 0.2) && !/\s$/.test(joined) && !/^\s/.test(item.str);
+          joined += (space ? " " : "") + item.str;
+        }
+        previousItem = item;
+      }
+      const text = joined.replace(/\s+/g, " ").trim();
+      const chars = Math.max(1, text.length);
+      let boldChars = 0;
+      let fontChars = new Map();
+      for (const item of group.items) {
+        const weight = Math.max(1, item.str.length);
+        if (BOLD_FONT.test(item.fontName)) boldChars += weight;
+        if (item.fontName) fontChars.set(item.fontName, (fontChars.get(item.fontName) || 0) + weight);
+      }
+      const letters = text.replace(/[^\p{L}]/gu, "");
+      const upper = text.replace(/[^\p{Lu}]/gu, "").length;
+      const previous = groups[index - 1];
+      return {
+        text,
+        pageIndex: Number(page && page.pageIndex) || 0,
+        pageWidth,
+        pageHeight,
+        x: group.x,
+        y: group.y,
+        right: group.right,
+        width: Math.max(1, group.right - group.x),
+        height: group.height,
+        size: weightedMedian(group.items.map((item) => ({ value: item.height, weight: Math.max(1, item.str.length) }))) || group.height,
+        boldRatio: boldChars / chars,
+        capsRatio: letters ? upper / letters.length : 0,
+        fonts: fontChars,
+        gapBefore: previous ? Math.max(0, group.y - (previous.y + previous.height)) : 0,
+      };
+    }).filter((line) => line.text);
+    return lines;
+  }
+  function textPagesFromLayout(pages) {
+    return (Array.isArray(pages) ? pages : []).map((page) => ({
+      pageIndex: Number(page.pageIndex) || 0,
+      pageLabel: page.pageLabel || "",
+      text: layoutLines(page).map((line) => line.text).join("\n"),
+    }));
+  }
+  function lineMetrics(pages) {
+    const lines = [];
+    for (const page of pages || []) for (const line of layoutLines(page)) lines.push(line);
+    const sizeValues = [], boldValues = [], gaps = [];
+    for (const line of lines) {
+      if (line.text.length >= 12) {
+        sizeValues.push({ value: line.size, weight: line.text.length });
+        boldValues.push({ value: line.boldRatio, weight: line.text.length });
+      }
+      if (line.gapBefore > 0 && line.gapBefore < line.pageHeight * 0.2) gaps.push(line.gapBefore);
+    }
+    const bodySize = weightedMedian(sizeValues) || 10;
+    const bodyBold = weightedMedian(boldValues) || 0;
+    gaps.sort((a, b) => a - b);
+    const medianGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : bodySize * 0.6;
+    return { lines, bodySize, bodyBold, medianGap };
+  }
+  // Running heads and footers repeat across pages; a real heading almost never does.
+  function repeatedLineKeys(lines, bodySize) {
+    const seen = new Map();
+    for (const line of lines) {
+      const inMargin = line.y < line.pageHeight * 0.12 || line.y + line.height > line.pageHeight * 0.9;
+      if (!inMargin && line.text.length > 90) continue;
+      const key = matchKey(line.text).slice(0, 90);
+      if (key.length < 3) continue;
+      if (!seen.has(key)) seen.set(key, { count: 0, pages: new Set(), maxSize: 0 });
+      const entry = seen.get(key);
+      entry.count++;
+      entry.pages.add(line.pageIndex);
+      entry.maxSize = Math.max(entry.maxSize, line.size);
+    }
+    const repeated = new Set();
+    for (const [key, entry] of seen) if (entry.pages.size >= 3 && entry.maxSize <= bodySize * 1.3) repeated.add(key);
+    return repeated;
+  }
+  function headingNumber(text) {
+    const s = String(text || "").trim();
+    const numeric = /^(\d{1,3}(?:[.\-]\d{1,3}){0,5})\s*[.)]?\s+\S/.exec(s);
+    if (numeric) return { depth: Math.min(MAX_LEVEL, numeric[1].split(/[.-]/).filter(Boolean).length - 1), kind: "number" };
+    if (/^(?:part|chapter|section|capítulo|parte|sección|anexo|appendix)\b/i.test(s)) return { depth: 0, kind: "word" };
+    if (/^(?:[IVXLCDM]{1,7}|[A-Z])[.)]\s+\S/.test(s)) return { depth: 0, kind: "letter" };
+    return null;
+  }
+  function headingCandidate(line, ctx) {
+    const text = line.text;
+    if (!text || text.length < 2 || text.length > 180) return null;
+    if (/^\d{1,5}$/.test(text) || /^[ivxlcdm]{1,8}$/i.test(text)) return null;
+    if (/^(?:figure|fig\.?|table|tabla|chart|graph|map|source|fuente|note|nota)\s*\d/i.test(text)) return null;
+    if (/^(?:https?:|doi:|www\.)|@/.test(text)) return null;
+    if (/^[•·▪◦*-]\s/.test(text)) return null;
+    const ratio = line.size / (ctx.bodySize || line.size || 1);
+    const number = headingNumber(text);
+    const keyword = HEADING_WORD.test(text);
+    const repeated = ctx.repeated.has(matchKey(text).slice(0, 90));
+    const relativeBold = line.boldRatio >= 0.6 && line.boldRatio > ctx.bodyBold + 0.15;
+    const top = line.pageHeight > 0 && line.y < line.pageHeight * 0.3;
+    const centered = line.x > line.pageWidth * 0.12 && line.right < line.pageWidth * 0.88 && line.width < line.pageWidth * 0.72;
+    let score = 0;
+    if (ratio >= 1.6) score += 0.32;
+    else if (ratio >= 1.35) score += 0.26;
+    else if (ratio >= 1.18) score += 0.16;
+    else if (ratio >= 1.08) score += 0.08;
+    else if (ratio <= 0.92) score -= 0.35;
+    if (relativeBold) score += 0.14;
+    if (number) score += 0.22;
+    if (keyword) score += 0.12;
+    if (line.capsRatio >= 0.7 && text.length <= 80) score += 0.05;
+    if (top) score += 0.05;
+    if (line.gapBefore > ctx.medianGap * 1.7) score += 0.08;
+    if (centered && ratio > 1.05) score += 0.03;
+    if (text.length <= 100) score += 0.04;
+    if (repeated) score -= 0.4;
+    if (!number && !keyword && !relativeBold && ratio < 1.1) score -= 0.3;
+    if (!number && !keyword && line.boldRatio < 0.5 && ratio < 1.18) score -= 0.15;
+    if (/^\p{Ll}/u.test(text)) score -= 0.12;
+    if (text.split(/\s+/).length > 24) score -= 0.15;
+    if (/[.;,]$/.test(text)) score -= 0.22;
+    const strong = ratio >= 1.15 || !!number || keyword || relativeBold;
+    if (!strong || score < 0.42) return null;
+    return { title: text, score: clampUnit(score), number, keyword, ratio, level: 0, line };
+  }
+  function headingEntriesFromLayout(pages, opts) {
+    opts = opts || {};
+    const metrics = lineMetrics(pages);
+    if (!metrics.lines.length) return { entries: [], confidence: 0, reliable: false };
+    const repeated = repeatedLineKeys(metrics.lines, metrics.bodySize);
+    const tocPages = new Set(opts.tocPages || []);
+    const candidates = [];
+    for (const line of metrics.lines) {
+      if (tocPages.has(line.pageIndex)) continue;
+      const candidate = headingCandidate(line, { bodySize: metrics.bodySize, bodyBold: metrics.bodyBold, medianGap: metrics.medianGap, repeated });
+      if (candidate) candidates.push(candidate);
+    }
+    if (!candidates.length) return { entries: [], confidence: 0, reliable: false };
+    // Unnumbered headings use their type size as the hierarchy signal; numbered ones
+    // carry their own depth (1 → 0, 1.1 → 1, …).
+    const ratios = [...new Set(candidates.map((candidate) => Math.round(candidate.ratio * 20) / 20))].sort((a, b) => b - a);
+    for (const candidate of candidates) {
+      if (candidate.number) candidate.level = candidate.number.depth;
+      else if (candidate.keyword) candidate.level = 0;
+      else {
+        const rank = ratios.findIndex((ratio) => Math.abs(ratio - candidate.ratio) < 0.11);
+        candidate.level = rank < 0 ? 1 : Math.min(MAX_LEVEL, rank);
+      }
+    }
+    candidates.sort((a, b) => a.line.pageIndex - b.line.pageIndex || a.line.y - b.line.y || a.line.x - b.line.x);
+    const seen = new Set();
+    const entries = [];
+    for (const candidate of candidates) {
+      if (entries.length >= DETECT_MAX_ENTRIES) break;
+      const title = clipTitle(candidate.title);
+      const key = matchKey(title) + ":" + candidate.line.pageIndex;
+      if (!title || seen.has(key)) continue;
+      seen.add(key);
+      entries.push({
+        title,
+        level: Math.max(0, Math.min(MAX_LEVEL, candidate.level)),
+        pageIndex: candidate.line.pageIndex,
+        pageLabel: pageLabelAt(opts.pageLabels || [], candidate.line.pageIndex, opts.totalPages),
+        quote: "", generated: false,
+      });
+    }
+    const normalized = normalizeLevels(entries);
+    if (!normalized.length) return { entries: [], confidence: 0, reliable: false };
+    const average = candidates.reduce((sum, candidate) => sum + candidate.score, 0) / candidates.length;
+    const strong = candidates.filter((candidate) => candidate.score >= 0.68).length;
+    const level0 = normalized.filter((entry) => entry.level === 0).length;
+    const confidence = clampUnit(average * 0.5 + Math.min(1, normalized.length / 10) * 0.2 + Math.min(1, strong / 5) * 0.2 + (level0 ? 0.1 : 0));
+    const reliable = normalized.length >= DETECT_MIN_ENTRIES && level0 >= 1 && confidence >= DETECT_MIN_CONFIDENCE;
+    return { entries: normalized, confidence, reliable, candidates: candidates.length };
+  }
+  // A locally parsed printed contents page: titles, printed page numbers and the
+  // indentation/numbering the typesetter used, all without a model.
+  function printedTocEntries(tocPages, opts) {
+    opts = opts || {};
+    const pages = normalizedPages(opts.pages || []);
+    const labels = opts.pageLabels || [];
+    const totalPages = Number(opts.totalPages) || pages.length;
+    const entries = [];
+    const tocIndexes = new Set((tocPages || []).map((page) => Number(page.pageIndex) || 0));
+    const bodyPages = pages.filter((page) => !tocIndexes.has(page.pageIndex));
+    let candidates = 0, resolved = 0;
+    for (const tocPage of tocPages || []) {
+      const rawLines = String(tocPage && tocPage.text || "").replace(/\r/g, "").split("\n");
+      for (const rawLine of rawLines) {
+        const raw = rawLine.replace(/\t/g, "    ");
+        const line = raw.trim();
+        if (!line || /^(?:contents|table of contents|contenido|índice|indice|sumario|índice general)\s*$/i.test(line)) continue;
+        const match = /^(.{2,180}?)(?:\.{2,}|…{2,}|·{2,}|\s{3,})\s*(\d{1,5}|[ivxlcdm]{1,8})\s*$/i.exec(line);
+        if (!match) continue;
+        candidates++;
+        const title = match[1].replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
+        if (!title || title.length < 2) continue;
+        // The title's actual occurrence in the body is stronger than a printed
+        // number (front matter often offsets it); use the printed page as fallback.
+        let pageIndex = findTitlePage(title, bodyPages);
+        if (pageIndex < 0) pageIndex = resolvePage(match[2], labels, totalPages);
+        if (pageIndex < 0) continue;
+        const indent = (raw.match(/^\s*/) || [""])[0].replace(/\t/g, "    ").length;
+        const number = headingNumber(title);
+        const level = number ? number.depth : indent >= 8 ? 2 : indent >= 3 ? 1 : 0;
+        resolved++;
+        entries.push({ title, level, pageIndex, pageLabel: String(match[2]).trim(), quote: "", generated: false });
+      }
+    }
+    const normalized = normalizeLevels(finalizeEntries(entries, { totalPages, pageLabels: labels }));
+    const ratio = candidates ? resolved / candidates : 0;
+    const confidence = clampUnit(ratio * 0.65 + Math.min(1, normalized.length / 10) * 0.25 + (tocPages && tocPages.length ? 0.1 : 0));
+    const reliable = normalized.length >= DETECT_MIN_ENTRIES && ratio >= 0.6 && confidence >= DETECT_MIN_CONFIDENCE;
+    return { entries: normalized, confidence, reliable, candidates };
+  }
+  // The single entry point used by the sidebar: printed contents first (the author's
+  // own structure), then typographic heading detection. Nothing here calls a model.
+  function detectLocalOutline(layoutPages, textPages, opts) {
+    opts = opts || {};
+    const pages = (Array.isArray(textPages) && textPages.length ? textPages : textPagesFromLayout(layoutPages)).map((page) => ({
+      pageIndex: Number(page.pageIndex) || 0,
+      pageLabel: page.pageLabel || "",
+      text: String(page.text || ""),
+    }));
+    const totalPages = Number(opts.totalPages) || pages.length;
+    const pageLabels = opts.pageLabels || [];
+    const tocPages = detectTocPages(pages);
+    const printed = tocPages.length ? printedTocEntries(tocPages, { pages, pageLabels, totalPages }) : { entries: [], confidence: 0, reliable: false };
+    const layout = printed.reliable ? { entries: [], confidence: 0, reliable: false } : headingEntriesFromLayout(layoutPages, { pageLabels, totalPages, tocPages: tocPages.map((page) => page.pageIndex) });
+    let source, result;
+    if (printed.reliable) { source = "contents"; result = printed; }
+    else if (layout.reliable) { source = "layout"; result = layout; }
+    else if (printed.entries.length && printed.confidence > layout.confidence) { source = "contents"; result = printed; }
+    else { source = "layout"; result = layout; }
+    return {
+      origin: "detected", source,
+      entries: result.entries || [],
+      confidence: clampUnit(result.confidence),
+      reliable: !!result.reliable,
+      tocPages: tocPages.map((page) => page.pageIndex),
+      totalPages, pageLabels,
+    };
+  }
+
   // ── outline documents ──────────────────────────────────────────────────────
+  // Where an outline comes from. `native` is the document's own PDF outline,
+  // `detected` is the local, model-free analysis, `ai` an explicit generation and
+  // `edited` any proposal the user has changed by hand.
+  const ORIGINS = ["native", "detected", "ai", "edited"];
+  function originFor(source, model) {
+    if (ORIGINS.includes(source && source.origin)) return source.origin;
+    const kind = String(source && source.source || "");
+    if (kind === "bookmarks") return "native";
+    if (kind === "thematic") return "ai";
+    if (kind === "edited") return "edited";
+    if (model && model.provider && model.model) return "ai";
+    return "detected";
+  }
   function normalizeOutline(raw, meta) {
     const source = raw && typeof raw === "object" ? raw : {};
     const ref = meta || {};
@@ -636,7 +959,9 @@
       mode: MODES.includes(source.mode) ? source.mode : "structural",
       lang: source.lang === "es" ? "es" : "en",
       model: source.model && source.model.provider && source.model.model ? { provider: String(source.model.provider), model: String(source.model.model) } : null,
-      source: ["bookmarks", "contents", "headings", "thematic", "mixed", "edited"].includes(source.source) ? source.source : "edited",
+      source: ["bookmarks", "contents", "layout", "text", "headings", "thematic", "mixed", "edited"].includes(source.source) ? source.source : "edited",
+      origin: originFor(source, source.model),
+      confidence: Math.max(0, Math.min(1, Number(source.confidence) || 0)),
       totalPages,
       pageLabels: labels,
       entries,
@@ -645,21 +970,69 @@
     };
   }
 
+  // A detection result is a proposal, not the user's saved index: same entries and
+  // provenance plus the confidence and the file signature that produced them.
+  function normalizeDetection(raw, meta) {
+    const source = raw && typeof raw === "object" ? raw : {};
+    const outline = normalizeOutline(Object.assign({}, source, { mode: "structural" }), meta);
+    return {
+      version: 1,
+      origin: source.origin === "native" ? "native" : "detected",
+      source: outline.source === "edited" ? "layout" : outline.source,
+      confidence: clampUnit(source.confidence),
+      reliable: source.reliable === true,
+      engine: String(source.engine || "local-v1"),
+      signature: String(source.signature || ""),
+      detectedAt: Number(source.detectedAt) || Date.now(),
+      libraryID: outline.libraryID,
+      attachmentKey: outline.attachmentKey,
+      itemKey: outline.itemKey,
+      title: outline.title,
+      totalPages: outline.totalPages,
+      pageLabels: outline.pageLabels,
+      entries: outline.entries,
+    };
+  }
+
   // ── storage ────────────────────────────────────────────────────────────────
   // One file per attachment, under the Zotero profile. Atomic writes; a corrupt or
-  // missing file reads as "no outline".
+  // missing file reads as "no outline". Detection has its own file so accepting or
+  // editing the proposal cannot make the detector run again.
   function store(io) {
     const IO = io.IOUtils, PU = io.PathUtils;
     const dir = () => PU.join(io.profileDir || PU.profileDir, "nodus-zotero-outlines");
     const safe = (value) => String(value == null ? "" : value).replace(/[^a-z0-9_-]/gi, "");
     const name = (ref) => safe(Number(ref && ref.libraryID) || 0) + "-" + safe(ref && ref.attachmentKey);
     const path = (ref) => PU.join(dir(), name(ref) + ".json");
+    const detectionPath = (ref) => PU.join(dir(), name(ref) + ".detected.json");
     async function load(ref) {
       try {
         const parsed = JSON.parse(await IO.readUTF8(path(ref)));
         const outline = normalizeOutline(parsed, ref);
         return outline.entries.length ? outline : null;
       } catch (e) { return null; }
+    }
+    // A cached detection is reused only while the file has the same signature, so
+    // replacing or editing the PDF invalidates it.
+    async function loadDetection(ref, signature) {
+      try {
+        const parsed = JSON.parse(await IO.readUTF8(detectionPath(ref)));
+        if (signature && parsed && parsed.signature && String(parsed.signature) !== String(signature)) return null;
+        const detection = normalizeDetection(parsed, ref);
+        // An empty detection is still a result: it says "nothing reliable found",
+        // and keeps the next open from repeating the same local scan.
+        return parsed && (parsed.version === 1 || parsed.detectedAt || parsed.engine) ? detection : null;
+      } catch (e) { return null; }
+    }
+    async function saveDetection(detection) {
+      const normalized = normalizeDetection(detection, detection);
+      normalized.detectedAt = Number(detection && detection.detectedAt) || Date.now();
+      await IO.makeDirectory(dir(), { createAncestors: true, ignoreExisting: true });
+      await IO.writeUTF8(detectionPath(normalized), JSON.stringify(normalized), { tmpPath: detectionPath(normalized) + ".tmp" });
+      return normalized;
+    }
+    async function clearDetection(ref) {
+      try { await IO.remove(detectionPath(ref)); return true; } catch (e) { return false; }
     }
     async function save(outline) {
       const normalized = normalizeOutline(outline, outline);
@@ -671,7 +1044,7 @@
     async function clear(ref) {
       try { await IO.remove(path(ref)); return true; } catch (e) { return false; }
     }
-    return { dir, path, load, save, clear };
+    return { dir, path, detectionPath, load, save, clear, loadDetection, saveDetection, clearDetection };
   }
 
   window.NodusOutline = {
@@ -679,9 +1052,11 @@
     clipTitle, matchKey, words, romanToInt, isPageLabel, pageLabelAt, physicalPage, resolvePage,
     detectTocPages, inferPageLabels, pageGroups,
     structuralPrompt, tocPrompt, thematicPrompt, parseJson, readEntries,
+    layoutLines, textPagesFromLayout, lineMetrics, repeatedLineKeys, headingNumber,
+    headingEntriesFromLayout, printedTocEntries, detectLocalOutline,
     normalizedPages, titleOnPage, findTitlePage, normalizeLevels,
     structuralEntries, thematicEntries, tocEntries, bookmarkEntries, finalizeEntries,
     rows, entryRange, activeIndex, moveEntry, removeEntry, renameEntry, setLevel, setPage, addEntry,
-    normalizeOutline, store,
+    normalizeOutline, normalizeDetection, originFor, ORIGINS, store,
   };
 })();

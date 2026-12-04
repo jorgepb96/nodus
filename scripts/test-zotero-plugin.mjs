@@ -4913,15 +4913,17 @@ test('outline: contents and embedded bookmarks are trusted sources with exact ti
   ], { totalPages: 5, pageLabels: labels, tocText: 'Contents\nIntroduction ........ 1\nMethods ..... 2' });
   assert.deepEqual(Array.from(toc, (entry) => entry.title), ['Introduction', 'Methods']);
   assert.deepEqual(Array.from(toc, (entry) => entry.pageIndex), [2, 3]);
-  assert.ok(toc.every((entry) => entry.generated === false && entry.pageLabel));
+  assert.deepEqual(Array.from(toc, (entry) => entry.pageLabel), ['1', '2'], 'the printed number is kept even though navigation uses the physical page');
+  assert.ok(toc.every((entry) => entry.generated === false));
   const marks = O.bookmarkEntries([
     { title: 'Introduction', pageIndex: 2, level: 0 },
-    { title: 'Methods', pageIndex: 3, level: 0 },
-    { title: 'Sample', pageIndex: 4, level: 3 },
+    { title: 'Methods', pageIndex: 3, level: 1 },
+    { title: 'Sample', pageIndex: 4, level: 2 },
+    { title: 'Detail', pageIndex: 4, level: 3 },
     { title: 'Out of range', pageIndex: 99, level: 0 },
   ], { totalPages: 5, pageLabels: labels });
-  assert.deepEqual(Array.from(marks, (entry) => entry.title), ['Introduction', 'Methods', 'Sample']);
-  assert.equal(marks[2].level, 1, 'a level that jumps two steps is clamped to keep the tree valid');
+  assert.deepEqual(Array.from(marks, (entry) => entry.title), ['Introduction', 'Methods', 'Sample', 'Detail']);
+  assert.deepEqual(Array.from(marks, (entry) => entry.level), [0, 1, 2, 3], 'the native hierarchy is preserved instead of flattened');
   assert.equal(marks[2].pageLabel, '3');
 });
 
@@ -5022,8 +5024,7 @@ test('outline: generation reads in bounded parts, validates every position and u
   assert.match(js, /const groups = NO\.pageGroups\(source\.pages, \{ mode: "structural", pageWindow: 1100, maxGroups: 10 \}\);/);
   assert.match(model, /const MAX_GROUPS = 10;/);
   assert.match(model, /const GROUP_BUDGET = 48000;/);
-  // Original titles and positions: bookmarks, printed contents and verbatim headings.
-  assert.match(js, /NO\.bookmarkEntries\(source\.bookmarks/);
+  // Original titles and positions: printed contents and verbatim headings.
   assert.match(js, /tocText: source\.toc\.map/);
   assert.match(js, /NO\.structuralEntries\(NO\.readEntries\(NO\.parseJson\(raw\)\), \{ totalPages, pageLabels: source\.pageLabels, pages: source\.pages, trusted: false \}\)/);
   assert.match(js, /NO\.pageLabelAt\(labels, i, totalPages\)/);
@@ -5031,8 +5032,62 @@ test('outline: generation reads in bounded parts, validates every position and u
   assert.match(js, /const model = outlineTextModel\(\);/);
   assert.match(js, /completeText\(\{ model, system: prompt\.system, user: prompt\.user, maxTokens: 1500, signal: controller\.signal, schema: NO\.SCHEMA \}\)/);
   assert.match(js, /saved = await outlineStore\.save\(data\);/);
+  // An explicit Generate always asks the model, even when a native bookmark tree
+  // existed: the native tree is for the automatic proposal, not a silent substitute.
+  const generate = js.slice(js.indexOf('async function outlineGenerate('), js.indexOf('// ── controls'));
+  assert.ok(!generate.includes('bookmarkEntries(source.bookmarks'), 'explicit generation does not reuse the native tree silently');
+  assert.match(generate, /let trusted = \[\];/);
+  assert.match(generate, /origin: "ai"/);
+  assert.match(generate, /model: \{ provider: model\.provider, model: model\.model \}/);
   // Only PDFs expose physical pages and printed labels; the interface says why.
   assert.match(js, /if \(!doc\.isPdf\) throw new Error\(t\("ol\.pdfOnly"\)\);/);
+});
+
+test('outline: opening prefers saved, then native, then cached detection, and never calls AI automatically', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const load = js.slice(js.indexOf('async function loadOutlineForDoc('), js.indexOf('async function renderOutlineTab('));
+  const savedAt = load.indexOf('await outlineStore.load(ref)');
+  const nativeAt = load.indexOf('await outlineNativeDetection(doc)');
+  const cacheAt = load.indexOf('await outlineStore.loadDetection(ref, signature)');
+  assert.ok(savedAt >= 0 && nativeAt > savedAt && cacheAt > nativeAt, 'saved outline wins, then the native tree, then the local cache');
+  assert.ok(!load.includes('completeText('), 'opening a document never calls a model');
+  const run = js.slice(js.indexOf('async function outlineRunDetection('), js.indexOf('async function outlineAcceptProposal('));
+  assert.ok(!run.includes('completeText('), 'local detection never calls a model');
+  assert.match(run, /NO\.detectLocalOutline\(layout, textPages,/);
+  assert.match(run, /NV\.extractDocumentLayout\(doc\.reader/);
+  assert.match(run, /outlineStore\.saveDetection\(payload\)/);
+  assert.match(run, /if \(layout\.length\) \{[\s\S]{0,240}NO\.textPagesFromLayout\(layout\)/, 'layout text feeds the printed contents check');
+  assert.match(js, /function outlineScheduleDetection\(doc\)[\s\S]{0,220}if \(outlineState\.data && outlineState\.data\.entries && outlineState\.data\.entries\.length\) return;/);
+  assert.match(js, /if \(doc && !outlineState\.data && outlineState\.detection\.status === "idle"\) outlineScheduleDetection\(doc\);/);
+  // The proposal is visible and reviewable, not silently saved or generated.
+  assert.match(html, /<div id="nd-ol-detect" class="nd-ol-detect" hidden>/);
+  assert.match(html, /<div id="nd-ol-proposal" class="nd-ol-proposal" hidden>/);
+  assert.match(html, /id="nd-ol-accept"[^>]*data-i18n="ol\.accept"/);
+  assert.match(html, /id="nd-ol-ai"[^>]*data-i18n="ol\.regenerateAi"/);
+  assert.match(js, /async function outlineAcceptProposal\(\)/);
+  assert.match(js, /outlineState\.saved = true;\s*outlineState\.proposal = false;/);
+  // Provenance is discreet and explicit on screen.
+  assert.match(js, /function renderOutlineOrigin\(\)/);
+  assert.match(js, /t\("ol\.origin\." \+ origin\)/);
+  assert.match(js, /if \(outlineState\.proposal\) text \+= " · " \+ t\("ol\.proposal"\);/);
+  assert.match(js, /function renderOutlineProposal\(\)/);
+  assert.match(js, /ol\.nativeProposalTitle/);
+  assert.match(js, /ol\.detectedProposalSub/);
+  // A manual edit marks the outline as edited; accepting keeps its native/detected origin.
+  assert.match(js, /origin: "edited",/);
+  assert.match(js, /origin: NO\.originFor\(outlineState\.data, outlineState\.data\.model\)/);
+  // Replacing a saved index asks first; replacing an unsaved proposal does not.
+  assert.match(js, /if \(outlineState\.saved && !outlineState\.proposal && outlineState\.data && outlineState\.data\.entries\.length\) \{\s*if \(!\(await showConfirm\(t\("ol\.confirmReplace"\), t\("ol\.replace"\)\)\)\) return;/);
+  assert.match(js, /outlineCancelDetection\(\);/);
+  // Dynamic provenance/proposal labels are not seen by the t("ol.x") scan: check them.
+  const keys = ['ol.origin.native', 'ol.origin.detected', 'ol.origin.ai', 'ol.origin.edited', 'ol.proposal',
+    'ol.nativeProposalTitle', 'ol.detectedProposalTitle', 'ol.nativeProposalSub', 'ol.detectedProposalSub',
+    'ol.detectingShort', 'ol.detectingTitle', 'ol.detectingText', 'ol.detectingHint', 'ol.detectingProgress',
+    'ol.detectedNoneTitle', 'ol.detectedNoneText', 'ol.detectedNoneHint', 'ol.detectionFailed',
+    'ol.accept', 'ol.accepted', 'ol.regenerateAi', 'ol.accept'];
+  const i18n = extractI18n(js);
+  for (const key of keys) assert.ok(i18n.en[key] && i18n.es[key], key + ' in both languages');
 });
 
 test('outline: a section is a real scope for chat, summary, study, listening and annotations', () => {
@@ -5063,6 +5118,113 @@ test('outline: a section is a real scope for chat, summary, study, listening and
   assert.match(js, /function outlineScopeFor\(entry\)/);
   assert.match(js, /host\.hidden = !scope;/);
   assert.match(js, /clearSectionScope\(\)/);
+});
+
+test('outline: typography alone finds reliable headings without a model', () => {
+  const O = outlineApi();
+  const item = (str, x, y, height, fontName) => ({ str, x, y, width: str.length * height * 0.52, height, fontName });
+  const page = (pageIndex, items) => ({ pageIndex, width: 600, height: 800, pageLabel: String(pageIndex + 1), items });
+  const pages = [
+    page(0, [
+      item('1. Introduction', 80, 80, 22, 'Serif-Bold'),
+      item('This is the opening paragraph and it explains the main argument of the chapter in a normal body font.', 70, 130, 10, 'Serif'),
+      item('It continues with more body text so the detector knows what the body size is.', 70, 145, 10, 'Serif'),
+      item('1.1 Background', 80, 220, 16, 'Serif-Bold'),
+      item('A second paragraph of ordinary prose follows here to establish the body typography.', 70, 260, 10, 'Serif'),
+      item('2. Methods', 80, 360, 22, 'Serif-Bold'),
+      item('Interviews and archival sources were used in this study of tourism in Spain.', 70, 410, 10, 'Serif'),
+    ]),
+    page(1, [
+      item('Running header', 70, 20, 8, 'Serif'),
+      item('2.1 Sample', 80, 100, 16, 'Serif-Bold'),
+      item('The sample included forty cases from the national archive and their records.', 70, 140, 10, 'Serif'),
+      item('3. Conclusions', 80, 300, 22, 'Serif-Bold'),
+      item('The conclusions summarize the findings of the whole study in a few pages.', 70, 350, 10, 'Serif'),
+      item('Running header', 70, 780, 8, 'Serif'),
+    ]),
+  ];
+  const result = O.detectLocalOutline(pages, null, { totalPages: 2, pageLabels: ['1', '2'] });
+  assert.equal(result.origin, 'detected');
+  assert.equal(result.source, 'layout');
+  assert.equal(result.reliable, true);
+  assert.ok(result.confidence >= 0.55);
+  assert.deepEqual(Array.from(result.entries, (entry) => entry.title), ['1. Introduction', '1.1 Background', '2. Methods', '2.1 Sample', '3. Conclusions']);
+  assert.deepEqual(Array.from(result.entries, (entry) => entry.level), [0, 1, 0, 1, 0]);
+  assert.deepEqual(Array.from(result.entries, (entry) => entry.pageIndex), [0, 0, 0, 1, 1]);
+  assert.ok(!result.entries.some((entry) => /Running header/.test(entry.title)), 'running heads are not headings');
+});
+
+test('outline: a printed contents page is parsed locally, with its hierarchy and printed pages', () => {
+  const O = outlineApi();
+  const text = 'Contents\n1. Introduction ........ 1\n1.1 Background ..... 3\n2. Methods ....... 5\n3. Conclusions ... 9';
+  const pages = [{ pageIndex: 0, pageLabel: 'i', text }, ...Array.from({ length: 9 }, (_, index) => ({ pageIndex: index + 1, pageLabel: String(index + 1), text: index === 0 ? '1. Introduction\nbody' : index === 2 ? '1.1 Background\nbody' : index === 4 ? '2. Methods\nbody' : index === 8 ? '3. Conclusions\nbody' : 'body' }))];
+  const labels = ['i', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const result = O.detectLocalOutline([], pages, { totalPages: 10, pageLabels: labels });
+  assert.equal(result.source, 'contents');
+  assert.equal(result.reliable, true);
+  assert.deepEqual(Array.from(result.entries, (entry) => entry.title), ['1. Introduction', '1.1 Background', '2. Methods', '3. Conclusions']);
+  assert.deepEqual(Array.from(result.entries, (entry) => entry.level), [0, 1, 0, 0]);
+  assert.deepEqual(Array.from(result.entries, (entry) => entry.pageIndex), [1, 3, 5, 9]);
+  assert.ok(result.tocPages.includes(0));
+});
+
+test('outline: a printed contents entry keeps its printed label when it points elsewhere', () => {
+  const O = outlineApi();
+  const result = O.detectLocalOutline([], [
+    { pageIndex: 0, pageLabel: 'i', text: 'Contents\n1. Introduction ........ 1' },
+    { pageIndex: 5, pageLabel: '5', text: '1. Introduction\nordinary body' },
+  ], { totalPages: 6, pageLabels: ['i', '1', '2', '3', '4', '5'] });
+  assert.equal(result.entries[0].pageIndex, 5, 'navigation uses the page where the heading really is');
+  assert.equal(result.entries[0].pageLabel, '1', 'the tree shows the printed page number');
+});
+
+test('outline: plain prose does not become a reliable detected outline', () => {
+  const O = outlineApi();
+  const item = (str, x, y, height) => ({ str, x, y, width: str.length * height * 0.5, height, fontName: 'Serif' });
+  const pages = [{
+    pageIndex: 0, width: 600, height: 800, pageLabel: '1',
+    items: [
+      item('The first line of an ordinary paragraph that goes on for a while and ends with a full stop.', 70, 100, 10),
+      item('Another line of ordinary prose, with no heading, no numbering and no larger type.', 70, 115, 10),
+      item('A third line continues the argument in exactly the same body font as the rest.', 70, 130, 10),
+    ],
+  }];
+  const result = O.detectLocalOutline(pages, null, { totalPages: 1, pageLabels: ['1'] });
+  assert.equal(result.reliable, false);
+  assert.equal(result.entries.length, 0);
+});
+
+test('outline: the detection cache is separate from the saved outline and is signature-bound', async () => {
+  const O = outlineApi();
+  const io = memoryIo();
+  const store = O.store(io);
+  const ref = { libraryID: 3, attachmentKey: 'PDFKEY', itemKey: 'ITEM', title: 'Book' };
+  const entry = { title: 'Introduction', level: 0, pageIndex: 0, pageLabel: '1', generated: false };
+  const detection = { version: 1, origin: 'detected', source: 'layout', confidence: 0.72, reliable: true, signature: 'sig-1', engine: 'local-v1', libraryID: 3, attachmentKey: 'PDFKEY', itemKey: 'ITEM', title: 'Book', totalPages: 2, pageLabels: ['1', '2'], entries: [entry], detectedAt: Date.now() };
+  const saved = await store.saveDetection(detection);
+  assert.equal(saved.origin, 'detected');
+  assert.notEqual(store.path(ref), store.detectionPath(ref), 'the proposal cache and the user outline are different files');
+  const loaded = await store.loadDetection(ref, 'sig-1');
+  assert.equal(loaded.entries[0].title, 'Introduction');
+  assert.equal(loaded.reliable, true);
+  assert.equal(await store.loadDetection(ref, 'sig-2'), null, 'a changed PDF invalidates the detection');
+  const empty = await store.saveDetection({ ...detection, entries: [], reliable: false, confidence: 0.2, signature: 'sig-2' });
+  assert.ok(empty, 'a "nothing reliable" result is cached too');
+  const emptyLoaded = await store.loadDetection(ref, 'sig-2');
+  assert.equal(emptyLoaded.entries.length, 0);
+  assert.equal(emptyLoaded.reliable, false);
+  await store.clearDetection(ref);
+  assert.equal(await store.loadDetection(ref, 'sig-2'), null);
+});
+
+test('outline: provenance distinguishes native, detected, AI and edited outlines', () => {
+  const O = outlineApi();
+  const base = { libraryID: 1, attachmentKey: 'A', itemKey: 'I', title: 'T', totalPages: 3, pageLabels: ['1', '2', '3'], entries: [{ title: 'One', level: 0, pageIndex: 0 }] };
+  assert.equal(O.normalizeOutline({ ...base, source: 'bookmarks' }, base).origin, 'native');
+  assert.equal(O.normalizeOutline({ ...base, source: 'layout' }, base).origin, 'detected');
+  assert.equal(O.normalizeOutline({ ...base, source: 'headings', model: { provider: 'openrouter', model: 'meta/muse-ember' } }, base).origin, 'ai');
+  assert.equal(O.normalizeOutline({ ...base, source: 'contents', origin: 'edited' }, base).origin, 'edited');
+  assert.equal(O.normalizeOutline({ ...base, source: 'thematic' }, base).origin, 'ai');
 });
 
 test('outline: the UI is a sidebar tool with its own tab, card, fixed controls and no reader button', () => {

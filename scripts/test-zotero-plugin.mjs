@@ -3198,7 +3198,7 @@ test('tabs: an icon with a small name under it on every tab', () => {
   assert.ok(!/data-tab="(providers|settings)"/.test(html), 'Providers and Settings are header buttons, not tabs');
   assert.ok(!/\.nd-tab:not\(\.nd-tab--active\) \.nd-tab-label \{ display: none; \}/.test(css), 'every tab shows its name');
   assert.match(css, /\.nd-tab \{ display: inline-flex; flex-direction: column;/, 'the name under the icon');
-  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    exam: '/, 'Exam has its own icon, not a question mark');
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n {4}exam: '/, 'Exam has its own icon, not a question mark');
   // Narrow sidebar: icons only, decided by the real room per visible slot, live.
   assert.match(js, /const shown = more && !more\.hidden \? tabs\.concat\(more\) : tabs;[\s\S]{0,240}const many = tabs\.length >= HEADER_TABS_ICONS_FROM;\s*const each = nav\.clientWidth \/ shown\.length;[\s\S]{0,160}nav\.classList\.toggle\("nd-tabs--compact", many \|\| each < TAB_LABEL_MIN \|\| cut\);/);
   assert.match(js, /const HEADER_TABS_ICONS_FROM = 5;/, 'five tools or more: icons only');
@@ -3811,7 +3811,7 @@ test('accent colour: Zotero red is the default and Nodus violet remains selectab
   for (const f of ['paper-reader.js', 'dom-reader.js']) {
     const src = readSource('zotero-plugin/content/' + f);
     assert.ok(!/rgba\(124,58,237|#7c3aed/.test(src.replace('let ACCENT = "124,58,237";', '').replace('if (ACCENT === "124,58,237")', '')), f + ' paints with the accent');
-    assert.match(src, /\n    setAccent,\n/, f + ' exposes setAccent');
+    assert.match(src, /\n {4}setAccent,\n/, f + ' exposes setAccent');
   }
   const boot = readSource('zotero-plugin/bootstrap.js');
   assert.ok(!/MARK_SVG|rgba\(124,58,237/.test(boot), 'bootstrap paints the mark, splitter and popup with the accent');
@@ -3824,7 +3824,7 @@ test('listen: Go to current position under the highlight colours, in the tab and
   const colorsAt = html.indexOf('id="nd-lp-colors"'), locateAt = html.indexOf('id="nd-lp-locate"');
   assert.ok(html.indexOf('<div class="nd-lp-markbox">') < colorsAt && colorsAt < locateAt, 'the tab button sits under the colours');
   assert.ok(html.slice(colorsAt, locateAt).split('</div>').length === 2, 'inside the same block, right after the colours');
-  assert.match(js, /markRow\.appendChild\(colors\);\n  const locate = mk\("button", "nd-rp-markbtn"\);[^\n]*id = "nodus-rp-locate"[\s\S]{0,200}markRow\.appendChild\(locate\);/, 'and so does the balloon button');
+  assert.match(js, /markRow\.appendChild\(colors\);\n {2}const locate = mk\("button", "nd-rp-markbtn"\);[^\n]*id = "nodus-rp-locate"[\s\S]{0,200}markRow\.appendChild\(locate\);/, 'and so does the balloon button');
   assert.match(js, /on\("#nd-lp-locate", \(\) => goToReadingPoint\(\)\);/);
   assert.match(js, /locate\.onclick = \(\) => goToReadingPoint\(reader\);/);
   // Enabled once something has been read; one function serves following and jumping back.
@@ -3834,7 +3834,7 @@ test('listen: Go to current position under the highlight colours, in the tab and
   assert.match(js, /function goToReadingPoint\(reader = activeReader\(\)\) \{[\s\S]{0,340}tabs\.select\(s\.reader\.tabID\)[\s\S]{0,60}revealReading\(s, true\);/, 'the button centres the sentence of the active reader');
   assert.match(js, /Cu\.cloneInto\(\{ ifNeeded: !center, block: "center" \}, g\)/);
   for (const key of ['rp.locate', 'rp.locateShort']) assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
-  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    locate: '/);
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n {4}locate: '/);
 });
 
 // ─────────────────────────────────────────── posters
@@ -4679,7 +4679,7 @@ test('settings: native selects use the plugin picker, same as the rest', () => {
   assert.match(js, /function refreshSelectPickers\(\)/);
   assert.match(js, /refresh\(\); \/\/ the button label follows the select/);
   for (const id of ['nd-history-retention', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-embedding-model', 'nd-lp-hl-mode', 'nd-voice-hl-mode']) {
-    assert.match(js, new RegExp(`upgradeSelect\\(\\$\\(\"#${id}\"\\)`), id + ' uses the plugin picker');
+    assert.match(js, new RegExp(`upgradeSelect\\(\\$\\("#${id}"\\)`), id + ' uses the plugin picker');
   }
   assert.match(js, /upgradeSelect\(\$\("#nd-lp-hl-mode"\), \{ className: "nd-grow" \}\)/);
   assert.match(css, /\.nd-pick-btn:disabled \{/, 'a disabled select disables its picker');
@@ -4781,13 +4781,13 @@ test('chat welcome: setup with a button when there is no model, quick actions wh
   assert.ok(!/h\.textContent = t\("chat\.hint"\)/.test(js), 'no bare hint left');
   assert.match(js, /if \(!state\.conv \|\| !state\.conv\.messages\.length\) \{ renderChatWelcome\(\); return; \}/);
   assert.match(js, /updateSendEnabled\(\);\s*refreshWelcome\(\);/);
-  assert.match(js, /function renderConn\(\) \{\n  setTimeout\(refreshWelcome, 0\);/);
-  assert.match(js, /async function refreshItem\(force\) \{\n  setTimeout\(refreshWelcome, 0\);/);
+  assert.match(js, /function renderConn\(\) \{\n {2}setTimeout\(refreshWelcome, 0\);/);
+  assert.match(js, /async function refreshItem\(force\) \{\n {2}setTimeout\(refreshWelcome, 0\);/);
   const keys = [...new Set([...js.matchAll(/t\("(welcome\.[a-zA-Z.]+)"\)/g)].map((m) => m[1]))];
   for (const id of ['summarize', 'insights', 'connections', 'evidence', 'visual', 'critique']) keys.push('welcome.a.' + id, 'welcome.s.' + id);
   for (const id of ['summarize', 'insights', 'connections', 'evidence', 'critique']) keys.push('welcome.q.' + id);
   for (const key of new Set(keys)) assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
-  assert.match(readSource('zotero-plugin/content/icons.js'), /\n    lines: '/);
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n {4}lines: '/);
   // Compact and centred: no horizontal scroll, two-line action cards, a bulb for Key insights.
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(css, /#nd-messages \{ overflow-x: hidden; \}/);

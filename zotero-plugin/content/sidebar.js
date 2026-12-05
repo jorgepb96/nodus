@@ -2339,7 +2339,6 @@ async function ensureEmbeddings(indexes, signal, opts) {
   let embedded = 0;
   const stopProgress = NL.onProgress((progress) => {
     if (!progress || progress.status !== "progress") return;
-    const pct = Math.max(0, Math.min(100, Math.round(Number(progress.progress) || 0)));
     onStatus(modelProgressText(model, progress));
   });
   try {
@@ -5271,8 +5270,6 @@ function pluginVersion() {
 }
 // Info screen (Info button in the header): who makes the plugin, the Nodus apps, donations.
 // Rebuilt on every open so the language and the accent are current.
-function closeAbout() { if (screenState.open === "info") closeScreen(); }
-function showAbout() { openScreen("info"); }
 function renderInfo() {
   const scroll = $("#nd-panel-info"); if (!scroll) return;
   scroll.innerHTML = "";
@@ -10372,11 +10369,6 @@ function outlinePageInfo() {
   const total = Number(data && data.totalPages) || outlineState.totalPages || (doc ? outlineReaderPageCount(doc.reader) : 0);
   const labels = (data && data.pageLabels) || outlineState.pageLabels || [];
   return { index: Number.isFinite(index) ? index : -1, total, label: index >= 0 ? NO.pageLabelAt(labels, index, total) : "" };
-}
-function outlinePageLabel(index) {
-  const data = outlineState.data;
-  const total = Number(data && data.totalPages) || outlineState.totalPages || 0;
-  return NO.pageLabelAt((data && data.pageLabels) || outlineState.pageLabels || [], index, total);
 }
 function outlineSyncDoc() {
   const doc = outlineDocument();

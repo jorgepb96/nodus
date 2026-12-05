@@ -180,7 +180,7 @@ test('document: the reader\'s basic page data (font names, no style flags) gives
   assert.deepEqual(T.charStyle({ fontName: 'Georgia-Italic', italic: false }), { italic: false, bold: false });
   const summary = (r) => r.refs.map((x) => [x.id, x.parsed?.title || '', (x.parsed?.authors || []).join(',')]);
   for (const name of ['a-apa', 'b-ieee', 'c-notas', 'd-endnotes']) {
-    const basic = fixture(name).pages.map((p) => ({ ...p, chars: p.chars.map(({ italic, bold, ...c }) => c) }));
+    const basic = fixture(name).pages.map((p) => ({ ...p, chars: p.chars.map((c) => { const basic = { ...c }; delete basic.italic; delete basic.bold; return basic; }) }));
     assert.deepEqual(summary(D.analyzeDocument(basic)), summary(analyse(name)), name);
   }
 });

@@ -27,10 +27,10 @@ export const modules = {
       '.github/workflows/release-zotero.yml', 'docs/zotero-plugin-releases/', 'docs/zotero-translation-center.md', 'docs/zotero-research-canvas.md', 'docs/zotero-backup.md', 'docs/zotero-smart-citations.md',
       // The Translation Center's BabelDOC driver and lock: only the plugin build reads them.
       'runtime/babeldoc/',
-      /^scripts\/(?:test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)|build-zotero-xpi|smoke-zotero-xpi|zotero-plugin-release)\.mjs$/),
+      /^scripts\/(?:test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)|build-zotero-xpi|smoke-zotero-xpi|zotero-plugin-release)\.mjs$/, 'scripts/eslint-zotero.cjs'),
     references: ['zotero-plugin/'],
     tests: /^scripts\/test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)\.mjs$/,
-    commands: [['npm', 'run', 'zotero:xpi']],
+    commands: [['npm', 'run', 'lint:zotero'], ['npm', 'run', 'zotero:xpi']],
   },
   office: {
     title: 'Word and LibreOffice copilot',

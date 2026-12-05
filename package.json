@@ -155,6 +155,7 @@
     "word:addin-icons": "node scripts/build-word-addin-icons.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p electron/tsconfig.json",
     "lint": "eslint . --ext .ts,.tsx",
+    "lint:zotero": "eslint --no-eslintrc -c scripts/eslint-zotero.cjs --ext .js,.mjs zotero-plugin \"scripts/*zotero*.mjs\" scripts/eslint-zotero.cjs",
     "icons": "node scripts/generate-icons.mjs",
     "preview": "vite preview",
     "dist": "npm run build && electron-builder --config build/electron-builder.config.cjs",

@@ -381,13 +381,11 @@ async function installEngine({ repair = false } = {}) {
       }
       // BabelDOC's layout model and fonts (hash-checked by BabelDOC itself).
       progress("assets", 0.02);
-      let fontsDone = 0;
       await run(python, ["-I", "-B", PathUtils.join(dir, "nodus_babeldoc.py"), "--prepare", "--fonts"], {
         env: scrubbedEnv(), workdir: dir, timeoutMs: PREPARE_TIMEOUT_MS, signal,
         onLine: (line) => {
           const ev = parseLine(line);
           if (ev && ev.type === "progress") progress("assets", Number(ev.fraction) || 0);
-          else if (!ev) fontsDone++;
         },
       });
       const info = { python, digest, babeldoc: check.babeldoc, pythonVersion: check.python, onnxruntime: check.onnxruntime, at: Date.now(), assets: true };

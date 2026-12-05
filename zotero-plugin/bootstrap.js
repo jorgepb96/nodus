@@ -56,6 +56,7 @@ function log(m) { try { Zotero.debug("[Nodus] " + m); } catch (e) {} }
 
 // ---------------------------------------------------------------- lifecycle
 
+/* exported install, uninstall, startup, shutdown, onMainWindowLoad, onMainWindowUnload, onLibraryViewLoad, onLibraryViewUnload */
 function install() {}
 function uninstall() {}
 
@@ -119,7 +120,7 @@ function onAccent(hex) {
   const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
   return luminance > 0.45 ? "#111827" : "#ffffff";
 }
-async function startup({ id, version, rootURI, resourceURI }) {
+async function startup({ version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
   Nodus.rootURI = rootURI;

@@ -387,7 +387,7 @@ function startup() {
           await snapWindow(cw, 'canvas-board');
           const fits = () => { const tb = cw.document.querySelector('.rc-toolbar'); const st = cw.document.querySelector('.rc-stage').getBoundingClientRect(); const r = tb.getBoundingClientRect(); return tb.scrollWidth <= tb.clientWidth + 1 && r.left >= st.left && r.right <= st.right; };
           expect(fits(), 'Toolbar clipped at 1440 px');
-          expect(!/(^|\s)null(\s|$)/.test(cw.document.querySelector('.rc-left').textContent), 'A stray "null" in the sources panel');
+          expect(!/(^|\\s)null(\\s|$)/.test(cw.document.querySelector('.rc-left').textContent), 'A stray "null" in the sources panel');
           cw.resizeTo(1100, 800);
           await delay(1200);
           expect(fits(), 'Toolbar clipped at 1100 px');
@@ -433,7 +433,7 @@ function startup() {
           await delay(300);
           const pop = d.querySelector('.rc-popover');
           expect(pop && !d.querySelector('.rc-left').contains(pop) && pop.querySelector('.rc-ex-filters'), 'Filters must open as a popover');
-          expect(!/(^|\s)null(\s|$)/.test(pop.textContent), 'A stray "null" in the filters popover');
+          expect(!/(^|\\s)null(\\s|$)/.test(pop.textContent), 'A stray "null" in the filters popover');
           await snapWindow(cw, 'canvas-filters-popover');
           d.querySelector('.rc-stage').dispatchEvent(new cw.MouseEvent('mousedown', { bubbles: true }));
           await delay(200);
@@ -785,12 +785,12 @@ function startup() {
           const want = Object.keys(files).map(k => { const [root, rel] = k.split(/:(.*)/s); return svc.core.entryName(svc.core.SECTIONS.find(sec => sec.sources.some(src => src.root === root && (rel === src.path || rel.startsWith(src.path + '/')))).id, root, rel); });
           for (const n of [...want, 'manifest.json', 'items.json', 'README.txt', 'settings/prefs.json', 'chats/profile/nodus-zotero-conversations.json', 'semantic/profile/nodus-zotero-evidence/nodus-evidence.sqlite', 'canvas/data/nodus-canvas/canvases/' + canvas.id + '.json'])
             expect(names.includes(n), 'Missing from the zip: ' + n + ' in ' + names.join(', '));
-          expect(!names.some(n => /nodus-zotero-tts|runtime|logs|\.tmp$|-wal$|-shm$/.test(n)), 'Models, runtimes, logs or temp files in the zip: ' + names.filter(n => /tts|runtime|logs|tmp/.test(n)).join(', '));
+          expect(!names.some(n => /nodus-zotero-tts|runtime|logs|\\.tmp$|-wal$|-shm$/.test(n)), 'Models, runtimes, logs or temp files in the zip: ' + names.filter(n => /tts|runtime|logs|tmp/.test(n)).join(', '));
           let secretFound = false;
           for (const e of zip.entries) if (new TextDecoder().decode(await zip.readEntry(e)).includes('nodus-smoke-backup-secret')) secretFound = e.name;
           expect(!secretFound, 'A key reached the zip in ' + secretFound);
           const prefsDoc = JSON.parse(new TextDecoder().decode(await zip.readEntry(zip.find('settings/prefs.json'))));
-          expect(prefsDoc.prefs.some(p => p.name === 'nodus.backupSmoke' && p.value === 'kept') && !prefsDoc.prefs.some(p => /nodus\.(key\.|token$)/.test(p.name)), 'Preferences in the zip');
+          expect(prefsDoc.prefs.some(p => p.name === 'nodus.backupSmoke' && p.value === 'kept') && !prefsDoc.prefs.some(p => /nodus\\.(key\\.|token$)/.test(p.name)), 'Preferences in the zip');
           const itemsDoc = JSON.parse(new TextDecoder().decode(await zip.readEntry(zip.find('items.json'))));
           const entry = itemsDoc.items.find(it => it.key === parent.key);
           expect(entry && entry.exists && entry.title === 'Synthetic backup reference' && entry.year === '2023' && entry.files.length >= 5, 'Item index: ' + JSON.stringify(entry));
@@ -813,7 +813,7 @@ function startup() {
           const panel = frame.document.getElementById('nd-backup-import-panel');
           const until = Date.now() + 20000;
           while (panel.hidden && Date.now() < until) await delay(100);
-          expect(!panel.hidden && panel.querySelectorAll('.nd-backup-item').length === 13 && /5\.21|Nodus for Zotero/.test(panel.textContent), 'Import panel: ' + panel.textContent.slice(0, 300));
+          expect(!panel.hidden && panel.querySelectorAll('.nd-backup-item').length === 13 && /5\\.21|Nodus for Zotero/.test(panel.textContent), 'Import panel: ' + panel.textContent.slice(0, 300));
           panel.scrollIntoView({ block: 'start' });
           await delay(300);
           await snapFrame('backup-import-panel');
@@ -856,7 +856,7 @@ function startup() {
           expect(after.NodusStore.getTabLayout().order.includes('notes'), 'Reading Notes missing from the tab layout after the update');
           const notes = await after.loadReadingNotesModule();
           expect(notes && notes.updateProbe === nextVersion, 'After the in-place update Reading Notes did not load with its own dependencies (module=' + !!notes + ', probe=' + (notes && notes.updateProbe) + ')');
-          Zotero.debug('[Nodus smoke] in-place update ran the new sidebar scripts: ' + scripts.filter(src => /store\.js/.test(src)).join(','));
+          Zotero.debug('[Nodus smoke] in-place update ran the new sidebar scripts: ' + scripts.filter(src => /store\\.js/.test(src)).join(','));
         }
         Zotero.debug('[Nodus smoke] UI and evidence database ready; requesting normal quit');
         Services.startup.quit(Components.interfaces.nsIAppStartup.eAttemptQuit);

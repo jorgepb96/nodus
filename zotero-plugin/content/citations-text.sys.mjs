@@ -418,7 +418,7 @@ export function authorSurnames(segment) {
   const out = [];
   // Words of two letters or more that start with a capital (or are all caps) and are not
   // initials, roles or joiners.
-  const re = /(?:(?:van|von|de|da|del|della|di|du|le|la|mac|o['’])\s)?[\p{Lu}][\p{L}\p{M}'’\-]+/gu;
+  const re = /(?:(?:van|von|de|da|del|della|di|du|le|la|mac|o['’])\s)?[\p{Lu}][\p{L}\p{M}'’-]+/gu;
   let m;
   while ((m = re.exec(s))) {
     const raw = m[0];
@@ -456,10 +456,10 @@ export function parseReference(text, stream = null, base = 0) {
   const titleAt = Math.min(quoted ? quoted.index : Infinity, italics.length ? italics[0].from : Infinity);
   const yearEarly = ref.yearAt != null && ref.yearAt < titleAt
     && ((yp && yp[0].startsWith("(") && ref.yearAt < 160) || ref.yearAt < raw.length * 0.35);
-  const capsName = /^((?:[\p{Lu}][\p{Lu}\p{M}'’\-]+\s?){1,3},\s(?:[\p{Lu}][\p{L}\p{M}.'’\-]*\s?){1,3})[,:]\s/u.exec(raw);
-  const vancouver = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’\-]+(?:\s[\p{Lu}][\p{L}\p{M}'’\-]+)?\s[\p{Lu}]{1,3}(?:,\s(?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’\-]+(?:\s[\p{Lu}][\p{L}\p{M}'’\-]+)?\s[\p{Lu}]{1,3})*(?:,?\set\sal)?)\.\s/u.exec(raw);
+  const capsName = /^((?:[\p{Lu}][\p{Lu}\p{M}'’-]+\s?){1,3},\s(?:[\p{Lu}][\p{L}\p{M}.'’-]*\s?){1,3})[,:]\s/u.exec(raw);
+  const vancouver = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?\s[\p{Lu}]{1,3}(?:,\s(?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?\s[\p{Lu}]{1,3})*(?:,?\set\sal)?)\.\s/u.exec(raw);
   // "Surname, Given. Title…" (Chicago bibliography without italics to tell the title).
-  const chicago = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’\-]+(?:\s[\p{Lu}][\p{L}\p{M}'’\-]+)?,\s[\p{Lu}][\p{L}\p{M}'’\-]+(?:\s[\p{Lu}]\.)*(?:(?:,\s|,?\s(?:and|y|e|et|und|&)\s)[\p{Lu}][^.:]{2,60}?)?)\.\s/u.exec(raw);
+  const chicago = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?,\s[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}]\.)*(?:(?:,\s|,?\s(?:and|y|e|et|und|&)\s)[\p{Lu}][^.:]{2,60}?)?)\.\s/u.exec(raw);
   if (vancouver && !yearEarly) authorEnd = vancouver[1].length;
   else if (yearEarly) authorEnd = ref.yearAt;
   else if (quoted && quoted.index < raw.length * 0.6) authorEnd = quoted.index;

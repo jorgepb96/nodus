@@ -34,7 +34,7 @@
       if (k === "class") node.className = v;
       else if (k === "text") node.textContent = v;
       else if (k === "html") node.innerHTML = v; // static markup and icons only
-      else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
+      else if (k === "style" && typeof v === "object") { for (const [p, val] of Object.entries(v)) { if (val == null) continue; if (p.startsWith("--")) node.style.setProperty(p, String(val)); else node.style[p] = val; } }
       else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
       else if (k === "dataset") Object.assign(node.dataset, v);
       else if (v === true) node.setAttribute(k, "");
@@ -148,32 +148,52 @@
   /** A menu at a point or under an anchor. Items: {label, icon, run, disabled, danger, checked, shortcut, sub:[...]} | "-" | {heading}. */
   RC.menu = function (items, { anchor, x, y, align = "left", className = "" } = {}) {
     RC.closeMenu();
-    const build = (list) => h("div", { class: "rc-menu " + className, role: "menu" }, list.filter(Boolean).map((it) => {
+    // A submenu belongs to the item that opened it: hovering any other item of that menu, or
+    // leaving both for a moment, closes it (nested submenus close with their parent).
+    const closeSub = (m) => { if (m._child) { closeSub(m._child); m._child.remove(); m._child = null; m._owner = null; } };
+    const openSub = (m, btn) => {
+      closeSub(m);
+      const sub = build(btn._sub); sub.classList.add("rc-submenu");
+      document.body.append(sub);
+      const r = btn.getBoundingClientRect();
+      const w = sub.offsetWidth, hh = sub.offsetHeight;
+      sub.style.left = (r.right + w + 4 > window.innerWidth ? r.left - w - 4 : r.right + 2) + "px";
+      sub.style.top = Math.max(8, Math.min(window.innerHeight - hh - 8, r.top - 4)) + "px";
+      sub._parent = m; m._child = sub; m._owner = btn;
+    };
+    const hovered = (n) => !!n && n.matches(":hover");
+    const watch = (m) => {
+      m.addEventListener("mouseover", (e) => {
+        clearTimeout(m._leave);
+        let n = e.target;
+        while (n && n.parentElement !== m) n = n.parentElement;
+        if (!n || n === m._owner) return;
+        if (n._sub && !n.disabled) openSub(m, n); else closeSub(m);
+      });
+      m.addEventListener("mouseleave", () => {
+        // Leaving a submenu: its parent menu decides, unless the pointer went back into it.
+        for (let p = m; p; p = p._parent) {
+          const owner = p;
+          clearTimeout(owner._leave);
+          owner._leave = setTimeout(() => { if (owner._child && !hovered(owner._child) && !hovered(owner._owner) && !hovered(owner._child._child)) closeSub(owner); }, 280);
+        }
+      });
+      return m;
+    };
+    const build = (list) => watch(h("div", { class: "rc-menu " + className, role: "menu" }, list.filter(Boolean).map((it) => {
       if (it === "-") return h("hr");
       if (it.heading) return h("div", { class: "rc-menu-heading", text: it.heading });
       if (it.custom) return it.custom;
       const btn = h("button", { type: "button", role: "menuitem", class: (it.danger ? "rc-danger " : "") + (it.checked ? "rc-checked" : ""), disabled: it.disabled || null,
-        onclick: (e) => { e.stopPropagation(); if (it.sub) return; RC.closeMenu(); it.run && it.run(); } },
+        onclick: (e) => { e.stopPropagation(); if (it.sub) { const m = btn.parentElement; if (m._owner !== btn) openSub(m, btn); return; } RC.closeMenu(); it.run && it.run(); } },
       it.swatch ? h("span", { class: "rc-swatch", style: { background: it.swatch } }) : it.icon ? icon(it.icon, 15) : h("span", { class: "rc-ico rc-ico--blank" }),
       h("span", { class: "rc-menu-label", text: it.label }),
       it.checked ? icon("check", 14) : null,
       it.shortcut ? h("kbd", { text: it.shortcut }) : null,
       it.sub ? icon("chevron-right", 14) : null);
-      if (it.sub) {
-        let subEl = null;
-        btn.addEventListener("mouseenter", () => {
-          menu.querySelectorAll(".rc-submenu").forEach((n) => n.remove());
-          subEl = build(it.sub); subEl.classList.add("rc-submenu");
-          document.body.append(subEl);
-          const r = btn.getBoundingClientRect();
-          const w = subEl.offsetWidth, hh = subEl.offsetHeight;
-          subEl.style.left = (r.right + w + 4 > window.innerWidth ? r.left - w - 4 : r.right + 2) + "px";
-          subEl.style.top = Math.max(8, Math.min(window.innerHeight - hh - 8, r.top - 4)) + "px";
-          menu._subs = (menu._subs || []).concat(subEl);
-        });
-      }
+      if (it.sub) btn._sub = it.sub;
       return btn;
-    }));
+    })));
     const menu = build(items);
     document.body.append(menu);
     const w = menu.offsetWidth, hh = menu.offsetHeight;
@@ -187,7 +207,7 @@
     menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, left)) + "px";
     menu.style.top = Math.max(8, Math.min(window.innerHeight - hh - 8, top)) + "px";
     const origRemove = menu.remove.bind(menu);
-    menu.remove = () => { (menu._subs || []).forEach((s) => s.remove()); origRemove(); };
+    menu.remove = () => { closeSub(menu); origRemove(); };
     openMenu = menu;
     const first = menu.querySelector("button:not(:disabled), input");
     if (first) first.focus();
@@ -204,6 +224,54 @@
       if (next) { e.preventDefault(); next.focus(); }
     }
   }, true);
+
+  // ───────────────────────────── popovers
+  // A floating panel under an anchor. Unlike a menu it stays open while the menus opened
+  // inside it come and go; a click outside both, Escape or a resize closes it.
+  let openPop = null;
+  RC.closePopover = (pop) => {
+    if (!openPop || (pop && pop !== openPop)) return;
+    const p = openPop; openPop = null;
+    p.el.remove();
+    if (p.onClose) p.onClose();
+  };
+  RC.popover = function (content, { anchor, className = "", label = "", onClose } = {}) {
+    RC.closePopover();
+    const el = h("div", { class: "rc-popover " + className, role: "dialog", "aria-label": label || null }, content);
+    document.body.append(el);
+    const pop = {
+      el, anchor, onClose,
+      place(a) {
+        if (a) pop.anchor = a;
+        const r = pop.anchor && pop.anchor.isConnected ? pop.anchor.getBoundingClientRect() : null;
+        if (!r || !r.width) { RC.closePopover(pop); return; }
+        el.style.maxHeight = window.innerHeight - 16 + "px";
+        const w = el.offsetWidth, hh = el.offsetHeight;
+        let top = r.bottom + 6;
+        if (top + hh > window.innerHeight - 8) top = Math.max(8, Math.min(r.top - hh - 6, window.innerHeight - hh - 8));
+        el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
+        el.style.top = top + "px";
+      },
+    };
+    openPop = pop;
+    pop.place();
+    return pop;
+  };
+  document.addEventListener("mousedown", (e) => {
+    if (!openPop) return;
+    const n = e.target;
+    if (openPop.el.contains(n) || (openPop.anchor && openPop.anchor.contains(n)) || (n.closest && n.closest(".rc-menu, .rc-modal-back"))) return;
+    RC.closePopover();
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    // A menu opened inside the popover takes Escape first (it calls preventDefault).
+    if (!openPop || e.key !== "Escape" || e.defaultPrevented || openMenu) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = openPop.anchor;
+    RC.closePopover();
+    if (a && a.isConnected) a.focus();
+  }, true);
+  window.addEventListener("resize", () => RC.closePopover());
 
   /** A dropdown button that replaces <select> (a top-level chrome window draws no native popup). */
   RC.dropdown = function ({ value, options, onChange, label, className = "" }) {
@@ -223,12 +291,24 @@
   RC.segmented = function (options, value, onChange, { className = "", small = false } = {}) {
     const wrap = h("div", { class: "rc-seg" + (small ? " rc-seg--sm" : "") + (className ? " " + className : ""), role: "radiogroup" });
     for (const o of options) {
-      wrap.append(h("button", { type: "button", role: "radio", "aria-checked": String(o.value === value), class: o.value === value ? "rc-on" : "", title: o.title || o.label || "", onclick: () => {
+      wrap.append(h("button", { type: "button", role: "radio", "aria-checked": String(o.value === value), class: o.value === value ? "rc-on" : "", title: o.title || o.label || "", "aria-label": o.label || o.title || null, onclick: () => {
         for (const b of wrap.children) { b.classList.remove("rc-on"); b.setAttribute("aria-checked", "false"); }
         const b = wrap.children[options.indexOf(o)];
         b.classList.add("rc-on"); b.setAttribute("aria-checked", "true");
         onChange(o.value);
-      } }, o.icon ? icon(o.icon, 15) : null, o.label ? h("span", { text: o.label }) : null));
+      } }, o.icon ? icon(o.icon, 15) : null, o.label ? h("span", { class: "rc-seg-label", text: o.label }) : null));
+    }
+    // With an icon on every option, the row shows the labels while they fit and the icons
+    // only when it is too narrow; the label stays as the tooltip and the accessible name.
+    if (options.length && options.every((o) => o.icon && o.label) && typeof ResizeObserver == "function") {
+      wrap.classList.add("rc-seg--fit");
+      const fit = () => {
+        if (!wrap.isConnected) return;
+        wrap.classList.remove("rc-seg--icons");
+        const tight = wrap.scrollWidth > wrap.clientWidth + 1 || [...wrap.querySelectorAll("button > .rc-seg-label")].some((sp) => sp.scrollWidth > sp.clientWidth + 1);
+        wrap.classList.toggle("rc-seg--icons", tight);
+      };
+      new ResizeObserver(fit).observe(wrap);
     }
     return wrap;
   };

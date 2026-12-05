@@ -246,8 +246,9 @@ test('card text: placeholders filled, scripts never shown as text, annotations n
 test('window scripts: no native append() with an optional null part (it prints "null")', () => {
   for (const name of WINDOW_SCRIPTS) {
     for (const m of src[name].matchAll(/\b(?!h\()\w+\.append\(([^;]*?)\);/gs)) {
-      if (/^\s*h\(|^\s*\.\.\./.test(m[1]) && !/:\s*null\s*\)?\s*$/.test(m[1])) continue;
-      assert.doesNotMatch(m[1].replace(/h\([^()]*(?:\([^()]*\)[^()]*)*\)/g, 'H'), /\?[^:]+:\s*null\s*$/, name + ': ' + m[0].slice(0, 120));
+      const args = m[1].replace(/,\s*$/, ''); // a trailing comma hid "propRow) : null,"
+      if (/^\s*h\(|^\s*\.\.\./.test(args) && !/:\s*null\s*\)?\s*$/.test(args)) continue;
+      assert.doesNotMatch(args.replace(/h\([^()]*(?:\([^()]*\)[^()]*)*\)/g, 'H'), /\?[^:]+:\s*null\s*$/, name + ': ' + m[0].slice(0, 120));
     }
   }
 });
@@ -299,6 +300,32 @@ test('strings: the interface follows the Nodus language, never Zotero\'s', () =>
 });
 
 // ── wiring ──────────────────────────────────────────────────────────────────
+test('window helpers: CSS custom properties reach the element (swatches, relation chips, quote colours)', () => {
+  // Object.assign(node.style, { "--sw": … }) is silently ignored; custom properties need setProperty.
+  for (const name of ['canvas-ui.js', 'canvas-picker.js']) assert.doesNotMatch(src[name], /Object\.assign\(\w+\.style/, name);
+  assert.match(src['canvas-ui.js'], /p\.startsWith\("--"\)\) node\.style\.setProperty\(p/);
+  assert.match(src['canvas-inspector.js'], /style: \{ "--sw": bg, "--ring": ring \}/);
+});
+
+test('window menus: a submenu closes when another item is hovered or the pointer leaves it', () => {
+  const ui = src['canvas-ui.js'];
+  assert.match(ui, /if \(n\._sub && !n\.disabled\) openSub\(m, n\); else closeSub\(m\);/);
+  assert.match(ui, /addEventListener\("mouseleave"/);
+  assert.match(ui, /menu\.remove = \(\) => \{ closeSub\(menu\); origRemove\(\); \};/);
+});
+
+test('window controls: icon segmented rows fall back to icons, Filters is a popover, the brand leads to the gallery', () => {
+  const ui = src['canvas-ui.js'];
+  assert.match(ui, /rc-seg--fit/);
+  assert.match(ui, /classList\.toggle\("rc-seg--icons", tight\)/);
+  assert.match(src['canvas-inspector.js'], /\{ value: "text", icon: "quote", label: t\("disp\.text"\) \}/);
+  assert.match(ui, /RC\.popover = function/);
+  assert.match(src['canvas-explorer.js'], /RC\.popover\(filterBox,/);
+  assert.doesNotMatch(src['canvas-explorer.js'], /class: "rc-panel-scroll" \}, scopeBar, treeBox, searchBox, filterBox/);
+  assert.match(src['canvas-app.js'], /id: "rc-back-gallery"/);
+  assert.match(src['canvas-app.js'], /onclick: inCanvas \? \(\) => showGallery\(\) : null/);
+});
+
 test('window: its own top-level window, buttons in the library and the reader, no sidebar section', () => {
   assert.match(read('zotero-plugin/content/research-canvas.html'), /windowtype="nodus:research-canvas"/);
   assert.match(src['canvas-store.sys.mjs'], /research-canvas\.html/);

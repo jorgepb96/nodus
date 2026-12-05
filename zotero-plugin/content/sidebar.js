@@ -172,6 +172,28 @@ const I18N = {
     "set.context.t": "Document context", "set.context.d": "What the model reads from your documents before it answers.", "set.nodusLibrary": "Your Nodus library",
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
+    "set.backup.t": "Backup", "set.backup.d": "Everything Nodus keeps in Zotero, in one zip you can import again here or on another computer.",
+    "backup.contents": "What goes in", "backup.all": "Select all", "backup.none": "Select none",
+    "backup.export": "Export backup…", "backup.import": "Import backup…",
+    "backup.hint": "Not included: API keys, tokens and sign-ins, downloaded models and voices, logs. Notes and annotations live in your Zotero library and travel with Zotero sync.",
+    "backup.sec.settings": "Settings", "backup.sec.chats": "Chats", "backup.sec.concepts": "Concepts", "backup.sec.visuals": "Visuals (posters and images)",
+    "backup.sec.podcasts": "Podcasts", "backup.sec.quizzes": "Questions and quizzes", "backup.sec.outlines": "Outlines", "backup.sec.narration": "Narrated audio",
+    "backup.sec.canvas": "Research Canvas", "backup.sec.reading": "Reading", "backup.sec.properties": "Custom properties", "backup.sec.translations": "Translations",
+    "backup.sec.semantic": "Semantic search index",
+    "backup.files": "{n} files · {size}", "backup.file": "1 file · {size}", "backup.prefs": "{n} settings", "backup.empty": "Empty",
+    "backup.total": "{size} in {n} sections", "backup.nothing": "Choose at least one section.", "backup.counting": "Measuring…",
+    "backup.pick": "Save the Nodus backup", "backup.pickOpen": "Choose a Nodus backup",
+    "backup.exporting": "Writing the backup… {pct}%", "backup.finishing": "Finishing the zip…",
+    "backup.exported": "Backup saved: {size}.", "backup.show": "Show in folder", "backup.failed": "The backup failed: {error}",
+    "backup.reading": "Reading the backup…", "backup.badFile": "This is not a Nodus for Zotero backup, or it is damaged.", "backup.tooNew": "This backup was made by a newer Nodus for Zotero. Update the plugin first.",
+    "backup.from": "Backup of {date} · Nodus for Zotero {version}", "backup.chooseImport": "Choose what to restore. These sections are replaced on this computer.",
+    "backup.itemsFound": "{found} of {total} Zotero items it refers to are in this Zotero.", "backup.itemsAll": "Every Zotero item it refers to is in this Zotero.",
+    "backup.libsMissing": "Not in this Zotero: {names}. Join those groups (or sync Zotero) and their items show again.",
+    "backup.replacedNote": "What is replaced is kept in the nodus-backup-replaced folder until the next restore. Zotero restarts to finish.",
+    "backup.restore": "Restore and restart", "backup.cancel": "Cancel", "backup.staging": "Preparing the restore… {pct}%",
+    "backup.restart": "Everything is ready. Zotero restarts now to put it in place.",
+    "backup.pending": "A backup is ready and goes in place when Zotero restarts.", "backup.restartNow": "Restart Zotero", "backup.discard": "Discard",
+    "backup.restored": "Restored on {date}: {sections}.", "backup.busy": "Another backup is still running.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
     "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Anything hidden, or beyond the number of tabs in the header, waits under More.", "tabs.count": "Tabs in the header", "tabs.countLess": "One tab fewer in the header", "tabs.countMore": "One more tab in the header", "tabs.countNames": "Plus More. Each tab shows its icon and its name; in a narrow sidebar, the icon alone.", "tabs.countIcons": "Plus More. With five tabs or more the header shows icons only; the name is in the tooltip.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
@@ -489,6 +511,28 @@ const I18N = {
     "set.context.t": "Contexto del documento", "set.context.d": "Qué lee el modelo de tus documentos antes de responder.", "set.nodusLibrary": "Tu biblioteca de Nodus",
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
+    "set.backup.t": "Copia de seguridad", "set.backup.d": "Todo lo que Nodus guarda en Zotero, en un zip que puedes volver a importar aquí o en otro ordenador.",
+    "backup.contents": "Qué se incluye", "backup.all": "Seleccionar todo", "backup.none": "No seleccionar nada",
+    "backup.export": "Exportar copia…", "backup.import": "Importar copia…",
+    "backup.hint": "No se incluye: claves API, tokens ni inicios de sesión, modelos y voces descargados ni registros. Las notas y anotaciones viven en tu biblioteca de Zotero y viajan con la sincronización de Zotero.",
+    "backup.sec.settings": "Ajustes", "backup.sec.chats": "Chats", "backup.sec.concepts": "Conceptos", "backup.sec.visuals": "Visuales (pósters e imágenes)",
+    "backup.sec.podcasts": "Podcasts", "backup.sec.quizzes": "Preguntas y cuestionarios", "backup.sec.outlines": "Esquemas", "backup.sec.narration": "Audio narrado",
+    "backup.sec.canvas": "Research Canvas", "backup.sec.reading": "Lectura", "backup.sec.properties": "Propiedades personalizadas", "backup.sec.translations": "Traducciones",
+    "backup.sec.semantic": "Índice de búsqueda semántica",
+    "backup.files": "{n} archivos · {size}", "backup.file": "1 archivo · {size}", "backup.prefs": "{n} ajustes", "backup.empty": "Vacío",
+    "backup.total": "{size} en {n} secciones", "backup.nothing": "Elige al menos una sección.", "backup.counting": "Midiendo…",
+    "backup.pick": "Guardar la copia de Nodus", "backup.pickOpen": "Elegir una copia de Nodus",
+    "backup.exporting": "Escribiendo la copia… {pct} %", "backup.finishing": "Cerrando el zip…",
+    "backup.exported": "Copia guardada: {size}.", "backup.show": "Mostrar en la carpeta", "backup.failed": "La copia ha fallado: {error}",
+    "backup.reading": "Leyendo la copia…", "backup.badFile": "No es una copia de Nodus for Zotero, o está dañada.", "backup.tooNew": "Esta copia se hizo con un Nodus for Zotero más reciente. Actualiza antes el plugin.",
+    "backup.from": "Copia del {date} · Nodus for Zotero {version}", "backup.chooseImport": "Elige qué restaurar. Estas secciones se reemplazan en este ordenador.",
+    "backup.itemsFound": "{found} de {total} elementos de Zotero a los que se refiere están en este Zotero.", "backup.itemsAll": "Todos los elementos de Zotero a los que se refiere están en este Zotero.",
+    "backup.libsMissing": "No están en este Zotero: {names}. Únete a esos grupos (o sincroniza Zotero) y sus elementos volverán a verse.",
+    "backup.replacedNote": "Lo que se reemplaza se guarda en la carpeta nodus-backup-replaced hasta la siguiente restauración. Zotero se reinicia para terminar.",
+    "backup.restore": "Restaurar y reiniciar", "backup.cancel": "Cancelar", "backup.staging": "Preparando la restauración… {pct} %",
+    "backup.restart": "Todo está listo. Zotero se reinicia ahora para colocarlo.",
+    "backup.pending": "Hay una copia lista que se colocará cuando Zotero se reinicie.", "backup.restartNow": "Reiniciar Zotero", "backup.discard": "Descartar",
+    "backup.restored": "Restaurado el {date}: {sections}.", "backup.busy": "Todavía hay otra copia en curso.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
     "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Lo que ocultes, o lo que pase del número de pestañas de la cabecera, queda en Más.", "tabs.count": "Pestañas en la cabecera", "tabs.countLess": "Una pestaña menos en la cabecera", "tabs.countMore": "Una pestaña más en la cabecera", "tabs.countNames": "Más el botón Más. Cada pestaña muestra su icono y su nombre; con el panel estrecho, solo el icono.", "tabs.countIcons": "Más el botón Más. Con cinco pestañas o más la cabecera muestra solo iconos; el nombre sale al pasar el ratón.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
@@ -1614,6 +1658,174 @@ async function refreshIndexStats() {
   if (!box || !NS.evidenceCacheStats) return;
   const stats = await NS.evidenceCacheStats();
   box.textContent = tf("evidence.stats", { documents: stats.documents, pages: stats.pages, size: formatBytes(stats.bytes) });
+}
+// ─────────────────────────────────────────── backup (Settings → Backup)
+// One zip with everything the plugin keeps; backup-service.sys.mjs does the work, this
+// card chooses sections, shows progress and walks an import through to the restart.
+const BACKUP = (() => {
+  try {
+    const svc = NS.importModule("backup-service.sys.mjs").BackupService;
+    if (!svc.pluginVersion) { try { svc.pluginVersion = new URLSearchParams(location.search).get("v") || ""; } catch (e) {} }
+    return svc;
+  } catch (e) { try { Zotero.logError(e); } catch (x) {} return null; }
+})();
+const BACKUP_ICONS = { settings: "gear", chats: "message", concepts: "bulb", visuals: "image", podcasts: "waveform", quizzes: "exam", outlines: "outline", narration: "volume", canvas: "canvas", reading: "book", properties: "sliders", translations: "languages", semantic: "search" };
+const backupState = { summary: null, chosen: null, running: false };
+const backupBytes = (n) => (BACKUP ? BACKUP.core.formatBytes(n, state.lang) : formatBytes(n));
+function backupMeta(row) {
+  if (row.prefs) return tf("backup.prefs", { n: row.files });
+  if (!row.files) return t("backup.empty");
+  return row.files === 1 ? tf("backup.file", { size: backupBytes(row.bytes) }) : tf("backup.files", { n: row.files.toLocaleString(state.lang), size: backupBytes(row.bytes) });
+}
+function backupChecklist(rows, chosen, onChange) {
+  const box = el("div", "nd-backup-sections");
+  box.setAttribute("role", "group");
+  for (const row of rows) {
+    const label = el("label", "nd-backup-item" + (!row.files ? " nd-backup-item--empty" : ""));
+    const input = el("input"); input.type = "checkbox"; input.checked = chosen.has(row.id); input.value = row.id;
+    input.addEventListener("change", () => { if (input.checked) chosen.add(row.id); else chosen.delete(row.id); onChange && onChange(); });
+    const icon = el("span", "nd-backup-item-ico"); icon.innerHTML = ico(BACKUP_ICONS[row.id] || "file", 14);
+    label.append(input, icon, el("span", "nd-backup-item-name", t("backup.sec." + row.id)), el("span", "nd-backup-item-meta", backupMeta(row)));
+    box.appendChild(label);
+  }
+  return box;
+}
+function setBackupProgress(fraction, text) {
+  const bar = $("#nd-backup-progress"), fill = $("#nd-backup-progress-fill");
+  if (!bar) return;
+  bar.hidden = fraction == null;
+  if (fill && fraction != null) fill.style.width = Math.round(Math.max(0, Math.min(1, fraction)) * 100) + "%";
+  if (text != null) setBackupStatus(text);
+}
+function setBackupStatus(text, actions) {
+  const box = $("#nd-backup-status");
+  if (!box) return;
+  box.textContent = text || "";
+  if (actions && actions.length) {
+    const row = el("div", "nd-backup-status-actions");
+    for (const a of actions) { const b = el("button", a.primary ? "nd-btn-primary" : "nd-btn-ghost", a.label); b.type = "button"; b.addEventListener("click", a.run); row.appendChild(b); }
+    box.appendChild(row);
+  }
+}
+function paintBackupTotal() {
+  const box = $("#nd-backup-total"), go = $("#nd-backup-export"), all = $("#nd-backup-all");
+  if (!box || !backupState.summary) return;
+  const chosen = backupState.summary.filter((r) => backupState.chosen.has(r.id));
+  box.textContent = chosen.length ? tf("backup.total", { size: backupBytes(chosen.reduce((n, r) => n + r.bytes, 0)), n: chosen.length }) : t("backup.nothing");
+  if (go) go.disabled = !chosen.length || backupState.running;
+  if (all) all.textContent = chosen.length === backupState.summary.length ? t("backup.none") : t("backup.all");
+}
+async function refreshBackup() {
+  const list = $("#nd-backup-sections");
+  if (!list || !BACKUP) return;
+  if (!backupState.summary) $("#nd-backup-total").textContent = t("backup.counting");
+  try { backupState.summary = await BACKUP.summary(); } catch (e) { Zotero.logError(e); return; }
+  if (!backupState.chosen) backupState.chosen = new Set(backupState.summary.map((r) => r.id));
+  list.replaceChildren(...backupChecklist(backupState.summary, backupState.chosen, paintBackupTotal).childNodes);
+  list.setAttribute("aria-label", t("backup.contents"));
+  paintBackupTotal();
+  if (backupState.running) return;
+  if (await BACKUP.hasPending()) {
+    setBackupStatus(t("backup.pending"), [
+      { label: t("backup.restartNow"), primary: true, run: () => restartForBackup() },
+      { label: t("backup.discard"), run: async () => { await BACKUP.cancelPending(); setBackupStatus(""); } },
+    ]);
+    return;
+  }
+  const last = BACKUP.lastRestore();
+  if (last && last.at && Date.now() - last.at < 7 * 864e5) {
+    setBackupStatus(tf("backup.restored", { date: new Date(last.at).toLocaleString(state.lang), sections: (last.sections || []).map((id) => t("backup.sec." + id)).join(", ") }));
+  }
+}
+function backupError(e) {
+  const code = String((e && e.message) || e);
+  if (code === "BACKUP_BUSY") return t("backup.busy");
+  if (code === "BACKUP_TOO_NEW") return t("backup.tooNew");
+  if (/^(ZIP_|BACKUP_NOT_NODUS|BACKUP_CORRUPT)|JSON/.test(code)) return t("backup.badFile");
+  return tf("backup.failed", { error: friendlyErr(code) });
+}
+async function pickBackupFile(save) {
+  const { FilePicker } = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
+  const fp = new FilePicker();
+  fp.init(window, t(save ? "backup.pick" : "backup.pickOpen"), save ? fp.modeSave : fp.modeOpen);
+  fp.appendFilter("ZIP", "*.zip");
+  if (save) fp.defaultString = "Nodus for Zotero backup " + new Date().toISOString().slice(0, 10) + ".zip";
+  const rv = await fp.show();
+  if (rv !== fp.returnOK && rv !== fp.returnReplace) return null;
+  let path = String(fp.file);
+  if (save && !/\.zip$/i.test(path)) path += ".zip";
+  return path;
+}
+async function exportBackup(chosenPath) {
+  if (!BACKUP || backupState.running) return;
+  const sections = [...(backupState.chosen || [])];
+  if (!sections.length) return;
+  const path = chosenPath || await pickBackupFile(true);
+  if (!path) return;
+  backupState.running = true; paintBackupTotal();
+  $("#nd-backup-import").disabled = true;
+  setBackupProgress(0, tf("backup.exporting", { pct: 0 }));
+  try {
+    const res = await BACKUP.exportTo(path, {
+      sections, env: window,
+      onProgress: (p) => setBackupProgress(p.done / p.total, p.phase === "finish" ? t("backup.finishing") : tf("backup.exporting", { pct: Math.floor((p.done / p.total) * 100) })),
+    });
+    setBackupProgress(null);
+    setBackupStatus(tf("backup.exported", { size: backupBytes(res.size) }) + " " + res.path, [
+      { label: t("backup.show"), run: () => { try { Zotero.File.reveal(res.path); } catch (e) { try { Zotero.launchFile(PathUtils.parent(res.path)); } catch (x) {} } } },
+    ]);
+  } catch (e) {
+    Zotero.logError(e); setBackupProgress(null); setBackupStatus(backupError(e));
+  } finally {
+    backupState.running = false; $("#nd-backup-import").disabled = false; paintBackupTotal();
+  }
+}
+async function importBackup(chosenPath) {
+  if (!BACKUP || backupState.running) return;
+  const path = chosenPath || await pickBackupFile(false);
+  if (!path) return;
+  const panel = $("#nd-backup-import-panel");
+  panel.hidden = true; panel.textContent = "";
+  setBackupStatus(t("backup.reading"));
+  let info;
+  try { info = await BACKUP.inspect(path, { env: window }); } catch (e) { Zotero.logError(e); setBackupStatus(backupError(e)); return; }
+  setBackupStatus("");
+  const m = info.manifest;
+  const rows = info.sections.filter((s) => s.inZip).map((s) => ({ id: s.id, files: s.files, bytes: s.bytes, prefs: s.id === "settings" }));
+  const chosen = new Set(rows.map((r) => r.id));
+  panel.appendChild(el("div", "nd-backup-import-title", tf("backup.from", { date: new Date(m.createdAt).toLocaleString(state.lang), version: (m.plugin && m.plugin.version) || "?" })));
+  panel.appendChild(el("div", "nd-backup-note", t("backup.chooseImport")));
+  const go = el("button", "nd-btn-primary", t("backup.restore")); go.type = "button";
+  panel.appendChild(backupChecklist(rows, chosen, () => { go.disabled = !chosen.size; }));
+  if (info.items.total) panel.appendChild(el("div", info.items.found < info.items.total ? "nd-backup-warn" : "nd-backup-note", info.items.found < info.items.total ? tf("backup.itemsFound", info.items) : t("backup.itemsAll")));
+  if (info.libraries.missing.length) panel.appendChild(el("div", "nd-backup-warn", tf("backup.libsMissing", { names: info.libraries.missing.map((l) => l.name || ("#" + l.libraryID)).join(", ") })));
+  panel.appendChild(el("div", "nd-backup-note", t("backup.replacedNote")));
+  const cancel = el("button", "nd-btn-ghost", t("backup.cancel")); cancel.type = "button";
+  const actions = el("div", "nd-set-inline"); actions.append(go, cancel); panel.appendChild(actions);
+  cancel.addEventListener("click", () => { panel.hidden = true; panel.textContent = ""; });
+  go.addEventListener("click", async () => {
+    if (backupState.running || !chosen.size) return;
+    backupState.running = true; go.disabled = true; cancel.disabled = true;
+    $("#nd-backup-export").disabled = true; $("#nd-backup-import").disabled = true;
+    setBackupProgress(0, tf("backup.staging", { pct: 0 }));
+    try {
+      await BACKUP.stage(path, { sections: [...chosen], env: window, onProgress: (p) => setBackupProgress(p.done / p.total, tf("backup.staging", { pct: Math.floor((p.done / p.total) * 100) })) });
+      setBackupProgress(1, t("backup.restart"));
+      panel.hidden = true; panel.textContent = "";
+      setTimeout(restartForBackup, 1200);
+    } catch (e) {
+      Zotero.logError(e); setBackupProgress(null); setBackupStatus(backupError(e));
+      go.disabled = false; cancel.disabled = false;
+    } finally {
+      backupState.running = false; $("#nd-backup-import").disabled = false; paintBackupTotal();
+    }
+  });
+  panel.hidden = false;
+  try { panel.scrollIntoView({ block: "nearest" }); } catch (e) {}
+}
+function restartForBackup() {
+  try { Zotero.Utilities.Internal.quitZotero(true); }
+  catch (e) { Zotero.logError(e); setBackupStatus(t("backup.pending")); }
 }
 const SOURCE_ATTACHMENT_LIMIT = 500;
 function isSupportedAttachment(item) {
@@ -7004,6 +7216,7 @@ const SETTINGS_KEYWORDS = {
     voice: "voice voices audio listen read aloud speech tts narration speaker speed rate language highlight cache voz voces escuchar leer lectura voz alta narracion altavoz velocidad idioma subrayado cache",
     localvoice: "local voices offline narration download models kokoro phonon pocket hugging face sign in login standalone engine storage disk space remove delete repair verify voces locales sin conexion narracion descargar modelos iniciar sesion autonomo motor almacenamiento espacio eliminar borrar reparar verificar",
     highlight: "highlight highlighter auto colours colors yellow mark important passages subrayar subrayado resaltar resaltado colores amarillo marcar importantes pasajes",
+    backup: "backup back up copy export import restore zip move computer migrate save everything archive copia seguridad respaldo exportar importar restaurar zip mover ordenador migrar guardar todo archivo",
   },
   row: {
     "nd-mode-seg": "mode linked standalone nodus app keys modo vinculado autonomo app claves",
@@ -7025,6 +7238,7 @@ const SETTINGS_KEYWORDS = {
     "nd-voice-hl-mode": "highlight colour color theme dark light sentence reading subrayado color tema oscuro claro frase lectura",
     "nd-voice-cache": "cache temporary audio files disk space purge delete cache temporal audio archivos disco espacio purgar borrar",
     "nd-hl-high": "colours colors high medium low important yellow red green colores alta media baja importante amarillo rojo verde",
+    "nd-backup-sections": "backup export import restore zip settings chats concepts posters podcasts questions quizzes canvas translations copia exportar importar restaurar ajustes conversaciones conceptos posteres preguntas cuestionarios traducciones",
   },
 };
 function settingsRows(card) {
@@ -11503,6 +11717,7 @@ function openScreen(name, opts) {
   if (name === "providers") renderProviders();
   if (name === "settings") {
     renderVoiceSettings(true).catch(() => {}); renderLocalVoices().catch(logLocalVoices); renderTabSettings();
+    refreshBackup().catch((e) => Zotero.logError(e));
     // Opening Settings usually means "why isn't it connected?" — retry now
     // instead of making the user press the button to find out.
     retryConnectionNow();
@@ -11730,6 +11945,15 @@ function wire() {
       setIndexStatus(aborted ? t("evidence.stopped") : tf("evidence.failed", { error: friendlyErr(e.message || e) }), aborted ? "" : "warn");
     }
     finally { state.busy = false; state.abort = null; updateSendEnabled(); scheduleAutomaticPreparation(); }
+  });
+  $("#nd-backup-export").addEventListener("click", () => exportBackup());
+  $("#nd-backup-import").addEventListener("click", () => importBackup());
+  $("#nd-backup-all").addEventListener("click", () => {
+    if (!backupState.summary) return;
+    const every = backupState.chosen.size === backupState.summary.length;
+    backupState.chosen = new Set(every ? [] : backupState.summary.map((r) => r.id));
+    $$("#nd-backup-sections input[type=checkbox]").forEach((c) => { c.checked = !every; });
+    paintBackupTotal();
   });
   $("#nd-index-prune").addEventListener("click", async () => {
     if (state.busy) return;

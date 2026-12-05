@@ -2006,3 +2006,22 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-notes-seg--icons .nd-notes-seg-btn { padding: 5px 4px; }
 .nd-notes-seg--icons .nd-notes-seg-ico { display: inline-flex; }
 .nd-notes-seg--icons .nd-notes-seg-label { display: none; }
+
+/* ───────────── Settings → Backup */
+.nd-backup-allbtn { padding: 3px 9px; font-size: 11.5px; }
+.nd-backup-sections { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 4px 0 2px; }
+.nd-backup-item { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 7px; cursor: pointer; font-size: 12px; min-width: 0; }
+.nd-backup-item:hover { background: var(--nd-accent-soft); }
+.nd-backup-item input[type="checkbox"] { accent-color: var(--nd-accent); width: 15px; height: 15px; margin: 0; flex: 0 0 auto; cursor: pointer; }
+.nd-backup-item-ico { display: inline-flex; color: var(--nd-muted); flex: 0 0 auto; }
+.nd-backup-item-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-backup-item-meta { flex: 0 0 auto; color: var(--nd-muted); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+.nd-backup-item--empty .nd-backup-item-name, .nd-backup-item--empty .nd-backup-item-meta { opacity: .55; }
+.nd-backup-actions { margin-top: 6px; }
+#nd-backup-progress { margin-top: 8px; }
+.nd-backup-status-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.nd-backup-import { margin-top: 10px; padding: 12px; border: 1px solid var(--nd-accent-line); border-radius: 10px; background: var(--nd-accent-soft); display: flex; flex-direction: column; gap: 8px; }
+.nd-backup-import-title { font-weight: 650; font-size: 12.5px; }
+.nd-backup-import .nd-backup-sections { margin: 0; }
+.nd-backup-warn { font-size: 11.5px; line-height: 1.45; color: var(--nd-warn, #b7791f); }
+.nd-backup-note { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }

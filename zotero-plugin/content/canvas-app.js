@@ -103,9 +103,13 @@
   // ───────────────────────────── header
   function paintHeader() {
     header.textContent = "";
-    const brand = h("div", { class: "rc-brand" }, h("span", { class: "rc-mark", html: RC.markSvg ? RC.markSvg(22) : "" }), h("span", { class: "rc-brand-name", text: "Research Canvas" }));
+    // The brand leads back to the canvas manager; the canvas is saved first.
+    const inCanvas = app.view === "canvas" && app.model;
+    const brand = h(inCanvas ? "button" : "div", { class: "rc-brand" + (inCanvas ? " rc-brand--link" : ""), type: inCanvas ? "button" : null, title: inCanvas ? t("h.backToGallery") : null, onclick: inCanvas ? () => showGallery() : null },
+      h("span", { class: "rc-mark", html: RC.markSvg ? RC.markSvg(22) : "" }), h("span", { class: "rc-brand-name", text: "Research Canvas" }));
     header.append(brand);
-    if (app.view === "canvas" && app.model) {
+    if (inCanvas) {
+      header.append(h("button", { type: "button", class: "rc-btn rc-btn--ghost rc-btn--sm rc-hback", id: "rc-back-gallery", title: t("h.backToGallery"), onclick: () => showGallery() }, icon("arrow-left", 14), h("span", { text: t("h.gallery") })));
       const name = h("button", { type: "button", class: "rc-canvasname", title: t("h.switch"), onclick: () => switcherMenu(name) },
         icon("canvas", 15), h("span", { class: "rc-ellipsis", text: app.model.doc.name || t("untitledCanvas") }), icon("chevron", 14));
       name.addEventListener("dblclick", (e) => { e.preventDefault(); renameCurrent(); });
@@ -117,7 +121,6 @@
         iconBtn("undo", t("h.undo") + " (" + keyName("Z") + ")", () => undo(), { attrs: { id: "rc-undo", disabled: !app.model.canUndo() || null } }),
         iconBtn("redo", t("h.redo") + " (" + keyName("⇧Z") + ")", () => redo(), { attrs: { id: "rc-redo", disabled: !app.model.canRedo() || null } })));
       header.append(h("div", { class: "rc-hgroup" },
-        iconBtn("grid", t("h.gallery"), () => showGallery()),
         iconBtn("history", t("h.history"), () => historyModal()),
         iconBtn("present", t("h.present") + " (F5)", () => startPresentation()),
         h("button", { type: "button", class: "rc-btn rc-btn--primary rc-btn--sm", onclick: () => exportModal() }, icon("download", 14), t("h.export")),

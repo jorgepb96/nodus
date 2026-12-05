@@ -22,7 +22,7 @@ const EN = {
   "err.offline": "Could not reach the page. The card still works without its preview.", "err.fileFailed": "Could not add “{name}”.",
 
   // header
-  "h.switch": "Switch canvas", "h.recent": "Recent canvases", "h.noOther": "No other canvases yet", "h.newCanvas": "New canvas…", "h.gallery": "My canvases",
+  "h.switch": "Switch canvas", "h.recent": "Recent canvases", "h.noOther": "No other canvases yet", "h.newCanvas": "New canvas…", "h.gallery": "My canvases", "h.backToGallery": "Back to my canvases (saved)",
   "h.rename": "Rename…", "h.duplicate": "Duplicate", "h.history": "Version history", "h.present": "Present", "h.export": "Export", "h.more": "More",
   "h.undo": "Undo", "h.redo": "Redo", "h.undone": "Undone", "h.toggleLeft": "Show or hide sources", "h.toggleRight": "Show or hide properties",
   "h.importInto": "Add images or files…", "h.exportBackup": "Export backup (JSON)…", "h.minimap": "Minimap", "h.shortcuts": "Keyboard shortcuts",
@@ -205,7 +205,7 @@ const ES = {
   "err.CANVAS_EXPORT_RENDER": "No se pudo dibujar el canvas para exportarlo.", "err.badUrl": "Esa dirección web no es válida (debe empezar por http:// o https://).",
   "err.offline": "No se pudo acceder a la página. La tarjeta funciona igualmente sin vista previa.", "err.fileFailed": "No se pudo añadir «{name}».",
 
-  "h.switch": "Cambiar de canvas", "h.recent": "Canvas recientes", "h.noOther": "Aún no hay otros canvas", "h.newCanvas": "Canvas nuevo…", "h.gallery": "Mis canvas",
+  "h.switch": "Cambiar de canvas", "h.recent": "Canvas recientes", "h.noOther": "Aún no hay otros canvas", "h.newCanvas": "Canvas nuevo…", "h.gallery": "Mis canvas", "h.backToGallery": "Volver a mis canvas (se guarda)",
   "h.rename": "Renombrar…", "h.duplicate": "Duplicar", "h.history": "Historial de versiones", "h.present": "Presentar", "h.export": "Exportar", "h.more": "Más",
   "h.undo": "Deshacer", "h.redo": "Rehacer", "h.undone": "Deshecho", "h.toggleLeft": "Mostrar u ocultar fuentes", "h.toggleRight": "Mostrar u ocultar propiedades",
   "h.importInto": "Añadir imágenes o archivos…", "h.exportBackup": "Exportar copia (JSON)…", "h.minimap": "Minimapa", "h.shortcuts": "Atajos de teclado",

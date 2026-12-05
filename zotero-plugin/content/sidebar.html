@@ -857,6 +857,25 @@
           </div>
         </div>
       </section>
+
+      <section class="nd-set" data-set="backup">
+        <header class="nd-set-head"><span class="nd-set-ico" data-ico="files" aria-hidden="true"></span><div class="nd-set-heading"><h3 class="nd-set-title" data-i18n="set.backup.t">Backup</h3><p class="nd-set-desc" data-i18n="set.backup.d">Everything Nodus keeps in Zotero, in one zip you can import again here or on another computer.</p></div></header>
+        <div class="nd-set-body">
+          <div class="nd-set-row" id="nd-backup-row">
+            <div class="nd-set-inline"><div class="nd-set-label nd-grow" data-i18n="backup.contents">What goes in</div><button id="nd-backup-all" class="nd-btn-ghost nd-backup-allbtn" type="button" data-i18n="backup.all">Select all</button></div>
+            <div id="nd-backup-sections" class="nd-backup-sections" role="group"></div>
+            <div id="nd-backup-total" class="nd-set-hint"></div>
+            <div class="nd-set-inline nd-backup-actions">
+              <button id="nd-backup-export" class="nd-btn-primary" type="button" data-i18n="backup.export">Export backup…</button>
+              <button id="nd-backup-import" class="nd-btn-ghost" type="button" data-i18n="backup.import">Import backup…</button>
+            </div>
+            <div id="nd-backup-progress" class="nd-lm-bar" hidden><span id="nd-backup-progress-fill"></span></div>
+            <div id="nd-backup-status" class="nd-set-hint" role="status" aria-live="polite"></div>
+            <div id="nd-backup-import-panel" class="nd-backup-import" hidden></div>
+            <div class="nd-set-hint" data-i18n="backup.hint">Not included: API keys, tokens and sign-ins, downloaded models and voices, logs. Notes and annotations live in your Zotero library and travel with Zotero sync.</div>
+          </div>
+        </div>
+      </section>
     </section>
 
     </div><!-- /SCREENS -->

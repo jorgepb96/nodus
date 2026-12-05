@@ -211,7 +211,7 @@
       if (c.title) rows.push(h("div", { class: "rc-srcinfo" }, h("strong", { text: c.title }), h("span", { class: "rc-muted", text: [[].concat(c.authors || []).slice(0, 3).join(", "), c.year].filter(Boolean).join(" · ") })));
       if (el.type === "zotero-annotation") {
         rows.push(field(t("in.display"), RC.segmented([
-          { value: "text", label: t("disp.text") }, { value: "comment", label: t("disp.comment") }, { value: "both", label: t("disp.both") }, { value: "meta", label: t("disp.meta") },
+          { value: "text", icon: "quote", label: t("disp.text") }, { value: "comment", icon: "comment", label: t("disp.comment") }, { value: "both", icon: "layers", label: t("disp.both") }, { value: "meta", icon: "book", label: t("disp.meta") },
         ], d.display || "both", (v) => upd(el.id, { data: { display: v } }), { small: true })));
         rows.push(h("p", { class: "rc-muted rc-small", text: t("in.zoteroComment") }));
       }

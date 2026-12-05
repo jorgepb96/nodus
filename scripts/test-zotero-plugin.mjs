@@ -3170,17 +3170,17 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const css = readSource('zotero-plugin/content/sidebar.css');
   const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- /SCREENS -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight']);
-  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 8, 'every card says what it is for');
+  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight', 'backup']);
+  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 9, 'every card says what it is for');
   for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
     'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
     'nd-index-stats', 'nd-index-prune', 'nd-index-clear', 'nd-voice-model', 'nd-voice-voice', 'nd-voice-lang', 'nd-voice-rate', 'nd-voice-hl-mode', 'nd-voice-hl-color',
-    'nd-voice-test', 'nd-voice-purge', 'nd-hl-high', 'nd-hl-medium', 'nd-lang']) {
+    'nd-voice-test', 'nd-voice-purge', 'nd-hl-high', 'nd-hl-medium', 'nd-lang', 'nd-backup-sections', 'nd-backup-export', 'nd-backup-import', 'nd-backup-all']) {
     assert.equal((settings.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, `${id} exists once`);
   }
   assert.match(settings, /id="nd-voice-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05" value="1\.25"/);
   assert.match(css, /\.nd-settings select, #nd-lp-hl-mode, \.nd-settings input\[type="number"\]/, 'one look for every field');
-  for (const key of ['set.connection.t', 'set.chat.d', 'set.context.d', 'set.semantic.t', 'set.voice.d', 'set.highlight.t', 'set.general.d', 'voice.hlTitle', 'voice.hlAuto']) {
+  for (const key of ['set.connection.t', 'set.chat.d', 'set.context.d', 'set.semantic.t', 'set.voice.d', 'set.highlight.t', 'set.general.d', 'voice.hlTitle', 'voice.hlAuto', 'set.backup.t', 'set.backup.d']) {
     assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
   }
   assert.match(js, /wireReadingHighlight\("nd-voice"\)/);

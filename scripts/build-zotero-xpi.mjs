@@ -190,6 +190,8 @@ export function buildXpi() {
         'canvas-app.js', 'canvas-engine.js', 'canvas-explorer.js', 'canvas-inspector.js', 'canvas-ui.js',
         'canvas-core.sys.mjs', 'canvas-render.sys.mjs', 'canvas-sources.sys.mjs', 'canvas-store.sys.mjs', 'canvas-strings.sys.mjs']
         .map((name) => `content/${name}`),
+      // Settings → Backup: the zip, what goes in it, and the restore at startup.
+      'content/backup-zip.sys.mjs', 'content/backup-core.sys.mjs', 'content/backup-service.sys.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
       'icons/nodus.svg',

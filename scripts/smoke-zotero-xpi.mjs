@@ -49,6 +49,10 @@ const classicScrollbars = process.argv.includes('--classic-scrollbars');
 // backup round trip, a removed card that leaves Zotero alone, and a source deleted in
 // Zotero shown as unavailable. Captures go to --shots-dir.
 const canvasSmoke = process.argv.includes('--canvas-smoke');
+// --backup-smoke: Settings → Backup on synthetic data in every section: export, check that
+// no key, model or runtime is in the zip, wipe, stage the import, then the normal restart
+// (phase 3) must put every file and preference back before anything opens them.
+const backupSmoke = process.argv.includes('--backup-smoke');
 const timeoutMs = Number(argValue('--timeout-ms') || process.env.ZOTERO_SMOKE_TIMEOUT_MS || 90_000);
 const xpiPath = path.resolve(argValue('--xpi') || path.join(repoRoot, 'dist-zotero', 'nodus-zotero.xpi'));
 const defaultBins = {
@@ -73,6 +77,7 @@ if (!addon.id || !manifest.version || !/^https:\/\//.test(addon.update_url ?? ''
 const profileDir = mkdtempSync(path.join(os.tmpdir(), 'nodus-zotero-live-smoke-'));
 const dataDir = path.join(profileDir, 'data');
 const extensionsDir = path.join(profileDir, 'extensions');
+const backupExpectPath = path.join(profileDir, 'backup-expect.json');
 const installedXpi = path.join(extensionsDir, `${addon.id}.xpi`);
 mkdirSync(dataDir, { recursive: true });
 mkdirSync(extensionsDir, { recursive: true });
@@ -80,7 +85,7 @@ cpSync(xpiPath, installedXpi);
 // A minimal authored PDF exercises the actual Zotero reader/text extractor.
 const automaticPdfPath = path.join(profileDir, 'synthetic-automatic.pdf');
 const shotsDir = path.resolve(argValue('--shots-dir') || path.join(profileDir, 'shots'));
-if (layoutSmoke || canvasSmoke) mkdirSync(shotsDir, { recursive: true });
+if (layoutSmoke || canvasSmoke || backupSmoke) mkdirSync(shotsDir, { recursive: true });
 // The update build: the same XPI at a higher version whose store.js announces itself.
 const updateVersion = manifest.version.split('.').slice(0, -1).concat('999').join('.');
 const updateXpiPath = path.join(profileDir, 'nodus-update.xpi');
@@ -94,7 +99,7 @@ if (updateSmoke) {
   next.updateFile('content/reading-notes.sys.mjs', Buffer.concat([next.readFile('content/reading-notes.sys.mjs'), Buffer.from('\nexport { NODUS_UPDATE_PROBE as updateProbe } from "./annotation-data.sys.mjs";\n')]));
   next.writeZip(updateXpiPath);
 }
-if (automaticPreparationSmoke || layoutSmoke || canvasSmoke) {
+if (automaticPreparationSmoke || layoutSmoke || canvasSmoke || backupSmoke) {
   const stream = 'BT /F1 12 Tf 50 750 Td (Randomization balances confounders between treatment groups.) Tj 0 -20 Td (Allocation concealment prevents prediction of treatment assignment.) Tj ET';
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'];
   let pdf = '%PDF-1.4\n'; const offsets = [0];
@@ -537,6 +542,154 @@ function startup() {
           expect(await store.getKey('openai') === '' && await store.getKey('gemini') === '' && (await store.getManual()).token === '', 'Deleted credentials remain readable');
           Zotero.debug('[Nodus smoke] encrypted credential restart and deletion passed');
         }
+        if (phase === 'verify-credentials' && ${backupSmoke}) {
+          // Bootstrap put the staged backup in place before anything opened these files.
+          const Z = store.importModule('backup-zip.sys.mjs');
+          const want = JSON.parse(await IOUtils.readUTF8(${JSON.stringify(backupExpectPath)}));
+          const profile = PathUtils.profileDir, data = Zotero.DataDirectory.dir;
+          for (const [k, crc] of Object.entries(want.files)) {
+            const [root, rel] = k.split(/:(.*)/s);
+            const p = PathUtils.join(root === 'profile' ? profile : data, ...rel.split('/'));
+            expect(await IOUtils.exists(p), 'Not restored: ' + k);
+            expect(Z.crc32(await IOUtils.read(p)) === crc, 'Restored with different bytes: ' + k);
+          }
+          expect(!(await IOUtils.exists(PathUtils.join(profile, 'nodus-backup-pending'))), 'The staged backup was not cleared');
+          expect(await IOUtils.exists(PathUtils.join(profile, 'nodus-backup-replaced')), 'What the restore replaced was not kept');
+          expect(Zotero.Prefs.get('nodus.backupSmoke') === 'kept' && Zotero.Prefs.get('nodus.accent') === '#2a7f62', 'Preferences not restored');
+          expect(!Zotero.Prefs.get('nodus.key.openrouter'), 'A key came back from the backup');
+          expect(!String(Zotero.Prefs.get('nodus.translation') || '').includes('secret') && JSON.parse(Zotero.Prefs.get('nodus.translation')).engine === 'synthetic', 'Translation settings without their key');
+          const evDb = new Zotero.DBConnection(PathUtils.join(profile, 'nodus-zotero-evidence', 'nodus-evidence.sqlite'));
+          const r = await evDb.rowQueryAsync('SELECT data_path, vector_path FROM evidence_indexes WHERE attachment_key=?', [want.attachmentKey]);
+          const row = r ? { data_path: String(r.data_path), vector_path: String(r.vector_path) } : null;
+          await evDb.closeDatabase(true);
+          expect(row && row.data_path === PathUtils.join(profile, 'nodus-zotero-evidence', '1-' + want.attachmentKey + '.json.gz'), 'Evidence paths not moved to this profile: ' + JSON.stringify(row));
+          expect(typeof Zotero.Utilities.Internal.quitZotero === 'function', 'The card restarts Zotero with Zotero.Utilities.Internal.quitZotero');
+          const last = JSON.parse(Zotero.Prefs.get('nodus.backupLastRestore'));
+          expect(last.sections.length === 13 && !last.errors, 'Restore report: ' + JSON.stringify(last));
+          Zotero.debug('[Nodus smoke] backup restored passed ' + JSON.stringify(last));
+        }
+        if (phase === 'save-credentials' && ${backupSmoke}) {
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const shots = ${JSON.stringify(shotsDir)};
+          const svc = store.importModule('backup-service.sys.mjs').BackupService;
+          const Z = store.importModule('backup-zip.sys.mjs');
+          const profile = PathUtils.profileDir, data = Zotero.DataDirectory.dir;
+          const put = async (root, rel, bytes) => { const p = PathUtils.join(root, ...rel.split('/')); await IOUtils.makeDirectory(PathUtils.parent(p), { createAncestors: true, ignoreExisting: true }); await IOUtils.write(p, typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes); return p; };
+          const noise = (n, seed) => new Uint8Array(n).map((_, i) => (i * 131 + seed * 7) % 256);
+          const parent = new Zotero.Item('journalArticle'); parent.setField('title', 'Synthetic backup reference'); parent.setField('date', '2023'); await parent.saveTx();
+          const attachment = await Zotero.Attachments.importFromFile({ file: ${JSON.stringify(automaticPdfPath)}, parentItemID: parent.id });
+          const ref = { libraryID: parent.libraryID, key: parent.key };
+          const stem = parent.libraryID + '-' + parent.key;
+          // One synthetic file in every section, plus models and runtimes that must stay out.
+          const files = {
+            'profile:nodus-zotero-concepts.json': JSON.stringify({ items: [{ ...ref, concepts: ['synthetic concept'] }] }),
+            'profile:nodus-zotero-posters/index.json': JSON.stringify([{ id: 'p1', file: 'p1.jpg', ...ref }]),
+            'profile:nodus-zotero-posters/p1.jpg': noise(40000, 1),
+            ['profile:nodus-zotero-podcasts/' + stem + '.json']: JSON.stringify({ ...ref, script: 'Synthetic podcast script.' }),
+            ['profile:nodus-zotero-quiz/' + stem + '.json']: JSON.stringify({ ...ref, questions: [{ q: 'Synthetic question?', a: 'Yes' }] }),
+            ['profile:nodus-zotero-outlines/' + stem + '.json']: JSON.stringify({ ...ref, outline: ['One', 'Two'] }),
+            'profile:nodus-zotero-audio/abc123def4567890/meta.json': JSON.stringify({ createdAt: 1, fragments: [{ durationS: 1, text: 'Synthetic narration.' }] }),
+            'profile:nodus-zotero-audio/abc123def4567890/0.wav': noise(30000, 2),
+            'profile:nodus-zotero-translate/queue.json': JSON.stringify({ jobs: [{ id: 'j1', title: 'Synthetic', ...ref }] }),
+            'data:nodus-translations/documents.json': JSON.stringify([{ file: 'Synthetic (en).pdf', ...ref }]),
+            'data:nodus-translations/Synthetic (en).pdf': noise(25000, 3),
+            'data:nodus-reading.json': JSON.stringify({ version: 1, documents: {}, queues: {} }),
+            'data:nodus-custom-properties.json': JSON.stringify({ version: 1, definitions: [], values: {}, filters: {} }),
+          };
+          const outside = {
+            'profile:nodus-zotero-tts/models/model.bin': noise(5000, 4),
+            'profile:nodus-zotero-translate/runtime/python.bin': noise(5000, 5),
+            'profile:nodus-zotero-translate/logs/run.log': 'log',
+            'profile:nodus-zotero-posters/p2.jpg.tmp': 'partial',
+          };
+          const at = (k) => { const [root, rel] = k.split(/:(.*)/s); return [root === 'profile' ? profile : data, rel]; };
+          for (const [k, v] of Object.entries({ ...files, ...outside })) await put(...at(k), v);
+          const canvas = await store.importModule('canvas-store.sys.mjs').CanvasService.create({ name: 'Synthetic backup canvas', template: 'concept-map' });
+          // An evidence row recorded on "another computer": its paths must be rewritten.
+          const evDir = PathUtils.join(profile, 'nodus-zotero-evidence');
+          await put(evDir, '1-' + attachment.key + '.json.gz', noise(2000, 6));
+          await put(evDir, '1-' + attachment.key + '.f32', noise(2048, 7));
+          const evDb = new Zotero.DBConnection(PathUtils.join(evDir, 'nodus-evidence.sqlite'));
+          await evDb.queryAsync('INSERT OR REPLACE INTO evidence_indexes (library_id, attachment_key, item_key, signature, index_version, embedding_model, total_pages, total_chars, data_path, vector_path, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+            [1, attachment.key, parent.key, 'sig', 1, 'synthetic', 1, 10, '/elsewhere/old/1-' + attachment.key + '.json.gz', '/elsewhere/old/1-' + attachment.key + '.f32', Date.now()]);
+          await evDb.closeDatabase(true);
+          Zotero.Prefs.set('nodus.backupSmoke', 'kept');
+          Zotero.Prefs.set('nodus.accent', '#2a7f62');
+          Zotero.Prefs.set('nodus.key.openrouter', 'nodus-smoke-backup-secret');
+          Zotero.Prefs.set('nodus.translation', JSON.stringify({ engine: 'synthetic', apiKey: 'nodus-smoke-backup-secret' }));
+          // The Settings card, as people see it.
+          const frame = win.document.getElementById('nodus-sidebar-frame').contentWindow;
+          const sidebar = win.document.getElementById('nodus-sidebar');
+          sidebar.hidden = false; win.document.getElementById('nodus-splitter').hidden = false; sidebar.style.width = '420px';
+          frame.openScreen('settings');
+          const deadline = Date.now() + 30000;
+          while (frame.document.querySelectorAll('#nd-backup-sections .nd-backup-item').length < 13) { if (Date.now() > deadline) throw new Error('Backup card did not list its sections'); await delay(100); }
+          frame.document.querySelector('[data-set="backup"]').scrollIntoView({ block: 'start' });
+          await delay(400);
+          const snapFrame = async (name) => {
+            const w = Math.ceil(frame.innerWidth), h = Math.ceil(frame.innerHeight);
+            const c = win.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas'); c.width = w * 2; c.height = h * 2;
+            const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.drawWindow(frame, 0, 0, w, h, 'rgb(255,255,255)', 0x04);
+            const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+            await IOUtils.write(shots + '/' + name + '.png', new Uint8Array(await blob.arrayBuffer()));
+          };
+          await snapFrame('backup-settings');
+          // Export everything.
+          const zipPath = PathUtils.join(${JSON.stringify(shotsDir)}, 'nodus-backup.zip');
+          const progress = [];
+          const res = await svc.exportTo(zipPath, { env: win, onProgress: p => progress.push(p.done / p.total) });
+          expect(res.size > 60000 && progress.length > 5 && progress.every(x => x >= 0 && x <= 1), 'Export size or progress: ' + res.size + ' ' + progress.length);
+          const bytes = await IOUtils.read(zipPath);
+          const zip = await Z.openZip(async (o, l) => bytes.subarray(o, o + l), bytes.length, { env: win });
+          const names = zip.entries.map(e => e.name);
+          const want = Object.keys(files).map(k => { const [root, rel] = k.split(/:(.*)/s); return svc.core.entryName(svc.core.SECTIONS.find(sec => sec.sources.some(src => src.root === root && (rel === src.path || rel.startsWith(src.path + '/')))).id, root, rel); });
+          for (const n of [...want, 'manifest.json', 'items.json', 'README.txt', 'settings/prefs.json', 'chats/profile/nodus-zotero-conversations.json', 'semantic/profile/nodus-zotero-evidence/nodus-evidence.sqlite', 'canvas/data/nodus-canvas/canvases/' + canvas.id + '.json'])
+            expect(names.includes(n), 'Missing from the zip: ' + n + ' in ' + names.join(', '));
+          expect(!names.some(n => /nodus-zotero-tts|runtime|logs|\.tmp$|-wal$|-shm$/.test(n)), 'Models, runtimes, logs or temp files in the zip: ' + names.filter(n => /tts|runtime|logs|tmp/.test(n)).join(', '));
+          let secretFound = false;
+          for (const e of zip.entries) if (new TextDecoder().decode(await zip.readEntry(e)).includes('nodus-smoke-backup-secret')) secretFound = e.name;
+          expect(!secretFound, 'A key reached the zip in ' + secretFound);
+          const prefsDoc = JSON.parse(new TextDecoder().decode(await zip.readEntry(zip.find('settings/prefs.json'))));
+          expect(prefsDoc.prefs.some(p => p.name === 'nodus.backupSmoke' && p.value === 'kept') && !prefsDoc.prefs.some(p => /nodus\.(key\.|token$)/.test(p.name)), 'Preferences in the zip');
+          const itemsDoc = JSON.parse(new TextDecoder().decode(await zip.readEntry(zip.find('items.json'))));
+          const entry = itemsDoc.items.find(it => it.key === parent.key);
+          expect(entry && entry.exists && entry.title === 'Synthetic backup reference' && entry.year === '2023' && entry.files.length >= 5, 'Item index: ' + JSON.stringify(entry));
+          expect(itemsDoc.libraries.some(l => l.type === 'user'), 'Libraries in the item index');
+          // Remember every file as it was, then wipe and change everything.
+          const expectFiles = {};
+          for (const k of Object.keys(files)) { const [root, rel] = at(k); expectFiles[k] = Z.crc32(await IOUtils.read(PathUtils.join(root, ...rel.split('/')))); }
+          expectFiles['data:nodus-canvas/canvases/' + canvas.id + '.json'] = Z.crc32(await IOUtils.read(PathUtils.join(data, 'nodus-canvas', 'canvases', canvas.id + '.json')));
+          for (const k of Object.keys(files)) { const [root, rel] = at(k); await IOUtils.remove(PathUtils.join(root, rel.split('/')[0]), { recursive: true, ignoreAbsent: true }); }
+          await IOUtils.writeUTF8(PathUtils.join(profile, 'nodus-zotero-quiz', stem + '.json'), '{"changed":true}');
+          Zotero.Prefs.set('nodus.backupSmoke', 'changed');
+          Zotero.Prefs.set('nodus.accent', '#000000');
+          Zotero.Prefs.set('nodus.key.openrouter', '');
+          const info = await svc.inspect(zipPath, { env: win });
+          // The credential phase's conversation points at a made-up item (SMOKEKEY): the only one not found.
+          expect(info.items.total >= 3 && info.items.found === info.items.total - 1 && !info.libraries.missing.length, 'Inspect: ' + JSON.stringify(info.items));
+          expect(info.sections.filter(sec => sec.inZip).length === 13, 'Every section is in the zip: ' + info.sections.filter(sec => sec.inZip).map(sec => sec.id));
+          // The import panel, as people see it: what the backup holds and what it refers to.
+          await frame.importBackup(zipPath);
+          const panel = frame.document.getElementById('nd-backup-import-panel');
+          const until = Date.now() + 20000;
+          while (panel.hidden && Date.now() < until) await delay(100);
+          expect(!panel.hidden && panel.querySelectorAll('.nd-backup-item').length === 13 && /5\.21|Nodus for Zotero/.test(panel.textContent), 'Import panel: ' + panel.textContent.slice(0, 300));
+          panel.scrollIntoView({ block: 'start' });
+          await delay(300);
+          await snapFrame('backup-import-panel');
+          [...panel.querySelectorAll('button')].find(b => b.classList.contains('nd-btn-ghost')).click();
+          expect(panel.hidden, 'Cancel closes the import panel');
+          const staged = await svc.stage(zipPath, { env: win });
+          expect(staged.files >= Object.keys(files).length && staged.prefs >= 3 && await svc.hasPending(), 'Stage: ' + JSON.stringify(staged));
+          await frame.refreshBackup();
+          await delay(300);
+          frame.document.getElementById('nd-backup-export').scrollIntoView({ block: 'start' });
+          await delay(300);
+          await snapFrame('backup-pending');
+          expect(frame.document.getElementById('nd-backup-status').textContent.length > 10, 'The card says a restore is pending');
+          await IOUtils.writeUTF8(${JSON.stringify(backupExpectPath)}, JSON.stringify({ files: expectFiles, attachmentKey: attachment.key, quiz: stem }));
+          Zotero.debug('[Nodus smoke] backup exported and staged ' + JSON.stringify({ size: res.size, entries: names.length, items: itemsDoc.items.length }));
+        }
         if (phase === 'save-credentials' && ${updateSmoke}) {
           const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
           const nextVersion = ${JSON.stringify(updateVersion)};
@@ -684,7 +837,7 @@ try {
     throw new Error(`Zotero did not start the registered add-on within ${timeoutMs} ms\nstate=${JSON.stringify(readState())}\n${diagnostic()}`);
   }
   writeFileSync(quitRequestPath, 'save-credentials');
-  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke) ? 240_000 : 20_000);
+  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke || backupSmoke) ? 240_000 : 20_000);
   while (child.exitCode === null && child.signalCode === null && Date.now() < shutdownDeadline) {
     if (output.includes('[Nodus smoke] FAILED:')) throw new Error(diagnostic());
     await wait(100);
@@ -699,6 +852,7 @@ try {
   if (layoutSmoke && !output.includes('[Nodus smoke] layout passed')) throw new Error('Missing layout proof');
   if (updateSmoke && !output.includes('[Nodus smoke] in-place update ran the new sidebar scripts')) throw new Error('Missing in-place update proof');
   if (canvasSmoke && !output.includes('[Nodus smoke] canvas passed')) throw new Error('Missing Research Canvas proof');
+  if (backupSmoke && !output.includes('[Nodus smoke] backup exported and staged')) throw new Error('Missing backup export proof');
   const encryptedLogins = JSON.parse(readFileSync(path.join(profileDir, 'logins.json'), 'utf8'));
   const providerLogins = encryptedLogins.logins.filter((login) => login.hostname === 'chrome://nodus');
   if (providerLogins.length !== 3 || providerLogins.some((login) => !login.encryptedUsername || !login.encryptedPassword)
@@ -719,13 +873,14 @@ try {
     || !output.includes('[Nodus smoke] encrypted credential restart and deletion passed')) {
     throw new Error(`Credential verification after restart failed\n${diagnostic()}`);
   }
+  if (backupSmoke && !output.includes('[Nodus smoke] backup restored passed')) throw new Error(`Backup restore after restart failed\n${diagnostic()}`);
   if (embeddingBenchmark) {
     const report = JSON.parse(readFileSync(benchmarkOutput, 'utf8'));
     if (report.models.length !== 3 || report.models.some(model => model.error)) throw new Error('Local embedding benchmark incomplete: inspect ' + benchmarkOutput);
   }
   succeeded = true;
   console.log(`Zotero live smoke passed: ${addon.id} v${manifest.version} on ${zoteroBin}`);
-  if (layoutSmoke || canvasSmoke) console.log(`Captures: ${shotsDir}`);
+  if (layoutSmoke || canvasSmoke || backupSmoke) console.log(`Captures: ${shotsDir}`);
   console.log('registered=true active=true appDisabled=false userDisabled=false backgroundUpdates=disabled startup=true ui=true evidence=true normalShutdown=true credentials=encrypted migration=true credentialRestart=true credentialDeletion=true itemHistory=true historyRestart=true historyDeletion=true');
 } finally {
   await stopZotero();

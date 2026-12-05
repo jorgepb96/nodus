@@ -133,6 +133,13 @@ async function startup({ id, version, rootURI, resourceURI }) {
   const packages = [["content", "nodus", rootURI + "content/"]];
   if (modulePackage(Nodus.version)) packages.push(["content", modulePackage(Nodus.version), rootURI + "content/"]);
   chromeHandle = aomStartup.registerChrome(manifestURI, packages);
+  // A backup staged for import (Settings → Backup) goes in place first, before any part
+  // of the plugin opens the files it replaces.
+  try {
+    Nodus.backup = importNodusModule("backup-service.sys.mjs").BackupService;
+    Nodus.backup.pluginVersion = Nodus.version;
+    await Nodus.backup.applyPending();
+  } catch (e) { Zotero.logError(e); }
   Nodus.databases = importNodusModule("evidence-db.sys.mjs").EvidenceDatabases;
   Nodus.databases.start();
   // Standalone voices (Kokoro, Phonon, Pocket) run in this session-long module, so a

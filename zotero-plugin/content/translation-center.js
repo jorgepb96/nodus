@@ -162,8 +162,8 @@
   // this list, which looks like the sidebar's pickers (makePicker in sidebar.js). An
   // <option> may carry data-sub (a second line) and data-price; a <select> data-search="on"
   // or "off" forces the search box, which long lists get anyway.
-  const selectValue = Object.getOwnPropertyDenotepad(HTMLSelectElement.prototype, "value");
-  const selectIndex = Object.getOwnPropertyDenotepad(HTMLSelectElement.prototype, "selectedIndex");
+  const selectValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  const selectIndex = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
   const SEARCH_FROM = 9;
   const fold = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
   let openList = null;
@@ -960,7 +960,7 @@
     ]);
   }
   // A translation in Notepad: a link to its Zotero attachment (when attached) and
-  // a citation of the original's item. The translated text itself stays in the PDF.
+  // a citation of the original's item. The translated text itself stays in the translated attachment.
   async function docToNotepad(doc) {
     const escapeText = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const payloads = [];

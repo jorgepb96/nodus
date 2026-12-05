@@ -452,6 +452,8 @@ test('window: no <select> relies on a native popup (a top-level chrome window ha
   // Every <select> added to the page, now or later, opens the window's own list.
   assert.match(center, /new MutationObserver\(\(records\) => \{[\s\S]{0,400}if \(n\.tagName === "SELECT"\) enhanceSelect\(n\);\s*else for \(const s of n\.querySelectorAll\("select"\)\) enhanceSelect\(s\);/);
   assert.match(center, /\}\)\.observe\(document\.body, \{ childList: true, subtree: true \}\);\s*for \(const s of document\.querySelectorAll\("select"\)\) enhanceSelect\(s\);/);
+  assert.match(center, /Object\.getOwnPropertyDescriptor\(HTMLSelectElement\.prototype, "value"\)/);
+  assert.match(center, /Object\.getOwnPropertyDescriptor\(HTMLSelectElement\.prototype, "selectedIndex"\)/);
   // The <select> stays the source of truth: change events, and .value set from code.
   assert.match(center, /sel\.dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\);/);
   assert.match(center, /Object\.defineProperty\(sel, "value", \{ configurable: true, get\(\) \{ return selectValue\.get\.call\(sel\); \}, set\(v\) \{ selectValue\.set\.call\(sel, v\); sel\._ndSync\(\); \} \}\);/);

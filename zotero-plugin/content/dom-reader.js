@@ -327,6 +327,36 @@
       root.appendChild(btn);
     }
   }
+  // The speakers are fixed to the viewport, so they must follow the view while it
+  // reflows: the reader or the sidebar resizing, a scroll, a page turn, a font or
+  // zoom change. The reading timer alone left them at their old coordinates for up
+  // to a second, over a different part of the text.
+  function watchLayout(session, onChange) {
+    const doc = session && session.doc, win = doc && doc.defaultView;
+    if (!win) return function () {};
+    let timer = 0;
+    const schedule = () => {
+      if (timer) return;
+      timer = win.setTimeout(() => { timer = 0; try { onChange(); } catch (e) {} }, 80);
+    };
+    win.addEventListener("resize", schedule, { passive: true });
+    win.addEventListener("scroll", schedule, { passive: true, capture: true });
+    const observers = [];
+    const observe = (target, options, Ctor) => {
+      try { if (target && Ctor) { const observer = new Ctor(schedule); observer.observe(target, options); observers.push(observer); } } catch (e) {}
+    };
+    observe(doc.querySelector(".sections"), { attributes: true, attributeFilter: ["style", "class"], childList: true }, win.MutationObserver);
+    observe(doc.body, { attributes: true, attributeFilter: ["class", "style", "dir"] }, win.MutationObserver);
+    observe(doc.querySelector(".sections") || doc.body, { childList: true, subtree: true }, win.MutationObserver);
+    observe(doc.querySelector(".sections") || doc.body, {}, win.ResizeObserver);
+    observe(doc.body, {}, win.ResizeObserver);
+    return function () {
+      try { win.clearTimeout(timer); } catch (e) {}
+      try { win.removeEventListener("resize", schedule); } catch (e) {}
+      try { win.removeEventListener("scroll", schedule, true); } catch (e) {}
+      for (const observer of observers) { try { observer.disconnect(); } catch (e) {} }
+    };
+  }
   function clear(session) {
     const doc = session && session.doc; if (!doc) return;
     try { const win = doc.defaultView; if (supportsHighlights(win)) { win.CSS.highlights.delete("nodus-read-para"); win.CSS.highlights.delete("nodus-read-sent"); } } catch (e) {}
@@ -463,6 +493,6 @@
     // pure (tested)
     buildDomPlan, rootParagraphs, findPassage, speakerSpot,
     // reader
-    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark, showRange, highlightEpubPassages,
+    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, watchLayout, clear, mark, showRange, highlightEpubPassages,
   };
 })();

@@ -5420,6 +5420,8 @@ function stopPaperReading(reader = paperSession?.reader) {
   if (!s) return;
   paperSession = null;
   clearInterval(s.timer);
+  try { if (s.unwatch) s.unwatch(); } catch (e) {}
+  s.unwatch = null;
   if (voicePlayer && voicePlayer.isActive(s.key)) voicePlayer.stop();
   try { if (s.kind === "dom") NDR.clear(s); else NPR.clearAll(s.doc); } catch (e) {}
   try { NPR.setToolbarState(s.reader, false, t("voice.readPaper")); } catch (e) {}
@@ -5432,6 +5434,8 @@ function finishPaperReading(session) {
   clearListenBookmarkFor(session.reader);
   session.finished = true;
   clearInterval(session.timer);
+  try { if (session.unwatch) session.unwatch(); } catch (e) {}
+  session.unwatch = null;
   try { if (session.kind === "dom") NDR.clear(session); else NPR.clearAll(session.doc); } catch (e) {}
   try { NPR.setToolbarState(session.reader, false, t("voice.readPaper")); } catch (e) {}
   refreshReaderPanel();
@@ -5500,20 +5504,33 @@ async function togglePaperReading(fromParagraph, fromSentence, reader = activeRe
   clearListenBookmarkFor(reader);
   const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
   NPR.setToolbarState(reader, true, t("voice.stopPaper"));
-  const redraw = () => {
-    if (paperSession !== session) return;
+  // Only the speakers: called on every layout change (resize, scroll, page turn)
+  // and by the slower reading timer, without repainting the sentence highlight.
+  const redrawButtons = () => {
+    if (paperSession !== session || session.finished) return;
     try {
       const cur = plan.sentences[session.current];
-      if (session.kind === "dom") {
-        NDR.drawParagraphButtons(session, t("voice.readFromHere"), (pi) => togglePaperReading(pi, null, reader), cur ? cur.paragraph : -1);
-        if (cur) NDR.highlight(session, session.current, paperColors(session));
-        return;
-      }
-      NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi, null, reader), cur ? cur.paragraph : -1);
+      if (session.kind === "dom") NDR.drawParagraphButtons(session, t("voice.readFromHere"), (pi) => togglePaperReading(pi, null, reader), cur ? cur.paragraph : -1);
+      else NPR.drawParagraphButtons(session.doc, session.pages, plan, t("voice.readFromHere"), (pi) => togglePaperReading(pi, null, reader), cur ? cur.paragraph : -1);
+    } catch (e) {}
+  };
+  const redraw = () => {
+    if (paperSession !== session || session.finished) return;
+    try {
+      redrawButtons();
+      const cur = plan.sentences[session.current];
+      if (session.kind === "dom") { if (cur) NDR.highlight(session, session.current, paperColors(session)); return; }
       if (cur && !session.doc.querySelector(".nodus-read-sent")) NPR.highlight(session.doc, session.pages, plan, session.current, paperColors(session));
     } catch (e) {}
   };
   clearInterval(session.timer);
+  try { if (session.unwatch) session.unwatch(); } catch (e) {}
+  session.unwatch = null;
+  // Keep the speakers on the text while the view reflows (EPUB pages, zoom,
+  // sidebar and window resizes); the timer below remains the fallback.
+  if (session.kind === "dom" && NDR.watchLayout) {
+    try { session.unwatch = NDR.watchLayout(session, redrawButtons); } catch (e) {}
+  }
   // pdf.js rebuilds page contents on zoom/scroll: re-add our layer when it disappears,
   // and stop if the reader tab was closed.
   session.timer = setInterval(() => {

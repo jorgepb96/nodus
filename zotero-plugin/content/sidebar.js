@@ -77,7 +77,7 @@ const I18N = {
     "ol.changePage": "Change the page", "ol.page": "Page", "ol.pageInvalid": "Enter a page between 1 and {total}.", "ol.pageUpdated": "Page updated.",
     "ol.currentPage": "Current page", "ol.of": "of {total}", "ol.goCurrent": "Go to the section you are reading", "ol.collapse": "Hide the generation controls", "ol.expand": "Show the generation controls",
     "ol.textModel": "Text model", "ol.searchModels": "Search text models", "ol.cancel": "Cancel",
-    "ol.editHeading": "Edit", "sec.label": "Section", "sec.title": "Send only part of the document", "sec.hint": "Chat, auto-highlight and Study use the text of the selected sections.", "sec.whole": "Whole document", "sec.wholeDesc": "All of the document's text", "sec.reading": "The section you're reading", "sec.search": "Search sections", "sec.noMatch": "No section matches.", "sec.noDoc": "Open a PDF or EPUB in the reader to choose one of its sections.", "sec.unsupported": "Sections work with PDFs and EPUBs.", "sec.loading": "Reading the document's outline…", "sec.none": "This document has no outline yet. Detect it or mark its sections in Outline.", "sec.openOutline": "Open Outline", "sec.editOutline": "Edit in Outline", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Section: {title}", "ol.scopeNoticeEpub": "The user limited this conversation to the section \"{title}\". Answer only from that section; say so if it does not cover the question.", "hl.chooseTitle": "What should be highlighted?", "hl.failed": "Auto-highlight could not start.", "hl.optDoc": "Whole document", "hl.optDocDesc": "The most important passages of the whole text.", "hl.optSection": "One section", "hl.optSectionDesc": "Only the section you choose. Fewer tokens on long documents.", "hl.optSectionNone": "This document has no outline yet: mark its sections in Outline.", "hl.optPage": "Current page", "hl.optPageDesc": "Page {page}, the one open in the reader.", "hl.optPageNone": "Open the PDF in the reader to highlight its current page.", "hl.analyzingSection": "Reading the section \"{title}\" and highlighting its most important passages…", "hl.analyzingPage": "Reading page {page} and highlighting its most important passages…", "hl.noPageText": "Page {page} has no readable text.", "ol.scopeHeading": "Work with this section", "ol.chat": "Chat about it", "ol.summary": "Summarise it", "ol.study": "Study it", "ol.listen": "Listen from here", "ol.annotations": "Annotations here",
+    "ol.editHeading": "Edit", "sec.label": "Section", "sec.title": "Send only part of the document", "sec.hint": "Chat, auto-highlight and Study use the text of the selected sections.", "sec.whole": "Whole document", "sec.wholeDesc": "All of the document's text", "sec.reading": "The section you're reading", "sec.search": "Search sections", "sec.noMatch": "No section matches.", "sec.noDoc": "Open a PDF or EPUB in the reader to choose one of its sections.", "sec.unsupported": "Sections work with PDFs and EPUBs.", "sec.loading": "Reading the document's outline…", "sec.none": "This document has no outline yet. Detect it or mark its sections in Outline.", "sec.openOutline": "Open Outline", "sec.editOutline": "Edit in Outline", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Section: {title}", "ol.scopeNoticeEpub": "The user limited this conversation to the section \"{title}\". Answer only from that section; say so if it does not cover the question.", "hl.chooseTitle": "What should be highlighted?", "hl.pickSections": "Choose one or more sections", "hl.sectionsChosen": "{n} sections selected", "hl.analyzingSections": "Reading {n} sections and highlighting their most important passages…", "hl.failed": "Auto-highlight could not start.", "hl.optDoc": "Whole document", "hl.optDocDesc": "The most important passages of the whole text.", "hl.optSection": "One or more sections", "hl.optSectionDesc": "Only the sections you choose. Fewer tokens on long documents.", "hl.optSectionNone": "This document has no outline yet: mark its sections in Outline.", "hl.optPage": "Current page", "hl.optPageDesc": "Page {page}, the one open in the reader.", "hl.optPageNone": "Open the PDF in the reader to highlight its current page.", "hl.analyzingSection": "Reading the section \"{title}\" and highlighting its most important passages…", "hl.analyzingPage": "Reading page {page} and highlighting its most important passages…", "hl.noPageText": "Page {page} has no readable text.", "ol.scopeHeading": "Work with this section", "ol.chat": "Chat about it", "ol.summary": "Summarise it", "ol.study": "Study it", "ol.listen": "Listen from here", "ol.annotations": "Annotations here",
     "sec.count": "{n} sections", "sec.pickerTitle": "Send only part of the document", "sec.pickerHint": "Choose the whole document or one or more sections. Fewer tokens, and the answer stays on what you pick.", "sec.apply": "Use this selection", "sec.noticeMulti": "The user limited this work to these sections: {titles}. Use only them; say so if they do not cover the request.",
     "ol.scopeChipMany": "Sections: {n}",
     "qz.scopeTitle": "Which part should the questions come from?", "qz.scopeHint": "The whole document or one or more sections. The questions will only test that text.",
@@ -424,7 +424,7 @@ const I18N = {
     "ol.changePage": "Cambiar la página", "ol.page": "Página", "ol.pageInvalid": "Escribe una página entre 1 y {total}.", "ol.pageUpdated": "Página actualizada.",
     "ol.currentPage": "Página actual", "ol.of": "de {total}", "ol.goCurrent": "Ir a la sección que estás leyendo", "ol.collapse": "Ocultar los controles de generación", "ol.expand": "Mostrar los controles de generación",
     "ol.textModel": "Modelo de texto", "ol.searchModels": "Buscar modelos de texto", "ol.cancel": "Cancelar",
-    "ol.editHeading": "Editar", "sec.label": "Sección", "sec.title": "Enviar solo una parte del documento", "sec.hint": "El chat, el auto-subrayado y Estudio usan el texto de las secciones elegidas.", "sec.whole": "Documento entero", "sec.wholeDesc": "Todo el texto del documento", "sec.reading": "La sección que estás leyendo", "sec.search": "Buscar secciones", "sec.noMatch": "Ninguna sección coincide.", "sec.noDoc": "Abre un PDF o un EPUB en el lector para elegir una de sus secciones.", "sec.unsupported": "Las secciones funcionan con PDF y EPUB.", "sec.loading": "Leyendo el índice del documento…", "sec.none": "Este documento aún no tiene índice. Detéctalo o marca sus secciones en Índice.", "sec.openOutline": "Abrir Índice", "sec.editOutline": "Editar en Índice", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Sección: {title}", "ol.scopeNoticeEpub": "El usuario ha limitado esta conversación a la sección «{title}». Responde solo con esa sección; dilo si no cubre la pregunta.", "hl.chooseTitle": "¿Qué quieres subrayar?", "hl.failed": "No se pudo iniciar el subrayado automático.", "hl.optDoc": "Documento entero", "hl.optDocDesc": "Los pasajes más importantes de todo el texto.", "hl.optSection": "Una sección", "hl.optSectionDesc": "Solo la sección que elijas. Menos tokens en documentos largos.", "hl.optSectionNone": "Este documento aún no tiene índice: marca sus secciones en Índice.", "hl.optPage": "Página actual", "hl.optPageDesc": "La página {page}, la que tienes abierta en el lector.", "hl.optPageNone": "Abre el PDF en el lector para subrayar su página actual.", "hl.analyzingSection": "Leyendo la sección «{title}» y subrayando sus pasajes más importantes…", "hl.analyzingPage": "Leyendo la página {page} y subrayando sus pasajes más importantes…", "hl.noPageText": "La página {page} no tiene texto legible.", "ol.scopeHeading": "Trabajar con esta sección", "ol.chat": "Chatear sobre ella", "ol.summary": "Resumirla", "ol.study": "Estudiarla", "ol.listen": "Escuchar desde aquí", "ol.annotations": "Anotaciones aquí",
+    "ol.editHeading": "Editar", "sec.label": "Sección", "sec.title": "Enviar solo una parte del documento", "sec.hint": "El chat, el auto-subrayado y Estudio usan el texto de las secciones elegidas.", "sec.whole": "Documento entero", "sec.wholeDesc": "Todo el texto del documento", "sec.reading": "La sección que estás leyendo", "sec.search": "Buscar secciones", "sec.noMatch": "Ninguna sección coincide.", "sec.noDoc": "Abre un PDF o un EPUB en el lector para elegir una de sus secciones.", "sec.unsupported": "Las secciones funcionan con PDF y EPUB.", "sec.loading": "Leyendo el índice del documento…", "sec.none": "Este documento aún no tiene índice. Detéctalo o marca sus secciones en Índice.", "sec.openOutline": "Abrir Índice", "sec.editOutline": "Editar en Índice", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Sección: {title}", "ol.scopeNoticeEpub": "El usuario ha limitado esta conversación a la sección «{title}». Responde solo con esa sección; dilo si no cubre la pregunta.", "hl.chooseTitle": "¿Qué quieres subrayar?", "hl.pickSections": "Elige una o varias secciones", "hl.sectionsChosen": "{n} secciones elegidas", "hl.analyzingSections": "Leyendo {n} secciones y subrayando sus pasajes más importantes…", "hl.failed": "No se pudo iniciar el subrayado automático.", "hl.optDoc": "Documento entero", "hl.optDocDesc": "Los pasajes más importantes de todo el texto.", "hl.optSection": "Una o varias secciones", "hl.optSectionDesc": "Solo las secciones que elijas. Menos tokens en documentos largos.", "hl.optSectionNone": "Este documento aún no tiene índice: marca sus secciones en Índice.", "hl.optPage": "Página actual", "hl.optPageDesc": "La página {page}, la que tienes abierta en el lector.", "hl.optPageNone": "Abre el PDF en el lector para subrayar su página actual.", "hl.analyzingSection": "Leyendo la sección «{title}» y subrayando sus pasajes más importantes…", "hl.analyzingPage": "Leyendo la página {page} y subrayando sus pasajes más importantes…", "hl.noPageText": "La página {page} no tiene texto legible.", "ol.scopeHeading": "Trabajar con esta sección", "ol.chat": "Chatear sobre ella", "ol.summary": "Resumirla", "ol.study": "Estudiarla", "ol.listen": "Escuchar desde aquí", "ol.annotations": "Anotaciones aquí",
     "sec.count": "{n} secciones", "sec.pickerTitle": "Enviar solo una parte del documento", "sec.pickerHint": "Elige el documento entero o una o varias secciones. Menos tokens y la respuesta se ciñe a lo que elijas.", "sec.apply": "Usar esta selección", "sec.noticeMulti": "El usuario ha limitado este trabajo a estas secciones: {titles}. Usa solo ese texto; dilo si no cubre la petición.",
     "ol.scopeChipMany": "Secciones: {n}",
     "qz.scopeTitle": "¿De qué parte quieres las preguntas?", "qz.scopeHint": "El documento entero o una o varias secciones. Las preguntas solo evaluarán ese texto.",
@@ -4047,6 +4047,10 @@ function highlightRangeText(raw, range, attachment) {
     if (!range.scope || !attachment) return text;
     return sectionScopedText({ att: attachment }, text, range.scope);
   }
+  if (range.kind === "sections") {
+    if (!attachment || !Array.isArray(range.scopes) || !range.scopes.length) return text;
+    return sectionScopedText({ att: attachment }, text, range.scopes);
+  }
   if (range.kind === "page") {
     const parts = text.split("\f");
     return parts.length > 1 ? String(parts[range.pageIndex] || "") : "";
@@ -4062,13 +4066,16 @@ function chooseHighlightRange() {
     const { index, label } = doc?.isPdf || doc?.isEpub ? outlinePageInfo() : { index: -1, label: "" };
     const pageIndex = doc?.isPdf ? index : -1;
     const pageLabel = pageIndex >= 0 ? label || String(pageIndex + 1) : "";
-    // The section offered first: the chat's own, else the one being read.
-    const scope = state.sectionScope;
-    let entryId = scope && outlineState.data && String(scope.attachmentKey) === String(outlineState.data.attachmentKey) ? scope.entryId : null;
+    // The sections offered first: the chat's own, else the one being read.
+    const known = new Set(activeSectionScopes().filter((scope) => outlineState.data && String(scope.attachmentKey) === String(outlineState.data.attachmentKey)).map((scope) => scope.entryId));
+    let entryId = known.values().next().value || null;
     if (!entries.some((e) => e.id === entryId)) {
       const here = index >= 0 ? NO.activeIndex(entries, index) : -1;
       entryId = here >= 0 ? entries[here].id : (entries[0] ? entries[0].id : null);
+      known.clear();
     }
+    const selected = new Set([...known].filter((id) => entries.some((entry) => entry.id === id)));
+    if (entryId) selected.add(entryId);
     let choice = "doc";
     return new Promise((resolve) => {
       const previous = document.activeElement;
@@ -4109,13 +4116,43 @@ function chooseHighlightRange() {
         if (o.id === "section") group.appendChild(sectionHost);
       }
       box.appendChild(group);
+      let sectionQuery = "";
+      const sectionSearch = entries.length ? el("div", "nd-sec-search") : null;
+      let searchInput = null;
+      if (sectionSearch) {
+        searchInput = el("input"); searchInput.type = "search"; searchInput.placeholder = t("sec.search");
+        searchInput.setAttribute("aria-label", t("sec.search"));
+        searchInput.addEventListener("input", () => { sectionQuery = searchInput.value; renderSectionPick(); });
+        sectionSearch.appendChild(searchInput); sectionHost.appendChild(sectionSearch);
+      }
+      const sectionList = el("div", "nd-sec-list nd-hl-sec-list"); sectionHost.appendChild(sectionList);
+      const sectionCount = el("div", "nd-hl-count"); sectionHost.appendChild(sectionCount);
+      const foldText = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const renderSectionPick = () => {
-        if (!entries.length) return;
-        makePicker(sectionHost, {
-          items: entries.map((e) => ({ value: e.id, label: "\u2003".repeat(Math.min(5, Number(e.level) || 0)) + e.title, sub: sectionScopeLabel(outlineScopeFor(e)), keywords: e.title })),
-          value: entryId, placeholder: t("sec.search"), search: entries.length > 8, icon: "outline",
-          onChange: (v) => { entryId = v; renderSectionPick(); },
-        });
+        sectionList.innerHTML = "";
+        const q = foldText(sectionQuery).trim();
+        let shown = 0;
+        for (const entry of entries) {
+          if (q && !foldText(entry.title).includes(q)) continue;
+          const on = selected.has(entry.id);
+          const row = el("button", "nd-src-item" + (on ? " nd-src-item--sel" : "")); row.type = "button";
+          row.setAttribute("role", "checkbox"); row.setAttribute("aria-checked", on ? "true" : "false");
+          const icon = el("span", "nd-src-item-ico"); icon.innerHTML = ico("outline", 16); row.appendChild(icon);
+          const txt = el("span", "nd-src-item-txt");
+          txt.appendChild(el("span", "nd-src-item-title", "\u2003".repeat(Math.min(5, Number(entry.level) || 0)) + entry.title));
+          txt.appendChild(el("span", "nd-src-item-desc", sectionScopeLabel(outlineScopeFor(entry))));
+          row.appendChild(txt);
+          const check = el("span", "nd-src-item-check"); check.innerHTML = on ? ico("check", 14) : ""; row.appendChild(check);
+          row.addEventListener("click", () => {
+            if (selected.has(entry.id)) selected.delete(entry.id); else selected.add(entry.id);
+            choice = "section";
+            paint(); renderSectionPick();
+          });
+          sectionList.appendChild(row); shown++;
+        }
+        if (!entries.length) sectionList.appendChild(el("div", "nd-sec-empty", t("sec.none")));
+        else if (!shown) sectionList.appendChild(el("div", "nd-sec-empty", t("sec.noMatch")));
+        sectionCount.textContent = selected.size ? tf("hl.sectionsChosen", { n: selected.size }) : t("hl.pickSections");
       };
       renderSectionPick();
       const actions = el("div", "nd-modal-actions");
@@ -4127,9 +4164,9 @@ function chooseHighlightRange() {
       cancel.addEventListener("click", () => done(null));
       ok.addEventListener("click", () => {
         if (choice === "section") {
-          const entry = entries.find((e) => e.id === entryId);
-          const picked = entry ? outlineScopeFor(entry) : null;
-          done(picked ? { kind: "section", scope: picked } : null);
+          const picked = entries.filter((entry) => selected.has(entry.id)).map((entry) => outlineScopeWithText(entry)).filter(Boolean);
+          if (!picked.length) { try { sectionList.focus(); } catch (e) {} return; }
+          done(picked.length === 1 ? { kind: "section", scope: picked[0] } : { kind: "sections", scopes: picked });
         } else if (choice === "page") done({ kind: "page", pageIndex, pageLabel });
         else done({ kind: "doc" });
       });
@@ -4160,8 +4197,11 @@ async function autoHighlight(range) {
   if (!rp && !epub) { if (!state.conv) startNewConversation(); addMessage("assistant", t("hl.noReader")); return; }
   if (!state.conv) startNewConversation();
   state.busy = true; state.abort = new AbortController(); updateSendEnabled();
-  const bodyEl = addMessage("assistant", range && range.kind === "section" && range.scope
-    ? tf("hl.analyzingSection", { title: range.scope.title })
+  const scopes = range?.kind === "sections" ? range.scopes : range?.kind === "section" && range.scope ? [range.scope] : [];
+  const single = scopes.length === 1 ? scopes[0] : null;
+  const bodyEl = addMessage("assistant", scopes.length > 1
+    ? tf("hl.analyzingSections", { n: scopes.length })
+    : single ? tf("hl.analyzingSection", { title: single.title })
     : range && range.kind === "page" ? tf("hl.analyzingPage", { page: range.pageLabel || String(range.pageIndex + 1) }) : t("hl.analyzing"));
   const signal = state.abort.signal;
   // Load every page's text layer while the model thinks: the reader only keeps
@@ -4170,16 +4210,20 @@ async function autoHighlight(range) {
   pageDataP?.catch(() => {});
   try {
     const attachment = readerAttachment(reader);
-    const scope = range?.kind === "section" ? range.scope : null;
-    if (scope && (String(attachment?.key) !== String(scope.attachmentKey) || Number(attachment?.libraryID) !== Number(scope.libraryID))) {
+    const scope = single;
+    if (scopes.some((item) => String(attachment?.key) !== String(item.attachmentKey) || Number(attachment?.libraryID) !== Number(item.libraryID))) {
       bodyEl.textContent = t("hl.noText");
       return;
     }
     const bounds = epub && scope ? epubSectionBounds(reader, scope.href, scope.nextHref) : null;
     let ranged;
     if (epub) {
-      const roots = bounds?.containers || epub.roots;
-      ranged = roots.length && (!scope || bounds) ? epubTextBetween(roots, bounds?.start || roots[0], bounds?.end) : "";
+      if (scopes.length > 1) {
+        ranged = scopes.map((item) => String(item.epubText || "").trim()).filter(Boolean).join("\n\n");
+      } else {
+        const roots = bounds?.containers || epub.roots;
+        ranged = roots.length && (!scope || bounds) ? epubTextBetween(roots, bounds?.start || roots[0], bounds?.end) : "";
+      }
     } else {
       const raw = await getDocumentText();
       ranged = highlightRangeText(raw, range, attachment);

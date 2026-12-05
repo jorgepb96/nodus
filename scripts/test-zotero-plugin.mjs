@@ -6591,7 +6591,12 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
   }
   assert.match(icons, / {4}page: '/);
   assert.match(modal, /b\.setAttribute\("role", "radio"\); b\.disabled = !o\.enabled;/);
-  assert.match(modal, /makePicker\(sectionHost, \{/);
+  assert.match(modal, /const selected = new Set\(\[\.\.\.known\]/);
+  assert.match(modal, /const sectionList = el\("div", "nd-sec-list nd-hl-sec-list"\)/);
+  assert.match(modal, /selected\.has\(entry\.id\)\) selected\.delete\(entry\.id\); else selected\.add\(entry\.id\)/);
+  assert.match(modal, /done\(picked\.length === 1 \? \{ kind: "section", scope: picked\[0\] \} : \{ kind: "sections", scopes: picked \}\)/);
+  assert.match(js, /if \(range\.kind === "sections"\) \{\s*if \(!attachment \|\| !Array\.isArray\(range\.scopes\)/);
+  assert.match(js, /tf\("hl\.analyzingSections", \{ n: scopes\.length \}\)/);
   assert.match(modal, /const ok = el\("button", "nd-btn-primary", t\("modal\.highlight"\)\);/);
   assert.match(js, /const range = await chooseHighlightRange\(\)[\s\S]*?if \(!range\) return;\s*await autoHighlight\(range\)/);
   assert.match(js, /ranged = highlightRangeText\(raw, range, attachment\);/);
@@ -6606,6 +6611,7 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
     outlineState: { doc, data: { entries: [], pageLabels: ['i', 'ii'], totalPages: 2 } },
     outlineSyncDoc: () => doc,
     loadChatOutline: async () => {},
+    activeSectionScopes: () => [],
     NV: { currentPageIndex: () => 1 },
     NO: { pageLabelAt: (labels, index) => labels[index], activeIndex: () => -1 },
     $: (selector) => document.querySelector(selector),
@@ -6640,7 +6646,7 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
 
   const i18n = extractI18n(js);
   for (const key of ['hl.chooseTitle', 'hl.optDoc', 'hl.optDocDesc', 'hl.optSection', 'hl.optSectionDesc', 'hl.optSectionNone', 'hl.optPage', 'hl.optPageDesc',
-    'hl.optPageNone', 'hl.failed', 'hl.analyzingSection', 'hl.analyzingPage', 'hl.noPageText']) {
+    'hl.optPageNone', 'hl.failed', 'hl.analyzingSection', 'hl.analyzingPage', 'hl.noPageText', 'hl.pickSections', 'hl.sectionsChosen', 'hl.analyzingSections']) {
     assert.ok(i18n.en[key] && i18n.es[key], key + ' in both languages');
   }
 });

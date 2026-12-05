@@ -244,7 +244,11 @@ body {
   font-size: 11px; padding: 6px 8px; border-left: 3px solid var(--nd-accent); background: var(--nd-card);
   border-radius: 0 6px 6px 0; max-height: 90px; overflow: auto;
 }
-#nd-selection .nd-sel-clear { float: right; cursor: pointer; color: var(--nd-muted); }
+.nd-selection-box { display: flex; flex-direction: column; gap: 3px; flex: 0 0 auto; }
+.nd-selection-box[hidden] { display: none; }
+.nd-sel-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 0 2px; }
+.nd-sel-actions .nd-conv-del { font-size: 11px; }
+.nd-sel-actions .nd-sel-clear { margin-inline-start: auto; color: var(--nd-muted); cursor: pointer; }
 
 /* The model, thinking and send buttons sit on the right of the message box as it grows or shrinks. */
 /* The message box: the text on top, a bar with model, thinking and send below, right-aligned. */
@@ -561,6 +565,11 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-sec-search input { appearance: none; width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--nd-border); background: var(--nd-card); color: var(--nd-fg); font: inherit; font-size: 12px; }
 .nd-sec-search input:focus-visible { outline: 2px solid var(--nd-accent-line); }
 .nd-sec-list { display: grid; gap: 2px; padding-top: 5px; border-top: 1px solid var(--nd-border); }
+/* The one scope chooser used by Chat, Study, Visuals, Podcasts and Concepts:
+   whole document on top, then the sections to include. */
+.nd-scope-box { width: 100%; max-width: 380px; max-height: calc(100vh - 32px); overflow: hidden; }
+.nd-scope-list { flex: 1 1 auto; min-height: 72px; max-height: min(48vh, 380px); overflow-y: auto; overscroll-behavior: contain; }
+
 .nd-sec-row { appearance: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; width: 100%; padding: 7px 8px; padding-inline-start: calc(8px + var(--nd-sec-depth, 0) * clamp(4px, 2vw, 10px)); border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: 12px; line-height: 1.4; text-align: start; cursor: pointer; }
 .nd-sec-row:hover, .nd-sec-row:focus-visible { background: var(--nd-accent-soft); }
 .nd-sec-row:focus-visible { outline: 2px solid var(--nd-accent-line); outline-offset: -2px; }
@@ -1502,7 +1511,11 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-panel { padding: 12px; gap: 10px; overflow: auto; }
 .nd-reading-panel--inactive > :not(#nd-reading-state) { display: none; }
 #nd-reading-reactivate { justify-self: start; }
-.nd-reading-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-reading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.nd-reading-actions .nd-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.nd-reading-actions .nd-btn-ico { display: inline-flex; }
+#nd-reading-undo { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#nd-reading-undo .nd-btn-ico { display: inline-flex; }
 .nd-reading-actions [aria-pressed="true"] { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
 /* The reading actions: icon and a short name while the whole row fits; icons only
    (fitReadingActions adds --compact) when it does not. Always one row. The action and

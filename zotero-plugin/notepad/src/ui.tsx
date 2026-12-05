@@ -6,10 +6,32 @@
  * <browser> native <select> popups do not open, and every menu must stay
  * inside the visible area.
  */
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './shim/ui';
 import { tr } from './strings';
+
+/** Last resort when a view throws while rendering: explain what happened and
+ * offer a way out (back to the notes, retry) instead of a blank frame. */
+export class ErrorBoundary extends Component<{ children: ReactNode; onError?(error: Error): void; fallback?(error: Error, reset: () => void): ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    try { console.error('Notepad: ' + String(error?.stack || error), info?.componentStack || ''); } catch (e) { /* no console */ }
+    try { this.props.onError?.(error); } catch (e) { /* logging must not throw */ }
+  }
+  reset = () => this.setState({ error: null });
+  render() {
+    const error = this.state.error;
+    if (!error) return this.props.children;
+    if (this.props.fallback) return this.props.fallback(error, this.reset);
+    return <div className="zs-doc zs-doc--failed" role="alert">
+      <p>{tr('editor.failed')}</p>
+      <code>{String(error.message || error)}</code>
+      <button type="button" className="zs-btn" onClick={this.reset}>{tr('act.retry')}</button>
+    </div>;
+  }
+}
 
 export function IconButton({ icon, label, onClick, active, disabled, size = 16, className = '', badge }: { icon: string; label: string; onClick?(event: React.MouseEvent<HTMLButtonElement>): void; active?: boolean; disabled?: boolean; size?: number; className?: string; badge?: string | number }) {
   return <button type="button" className={`zs-icon-btn${active ? ' zs-on' : ''} ${className}`} title={label} aria-label={label} aria-pressed={active ?? undefined} disabled={disabled} onClick={onClick}>

@@ -14,7 +14,7 @@ import { Explorer } from './Explorer';
 import { DocumentView, type DocumentHandle, type ExportContext } from './DocumentView';
 import { WINDOW_PANELS, type PanelId } from './Panels';
 import { DocumentPicker, ReferencePicker } from './dialogs';
-import { Empty, IconButton, Modal, Resizer, useMenu, useToast } from './ui';
+import { Empty, ErrorBoundary, IconButton, Modal, Resizer, useMenu, useToast } from './ui';
 import { Icon } from './shim/ui';
 import { currentItem, invalidateAll, EMPTY_FILTERS } from './library';
 import { titleOf } from './actions';
@@ -113,6 +113,23 @@ function useRefreshKey(): [number, () => void] {
 
 function viewIdFor(layout: Layout): string { return `${layout}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
 
+/** A crashed view is reported to Zotero's error log, never just swallowed. */
+function reportNotepadError(error: Error) {
+  try { (globalThis as any).Zotero?.logError?.(error); } catch (e) { /* no logger */ }
+}
+
+/** The panel shown when a view crashed: the error itself, a way back and retry. */
+function crashedView(error: Error, reset: () => void, back: () => void) {
+  return <div className="zs-doc zs-doc--failed" role="alert">
+    <p>{tr('editor.failed')}</p>
+    <code>{String(error?.message || error)}</code>
+    <div className="zs-row">
+      <button type="button" className="zs-btn" onClick={back}>{tr('act.back')}</button>
+      <button type="button" className="zs-btn zs-btn--primary" onClick={reset}>{tr('act.retry')}</button>
+    </div>
+  </div>;
+}
+
 // ---------------------------------------------------------------- sidebar
 
 export function SidebarApp() {
@@ -155,15 +172,18 @@ export function SidebarApp() {
   };
 
   if (doc) return <div className="zs-app zs-app--sidebar">
-    <DocumentView key={doc.docId} ref={handle} docId={doc.docId} viewId={viewId} layout="sidebar" initial={doc.initial}
-      panel={panel} onPanel={setPanel}
-      onBack={() => { setDoc(null); setPanel(null); }}
-      onExpand={expand}
-      onOpenDoc={docId => open(docId)}
-      onExport={shared.onExport}
-      onClosed={() => setDoc(null)}
-      onPickReference={shared.onPickReference}
-      onPickDocument={shared.onPickDocument} />
+    <ErrorBoundary key={doc.docId} onError={reportNotepadError}
+      fallback={(error, reset) => crashedView(error, reset, () => { setDoc(null); setPanel(null); })}>
+      <DocumentView key={doc.docId} ref={handle} docId={doc.docId} viewId={viewId} layout="sidebar" initial={doc.initial}
+        panel={panel} onPanel={setPanel}
+        onBack={() => { setDoc(null); setPanel(null); }}
+        onExpand={expand}
+        onOpenDoc={docId => open(docId)}
+        onExport={shared.onExport}
+        onClosed={() => setDoc(null)}
+        onPickReference={shared.onPickReference}
+        onPickDocument={shared.onPickDocument} />
+    </ErrorBoundary>
     {shared.dialogs}
   </div>;
 
@@ -335,16 +355,19 @@ export function WindowApp() {
         <Resizer side="left" onResize={delta => setLeft(width => Math.max(220, Math.min(560, width + delta)))} />
       </aside>}
       <main className="zs-pane zs-pane--center">
-        {active ? <DocumentView key={active} ref={handle} docId={active} viewId={viewId} layout="window" initial={initial?.docId === active ? initial : null}
-          panel={showRight ? shownRight : null} onPanel={next => { if (next) { setRightTab(next); setRightOpen(true); setFocus(false); } else setRightOpen(false); }}
-          panelSlot={slot} focus={focus}
-          onToSidebar={toSidebar}
-          onOpenDoc={docId => openDoc(docId)}
-          onExport={shared.onExport}
-          onTitle={title => setTabs(list => list.map(tab => tab.docId === active ? { ...tab, title } : tab))}
-          onClosed={() => closeTab(active)}
-          onPickReference={shared.onPickReference}
-          onPickDocument={shared.onPickDocument} />
+        {active ? <ErrorBoundary key={active} onError={reportNotepadError}
+          fallback={(error, reset) => crashedView(error, reset, () => { closeTab(active); })}>
+          <DocumentView key={active} ref={handle} docId={active} viewId={viewId} layout="window" initial={initial?.docId === active ? initial : null}
+            panel={showRight ? shownRight : null} onPanel={next => { if (next) { setRightTab(next); setRightOpen(true); setFocus(false); } else setRightOpen(false); }}
+            panelSlot={slot} focus={focus}
+            onToSidebar={toSidebar}
+            onOpenDoc={docId => openDoc(docId)}
+            onExport={shared.onExport}
+            onTitle={title => setTabs(list => list.map(tab => tab.docId === active ? { ...tab, title } : tab))}
+            onClosed={() => closeTab(active)}
+            onPickReference={shared.onPickReference}
+            onPickDocument={shared.onPickDocument} />
+        </ErrorBoundary>
           : <Empty icon="notes" text={tr('tabs.empty')}>
             <button type="button" className="zs-btn" onClick={() => setLeftOpen(true)}>{tr('win.toggleLeft')}</button>
           </Empty>}

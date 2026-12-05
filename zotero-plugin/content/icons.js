@@ -76,6 +76,7 @@
     shuffle: '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
     lines: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="14" y1="12" y2="12"/><line x1="4" x2="18" y1="18" y2="18"/>',
     // A list with nested branches: the Outline (Índice) tab.
+    page: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h3"/>',
     outline: '<path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/>',
     "level-down": '<path d="M3 8h6v6"/><path d="m3 14 6-6"/><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/>',
     "level-up": '<path d="M3 14h6v-6"/><path d="m3 8 6 6"/><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/>',

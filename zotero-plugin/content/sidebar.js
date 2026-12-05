@@ -75,7 +75,7 @@ const I18N = {
     "ol.changePage": "Change the page", "ol.page": "Page", "ol.pageInvalid": "Enter a page between 1 and {total}.", "ol.pageUpdated": "Page updated.",
     "ol.currentPage": "Current page", "ol.of": "of {total}", "ol.goCurrent": "Go to the section you are reading", "ol.collapse": "Hide the generation controls", "ol.expand": "Show the generation controls",
     "ol.textModel": "Text model", "ol.searchModels": "Search text models", "ol.cancel": "Cancel",
-    "ol.editHeading": "Edit", "ol.scopeHeading": "Work with this section", "ol.chat": "Chat about it", "ol.summary": "Summarise it", "ol.study": "Study it", "ol.listen": "Listen from here", "ol.annotations": "Annotations here",
+    "ol.editHeading": "Edit", "sec.label": "Section", "sec.title": "Send only one section of the document", "sec.hint": "Chat, auto-highlight and Study use only this section's text: fewer tokens on long documents.", "sec.whole": "Whole document", "sec.wholeDesc": "All of the document's text", "sec.reading": "The section you're reading", "sec.search": "Search sections", "sec.noMatch": "No section matches.", "sec.noDoc": "Open a PDF or EPUB in the reader to choose one of its sections.", "sec.unsupported": "Sections work with PDFs and EPUBs.", "sec.loading": "Reading the document's outline…", "sec.none": "This document has no outline yet. Detect it or mark its sections in Outline.", "sec.openOutline": "Open Outline", "sec.editOutline": "Edit in Outline", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Section: {title}", "ol.scopeNoticeEpub": "The user limited this conversation to the section \"{title}\". Answer only from that section; say so if it does not cover the question.", "hl.chooseTitle": "What should be highlighted?", "hl.optDoc": "Whole document", "hl.optDocDesc": "The most important passages of the whole text.", "hl.optSection": "One section", "hl.optSectionDesc": "Only the section you choose. Fewer tokens on long documents.", "hl.optSectionNone": "This document has no outline yet: mark its sections in Outline.", "hl.optPage": "Current page", "hl.optPageDesc": "Page {page}, the one open in the reader.", "hl.optPageNone": "Open the PDF in the reader to highlight its current page.", "hl.analyzingSection": "Reading the section \"{title}\" and highlighting its most important passages…", "hl.analyzingPage": "Reading page {page} and highlighting its most important passages…", "hl.noPageText": "Page {page} has no readable text.", "ol.scopeHeading": "Work with this section", "ol.chat": "Chat about it", "ol.summary": "Summarise it", "ol.study": "Study it", "ol.listen": "Listen from here", "ol.annotations": "Annotations here",
     "ol.chatPrompt": "About “{title}” (pages {from}–{to})…", "ol.summaryPrompt": "Summarise “{title}” (pages {from}–{to}): the question, the main arguments and the conclusions.", "ol.scopeChip": "Section: {title} · pages {from}–{to}", "ol.scopeClear": "Stop working with this section",
     "ol.scopeNotice": "The user limited this conversation to the section \"{title}\" (printed pages {from}–{to}). Answer only from that section; say so if it does not cover the question.", "ol.noAnnotations": "There are no annotations in this section.", "ol.annotationsTitle": "Annotations in “{title}”", "ol.annotationPage": "p. {page}", "ol.close": "Close",
     "ol.listenNeedsDoc": "Open the document in the reader to listen to a section.", "ol.listenNeedsPdf": "Listening to a section needs its PDF open in the reader.",
@@ -414,7 +414,7 @@ const I18N = {
     "ol.changePage": "Cambiar la página", "ol.page": "Página", "ol.pageInvalid": "Escribe una página entre 1 y {total}.", "ol.pageUpdated": "Página actualizada.",
     "ol.currentPage": "Página actual", "ol.of": "de {total}", "ol.goCurrent": "Ir a la sección que estás leyendo", "ol.collapse": "Ocultar los controles de generación", "ol.expand": "Mostrar los controles de generación",
     "ol.textModel": "Modelo de texto", "ol.searchModels": "Buscar modelos de texto", "ol.cancel": "Cancelar",
-    "ol.editHeading": "Editar", "ol.scopeHeading": "Trabajar con esta sección", "ol.chat": "Chatear sobre ella", "ol.summary": "Resumirla", "ol.study": "Estudiarla", "ol.listen": "Escuchar desde aquí", "ol.annotations": "Anotaciones aquí",
+    "ol.editHeading": "Editar", "sec.label": "Sección", "sec.title": "Enviar solo una sección del documento", "sec.hint": "El chat, el auto-subrayado y Estudio usan solo el texto de esta sección: menos tokens en documentos largos.", "sec.whole": "Documento entero", "sec.wholeDesc": "Todo el texto del documento", "sec.reading": "La sección que estás leyendo", "sec.search": "Buscar secciones", "sec.noMatch": "Ninguna sección coincide.", "sec.noDoc": "Abre un PDF o un EPUB en el lector para elegir una de sus secciones.", "sec.unsupported": "Las secciones funcionan con PDF y EPUB.", "sec.loading": "Leyendo el índice del documento…", "sec.none": "Este documento aún no tiene índice. Detéctalo o marca sus secciones en Índice.", "sec.openOutline": "Abrir Índice", "sec.editOutline": "Editar en Índice", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Sección: {title}", "ol.scopeNoticeEpub": "El usuario ha limitado esta conversación a la sección «{title}». Responde solo con esa sección; dilo si no cubre la pregunta.", "hl.chooseTitle": "¿Qué quieres subrayar?", "hl.optDoc": "Documento entero", "hl.optDocDesc": "Los pasajes más importantes de todo el texto.", "hl.optSection": "Una sección", "hl.optSectionDesc": "Solo la sección que elijas. Menos tokens en documentos largos.", "hl.optSectionNone": "Este documento aún no tiene índice: marca sus secciones en Índice.", "hl.optPage": "Página actual", "hl.optPageDesc": "La página {page}, la que tienes abierta en el lector.", "hl.optPageNone": "Abre el PDF en el lector para subrayar su página actual.", "hl.analyzingSection": "Leyendo la sección «{title}» y subrayando sus pasajes más importantes…", "hl.analyzingPage": "Leyendo la página {page} y subrayando sus pasajes más importantes…", "hl.noPageText": "La página {page} no tiene texto legible.", "ol.scopeHeading": "Trabajar con esta sección", "ol.chat": "Chatear sobre ella", "ol.summary": "Resumirla", "ol.study": "Estudiarla", "ol.listen": "Escuchar desde aquí", "ol.annotations": "Anotaciones aquí",
     "ol.chatPrompt": "Sobre «{title}» (páginas {from}–{to})…", "ol.summaryPrompt": "Resume «{title}» (páginas {from}–{to}): la pregunta, los argumentos principales y las conclusiones.", "ol.scopeChip": "Sección: {title} · páginas {from}–{to}", "ol.scopeClear": "Dejar de trabajar con esta sección",
     "ol.scopeNotice": "El usuario ha limitado esta conversación a la sección «{title}» (páginas impresas {from}–{to}). Responde solo con esa sección; dilo si no cubre la pregunta.", "ol.noAnnotations": "No hay anotaciones en esta sección.", "ol.annotationsTitle": "Anotaciones en «{title}»", "ol.annotationPage": "p. {page}", "ol.close": "Cerrar",
     "ol.listenNeedsDoc": "Abre el documento en el lector para escuchar una sección.", "ol.listenNeedsPdf": "Para escuchar una sección, su PDF debe estar abierto en el lector.",
@@ -3847,13 +3847,15 @@ const HL_SYSTEM =
   "Assign each a level: 'high' for the few MOST important (core thesis, key definitions, critical findings/conclusions) and 'medium' for important supporting points. " +
   "Prefer a single sentence or a short clause per passage (never a whole paragraph). Return between 8 and 25 passages. " +
   'Respond with ONLY a JSON array and nothing else: [{"text":"exact quote","level":"high|medium"}].';
-const hlUser = (doc) => 'DOCUMENT TEXT:\n"""\n' + doc + '\n"""\n\nReturn the JSON array of the most important passages to highlight.';
+const hlUser = (doc, note) => 'DOCUMENT TEXT:\n"""\n' + doc + '\n"""\n\n' + (note ? note + "\n" : "") + 'Return the JSON array of the most important passages to highlight.';
+// A single page holds far fewer key passages than a whole document.
+const HL_PAGE_NOTE = "The text is a single page: return between 2 and 6 passages.";
 
-async function fetchHighlightsStandalone(doc, signal) {
+async function fetchHighlightsStandalone(doc, signal, note) {
   const key = await NS.getKey(state.model.provider);
   const localBase = NS.getLocalBase(state.model.provider);
   let acc = "";
-  await NP.chatStream(state.model, { system: HL_SYSTEM, key, localBase, maxTokens: state.maxTokens, reasoning: state.reasoning, messages: [{ role: "user", content: hlUser(doc) }] }, (d) => { acc += d; }, signal);
+  await NP.chatStream(state.model, { system: HL_SYSTEM, key, localBase, maxTokens: state.maxTokens, reasoning: state.reasoning, messages: [{ role: "user", content: hlUser(doc, note) }] }, (d) => { acc += d; }, signal);
   return NH.parsePassages(acc);
 }
 async function fetchHighlightsConnected(doc, signal) {
@@ -3862,7 +3864,123 @@ async function fetchHighlightsConnected(doc, signal) {
   const d = await res.json();
   return Array.isArray(d.passages) ? d.passages : [];
 }
-async function autoHighlight() {
+// ── What auto-highlight covers: the whole document, one section of its outline, or
+// the page open in the reader. Only that text goes to the model.
+function readerAttachment(reader) {
+  try { return reader && reader.itemID ? Zotero.Items.get(reader.itemID) : null; } catch (e) { return null; }
+}
+// The text auto-highlight reads for a range ("" when the range has none).
+function highlightRangeText(raw, range, attachment) {
+  const text = String(raw || "");
+  if (!range || range.kind === "doc") return text;
+  if (range.kind === "section") {
+    if (!range.scope || !attachment) return text;
+    return sectionScopedText({ att: attachment }, text, range.scope);
+  }
+  if (range.kind === "page") {
+    const parts = text.split("\f");
+    return parts.length > 1 ? String(parts[range.pageIndex] || "") : "";
+  }
+  return text;
+}
+function chooseHighlightRange() {
+  return (async () => {
+    const reader = activeReader();
+    const doc = outlineSyncDoc();
+    if (doc) await loadChatOutline();
+    const entries = (doc && outlineState.data && outlineState.data.entries) || [];
+    let pageIndex = -1;
+    try { pageIndex = reader && NV && NV.currentPageIndex ? Number(NV.currentPageIndex(reader)) : -1; } catch (e) { pageIndex = -1; }
+    if (!Number.isFinite(pageIndex)) pageIndex = -1;
+    const pageLabel = pageIndex >= 0 ? (outlinePageLabel(pageIndex) || String(pageIndex + 1)) : "";
+    // The section offered first: the chat's own, else the one being read.
+    const scope = state.sectionScope;
+    let entryId = scope && outlineState.data && String(scope.attachmentKey) === String(outlineState.data.attachmentKey) ? scope.entryId : null;
+    if (!entries.some((e) => e.id === entryId)) {
+      const here = pageIndex >= 0 ? NO.activeIndex(entries, pageIndex) : -1;
+      entryId = here >= 0 ? entries[here].id : (entries[0] ? entries[0].id : null);
+    }
+    let choice = scope && entryId && entries.length ? "section" : "doc";
+    return new Promise((resolve) => {
+      const previous = document.activeElement;
+      const modal = el("div", "nd-modal");
+      modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-hl-choose-title");
+      const box = el("div", "nd-modal-box nd-hl-box");
+      const title = el("div", "nd-modal-title", t("hl.chooseTitle")); title.id = "nd-hl-choose-title";
+      box.appendChild(title);
+      const group = el("div", "nd-hl-options"); group.setAttribute("role", "radiogroup"); group.setAttribute("aria-labelledby", "nd-hl-choose-title");
+      const options = [
+        { id: "doc", icon: "book", title: t("hl.optDoc"), desc: t("hl.optDocDesc"), enabled: true },
+        { id: "section", icon: "outline", title: t("hl.optSection"), desc: entries.length ? t("hl.optSectionDesc") : t("hl.optSectionNone"), enabled: entries.length > 0 },
+        { id: "page", icon: "page", title: t("hl.optPage"), desc: pageIndex >= 0 ? tf("hl.optPageDesc", { page: pageLabel }) : t("hl.optPageNone"), enabled: pageIndex >= 0 },
+      ];
+      const sectionHost = el("div", "nd-hl-section");
+      const buttons = [];
+      const paint = () => {
+        for (const b of buttons) {
+          const on = b.dataset.choice === choice;
+          b.classList.toggle("nd-src-item--sel", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+          b.tabIndex = on ? 0 : -1;
+          b.querySelector(".nd-src-item-check").innerHTML = on ? ico("check", 14) : "";
+        }
+        sectionHost.hidden = choice !== "section";
+      };
+      for (const o of options) {
+        const b = el("button", "nd-src-item nd-hl-opt"); b.type = "button"; b.dataset.choice = o.id;
+        b.setAttribute("role", "radio"); b.disabled = !o.enabled;
+        const i = el("span", "nd-src-item-ico"); i.innerHTML = ico(o.icon, 16); b.appendChild(i);
+        const txt = el("span", "nd-src-item-txt");
+        txt.appendChild(el("span", "nd-src-item-title", o.title));
+        txt.appendChild(el("span", "nd-src-item-desc", o.desc));
+        b.appendChild(txt);
+        b.appendChild(el("span", "nd-src-item-check"));
+        b.addEventListener("click", () => { if (!o.enabled) return; choice = o.id; paint(); });
+        buttons.push(b); group.appendChild(b);
+        if (o.id === "section") group.appendChild(sectionHost);
+      }
+      box.appendChild(group);
+      const renderSectionPick = () => {
+        if (!entries.length) return;
+        makePicker(sectionHost, {
+          items: entries.map((e) => ({ value: e.id, label: "\u2003".repeat(Math.min(5, Number(e.level) || 0)) + e.title, sub: sectionScopeLabel(outlineScopeFor(e)), keywords: e.title })),
+          value: entryId, placeholder: t("sec.search"), search: entries.length > 8, icon: "outline",
+          onChange: (v) => { entryId = v; renderSectionPick(); },
+        });
+      };
+      renderSectionPick();
+      const actions = el("div", "nd-modal-actions");
+      const cancel = el("button", "nd-btn-ghost", t("modal.cancel")); cancel.type = "button";
+      const ok = el("button", "nd-btn-primary", t("modal.highlight")); ok.type = "button";
+      actions.appendChild(cancel); actions.appendChild(ok); box.appendChild(actions);
+      modal.appendChild(box);
+      const done = (value) => { modal.remove(); try { if (previous && previous.focus) previous.focus(); } catch (e) {} resolve(value); };
+      cancel.addEventListener("click", () => done(null));
+      ok.addEventListener("click", () => {
+        if (choice === "section") {
+          const entry = entries.find((e) => e.id === entryId);
+          const picked = entry ? outlineScopeWithText(entry) : null;
+          done(picked ? { kind: "section", scope: picked } : null);
+        } else if (choice === "page") done({ kind: "page", pageIndex, pageLabel });
+        else done({ kind: "doc" });
+      });
+      modal.addEventListener("click", (event) => { if (event.target === modal) done(null); });
+      modal.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); done(null); return; }
+        if (!group.contains(document.activeElement) || !/^Arrow(Up|Down)$/.test(event.key) || !document.activeElement.classList.contains("nd-hl-opt")) return;
+        event.preventDefault();
+        const live = buttons.filter((b) => !b.disabled);
+        const at = live.indexOf(document.activeElement);
+        const next = live[(at + (event.key === "ArrowDown" ? 1 : live.length - 1)) % live.length];
+        if (next) { choice = next.dataset.choice; paint(); next.focus(); }
+      });
+      paint();
+      $("#nodus-app").appendChild(modal);
+      setTimeout(() => { try { (buttons.find((b) => b.dataset.choice === choice) || ok).focus(); } catch (e) {} }, 20);
+    });
+  })();
+}
+async function autoHighlight(range) {
   if (state.busy || !NH) return;
   if (!(await ensureConnected())) { if (!state.conv) startNewConversation(); addMessage("assistant", t("chat.offline")); return; }
   if (!currentModel()) { if (!state.conv) startNewConversation(); addMessage("assistant", t("chat.noModel")); return; }
@@ -3872,7 +3990,9 @@ async function autoHighlight() {
   if (!rp) { if (!state.conv) startNewConversation(); addMessage("assistant", t("hl.noReader")); return; }
   if (!state.conv) startNewConversation();
   state.busy = true; state.abort = new AbortController(); updateSendEnabled();
-  const bodyEl = addMessage("assistant", t("hl.analyzing"));
+  const bodyEl = addMessage("assistant", range && range.kind === "section" && range.scope
+    ? tf("hl.analyzingSection", { title: range.scope.title })
+    : range && range.kind === "page" ? tf("hl.analyzingPage", { page: range.pageLabel || String(range.pageIndex + 1) }) : t("hl.analyzing"));
   const signal = state.abort.signal;
   // Load every page's text layer while the model thinks: the reader only keeps
   // the pages on screen, and quotes are searched across the whole PDF.
@@ -3880,9 +4000,12 @@ async function autoHighlight() {
   pageDataP.catch(() => {});
   try {
     const raw = await getDocumentText();
-    const docInfo = NU ? NU.sampleDocText(raw, DOC_CHAR_LIMIT) : { text: raw };
+    const ranged = highlightRangeText(raw, range, readerAttachment(reader));
+    if (range && range.kind === "page" && !ranged.trim()) { bodyEl.textContent = tf("hl.noPageText", { page: range.pageLabel || String(range.pageIndex + 1) }); return; }
+    const docInfo = NU ? NU.sampleDocText(ranged, DOC_CHAR_LIMIT) : { text: ranged };
     if (!docInfo.text) { bodyEl.textContent = t("hl.noText"); return; }
-    const passages = state.mode === "connected" ? await fetchHighlightsConnected(docInfo.text, signal) : await fetchHighlightsStandalone(docInfo.text, signal);
+    const note = range && range.kind === "page" ? HL_PAGE_NOTE : "";
+    const passages = state.mode === "connected" ? await fetchHighlightsConnected(docInfo.text, signal) : await fetchHighlightsStandalone(docInfo.text, signal, note);
     if (!passages || !passages.length) { bodyEl.textContent = t("hl.noPassages"); return; }
     const res = await NH.highlightPassages(passages, state.hlColors, { reader: rp.reader, signal, pageData: await pageDataP });
     if (res.error === "no-reader") { bodyEl.textContent = t("hl.noReader"); return; }
@@ -6699,7 +6822,7 @@ function chooseSource(value) {
 }
 function openSourceMenu() {
   const menu = $("#nd-source-menu"), btn = $("#nd-source-btn"); if (!menu || !btn) return;
-  closeContextMenu(false);
+  closeContextMenu(false); closeSectionMenu(false);
   renderSourcePicker();
   menu.hidden = false; btn.setAttribute("aria-expanded", "true");
   fitMenu(menu);
@@ -6793,7 +6916,7 @@ function fitMenu(menu) {
 }
 function openContextMenu() {
   const menu = $("#nd-ctx-menu"), btn = $("#nd-ctx-btn"); if (!menu || !btn) return;
-  closeSourceMenu(false);
+  closeSourceMenu(false); closeSectionMenu(false);
   renderContextPicker();
   menu.hidden = false; btn.setAttribute("aria-expanded", "true");
   fitMenu(menu);
@@ -6819,6 +6942,169 @@ function wireContextPicker() {
   });
   document.addEventListener("mousedown", (e) => { const dd = $("#nd-ctx-dd"); if (dd && !dd.contains(e.target)) closeContextMenu(false); }, true);
   renderContextPicker();
+}
+// ── One section of the open document: a row of the same popover. The outline is
+// the Outline tab's own (detected, native or marked by hand), so both stay in step.
+function sectionMenuOpen() { const menu = $("#nd-section-menu"); return !!(menu && !menu.hidden); }
+function sectionScopeLabel(scope) {
+  if (!scope) return "";
+  if (scope.kind === "epub" && !scope.paged) return "";
+  const from = scope.fromLabel || String(scope.startPage + 1), to = scope.toLabel || String(scope.endPage + 1);
+  return from === to ? tf("sec.page", { from }) : tf("sec.pages", { from, to });
+}
+function renderSectionPicker() {
+  const label = $("#nd-section-btn-label"); if (!label) return;
+  const scope = state.sectionScope;
+  label.textContent = scope ? scope.title : t("sec.whole");
+  const ic = $("#nd-section-btn .nd-src-btn-ico"); if (ic) ic.innerHTML = ico(scope ? "outline" : "file", 14);
+  const chev = $("#nd-section-btn .nd-src-btn-chev"); if (chev) chev.innerHTML = ico("chevron", 13);
+  const btn = $("#nd-section-btn");
+  if (btn) { btn.setAttribute("aria-label", t("sec.label") + ": " + (scope ? scope.title : t("sec.whole"))); btn.title = scope ? scope.title : t("sec.title"); }
+  if (sectionMenuOpen()) renderSectionMenu();
+}
+// The outline of the document open in the reader, loaded as the Outline tab does.
+async function loadChatOutline() {
+  if (!NO || !outlineStore) return null;
+  const doc = outlineSyncDoc();
+  const view = outlineState;
+  if (!doc) return view;
+  if (!view.loaded && !view.loading) {
+    if (!view.data && !view.busy) view.mode = NS.getOutlinePrefs().mode;
+    view.loading = true;
+    if (sectionMenuOpen()) renderSectionMenu();
+    try { await loadOutlineForDoc(doc, view); } catch (e) { logOutline(e); }
+  }
+  return view;
+}
+function sectionChosen(entry) {
+  const scope = state.sectionScope;
+  return !!(scope && entry && scope.entryId === entry.id && outlineState.data && String(scope.attachmentKey) === String(outlineState.data.attachmentKey));
+}
+function sectionMenuRow(cls, title, pages, onClick, selected) {
+  const row = el("button", "nd-sec-row" + (cls ? " " + cls : "") + (selected ? " nd-sec-row--sel" : "")); row.type = "button";
+  row.setAttribute("role", "option"); row.setAttribute("aria-selected", selected ? "true" : "false");
+  const name = el("span", "nd-sec-row-title", title); name.title = title; row.appendChild(name);
+  if (pages) row.appendChild(el("span", "nd-sec-row-pages", pages));
+  row.addEventListener("click", onClick);
+  return row;
+}
+function renderSectionList(list, query) {
+  list.innerHTML = "";
+  const entries = (outlineState.data && outlineState.data.entries) || [];
+  const fold = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const q = fold(query).trim();
+  const here = (() => { const page = outlinePageInfo().index; return page >= 0 ? NO.activeIndex(entries, page) : -1; })();
+  let shown = 0;
+  entries.forEach((entry, index) => {
+    if (q && !fold(entry.title).includes(q)) return;
+    const scope = outlineScopeFor(entry);
+    const row = sectionMenuRow(index === here ? "nd-sec-row--here" : "", entry.title, sectionScopeLabel(scope), () => chooseChatSection(entry), sectionChosen(entry));
+    if (!q) row.style.paddingLeft = (8 + Math.min(5, Number(entry.level) || 0) * 12) + "px";
+    list.appendChild(row);
+    shown++;
+  });
+  if (!shown) list.appendChild(el("div", "nd-sec-empty", t("sec.noMatch")));
+}
+function renderSectionMenu() {
+  const menu = $("#nd-section-menu"); if (!menu) return;
+  const previous = menu.querySelector(".nd-sec-search input");
+  const query = previous ? previous.value : "";
+  const hadFocus = previous && document.activeElement === previous;
+  menu.innerHTML = ""; menu.setAttribute("aria-label", t("sec.label"));
+  menu.appendChild(el("div", "nd-sec-hint", t("sec.hint")));
+  const view = outlineState, doc = view.doc;
+  const openOutline = (key) => {
+    const link = el("button", "nd-sec-link", t(key)); link.type = "button";
+    link.addEventListener("click", () => { closeSectionMenu(false); closeEvidencePop(false); switchTab("outline"); });
+    const foot = el("div", "nd-sec-foot"); foot.appendChild(link); return foot;
+  };
+  // Whole document first, always.
+  const whole = el("button", "nd-src-item" + (state.sectionScope ? "" : " nd-src-item--sel")); whole.type = "button";
+  whole.setAttribute("role", "option"); whole.setAttribute("aria-selected", state.sectionScope ? "false" : "true");
+  const wi = el("span", "nd-src-item-ico"); wi.innerHTML = ico("file", 16); whole.appendChild(wi);
+  const wt = el("span", "nd-src-item-txt"); wt.appendChild(el("span", "nd-src-item-title", t("sec.whole"))); wt.appendChild(el("span", "nd-src-item-desc", t("sec.wholeDesc"))); whole.appendChild(wt);
+  const wc = el("span", "nd-src-item-check"); if (!state.sectionScope) wc.innerHTML = ico("check", 14); whole.appendChild(wc);
+  whole.addEventListener("click", () => chooseChatSection(null));
+  menu.appendChild(whole);
+  if (!doc) { menu.appendChild(el("div", "nd-sec-empty", t("sec.noDoc"))); return; }
+  if (!doc.isPdf && !doc.isEpub) { menu.appendChild(el("div", "nd-sec-empty", t("sec.unsupported"))); return; }
+  const entries = (view.data && view.data.entries) || [];
+  if (!entries.length) {
+    const busy = view.loading || view.detection.status === "running";
+    menu.appendChild(el("div", "nd-sec-empty", t(busy ? "sec.loading" : "sec.none")));
+    if (!busy) menu.appendChild(openOutline("sec.openOutline"));
+    return;
+  }
+  // The section being read, one click away.
+  const page = outlinePageInfo().index;
+  const here = page >= 0 ? NO.activeIndex(entries, page) : -1;
+  if (here >= 0) {
+    const reading = el("button", "nd-src-item" + (sectionChosen(entries[here]) ? " nd-src-item--sel" : "")); reading.type = "button";
+    reading.setAttribute("role", "option"); reading.setAttribute("aria-selected", sectionChosen(entries[here]) ? "true" : "false");
+    const ri = el("span", "nd-src-item-ico"); ri.innerHTML = ico("locate", 16); reading.appendChild(ri);
+    const rt = el("span", "nd-src-item-txt"); rt.appendChild(el("span", "nd-src-item-title", t("sec.reading"))); rt.appendChild(el("span", "nd-src-item-desc", entries[here].title)); reading.appendChild(rt);
+    const rc = el("span", "nd-src-item-check"); if (sectionChosen(entries[here])) rc.innerHTML = ico("check", 14); reading.appendChild(rc);
+    reading.addEventListener("click", () => chooseChatSection(entries[here]));
+    menu.appendChild(reading);
+  }
+  if (entries.length > 8) {
+    const box = el("div", "nd-sec-search"); const input = el("input"); input.type = "search";
+    input.placeholder = t("sec.search"); input.setAttribute("aria-label", t("sec.search")); input.value = query;
+    box.appendChild(input); menu.appendChild(box);
+    input.addEventListener("input", () => renderSectionList(menu.querySelector(".nd-sec-list"), input.value));
+    if (hadFocus) setTimeout(() => { try { input.focus(); } catch (e) {} }, 0);
+  }
+  const list = el("div", "nd-sec-list"); menu.appendChild(list);
+  renderSectionList(list, query);
+  menu.appendChild(openOutline("sec.editOutline"));
+}
+function chooseChatSection(entry) {
+  if (entry) outlineSetScope(entry); else clearSectionScope();
+  closeSectionMenu(true);
+}
+// The menu opens upwards and fits between the button and the top of the window.
+function fitSectionMenu(menu, btn) {
+  fitMenu(menu);
+  const room = Math.round(btn.getBoundingClientRect().top - 14);
+  menu.style.maxHeight = Math.max(160, Math.min(380, room)) + "px";
+}
+async function openSectionMenu() {
+  const menu = $("#nd-section-menu"), btn = $("#nd-section-btn"); if (!menu || !btn) return;
+  closeSourceMenu(false); closeContextMenu(false);
+  outlineSyncDoc();
+  menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+  renderSectionMenu();
+  fitSectionMenu(menu, btn);
+  const focusFirst = () => { const sel = menu.querySelector(".nd-sec-row--sel, .nd-src-item--sel") || menu.querySelector(".nd-src-item"); if (sel) { try { sel.focus(); sel.scrollIntoView({ block: "nearest" }); } catch (e) {} } };
+  focusFirst();
+  await loadChatOutline();
+  if (sectionMenuOpen()) { renderSectionMenu(); fitSectionMenu(menu, btn); focusFirst(); }
+}
+function closeSectionMenu(refocus) {
+  const menu = $("#nd-section-menu"), btn = $("#nd-section-btn"); if (!menu || menu.hidden) return;
+  menu.hidden = true; if (btn) { btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); }
+}
+// The chip over the thread reopens the picker where it lives.
+function openSectionPickerFromChip() {
+  const pop = $("#nd-evidencebar");
+  if (pop && pop.hidden) openEvidencePop();
+  openSectionMenu().catch(logOutline);
+}
+function wireSectionPicker() {
+  const btn = $("#nd-section-btn"), menu = $("#nd-section-menu"); if (!btn || !menu) return;
+  btn.addEventListener("click", (e) => { e.stopPropagation(); if (menu.hidden) openSectionMenu().catch(logOutline); else closeSectionMenu(false); });
+  menu.addEventListener("keydown", (e) => {
+    const items = Array.from(menu.querySelectorAll(".nd-src-item, .nd-sec-search input, .nd-sec-row, .nd-sec-link"));
+    const at = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSectionMenu(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = items[(Math.max(0, at) + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length];
+      if (next) { next.focus(); try { next.scrollIntoView({ block: "nearest" }); } catch (x) {} }
+    } else if (e.key === "Tab") closeSectionMenu(false);
+  });
+  document.addEventListener("mousedown", (e) => { const dd = $("#nd-section-dd"); if (dd && !dd.contains(e.target) && !(e.target.closest && e.target.closest("#nd-section-scope"))) closeSectionMenu(false); }, true);
+  renderSectionPicker();
 }
 // Citation chips: hidden only visually (a class on the thread), so answers,
 // copies, notes and history keep every citation.
@@ -6858,6 +7144,8 @@ function renderEvidencePill() {
     ["ctx", ctxOpt.icon, t("ctxdd.label") + ": " + t("ctxdd." + ctx), ctx !== "none" && ctx !== "nocontext"],
     ["cite", "quote", t(cites ? "cites.shown" : "cites.hidden"), cites],
   ];
+  // A chosen section shows as one more icon, only while it is in force.
+  if (state.sectionScope) parts.splice(2, 0, ["sec", "outline", t("sec.label") + ": " + state.sectionScope.title, true]);
   pill.innerHTML = "";
   for (const [kind, icon, tip, on] of parts) {
     const seg = el("span", "nd-evpill-seg nd-evpill-seg--" + kind + " nd-evpill-seg--" + (on ? "on" : "off"));
@@ -7116,7 +7404,7 @@ function renderModesList(list, query) {
 let promptMenuTab = "prompts";
 function closeAllPopovers() {
   const menu = $("#nd-prompt-menu"); if (menu && !menu.hidden) togglePromptMenu(false);
-  try { closeSourceMenu(false); closeContextMenu(false); closeModelMenu(); } catch (e) {}
+  try { closeSourceMenu(false); closeContextMenu(false); closeSectionMenu(false); closeModelMenu(); } catch (e) {}
   try { if (typeof closeThinkMenu === "function") closeThinkMenu(); } catch (e) {}
   try { closeMoreMenu({ focus: false }); } catch (e) {}
 }
@@ -10039,7 +10327,11 @@ const outlineBackground = new Map();
 let outlineTimer = null;
 let outlineClosed = false;
 function outlineVisible(view) { return outlineState === view && outlineTabOpen(); }
-function outlineRefresh(view) { if (outlineVisible(view)) renderOutlineAll(); }
+function outlineRefresh(view) {
+  if (outlineVisible(view)) renderOutlineAll();
+  // The chat's section picker shows the same outline: refresh it when it arrives.
+  if (outlineState === view && sectionMenuOpen()) renderSectionMenu();
+}
 function outlineReleaseView(view) {
   if (!view.loading && !view.busy && !view.detectionAbort && !view.writing && !view.error
       && view.detection.status !== "failed" && outlineBackground.get(view.docKey) === view) {
@@ -11207,24 +11499,119 @@ function outlineScopeFor(entry) {
   if (index < 0) return null;
   const range = NO.entryRange(data.entries, index, data.totalPages);
   const labels = data.pageLabels || [];
+  const next = outlineNextSibling(data.entries, index);
+  // The page where the next heading starts usually still holds the end of this
+  // section: text scopes (chat, highlight, Study) keep it; listening stops before.
+  const lastPage = Number(data.totalPages) > 0 ? Number(data.totalPages) - 1 : range.endPage;
+  const textEndPage = next && Number(next.pageIndex) > range.endPage ? Math.min(lastPage, Number(next.pageIndex)) : range.endPage;
+  const doc = outlineState.doc;
+  const epub = !!(entry.href && doc && doc.isEpub && String(doc.attachmentKey) === String(data.attachmentKey));
   return {
     title: entry.title,
-    startPage: range.startPage, endPage: range.endPage,
+    startPage: range.startPage, endPage: range.endPage, textEndPage,
     fromLabel: entry.pageLabel || NO.pageLabelAt(labels, entry.pageIndex, data.totalPages),
     toLabel: NO.pageLabelAt(labels, range.endPage, data.totalPages),
     attachmentKey: data.attachmentKey, libraryID: data.libraryID, itemKey: data.itemKey, docTitle: data.title,
     entryId: entry.id, generated: !!entry.generated,
+    kind: epub ? "epub" : "pages",
+    paged: epub ? outlineState.epubPaged !== false && !!(outlineEpubStats(doc.reader) || {}).pagesCount : true,
+    href: epub ? entry.href : "", nextHref: epub && next ? String(next.href || "") : "",
   };
 }
+// The next heading at the same or a higher level: where a section ends.
+function outlineNextSibling(entries, index) {
+  const level = Number(entries[index] && entries[index].level) || 0;
+  for (let i = index + 1; i < entries.length; i++) if ((Number(entries[i].level) || 0) <= level) return entries[i];
+  return null;
+}
+// ── EPUB sections as text ───────────────────────────────────────────────────
+// An EPUB has no pages in its full text, so a section is read from the book itself:
+// from its contents target to the next heading's, across the spine's section
+// containers (they keep their content while unmounted).
+const EPUB_BLOCK_TAGS = /^(p|div|h[1-6]|li|blockquote|section|article|aside|header|footer|figure|figcaption|pre|tr|td|th|dt|dd|table|ul|ol|dl|hr|br|body)$/i;
+function epubTextBetween(containers, start, end, limit) {
+  const max = Number(limit) > 0 ? Number(limit) : 2000000;
+  const owner = (node) => containers.findIndex((c) => c && (c === node || c.contains(node)));
+  const first = owner(start);
+  if (first < 0) return "";
+  let last = end ? owner(end) : containers.length - 1;
+  // A target that cannot be placed after the start: read to the end of that section only.
+  if (end && last < first) { last = first; end = null; }
+  if (last < 0) { last = first; end = null; }
+  const FOLLOWING = 4;
+  const out = [];
+  let size = 0, lastBlock = null;
+  for (let i = first; i <= last && size < max; i++) {
+    const root = containers[i];
+    if (!root || !root.ownerDocument) continue;
+    const walker = root.ownerDocument.createTreeWalker(root, 4);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (i === first && start !== root && !start.contains(node) && !(start.compareDocumentPosition(node) & FOLLOWING)) continue;
+      if (i === last && end && (end === root || end.contains(node) || (end.compareDocumentPosition(node) & FOLLOWING))) break;
+      let block = node.parentNode, skip = false;
+      while (block && block !== root) {
+        const name = String(block.localName || block.nodeName || "");
+        if (/^(script|style|template|noscript)$/i.test(name)) { skip = true; break; }
+        if (EPUB_BLOCK_TAGS.test(name)) break;
+        block = block.parentNode;
+      }
+      if (skip) continue;
+      const text = String(node.nodeValue || "");
+      if (!text) continue;
+      if (block !== lastBlock) { if (out.length) out.push("\n\n"); lastBlock = block; }
+      out.push(text); size += text.length;
+      if (size >= max) break;
+    }
+  }
+  return out.join("").replace(/[ \t\u00a0]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+}
+function epubSectionText(reader, href, nextHref) {
+  const parts = outlineEpubView(reader);
+  const view = parts && parts.view;
+  if (!view || typeof view._getHrefTarget !== "function" || !href) return "";
+  try {
+    const renderers = Array.from(NV ? NV.unwrap(view._sectionRenderers) : view._sectionRenderers);
+    const containers = renderers.map((r) => { const u = NV ? NV.unwrap(r) : r; return u && u.container; });
+    const target = (h) => { try { return h ? view._getHrefTarget(h) || null : null; } catch (e) { return null; } };
+    const start = target(href);
+    return start ? epubTextBetween(containers, start, target(nextHref)) : "";
+  } catch (e) { logOutline(e); return ""; }
+}
+// Squashed text (no whitespace, case or soft hyphens) and its 32-character
+// shingles: an index chunk belongs to the section when its head or tail is in it.
+function squashText(text) {
+  return String(text || "").normalize("NFKC").replace(/[\s\u00ad\u200b-\u200d\ufeff]+/g, "").toLowerCase();
+}
+const SECTION_SHINGLE = 32;
+function sectionShingles(scope) {
+  if (scope._shingles) return scope._shingles;
+  const hay = squashText(scope.epubText);
+  const set = new Set();
+  for (let i = 0; i + SECTION_SHINGLE <= hay.length; i++) set.add(hay.slice(i, i + SECTION_SHINGLE));
+  Object.defineProperty(scope, "_shingles", { value: { hay, set }, enumerable: false, configurable: true });
+  return scope._shingles;
+}
+function chunkInSection(scope, text) {
+  const { hay, set } = sectionShingles(scope);
+  const s = squashText(text);
+  if (!s) return false;
+  if (s.length < SECTION_SHINGLE) return hay.includes(s);
+  return set.has(s.slice(0, SECTION_SHINGLE)) || set.has(s.slice(-SECTION_SHINGLE));
+}
 function renderSectionScope() {
+  renderSectionPicker();
   const host = $("#nd-section-scope");
   if (!host) return;
+  host.onclick = () => openSectionPickerFromChip();
   const scope = state.sectionScope;
   host.innerHTML = "";
   host.hidden = !scope;
   if (!scope) return;
   const icon = el("span", "nd-section-scope-ico"); icon.innerHTML = ico("outline", 14); host.appendChild(icon);
-  const label = el("span", "nd-section-scope-label", tf("ol.scopeChip", { title: scope.title, from: scope.fromLabel || String(scope.startPage + 1), to: scope.toLabel || String(scope.endPage + 1) }));
+  const label = el("span", "nd-section-scope-label", scope.kind === "epub" && !scope.paged
+    ? tf("ol.scopeChipEpub", { title: scope.title })
+    : tf("ol.scopeChip", { title: scope.title, from: scope.fromLabel || String(scope.startPage + 1), to: scope.toLabel || String(scope.endPage + 1) }));
   label.title = label.textContent;
   host.appendChild(label);
   const clear = el("button", "nd-section-scope-x"); clear.type = "button";
@@ -11240,28 +11627,52 @@ function clearSectionScope() {
 function sectionScopeNotice() {
   const scope = state.sectionScope;
   if (!scope) return "";
+  if (scope.kind === "epub" && !scope.paged) return tf("ol.scopeNoticeEpub", { title: scope.title });
   return tf("ol.scopeNotice", { title: scope.title, from: scope.fromLabel || String(scope.startPage + 1), to: scope.toLabel || String(scope.endPage + 1) });
 }
 function sectionScopedIndexes(indexes) {
   const scope = state.sectionScope;
   if (!scope || !Array.isArray(indexes)) return indexes;
+  if (scope.kind === "epub") {
+    // No text read from the book: keep everything rather than send nothing.
+    if (!scope.epubText) return indexes;
+    return indexes.map((index) => {
+      if (String(index.attachmentKey) !== String(scope.attachmentKey)) return index;
+      const chunks = (index.chunks || []).filter((chunk) => chunkInSection(scope, chunk.text));
+      if (!chunks.length) return index;
+      const totalChars = chunks.reduce((sum, chunk) => sum + String(chunk.text || "").length, 0);
+      return Object.assign({}, index, { chunks, totalChars });
+    });
+  }
+  const last = Number.isFinite(Number(scope.textEndPage)) ? Number(scope.textEndPage) : scope.endPage;
   return indexes.map((index) => {
     if (String(index.attachmentKey) !== String(scope.attachmentKey)) return index;
-    const chunks = (index.chunks || []).filter((chunk) => Number(chunk.pageIndex) >= scope.startPage && Number(chunk.pageIndex) <= scope.endPage);
-    const pages = (index.pages || []).filter((page) => Number(page.pageIndex) >= scope.startPage && Number(page.pageIndex) <= scope.endPage);
+    const chunks = (index.chunks || []).filter((chunk) => Number(chunk.pageIndex) >= scope.startPage && Number(chunk.pageIndex) <= last);
+    const pages = (index.pages || []).filter((page) => Number(page.pageIndex) >= scope.startPage && Number(page.pageIndex) <= last);
     const totalChars = chunks.reduce((sum, chunk) => sum + String(chunk.text || "").length, 0);
     return Object.assign({}, index, { chunks, pages, totalChars });
   });
 }
-function sectionScopedText(doc, text) {
-  const scope = state.sectionScope;
+function sectionScopedText(doc, text, scopeArg) {
+  const scope = scopeArg || state.sectionScope;
   if (!scope || !doc || !doc.att || String(doc.att.key) !== String(scope.attachmentKey)) return text;
+  if (scope.kind === "epub") return scope.epubText || text;
   const parts = String(text || "").split("\f");
   if (parts.length <= 1) return text;
-  return parts.slice(scope.startPage, scope.endPage + 1).join("\f");
+  const last = Number.isFinite(Number(scope.textEndPage)) ? Number(scope.textEndPage) : scope.endPage;
+  return parts.slice(scope.startPage, last + 1).join("\f");
+}
+// A scope ready to use: an EPUB section carries its own text.
+function outlineScopeWithText(entry) {
+  const scope = outlineScopeFor(entry);
+  if (scope && scope.kind === "epub") {
+    const doc = outlineState.doc;
+    scope.epubText = doc ? epubSectionText(doc.reader, scope.href, scope.nextHref) : "";
+  }
+  return scope;
 }
 function outlineSetScope(entry) {
-  const scope = outlineScopeFor(entry);
+  const scope = outlineScopeWithText(entry);
   if (!scope) return null;
   state.sectionScope = scope;
   renderSectionScope();
@@ -12141,6 +12552,7 @@ function wire() {
   wireComposerResizer();
   wireSourcePicker();
   wireContextPicker();
+  wireSectionPicker();
   wireEvidencePill();
   wireCitationToggle();
   wireVoice();
@@ -12262,8 +12674,10 @@ function wire() {
     saveConversationAsNote().catch((e) => { try { Zotero.logError(e); } catch (x) {} });
   });
   $("#nd-highlight-btn").addEventListener("click", async () => {
-    if (!(await showConfirm(t("confirm.highlight"), t("modal.highlight"), { danger: false }))) return;
-    autoHighlight().catch((e) => { try { Zotero.logError(e); } catch (x) {} });
+    if (state.busy) return;
+    const range = await chooseHighlightRange().catch((e) => { try { Zotero.logError(e); } catch (x) {} return null; });
+    if (!range) return;
+    autoHighlight(range).catch((e) => { try { Zotero.logError(e); } catch (x) {} });
   });
   $("#nd-hl-high").addEventListener("change", saveHlColors);
   $("#nd-hl-medium").addEventListener("change", saveHlColors);

@@ -553,6 +553,25 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-item-title { font-size: 12px; font-weight: 600; }
 .nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
 .nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent-text); align-self: center; }
+/* Section picker: opens upwards (the popover sits at the bottom of the chat) and
+   scrolls; the outline rows are indented by level, the reading position has a dot. */
+.nd-sec-menu { top: auto; bottom: calc(100% + 5px); overflow: auto; max-height: 360px; flex-wrap: nowrap; }
+.nd-sec-hint { padding: 4px 8px 6px; font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
+.nd-sec-search { padding: 2px 4px 4px; }
+.nd-sec-search input { width: 100%; box-sizing: border-box; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--nd-border); background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11.5px; }
+.nd-sec-list { display: flex; flex-direction: column; gap: 1px; padding-top: 4px; margin-top: 2px; border-top: 1px solid var(--nd-border); }
+.nd-sec-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+.nd-sec-row:hover, .nd-sec-row:focus-visible { background: var(--nd-accent-soft); outline: none; }
+.nd-sec-row--sel { background: var(--nd-accent-soft); color: var(--nd-accent-text); font-weight: 600; }
+.nd-sec-row-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-sec-row--top .nd-sec-row-title { font-weight: 600; }
+.nd-sec-row-pages { flex: 0 0 auto; font-size: 10px; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
+.nd-sec-row--here .nd-sec-row-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--nd-accent); vertical-align: 1px; }
+.nd-sec-empty { padding: 8px; font-size: 11.5px; color: var(--nd-muted); line-height: 1.4; }
+.nd-sec-foot { display: flex; justify-content: flex-end; padding: 4px 4px 2px; margin-top: 2px; border-top: 1px solid var(--nd-border); }
+.nd-sec-link { border: 0; background: transparent; color: var(--nd-accent-text); font: inherit; font-size: 11px; cursor: pointer; padding: 3px 6px; border-radius: 5px; }
+.nd-sec-link:hover { background: var(--nd-accent-soft); }
+.nd-evpill-seg--sec.nd-evpill-seg--on { color: #7c3aed; }
 /* The status gets the room left over (its full text is in its tooltip). */
 .nd-evidencebar #nd-index-status { display: block; min-width: 0; color: var(--nd-muted); line-height: 1.4; }
 .nd-index-status--busy { color: var(--nd-accent-text) !important; }
@@ -1732,6 +1751,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-section-scope[hidden] { display: none; }
 .nd-section-scope-ico { display: inline-flex; flex: 0 0 auto; }
 .nd-section-scope-ico svg { width: 14px; height: 14px; }
+.nd-section-scope { cursor: pointer; }
 .nd-section-scope-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-section-scope-x {
   flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px;
@@ -2043,3 +2063,15 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-backup-import .nd-backup-sections { margin: 0; }
 .nd-backup-warn { font-size: 11.5px; line-height: 1.45; color: var(--nd-warn, #b7791f); }
 .nd-backup-note { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }
+
+/* Auto-highlight range: three aligned choices (icon, title, line of detail), the
+   section picker under its choice, actions on the right. */
+.nd-hl-box { width: 320px; max-width: 100%; box-sizing: border-box; gap: 12px; }
+.nd-hl-options { display: flex; flex-direction: column; gap: 4px; }
+.nd-hl-opt { align-items: center; border: 1px solid var(--nd-border); padding: 8px 10px; }
+.nd-hl-opt.nd-src-item--sel { border-color: var(--nd-accent-line); }
+.nd-hl-opt:disabled { cursor: default; opacity: .5; }
+.nd-hl-opt:disabled:hover { background: transparent; }
+.nd-hl-section { padding: 2px 0 4px 45px; }
+.nd-hl-section[hidden] { display: none; }
+.nd-hl-section .nd-pick-list { max-height: 200px; }

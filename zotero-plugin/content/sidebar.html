@@ -95,6 +95,16 @@
                   <div id="nd-ctx-menu" class="nd-src-menu" role="listbox" hidden></div>
                 </div>
               </div>
+              <!-- One section of the open PDF or EPUB, from its outline: chat, auto-highlight
+                   and Study then send only that section's text. -->
+              <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="sec.label">Section</span>
+                <div id="nd-section-dd" class="nd-src-dd nd-sec-dd">
+                  <button id="nd-section-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="sec.title" title="Send only one section of the document">
+                    <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-section-btn-label" class="nd-src-btn-label">Whole document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+                  </button>
+                  <div id="nd-section-menu" class="nd-src-menu nd-sec-menu" role="listbox" hidden></div>
+                </div>
+              </div>
               <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="evpill.cites">Citations</span>
                 <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
               </div>

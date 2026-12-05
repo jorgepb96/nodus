@@ -56,6 +56,7 @@ function log(m) { try { Zotero.debug("[Nodus] " + m); } catch (e) {} }
 
 // ---------------------------------------------------------------- lifecycle
 
+/* exported install, uninstall, startup, shutdown, onMainWindowLoad, onMainWindowUnload, onLibraryViewLoad, onLibraryViewUnload */
 function install() {}
 function uninstall() {}
 
@@ -119,7 +120,7 @@ function onAccent(hex) {
   const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
   return luminance > 0.45 ? "#111827" : "#ffffff";
 }
-async function startup({ id, version, rootURI, resourceURI }) {
+async function startup({ version, rootURI, resourceURI }) {
   await Zotero.initializationPromise;
   if (!rootURI) rootURI = resourceURI.spec;
   Nodus.rootURI = rootURI;
@@ -175,6 +176,15 @@ async function startup({ id, version, rootURI, resourceURI }) {
     Nodus.canvas = importNodusModule("canvas-store.sys.mjs").CanvasService;
     await Nodus.canvas.start({ version, pluginID: PLUGIN_ID });
   } catch (e) { Zotero.logError(e); Nodus.canvas = null; }
+  // Smart Citations: off until the user turns it on; the reader button is there either way.
+  try {
+    Nodus.citations = importNodusModule("citations-service.sys.mjs").CitationService;
+    await Nodus.citations.start({ version });
+    Nodus.citationsReader = importNodusModule("citations-reader.sys.mjs").createCitationsReader({
+      theme: () => readerTheme(Zotero.getMainWindow()),
+      openSettings: () => openSettingsCard(Zotero.getMainWindow(), "citations"),
+    });
+  } catch (e) { Zotero.logError(e); Nodus.citations = null; Nodus.citationsReader = null; }
   registerReaderToolbarButton();
   registerSelectionPopup();
   try {
@@ -243,6 +253,11 @@ function onMainWindowUnload({ window }) {
 // bootstrap reason codes (Firefox AddonManager): disable = 4, uninstall = 6.
 const ADDON_DISABLE = 4, ADDON_UNINSTALL = 6;
 async function shutdown(data, reason) {
+  // Smart Citations leaves every open reader as it found it.
+  try { Nodus.citationsReader?.stop(); } catch (e) { Zotero.logError(e); }
+  Nodus.citationsReader = null;
+  try { await Nodus.citations?.shutdown(); } catch (e) { Zotero.logError(e); }
+  Nodus.citations = null;
   // The canvas window saves pending changes before it closes.
   try { await Nodus.canvas?.shutdown(); } catch (e) { Zotero.logError(e); }
   Nodus.canvas = null;
@@ -487,7 +502,7 @@ function refreshLibraryButtonIcons() {
   });
   refreshToolButtons();
 }
-function refreshToolButtons() { refreshTranslateButtons(); refreshCanvasButtons(); }
+function refreshToolButtons() { refreshTranslateButtons(); refreshCanvasButtons(); try { Nodus.citationsReader?.repaint(); } catch (e) {} }
 
 function removeLibraryButton(window) {
   for (const b of libraryButtons(window)) b.remove();
@@ -702,16 +717,33 @@ function makeReaderGroup(doc, reader) {
   group.id = READER_GROUP_ID;
   group.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:3px;";
   group.append(makeReaderButton(doc), makeReadButton(doc));
-  Nodus.readingManager?.attachReader(reader, doc, group, () => {
-    const accent = accentHex();
-    const luminance = [1, 3, 5].map(i => parseInt(accent.slice(i, i + 2), 16) / 255)
-      .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
-      .reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-    return { accent, text: accentText(doc.defaultView), on: luminance > .18 ? "#111" : "#fff" };
-  });
+  Nodus.readingManager?.attachReader(reader, doc, group, () => readerTheme(doc.defaultView));
   if (Nodus.translation && reader && (reader.type === "pdf" || reader._type === "pdf")) group.append(makeReaderTranslateButton(doc, reader));
   if (Nodus.canvas) group.append(makeReaderCanvasButton(doc, reader));
+  try { Nodus.citationsReader?.attach(reader, doc, group); } catch (e) { Zotero.logError(e); }
   return group;
+}
+// Accent, accent for text and the colour that reads on the accent, for reader balloons.
+function readerTheme(win) {
+  const accent = accentHex();
+  const luminance = [1, 3, 5].map(i => parseInt(accent.slice(i, i + 2), 16) / 255)
+    .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+    .reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+  return { accent, text: accentText(win), on: luminance > .18 ? "#111" : "#fff" };
+}
+// Show the sidebar's Settings on one card (data-set), loading the page first if needed.
+function openSettingsCard(win, card) {
+  if (!win) return;
+  if (!win.document.getElementById(SIDEBAR_ID)) injectSidebar(win);
+  toggleSidebar(win, true);
+  win.focus();
+  let tries = 0;
+  const go = () => {
+    const api = sidebarApi(win);
+    if (api && typeof api.openSettings === "function") { try { api.openSettings(card); } catch (e) { Zotero.logError(e); } return; }
+    if (++tries < 100) win.setTimeout(go, 100);
+  };
+  go();
 }
 // Drop a button left by an earlier version, and its section if that empties it.
 function removeWithSection(node) {

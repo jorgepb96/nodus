@@ -347,10 +347,6 @@
     while (used.has("s" + n)) n++;
     return "s" + n;
   }
-  function entryId(seed) {
-    const n = Number(seed) || 0;
-    return "s" + (n > 0 ? n : 1);
-  }
   function validPageIndex(index, totalPages) {
     const n = Number(index);
     if (!Number.isFinite(n) || n < 0) return -1;
@@ -770,7 +766,7 @@
   }
   function headingNumber(text) {
     const s = String(text || "").trim();
-    const numeric = /^(\d{1,3}(?:[.\-]\d{1,3}){0,5})\s*[.)]?\s+\S/.exec(s);
+    const numeric = /^(\d{1,3}(?:[.-]\d{1,3}){0,5})\s*[.)]?\s+\S/.exec(s);
     if (numeric) return { depth: Math.min(MAX_LEVEL, numeric[1].split(/[.-]/).filter(Boolean).length - 1), kind: "number" };
     if (/^(?:part|chapter|section|capítulo|parte|sección|anexo|appendix)\b/i.test(s)) return { depth: 0, kind: "word" };
     if (/^(?:[IVXLCDM]{1,7}|[A-Z])[.)]\s+\S/.test(s)) return { depth: 0, kind: "letter" };

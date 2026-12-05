@@ -376,7 +376,7 @@ test('alignment: translated paragraphs take the original alignment (justified wi
   // Runs before BabelDOC saves any output, and can be turned off per job.
   assert.match(driver, /if job\.get\("alignLikeSource", True\):\s*install_alignment_hook\(\)/);
   assert.match(driver, /opened\(self, path\)[\s\S]{0,200}pymupdf\.open\(self\.creator\.original_pdf_path\)/, 'aligns against the original PDF');
-  assert.match(driver, /except Exception:  # noqa: BLE001 — alignment is cosmetic; never lose a translation over it/);
+  assert.match(driver, /except Exception: {2}# noqa: BLE001 — alignment is cosmetic; never lose a translation over it/);
   const { spawnSync } = await import('node:child_process');
   if (spawnSync('python3', ['--version']).status !== 0) { t.diagnostic('python3 not available: skipped the live check'); return; }
   // A whole-line run (2-byte codes, as BabelDOC writes CID fonts) and a one-glyph-per-run

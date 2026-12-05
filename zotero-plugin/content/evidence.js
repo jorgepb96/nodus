@@ -29,7 +29,6 @@
     "the a an and are as at be been but by can could did do does for from had has have he her here him his how i if in into is it its may more most no not of on one or our out over she so some than that their them then there these they this those to up was we were what when where which who why will with would you your"
   ).split(/\s+/));
 
-  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, Number(n) || 0)); }
   function cleanText(value) {
     return String(value == null ? "" : value)
       .replace(/\r\n?/g, "\n")
@@ -292,7 +291,7 @@
       if (!value) continue;
       const gap = previousRight == null ? 0 : (Number(item.x) || 0) - previousRight;
       const typical = Math.max(2, Number(item.height) || 8);
-      if (text && gap > typical * 0.12 && !/^[,.;:!?%)\]}]/.test(value) && !/[(\[{/]$/.test(text)) text += " ";
+      if (text && gap > typical * 0.12 && !/^[,.;:!?%)\]}]/.test(value) && !/[([{/]$/.test(text)) text += " ";
       const start = text.length;
       text += value;
       parts.push({ item, start, end: text.length });

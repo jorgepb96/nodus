@@ -173,13 +173,14 @@ const I18N = {
     "set.semantic.t": "Local semantic search", "set.semantic.d": "Finds the passages that matter in long documents. It runs on your computer.",
     "set.voice.d": "Listen to answers and papers with the narration voices installed in Nodus.",
     "set.backup.t": "Backup", "set.backup.d": "Everything Nodus keeps in Zotero, in one zip you can import again here or on another computer.",
+    "set.citations.t": "Smart Citations", "set.citations.d": "Links the references in the documents you read with your Zotero library. It works on this computer, without AI.",
     "backup.contents": "What goes in", "backup.all": "Select all", "backup.none": "Select none",
     "backup.export": "Export backup…", "backup.import": "Import backup…",
     "backup.hint": "Not included: API keys, tokens and sign-ins, downloaded models and voices, logs. Notes and annotations live in your Zotero library and travel with Zotero sync.",
     "backup.sec.settings": "Settings", "backup.sec.chats": "Chats", "backup.sec.concepts": "Concepts", "backup.sec.visuals": "Visuals (posters and images)",
     "backup.sec.podcasts": "Podcasts", "backup.sec.quizzes": "Questions and quizzes", "backup.sec.outlines": "Outlines", "backup.sec.narration": "Narrated audio",
     "backup.sec.canvas": "Research Canvas", "backup.sec.reading": "Reading", "backup.sec.properties": "Custom properties", "backup.sec.translations": "Translations",
-    "backup.sec.semantic": "Semantic search index",
+    "backup.sec.semantic": "Semantic search index", "backup.sec.citations": "Smart Citations matches",
     "backup.files": "{n} files · {size}", "backup.file": "1 file · {size}", "backup.prefs": "{n} settings", "backup.empty": "Empty",
     "backup.total": "{size} in {n} sections", "backup.nothing": "Choose at least one section.", "backup.counting": "Measuring…",
     "backup.pick": "Save the Nodus backup", "backup.pickOpen": "Choose a Nodus backup",
@@ -512,13 +513,14 @@ const I18N = {
     "set.semantic.t": "Búsqueda semántica local", "set.semantic.d": "Encuentra los pasajes que importan en documentos largos. Funciona en tu ordenador.",
     "set.voice.d": "Escucha respuestas y artículos con las voces de narración instaladas en Nodus.",
     "set.backup.t": "Copia de seguridad", "set.backup.d": "Todo lo que Nodus guarda en Zotero, en un zip que puedes volver a importar aquí o en otro ordenador.",
+    "set.citations.t": "Smart Citations", "set.citations.d": "Enlaza las referencias de los documentos que lees con tu biblioteca de Zotero. Funciona en este ordenador, sin IA.",
     "backup.contents": "Qué se incluye", "backup.all": "Seleccionar todo", "backup.none": "No seleccionar nada",
     "backup.export": "Exportar copia…", "backup.import": "Importar copia…",
     "backup.hint": "No se incluye: claves API, tokens ni inicios de sesión, modelos y voces descargados ni registros. Las notas y anotaciones viven en tu biblioteca de Zotero y viajan con la sincronización de Zotero.",
     "backup.sec.settings": "Ajustes", "backup.sec.chats": "Chats", "backup.sec.concepts": "Conceptos", "backup.sec.visuals": "Visuales (pósters e imágenes)",
     "backup.sec.podcasts": "Podcasts", "backup.sec.quizzes": "Preguntas y cuestionarios", "backup.sec.outlines": "Esquemas", "backup.sec.narration": "Audio narrado",
     "backup.sec.canvas": "Research Canvas", "backup.sec.reading": "Lectura", "backup.sec.properties": "Propiedades personalizadas", "backup.sec.translations": "Traducciones",
-    "backup.sec.semantic": "Índice de búsqueda semántica",
+    "backup.sec.semantic": "Índice de búsqueda semántica", "backup.sec.citations": "Coincidencias de Smart Citations",
     "backup.files": "{n} archivos · {size}", "backup.file": "1 archivo · {size}", "backup.prefs": "{n} ajustes", "backup.empty": "Vacío",
     "backup.total": "{size} en {n} secciones", "backup.nothing": "Elige al menos una sección.", "backup.counting": "Midiendo…",
     "backup.pick": "Guardar la copia de Nodus", "backup.pickOpen": "Elegir una copia de Nodus",
@@ -1659,6 +1661,135 @@ async function refreshIndexStats() {
   const stats = await NS.evidenceCacheStats();
   box.textContent = tf("evidence.stats", { documents: stats.documents, pages: stats.pages, size: formatBytes(stats.bytes) });
 }
+// ─────────────────────────────────────────── Smart Citations (Settings)
+// The full set of Smart Citations preferences. The reader's toolbar balloon carries the
+// essentials; citations-service.sys.mjs owns the prefs, the index and the cache, and its
+// strings follow the Nodus language like the rest of this panel.
+const CITATIONS = (() => {
+  try { return NS.importModule("citations-service.sys.mjs").CitationService; }
+  catch (e) { try { Zotero.logError(e); } catch (x) {} return null; }
+})();
+let citationsOff = null;
+function renderSmartCitationsCard() {
+  const body = $("#nd-citations-body");
+  if (!body) return;
+  const card = $("#nd-citations-card");
+  if (!CITATIONS) { if (card) card.hidden = true; return; }
+  const S = CITATIONS, ct = (k, v) => S.t(k, v);
+  body.replaceChildren();
+  const row = (id) => { const r = el("div", "nd-set-row"); if (id) r.id = id; body.appendChild(r); return r; };
+  const check = (host, key, label, id) => {
+    const l = el("label", "nd-check");
+    const input = el("input"); input.type = "checkbox"; input.id = id || "nd-sc-" + key; input.checked = !!S.pref(key);
+    input.addEventListener("change", () => S.setPref(key, input.checked));
+    l.append(input, document.createTextNode(" "), el("span", null, label));
+    host.appendChild(l);
+    return input;
+  };
+  const main = row();
+  check(main, "enabled", ct("set.enabled"), "nd-sc-enabled");
+  main.appendChild(el("div", "nd-set-hint", ct("set.enabledHint")));
+  check(main, "auto", ct("set.auto"), "nd-sc-auto");
+
+  const detect = row();
+  detect.appendChild(el("div", "nd-set-label", ct("set.detection")));
+  for (const k of ["body", "notes", "endnotes", "bibliography", "abbreviated"]) check(detect, k, ct("set." + k));
+
+  const display = row();
+  display.appendChild(el("div", "nd-set-label", ct("set.display")));
+  check(display, "missing", ct("set.missing"));
+  check(display, "ambiguous", ct("set.ambiguous"));
+  const styleLine = el("div", "nd-set-inline");
+  const styleLabel = el("label", "nd-set-label nd-grow", ct("set.style")); styleLabel.setAttribute("for", "nd-sc-style");
+  const style = el("select"); style.id = "nd-sc-style";
+  for (const v of ["underline", "highlight", "icon"]) { const o = el("option", null, ct("style." + v)); o.value = v; style.appendChild(o); }
+  style.value = S.pref("style");
+  style.addEventListener("change", () => S.setPref("style", style.value));
+  styleLine.append(styleLabel, style);
+  display.appendChild(styleLine);
+  // The same picker as every other select in Settings; the one of a previous render goes.
+  for (let i = selectPickers.length - 1; i >= 0; i--) if (selectPickers[i].select.id === "nd-sc-style") selectPickers.splice(i, 1);
+  upgradeSelect(style, { className: "nd-grow" });
+
+  const colorsRow = row();
+  colorsRow.appendChild(el("div", "nd-set-label", ct("set.colors")));
+  let dark = false; try { dark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) {}
+  const current = S.colors(dark ? "dark" : "light");
+  const swatches = el("div", "nd-row nd-hl-colors");
+  const inputs = {};
+  for (const k of ["green", "orange", "red", "gray"]) {
+    const l = el("label", "nd-hl-color");
+    const input = el("input"); input.type = "color"; input.id = "nd-sc-color-" + k; input.value = current[k];
+    input.addEventListener("change", () => {
+      let custom = {};
+      try { custom = JSON.parse(S.pref("colors") || "{}") || {}; } catch (e) {}
+      custom[k] = input.value;
+      S.setPref("colors", JSON.stringify(custom));
+    });
+    inputs[k] = input;
+    l.append(input, el("span", null, ct("legend." + k)));
+    swatches.appendChild(l);
+  }
+  colorsRow.appendChild(swatches);
+  const reset = el("button", "nd-btn-ghost", ct("set.colorReset")); reset.type = "button";
+  reset.addEventListener("click", () => { S.setPref("colors", ""); const base = S.DEFAULT_COLORS[dark ? "dark" : "light"]; for (const k of Object.keys(inputs)) inputs[k].value = base[k]; });
+  colorsRow.appendChild(reset);
+
+  const libs = S.availableLibraries();
+  if (libs.length > 1) {
+    const libRow = row("nd-sc-libraries");
+    libRow.appendChild(el("div", "nd-set-label", ct("set.libraries")));
+    const included = new Set(S.includedLibraries());
+    for (const lib of libs) {
+      const l = el("label", "nd-check");
+      const input = el("input"); input.type = "checkbox"; input.checked = included.has(lib.libraryID);
+      input.addEventListener("change", () => {
+        if (input.checked) included.add(lib.libraryID); else included.delete(lib.libraryID);
+        if (!included.size) { included.add(lib.libraryID); input.checked = true; return; }
+        S.setPref("libraries", included.size === libs.length ? "" : JSON.stringify([...included]));
+      });
+      l.append(input, document.createTextNode(" "), el("span", null, lib.name));
+      libRow.appendChild(l);
+    }
+    libRow.appendChild(el("div", "nd-set-hint", ct("set.librariesHint")));
+  }
+
+  const memory = row();
+  check(memory, "remember", ct("set.remember"));
+  const forget = el("button", "nd-btn-ghost", ct("set.forget")); forget.type = "button"; forget.id = "nd-sc-forget";
+  forget.addEventListener("click", async () => { await S.forgetConfirmed(); showToast(ct("set.forgotten")); });
+  memory.appendChild(forget);
+
+  const cache = row();
+  cache.appendChild(el("div", "nd-set-label", ct("set.cache")));
+  const n = S.indexSize();
+  cache.appendChild(el("div", "nd-set-hint", n == null ? ct("set.indexPending") : ct("set.indexed", { n: n.toLocaleString(state.lang) })));
+  const clear = el("button", "nd-btn-ghost", ct("set.clear")); clear.type = "button"; clear.id = "nd-sc-clear";
+  clear.addEventListener("click", async () => {
+    clear.disabled = true;
+    try { await S.clearCache(); await S.ensureIndex(); } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+    clear.disabled = false;
+    renderSmartCitationsCard();
+  });
+  cache.appendChild(clear);
+  cache.appendChild(el("div", "nd-set-hint", ct("set.formats")));
+  // A change made here is already on screen: rebuilding would take the focus away.
+  if (!citationsOff) citationsOff = S.onChange((ev) => {
+    if (!["settings", "index", "reset"].includes(ev.kind)) return;
+    if (ev.kind === "settings" && body.contains(document.activeElement)) return;
+    renderSmartCitationsCard();
+  });
+}
+if (typeof window.addEventListener === "function") window.addEventListener("unload", () => { try { citationsOff && citationsOff(); } catch (e) {} citationsOff = null; });
+// Settings on one card, from outside the panel (the reader's Smart Citations balloon).
+function openSettingsCard(name) {
+  revealSidebar();
+  switchTab("settings");
+  setTimeout(() => {
+    const card = document.querySelector('#nd-panel-settings .nd-set[data-set="' + name + '"]');
+    if (card) card.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, 80);
+}
 // ─────────────────────────────────────────── backup (Settings → Backup)
 // One zip with everything the plugin keeps; backup-service.sys.mjs does the work, this
 // card chooses sections, shows progress and walks an import through to the restart.
@@ -1669,7 +1800,7 @@ const BACKUP = (() => {
     return svc;
   } catch (e) { try { Zotero.logError(e); } catch (x) {} return null; }
 })();
-const BACKUP_ICONS = { settings: "gear", chats: "message", concepts: "bulb", visuals: "image", podcasts: "waveform", quizzes: "exam", outlines: "outline", narration: "volume", canvas: "canvas", reading: "book", properties: "sliders", translations: "languages", semantic: "search" };
+const BACKUP_ICONS = { settings: "gear", chats: "message", concepts: "bulb", visuals: "image", podcasts: "waveform", quizzes: "exam", outlines: "outline", narration: "volume", canvas: "canvas", reading: "book", properties: "sliders", citations: "link", translations: "languages", semantic: "search" };
 const backupState = { summary: null, chosen: null, running: false };
 const backupBytes = (n) => (BACKUP ? BACKUP.core.formatBytes(n, state.lang) : formatBytes(n));
 function backupMeta(row) {
@@ -2208,7 +2339,6 @@ async function ensureEmbeddings(indexes, signal, opts) {
   let embedded = 0;
   const stopProgress = NL.onProgress((progress) => {
     if (!progress || progress.status !== "progress") return;
-    const pct = Math.max(0, Math.min(100, Math.round(Number(progress.progress) || 0)));
     onStatus(modelProgressText(model, progress));
   });
   try {
@@ -5140,8 +5270,6 @@ function pluginVersion() {
 }
 // Info screen (Info button in the header): who makes the plugin, the Nodus apps, donations.
 // Rebuilt on every open so the language and the accent are current.
-function closeAbout() { if (screenState.open === "info") closeScreen(); }
-function showAbout() { openScreen("info"); }
 function renderInfo() {
   const scroll = $("#nd-panel-info"); if (!scroll) return;
   scroll.innerHTML = "";
@@ -5988,7 +6116,7 @@ function receiveReaderSelectionSafely(payload) {
     return false;
   });
 }
-window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely };
+window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely, openSettings: openSettingsCard };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
 function makePicker(host, { items, value, onChange, placeholder, search = true, icon = "" }) {
@@ -6833,6 +6961,7 @@ function applyI18n() {
   applyCitationVisibility();
   updateListenButtons();
   refreshSelectPickers();
+  try { renderSmartCitationsCard(); } catch (e) {}
   if (typeof renderOutlineTab === "function" && $("#nd-panel-outline") && !$("#nd-panel-outline").hidden) renderOutlineTab().catch(() => {});
   if (podcastTabOpen()) renderPodcast();
 }
@@ -7216,6 +7345,7 @@ const SETTINGS_KEYWORDS = {
     voice: "voice voices audio listen read aloud speech tts narration speaker speed rate language highlight cache voz voces escuchar leer lectura voz alta narracion altavoz velocidad idioma subrayado cache",
     localvoice: "local voices offline narration download models kokoro phonon pocket hugging face sign in login standalone engine storage disk space remove delete repair verify voces locales sin conexion narracion descargar modelos iniciar sesion autonomo motor almacenamiento espacio eliminar borrar reparar verificar",
     highlight: "highlight highlighter auto colours colors yellow mark important passages subrayar subrayado resaltar resaltado colores amarillo marcar importantes pasajes",
+    citations: "smart citations citation references reference bibliography bibliographies footnotes footnote endnotes ibid doi isbn link links library match matches colours colors underline highlight citas cita referencias referencia bibliografia notas pie notas finales enlazar enlaces biblioteca coincidencias colores subrayado resaltado",
     backup: "backup back up copy export import restore zip move computer migrate save everything archive copia seguridad respaldo exportar importar restaurar zip mover ordenador migrar guardar todo archivo",
   },
   row: {
@@ -10240,11 +10370,6 @@ function outlinePageInfo() {
   const labels = (data && data.pageLabels) || outlineState.pageLabels || [];
   return { index: Number.isFinite(index) ? index : -1, total, label: index >= 0 ? NO.pageLabelAt(labels, index, total) : "" };
 }
-function outlinePageLabel(index) {
-  const data = outlineState.data;
-  const total = Number(data && data.totalPages) || outlineState.totalPages || 0;
-  return NO.pageLabelAt((data && data.pageLabels) || outlineState.pageLabels || [], index, total);
-}
 function outlineSyncDoc() {
   const doc = outlineDocument();
   const key = doc ? doc.key : "";
@@ -11802,6 +11927,7 @@ function wire() {
     if (connectInFlight) return;
     connect().catch(() => {}).then(() => { scheduleConnectionCheck(); renderConn(); });
   });
+  try { renderSmartCitationsCard(); } catch (e) { try { Zotero.logError(e); } catch (x) {} }
   wireSettingsSearch();
   installTooltips(document);
   try { for (const r of (Zotero.Reader && Zotero.Reader._readers) || []) readerTooltips(r); } catch (e) {}

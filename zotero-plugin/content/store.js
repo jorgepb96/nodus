@@ -91,7 +91,7 @@
   // The reader toolbar: order of the tools beside the Nodus mark, and the ones that wait
   // under "⋯". bootstrap.js reads the same pref (nodus.readerToolbar) and normalises it
   // the same way. The Nodus mark is not in the list: always first, never hidden.
-  const READER_TOOLS = ["listen", "bookmarks", "translate", "canvas"];
+  const READER_TOOLS = ["listen", "bookmarks", "translate", "canvas", "citations"];
   function getReaderToolbar() {
     const v = PJSON("readerToolbar", {}) || {};
     const order = (Array.isArray(v.order) ? v.order : []).filter((id, i, a) => READER_TOOLS.includes(id) && a.indexOf(id) === i);

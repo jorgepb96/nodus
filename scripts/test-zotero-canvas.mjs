@@ -64,7 +64,7 @@ test('model: the clean hook runs at load and before a step is recorded', () => {
   const m = new core.CanvasModel({ elements: [{ id: 'a', type: 'note', data: { html: '<b>x</b><script>1</script>' } }] }, { clean: strip });
   assert.equal(m.get('a').data.html, '<b>x</b>');
   const seen = [];
-  m.on((change) => seen.push(m.get('a').data.html));
+  m.on(() => seen.push(m.get('a').data.html));
   m.update('a', { data: { html: '<script>2</script>y' } });
   assert.equal(m.get('a').data.html, 'y');
   assert.deepEqual(seen, ['y'], 'listeners (the renderer) only ever see the clean value');

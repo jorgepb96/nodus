@@ -53,6 +53,11 @@ const canvasSmoke = process.argv.includes('--canvas-smoke');
 // no key, model or runtime is in the zip, wipe, stage the import, then the normal restart
 // (phase 3) must put every file and preference back before anything opens them.
 const backupSmoke = process.argv.includes('--backup-smoke');
+// --citations-smoke: Smart Citations on four synthetic PDFs (author-year, numeric, Spanish
+// footnotes, endnotes) against a small library: off by default, states drawn, hover and
+// click popover, toolbar balloon, zoom and rotation, Settings, and everything gone when off.
+const citationsSmoke = process.argv.includes('--citations-smoke');
+const citationFixtures = path.join(repoRoot, 'scripts/fixtures/zotero-citations');
 const timeoutMs = Number(argValue('--timeout-ms') || process.env.ZOTERO_SMOKE_TIMEOUT_MS || 90_000);
 const xpiPath = path.resolve(argValue('--xpi') || path.join(repoRoot, 'dist-zotero', 'nodus-zotero.xpi'));
 const defaultBins = {
@@ -85,7 +90,7 @@ cpSync(xpiPath, installedXpi);
 // A minimal authored PDF exercises the actual Zotero reader/text extractor.
 const automaticPdfPath = path.join(profileDir, 'synthetic-automatic.pdf');
 const shotsDir = path.resolve(argValue('--shots-dir') || path.join(profileDir, 'shots'));
-if (layoutSmoke || canvasSmoke || backupSmoke) mkdirSync(shotsDir, { recursive: true });
+if (layoutSmoke || canvasSmoke || backupSmoke || citationsSmoke) mkdirSync(shotsDir, { recursive: true });
 // The update build: the same XPI at a higher version whose store.js announces itself.
 const updateVersion = manifest.version.split('.').slice(0, -1).concat('999').join('.');
 const updateXpiPath = path.join(profileDir, 'nodus-update.xpi');
@@ -382,7 +387,7 @@ function startup() {
           await snapWindow(cw, 'canvas-board');
           const fits = () => { const tb = cw.document.querySelector('.rc-toolbar'); const st = cw.document.querySelector('.rc-stage').getBoundingClientRect(); const r = tb.getBoundingClientRect(); return tb.scrollWidth <= tb.clientWidth + 1 && r.left >= st.left && r.right <= st.right; };
           expect(fits(), 'Toolbar clipped at 1440 px');
-          expect(!/(^|\s)null(\s|$)/.test(cw.document.querySelector('.rc-left').textContent), 'A stray "null" in the sources panel');
+          expect(!/(^|\\s)null(\\s|$)/.test(cw.document.querySelector('.rc-left').textContent), 'A stray "null" in the sources panel');
           cw.resizeTo(1100, 800);
           await delay(1200);
           expect(fits(), 'Toolbar clipped at 1100 px');
@@ -428,7 +433,7 @@ function startup() {
           await delay(300);
           const pop = d.querySelector('.rc-popover');
           expect(pop && !d.querySelector('.rc-left').contains(pop) && pop.querySelector('.rc-ex-filters'), 'Filters must open as a popover');
-          expect(!/(^|\s)null(\s|$)/.test(pop.textContent), 'A stray "null" in the filters popover');
+          expect(!/(^|\\s)null(\\s|$)/.test(pop.textContent), 'A stray "null" in the filters popover');
           await snapWindow(cw, 'canvas-filters-popover');
           d.querySelector('.rc-stage').dispatchEvent(new cw.MouseEvent('mousedown', { bubbles: true }));
           await delay(200);
@@ -488,6 +493,141 @@ function startup() {
           cw.close();
           await IOUtils.writeUTF8(shots + '/canvas.json', JSON.stringify(report, null, 2));
           Zotero.debug('[Nodus smoke] canvas passed ' + JSON.stringify(report));
+        }
+        if (phase === 'save-credentials' && ${citationsSmoke}) {
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const waitUntil = async (fn, label, ms = 60000) => { const deadline = Date.now() + ms; while (!(await fn())) { if (Date.now() > deadline) throw new Error('Citations timeout: ' + label); await delay(100); } };
+          const shots = ${JSON.stringify(shotsDir)};
+          const fixtures = ${JSON.stringify(citationFixtures)};
+          const snap = async (name) => {
+            const w = Math.ceil(win.innerWidth), h = Math.ceil(win.innerHeight);
+            const canvas = win.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawWindow(win, 0, 0, w, h, 'rgb(255,255,255)', 0x04);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            await IOUtils.write(shots + '/' + name + '.png', new Uint8Array(await blob.arrayBuffer()));
+          };
+          const report = { zotero: Zotero.version, docs: {} };
+          // The library: one work with a PDF (green), one without (orange), a duplicate pair,
+          // two editions of one title and a homonym. The rest of each document is missing (red).
+          const make = async (type, fields, creators) => {
+            const item = new Zotero.Item(type);
+            for (const [k, v] of Object.entries(fields)) item.setField(k, v);
+            item.setCreators(creators.map(([lastName, firstName]) => ({ lastName, firstName, creatorType: 'author' })));
+            await item.saveTx();
+            return item;
+          };
+          const keepers = await make('book', { title: 'Keepers of the light: A social history', date: '2004', publisher: 'Fjordline Books' }, [['Halvorsen', 'Thomas']]);
+          await Zotero.Attachments.importFromFile({ file: fixtures + '/d-endnotes.pdf', parentItemID: keepers.id });
+          await make('book', { title: 'Keepers of the light: A social history', date: '2012', edition: '2', publisher: 'Fjordline Books' }, [['Halvorsen', 'Thomas']]);
+          await make('manuscript', { title: 'Halvorsen family letters', date: '2004' }, [['Halvorsen', 'Ingrid']]);
+          const lens = await make('journalArticle', { title: 'The rotating lens and the coastal economy', date: '2007', DOI: '10.5555/JME.2007.0142', publicationTitle: 'Journal of Maritime Engineering' }, [['Duvall', 'M.']]);
+          await make('book', { title: 'A survey of coastal lighting', date: '2012' }, [['Moreno', 'S.']]);
+          await make('book', { title: 'A survey of coastal lighting', date: '2012' }, [['Moreno', 'S.']]);
+          const salazar = await make('book', { title: 'Memorias de obras marítimas', date: '1888' }, [['Salazar', 'Íñigo']]);
+          await Zotero.Attachments.importFromFile({ file: fixtures + '/c-notas.pdf', parentItemID: salazar.id });
+          const host = await make('report', { title: 'Synthetic citing documents', date: '2026' }, [['Tester', 'Smoke']]);
+          const docs = {};
+          for (const name of ['a-apa', 'b-ieee', 'c-notas', 'd-endnotes']) docs[name] = await Zotero.Attachments.importFromFile({ file: fixtures + '/' + name + '.pdf', parentItemID: host.id });
+          const C = store.importModule('citations-service.sys.mjs').CitationService;
+          expect(C && C.pref('enabled') === false, 'Smart Citations must be off by default');
+          const readerOf = (att) => Zotero.Reader._readers.find(r => r.itemID === att.id);
+          const pdfDocOf = (r) => { try { return r._internalReader._primaryView._iframeWindow.document; } catch (e) { return null; } };
+          const appOf = (r) => { try { const w = r._internalReader._primaryView._iframeWindow; return (w.wrappedJSObject || w).PDFViewerApplication; } catch (e) { return null; } };
+          const count = (doc) => { const out = {}; for (const st of ['green', 'orange', 'red', 'gray']) out[st] = new Set([...doc.querySelectorAll('.nodus-sc-layer .nsc-' + st)].map(n => n.dataset.mark)).size; return out; };
+          // Off: the reader button is there and draws nothing.
+          await Zotero.Reader.open(docs['a-apa'].id);
+          await waitUntil(() => readerOf(docs['a-apa'])?._iframeWindow?.document.getElementById('nodus-citations-btn'), 'toolbar button');
+          await waitUntil(() => appOf(readerOf(docs['a-apa']))?.pdfDocument, 'pdf loaded');
+          await delay(1500);
+          expect(!pdfDocOf(readerOf(docs['a-apa'])).querySelector('.nodus-sc-layer'), 'Nothing is drawn while it is off');
+          // On.
+          const t0 = Date.now();
+          C.setPref('enabled', true);
+          for (const name of ['a-apa', 'b-ieee', 'c-notas', 'd-endnotes']) {
+            if (name !== 'a-apa') await Zotero.Reader.open(docs[name].id);
+            const reader = await (async () => { await waitUntil(() => readerOf(docs[name]), 'reader ' + name); return readerOf(docs[name]); })();
+            await waitUntil(() => appOf(reader)?.pdfDocument, 'pdf ' + name);
+            const started = Date.now();
+            await waitUntil(() => { const d = pdfDocOf(reader); return d && d.querySelectorAll('.nodus-sc-layer .nsc-r').length > 0; }, 'layer ' + name, 45000);
+            await delay(2500);
+            const doc = pdfDocOf(reader);
+            const rects = [...doc.querySelectorAll('.nodus-sc-layer .nsc-r')];
+            report.docs[name] = { states: count(doc), rects: rects.length, firstDrawMs: Date.now() - started - 2500 };
+            for (const el of rects.slice(0, 5)) {
+              const box = el.getBoundingClientRect();
+              expect(box.width > 0 && box.height > 0, 'A rect has no size in ' + name);
+              expect(doc.defaultView.getComputedStyle(el.parentNode).pointerEvents === 'none', 'The layer takes the pointer in ' + name);
+            }
+            await snap('citations-' + name);
+          }
+          report.enableToAllMs = Date.now() - t0;
+          const apa = report.docs['a-apa'].states;
+          expect(apa.green >= 1 && apa.orange >= 1 && apa.red >= 1, 'APA states: ' + JSON.stringify(apa));
+          // Popover: hover a footnote call in the Spanish document (no native popup there).
+          const notes = readerOf(docs['c-notas']);
+          win.Zotero_Tabs.select(notes.tabID);
+          await delay(800);
+          const ndoc = pdfDocOf(notes);
+          const target = ndoc.querySelector('.nodus-sc-layer .nsc-r.nsc-green') || ndoc.querySelector('.nodus-sc-layer .nsc-r');
+          target.scrollIntoView({ block: 'center' });
+          await delay(600);
+          const tb = target.getBoundingClientRect();
+          // Real (trusted) pointer events: Smart Citations ignores synthetic ones.
+          // From the main window, through the reader frame and the PDF view frame.
+          const utils = win.windowUtils;
+          const pdfFrame = Components.utils.unwaiveXrays(ndoc.defaultView).frameElement.getBoundingClientRect();
+          const readerFrame = (notes._iframe || Components.utils.unwaiveXrays(notes._iframeWindow).frameElement).getBoundingClientRect();
+          const at = [readerFrame.left + pdfFrame.left + tb.left + tb.width / 2, readerFrame.top + pdfFrame.top + tb.top + tb.height / 2];
+          // buttons is explicit: left unset, a mousemove counts as a drag (a text selection).
+          const send = (type, x, y, buttons) => utils.sendMouseEvent(type, x, y, 0, type === 'mousemove' ? 0 : 1, 0, false, 0, 1, true, false, buttons);
+          const fire = (type) => send(type, at[0], at[1], type === 'mousedown' ? 1 : 0);
+          send('mousemove', at[0] - 60, at[1] + 40, 0);
+          await delay(100);
+          fire('mousemove');
+          const outer = notes._iframeWindow.document;
+          await waitUntil(() => outer.getElementById('nodus-citations-pop'), 'hover popover', 5000);
+          await delay(300);
+          report.popover = outer.getElementById('nodus-citations-pop').textContent.slice(0, 200);
+          await snap('citations-popover');
+          fire('mousedown'); fire('mouseup');
+          await delay(300);
+          expect(outer.getElementById('nodus-citations-pop'), 'Click pins the popover');
+          outer.getElementById('nodus-citations-pop').querySelector('.nsc-x').click();
+          expect(!outer.getElementById('nodus-citations-pop'), 'The close button closes it');
+          // Toolbar balloon.
+          outer.getElementById('nodus-citations-btn').click();
+          await delay(300);
+          expect(outer.getElementById('nodus-citations-settings'), 'Toolbar balloon');
+          await snap('citations-balloon');
+          outer.getElementById('nodus-citations-btn').click();
+          // Zoom and rotation keep the layer on the text.
+          const app = appOf(notes);
+          app.pdfViewer.currentScale = 2;
+          await delay(1500);
+          await waitUntil(() => ndoc.querySelector('.nodus-sc-layer .nsc-r'), 'layer after zoom', 10000);
+          const after = ndoc.querySelector('.nodus-sc-layer .nsc-r').getBoundingClientRect();
+          report.zoom = { before: Math.round(tb.width * 10) / 10, after: Math.round(after.width * 10) / 10 };
+          app.pdfViewer.pagesRotation = 90;
+          await delay(1500);
+          await waitUntil(() => ndoc.querySelector('.nodus-sc-layer[data-rot="90"]'), 'layer after rotation', 10000);
+          await snap('citations-rotated');
+          app.pdfViewer.pagesRotation = 0;
+          app.pdfViewer.currentScaleValue = 'page-width';
+          await delay(800);
+          // Settings card.
+          const frame = win.document.getElementById('nodus-sidebar-frame').contentWindow;
+          expect(frame.document.getElementById('nd-sc-enabled')?.checked === true, 'Settings card reflects the toolbar');
+          // Off: everything goes.
+          C.setPref('enabled', false);
+          await delay(1200);
+          for (const name of Object.keys(docs)) {
+            const d = pdfDocOf(readerOf(docs[name]));
+            expect(!d.querySelector('.nodus-sc-layer'), 'Layers left after turning it off in ' + name);
+          }
+          expect(!outer.getElementById('nodus-citations-pop'), 'Popover left after turning it off');
+          await IOUtils.writeUTF8(shots + '/citations.json', JSON.stringify(report, null, 2));
+          Zotero.debug('[Nodus smoke] citations passed ' + JSON.stringify(report));
         }
         if (phase === 'save-credentials') {
           expect(store.getHistoryEnabled(), 'Local conversation history should default on');
@@ -645,12 +785,12 @@ function startup() {
           const want = Object.keys(files).map(k => { const [root, rel] = k.split(/:(.*)/s); return svc.core.entryName(svc.core.SECTIONS.find(sec => sec.sources.some(src => src.root === root && (rel === src.path || rel.startsWith(src.path + '/')))).id, root, rel); });
           for (const n of [...want, 'manifest.json', 'items.json', 'README.txt', 'settings/prefs.json', 'chats/profile/nodus-zotero-conversations.json', 'semantic/profile/nodus-zotero-evidence/nodus-evidence.sqlite', 'canvas/data/nodus-canvas/canvases/' + canvas.id + '.json'])
             expect(names.includes(n), 'Missing from the zip: ' + n + ' in ' + names.join(', '));
-          expect(!names.some(n => /nodus-zotero-tts|runtime|logs|\.tmp$|-wal$|-shm$/.test(n)), 'Models, runtimes, logs or temp files in the zip: ' + names.filter(n => /tts|runtime|logs|tmp/.test(n)).join(', '));
+          expect(!names.some(n => /nodus-zotero-tts|runtime|logs|\\.tmp$|-wal$|-shm$/.test(n)), 'Models, runtimes, logs or temp files in the zip: ' + names.filter(n => /tts|runtime|logs|tmp/.test(n)).join(', '));
           let secretFound = false;
           for (const e of zip.entries) if (new TextDecoder().decode(await zip.readEntry(e)).includes('nodus-smoke-backup-secret')) secretFound = e.name;
           expect(!secretFound, 'A key reached the zip in ' + secretFound);
           const prefsDoc = JSON.parse(new TextDecoder().decode(await zip.readEntry(zip.find('settings/prefs.json'))));
-          expect(prefsDoc.prefs.some(p => p.name === 'nodus.backupSmoke' && p.value === 'kept') && !prefsDoc.prefs.some(p => /nodus\.(key\.|token$)/.test(p.name)), 'Preferences in the zip');
+          expect(prefsDoc.prefs.some(p => p.name === 'nodus.backupSmoke' && p.value === 'kept') && !prefsDoc.prefs.some(p => /nodus\\.(key\\.|token$)/.test(p.name)), 'Preferences in the zip');
           const itemsDoc = JSON.parse(new TextDecoder().decode(await zip.readEntry(zip.find('items.json'))));
           const entry = itemsDoc.items.find(it => it.key === parent.key);
           expect(entry && entry.exists && entry.title === 'Synthetic backup reference' && entry.year === '2023' && entry.files.length >= 5, 'Item index: ' + JSON.stringify(entry));
@@ -673,7 +813,7 @@ function startup() {
           const panel = frame.document.getElementById('nd-backup-import-panel');
           const until = Date.now() + 20000;
           while (panel.hidden && Date.now() < until) await delay(100);
-          expect(!panel.hidden && panel.querySelectorAll('.nd-backup-item').length === 13 && /5\.21|Nodus for Zotero/.test(panel.textContent), 'Import panel: ' + panel.textContent.slice(0, 300));
+          expect(!panel.hidden && panel.querySelectorAll('.nd-backup-item').length === 13 && /5\\.21|Nodus for Zotero/.test(panel.textContent), 'Import panel: ' + panel.textContent.slice(0, 300));
           panel.scrollIntoView({ block: 'start' });
           await delay(300);
           await snapFrame('backup-import-panel');
@@ -716,7 +856,7 @@ function startup() {
           expect(after.NodusStore.getTabLayout().order.includes('notes'), 'Reading Notes missing from the tab layout after the update');
           const notes = await after.loadReadingNotesModule();
           expect(notes && notes.updateProbe === nextVersion, 'After the in-place update Reading Notes did not load with its own dependencies (module=' + !!notes + ', probe=' + (notes && notes.updateProbe) + ')');
-          Zotero.debug('[Nodus smoke] in-place update ran the new sidebar scripts: ' + scripts.filter(src => /store\.js/.test(src)).join(','));
+          Zotero.debug('[Nodus smoke] in-place update ran the new sidebar scripts: ' + scripts.filter(src => /store\\.js/.test(src)).join(','));
         }
         Zotero.debug('[Nodus smoke] UI and evidence database ready; requesting normal quit');
         Services.startup.quit(Components.interfaces.nsIAppStartup.eAttemptQuit);
@@ -759,13 +899,15 @@ const readState = () => {
     return null;
   }
 };
+let launches = 0;
 const startZotero = () => {
   output = '';
+  const logName = launches++ ? `live-${launches}.log` : 'live.log';
   const process = spawn(zoteroBin, ['-profile', profileDir, '-no-remote', '-ZoteroDebugText'], {
     env: { ...globalThis.process.env, MOZ_NO_REMOTE: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke || canvasSmoke) writeFileSync(path.join(profileDir, 'live.log'), output); };
+  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke || canvasSmoke || citationsSmoke) writeFileSync(path.join(profileDir, logName), output); };
   process.stdout.on('data', append);
   process.stderr.on('data', append);
   return process;
@@ -837,7 +979,7 @@ try {
     throw new Error(`Zotero did not start the registered add-on within ${timeoutMs} ms\nstate=${JSON.stringify(readState())}\n${diagnostic()}`);
   }
   writeFileSync(quitRequestPath, 'save-credentials');
-  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke || backupSmoke) ? 240_000 : 20_000);
+  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke || backupSmoke || citationsSmoke) ? 240_000 : 20_000);
   while (child.exitCode === null && child.signalCode === null && Date.now() < shutdownDeadline) {
     if (output.includes('[Nodus smoke] FAILED:')) throw new Error(diagnostic());
     await wait(100);
@@ -852,6 +994,7 @@ try {
   if (layoutSmoke && !output.includes('[Nodus smoke] layout passed')) throw new Error('Missing layout proof');
   if (updateSmoke && !output.includes('[Nodus smoke] in-place update ran the new sidebar scripts')) throw new Error('Missing in-place update proof');
   if (canvasSmoke && !output.includes('[Nodus smoke] canvas passed')) throw new Error('Missing Research Canvas proof');
+  if (citationsSmoke && !output.includes('[Nodus smoke] citations passed')) throw new Error('Missing Smart Citations proof');
   if (backupSmoke && !output.includes('[Nodus smoke] backup exported and staged')) throw new Error('Missing backup export proof');
   const encryptedLogins = JSON.parse(readFileSync(path.join(profileDir, 'logins.json'), 'utf8'));
   const providerLogins = encryptedLogins.logins.filter((login) => login.hostname === 'chrome://nodus');
@@ -880,7 +1023,7 @@ try {
   }
   succeeded = true;
   console.log(`Zotero live smoke passed: ${addon.id} v${manifest.version} on ${zoteroBin}`);
-  if (layoutSmoke || canvasSmoke || backupSmoke) console.log(`Captures: ${shotsDir}`);
+  if (layoutSmoke || canvasSmoke || backupSmoke || citationsSmoke) console.log(`Captures: ${shotsDir}`);
   console.log('registered=true active=true appDisabled=false userDisabled=false backgroundUpdates=disabled startup=true ui=true evidence=true normalShutdown=true credentials=encrypted migration=true credentialRestart=true credentialDeletion=true itemHistory=true historyRestart=true historyDeletion=true');
 } finally {
   await stopZotero();

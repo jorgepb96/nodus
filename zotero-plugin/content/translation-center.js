@@ -537,7 +537,7 @@
   }
 
   function formatArt(format) {
-    const page = (accent, img) => h("div", { class: "tc-page" },
+    const page = (accent) => h("div", { class: "tc-page" },
       h("i", { class: accent ? "tc-a" : "", style: "width:80%" }), h("i", { class: accent ? "tc-a" : "" }), h("i", { class: "tc-img" }),
       h("i", { class: accent ? "tc-a" : "" }), h("i", { class: accent ? "tc-a" : "", style: "width:65%" }));
     if (format === "mono") return h("div", { class: "tc-format-art" }, page(true));
@@ -613,7 +613,6 @@
       const usable = options.find((o) => !o.subscription);
       state.model = usable ? usable.key : "";
     }
-    const ref = parseKey(state.model);
     const current = options.find((o) => o.key === state.model) || null;
     const one = state.docs.length === 1 ? state.docs[0] : null;
 
@@ -800,7 +799,6 @@
   }
 
   // ───────────────────────────── the Queue tab
-  const jobEls = new Map();
   function statusPill(job) {
     const map = { queued: "", running: "tc-pill--accent", done: "tc-pill--ok", failed: "tc-pill--bad", cancelled: "" };
     return h("span", { class: "tc-pill " + (map[job.status] || "") }, h("span", { class: "tc-dot" }), job.status === "queued" && job.recovered ? t("st.recovered") : t("st." + job.status));

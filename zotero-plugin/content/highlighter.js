@@ -376,10 +376,9 @@
   // Remove highlights previously created (revert). keys = annotation ids/keys.
   function revert(keys, reader) {
     if (!keys || !keys.length) return 0;
-    const rp = getReaderPdf(reader);
-    if (!rp) return 0;
+    const am = (reader || getReaderPdf()?.reader)?._internalReader?._annotationManager;
+    if (!am) return 0;
     const Cu = Components.utils;
-    const am = rp.ir._annotationManager;
     try {
       const g = Cu.getGlobalForObject(am);
       am.deleteAnnotations(Cu.cloneInto(keys.slice(), g));
@@ -389,10 +388,9 @@
 
   // Create highlights again from their saved data (Redo after Undo). Returns the new keys.
   function reapply(annotations, reader) {
-    const rp = getReaderPdf(reader);
-    if (!rp || !annotations || !annotations.length) return [];
+    const am = (reader || getReaderPdf()?.reader)?._internalReader?._annotationManager;
+    if (!am || !annotations || !annotations.length) return [];
     const Cu = Components.utils;
-    const am = rp.ir._annotationManager;
     const g = Cu.getGlobalForObject(am);
     const keys = [];
     for (const a of annotations) {

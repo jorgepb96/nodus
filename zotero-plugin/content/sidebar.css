@@ -2108,3 +2108,5 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-hl-section { padding: 2px 0 4px 45px; }
 .nd-hl-section[hidden] { display: none; }
 .nd-hl-section .nd-pick-list { max-height: 200px; }
+.nd-hl-section .nd-hl-sec-list { max-height: 220px; overflow-y: auto; }
+.nd-hl-count { padding: 2px 2px 0; font-size: 10.5px; color: var(--nd-muted); }

@@ -24,7 +24,8 @@ const editorDir = path.join(repoRoot, 'src', 'components', 'editor');
 const shims = {
   name: 'zotero-notepad-shims',
   setup(builder) {
-    builder.onResolve({ filter: /^\.\.\/ui$/ }, (args) => args.importer.startsWith(editorDir) ? { path: path.join(source, 'shim', 'ui.tsx') } : undefined);
+    builder.onResolve({ filter: /^@floating-ui\/utils\/dom$/ }, () => ({ path: path.join(source, 'shim', 'floating-ui-utils-dom.ts') }));
+  builder.onResolve({ filter: /^\.\.\/ui$/ }, (args) => args.importer.startsWith(editorDir) ? { path: path.join(source, 'shim', 'ui.tsx') } : undefined);
     builder.onResolve({ filter: /^\.\.\/\.\.\/i18n$/ }, (args) => args.importer.startsWith(editorDir) ? { path: path.join(source, 'shim', 'i18n.ts') } : undefined);
     // Anything else of the desktop app must not end up in the plugin.
     builder.onResolve({ filter: /.*/ }, (args) => {

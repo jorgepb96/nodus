@@ -553,6 +553,25 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-item-title { font-size: 12px; font-weight: 600; }
 .nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
 .nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent-text); align-self: center; }
+/* Section picker: opens upwards (the popover sits at the bottom of the chat) and
+   scrolls; the outline rows are indented by level, the reading position has a dot. */
+.nd-sec-menu { top: auto; bottom: calc(100% + 5px); overflow: auto; max-height: 360px; flex-wrap: nowrap; }
+.nd-sec-hint { padding: 4px 8px 6px; font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
+.nd-sec-search { padding: 2px 4px 4px; }
+.nd-sec-search input { width: 100%; box-sizing: border-box; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--nd-border); background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11.5px; }
+.nd-sec-list { display: flex; flex-direction: column; gap: 1px; padding-top: 4px; margin-top: 2px; border-top: 1px solid var(--nd-border); }
+.nd-sec-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
+.nd-sec-row:hover, .nd-sec-row:focus-visible { background: var(--nd-accent-soft); outline: none; }
+.nd-sec-row--sel { background: var(--nd-accent-soft); color: var(--nd-accent-text); font-weight: 600; }
+.nd-sec-row-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-sec-row--top .nd-sec-row-title { font-weight: 600; }
+.nd-sec-row-pages { flex: 0 0 auto; font-size: 10px; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
+.nd-sec-row--here .nd-sec-row-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--nd-accent); vertical-align: 1px; }
+.nd-sec-empty { padding: 8px; font-size: 11.5px; color: var(--nd-muted); line-height: 1.4; }
+.nd-sec-foot { display: flex; justify-content: flex-end; padding: 4px 4px 2px; margin-top: 2px; border-top: 1px solid var(--nd-border); }
+.nd-sec-link { border: 0; background: transparent; color: var(--nd-accent-text); font: inherit; font-size: 11px; cursor: pointer; padding: 3px 6px; border-radius: 5px; }
+.nd-sec-link:hover { background: var(--nd-accent-soft); }
+.nd-evpill-seg--sec.nd-evpill-seg--on { color: #7c3aed; }
 /* The status gets the room left over (its full text is in its tooltip). */
 .nd-evidencebar #nd-index-status { display: block; min-width: 0; color: var(--nd-muted); line-height: 1.4; }
 .nd-index-status--busy { color: var(--nd-accent-text) !important; }
@@ -1163,6 +1182,10 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-qz-nav { width: 26px; height: 26px; flex: 0 0 auto; }
 .nd-qz-nav:disabled { opacity: .35; cursor: default; }
 .nd-qz-question { font-size: 14px; font-weight: 650; line-height: 1.45; }
+/* The question with its speaker: reads the question, then each option with its letter. */
+.nd-qz-qhead { display: flex; align-items: flex-start; gap: 8px; }
+.nd-qz-qhead .nd-qz-question { flex: 1 1 auto; min-width: 0; }
+.nd-qz-listen-host { flex: 0 0 auto; display: inline-flex; }
 .nd-qz-options { display: flex; flex-direction: column; gap: 7px; }
 .nd-qz-option { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 11px; border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
 .nd-qz-option:hover:not(:disabled) { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
@@ -1240,6 +1263,7 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-tabs-eye { width: 26px; height: 26px; }
 .nd-tabs-eye--off { color: var(--nd-muted); }
 .nd-tabs-lock { width: 26px; justify-content: center; }
+.nd-rtb-mark svg { width: 14px; height: 14px; display: block; }
 
 /* Providers: models load on their own (spinner while they arrive). */
 .nd-prov-loading { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
@@ -1477,13 +1501,16 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-panel { padding: 12px; gap: 10px; overflow: auto; }
 .nd-reading-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .nd-reading-actions [aria-pressed="true"] { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
-/* The three reading actions are compact icon buttons: the labels live in the tooltip
-   (and the action + document title in the accessible name), so the row does not wrap or
-   take width away from the list when the sidebar is narrow. */
+/* The reading actions: icon and a short name while the whole row fits; icons only
+   (fitReadingActions adds --compact) when it does not. Always one row. The action and
+   the document title are in the tooltip and the accessible name. */
 .nd-reading-actions--top { flex-wrap: nowrap; justify-content: center; gap: 6px; }
-.nd-reading-actions--top .nd-btn-ghost { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; gap: 0; }
+.nd-reading-actions--top .nd-btn-ghost { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 30px; padding: 0 10px 0 8px; gap: 5px; white-space: nowrap; }
 .nd-reading-actions--top .nd-btn-ghost:disabled { opacity: .5; }
 .nd-reading-actions--top .nd-btn-ico { flex: 0 0 auto; display: inline-flex; }
+.nd-reading-act-label { font-size: 12px; font-weight: 600; }
+.nd-reading-actions--compact .nd-reading-act-label { display: none; }
+.nd-reading-actions--compact .nd-btn-ghost { width: 32px; padding: 0; gap: 0; }
 .nd-reading-card {
   display: grid;
   gap: 7px;
@@ -1526,6 +1553,16 @@ input.nd-cn-input { min-height: 34px; resize: none; }
   overflow-wrap: anywhere;
 }
 .nd-reading-item:hover { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
+/* Queue rows: drag a row, or use its arrows, to change the order. */
+#nd-reading-list li.nd-reading-row { gap: 4px; border-radius: 6px; }
+#nd-reading-list li.nd-reading-row[draggable="true"] { cursor: grab; }
+.nd-reading-move { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; color: var(--nd-muted); display: inline-flex; align-items: center; justify-content: center; opacity: .55; }
+.nd-reading-row:hover .nd-reading-move, .nd-reading-move:focus-visible { opacity: 1; }
+.nd-reading-move:hover:not(:disabled) { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
+.nd-reading-move:disabled { opacity: .2; cursor: default; }
+.nd-reading-row--dragging { opacity: .45; }
+.nd-reading-row--before { box-shadow: inset 0 2px 0 var(--nd-accent); }
+.nd-reading-row--after { box-shadow: inset 0 -2px 0 var(--nd-accent); }
 /* Short instructions: how the library menu and the queue here work. */
 .nd-reading-help-list { margin: 0; padding-inline-start: 18px; font-size: 12px; line-height: 1.4; }
 .nd-reading-help-list li + li { margin-top: 4px; }
@@ -1714,6 +1751,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-section-scope[hidden] { display: none; }
 .nd-section-scope-ico { display: inline-flex; flex: 0 0 auto; }
 .nd-section-scope-ico svg { width: 14px; height: 14px; }
+.nd-section-scope { cursor: pointer; }
 .nd-section-scope-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nd-section-scope-x {
   flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px;
@@ -2031,3 +2069,15 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-notepad-panel > .nd-doc-card { flex: 0 0 auto; margin: 0 12px 4px; }
 .nd-notepad-root { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
 .nd-notepad-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: var(--nd-bg); }
+
+/* Auto-highlight range: three aligned choices (icon, title, line of detail), the
+   section picker under its choice, actions on the right. */
+.nd-hl-box { width: 320px; max-width: 100%; box-sizing: border-box; gap: 12px; }
+.nd-hl-options { display: flex; flex-direction: column; gap: 4px; }
+.nd-hl-opt { align-items: center; border: 1px solid var(--nd-border); padding: 8px 10px; }
+.nd-hl-opt.nd-src-item--sel { border-color: var(--nd-accent-line); }
+.nd-hl-opt:disabled { cursor: default; opacity: .5; }
+.nd-hl-opt:disabled:hover { background: transparent; }
+.nd-hl-section { padding: 2px 0 4px 45px; }
+.nd-hl-section[hidden] { display: none; }
+.nd-hl-section .nd-pick-list { max-height: 200px; }

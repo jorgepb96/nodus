@@ -39,6 +39,7 @@ export const SECTIONS = [
   { id: "notes", icon: "notes", zoteroNotes: true, sources: [{ root: "data", path: "nodus-notepad-notes", dir: true }] },
   { id: "reading", icon: "book", sources: [{ root: "data", path: "nodus-reading.json" }] },
   { id: "properties", icon: "sliders", sources: [{ root: "data", path: "nodus-custom-properties.json" }] },
+  { id: "citations", icon: "link", sources: [{ root: "data", path: "nodus-citations.json" }] },
   { id: "translations", icon: "languages", sources: [
     { root: "data", path: "nodus-translations", dir: true },
     { root: "profile", path: "nodus-zotero-translate/queue.json" },
@@ -60,6 +61,7 @@ export const EXCLUDED = [
   { root: "profile", path: "nodus-zotero-translate/home", why: "models" },
   { root: "profile", path: "nodus-zotero-translate/driver", why: "models" },
   { root: "profile", path: "nodus-zotero-translate/logs", why: "logs" },
+  { root: "profile", path: "nodus-zotero-citations", why: "cache" },
 ];
 
 /** Temporary and journal files are not data. */

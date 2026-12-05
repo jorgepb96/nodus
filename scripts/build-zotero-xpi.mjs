@@ -201,6 +201,9 @@ export function buildXpi() {
       'content/runtime/notepad/main.js', 'content/runtime/notepad/main.css', 'content/runtime/notepad/LICENSES.txt',
       // Settings → Backup: the zip, what goes in it, and the restore at startup.
       'content/backup-zip.sys.mjs', 'content/backup-core.sys.mjs', 'content/backup-service.sys.mjs',
+      // Smart Citations: the engine, its worker and the reader layer.
+      ...['citations-text.sys.mjs', 'citations-match.sys.mjs', 'citations-doc.sys.mjs', 'citations-strings.sys.mjs',
+        'citations-service.sys.mjs', 'citations-reader.sys.mjs', 'citations-worker.mjs'].map((name) => `content/${name}`),
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
       'icons/nodus.svg',

@@ -8,7 +8,7 @@
 // image attributes must come back byte for byte.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,7 +17,6 @@ import { JSDOM } from 'jsdom';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..');
-const read = (rel) => readFileSync(path.join(repoRoot, rel), 'utf8');
 // Inside node_modules so the bundles resolve React (kept external) like the sources do.
 const cacheDir = path.join(repoRoot, 'node_modules', '.cache');
 mkdirSync(cacheDir, { recursive: true });
@@ -56,7 +55,7 @@ const FROM_ANNOTATIONS = `<div data-citation-items="${enc([{ uris: [ITEM_URI], i
 // Everything Zotero's note schema 10 can hold, written the way its editor writes it.
 const RICH = `<div data-schema-version="10"><h1>Notas de laboratorio</h1>
 <h2 id="custom-anchor" style="text-align: center;">Centred section</h2>
-<p>Plain <strong>bold</strong> <em>italic</em> <u>under</u> <span style="text-decoration: line-through">struck</span> <sub>2</sub> <sup>3</sup> <code>code()</code> <span style="color: #ff2020">red</span> <span style="background-color: #ffd40080">marked</span> <a href="https://example.org/a?b=1&amp;c=2">a link</a> double  space<br/>after a break.</p>
+<p>Plain <strong>bold</strong> <em>italic</em> <u>under</u> <span style="text-decoration: line-through">struck</span> <sub>2</sub> <sup>3</sup> <code>code()</code> <span style="color: #ff2020">red</span> <span style="background-color: #ffd40080">marked</span> <a href="https://example.org/a?b=1&amp;c=2">a link</a> double&nbsp; space<br/>after a break.</p>
 <p style="padding-left: 80px;" data-indent="2">Indented twice</p>
 <p dir="rtl">مرحبا</p>
 <ul>

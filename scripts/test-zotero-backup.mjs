@@ -77,13 +77,13 @@ test('zip: damage is caught, unsafe names are refused', async () => {
 
 test('sections: everything the plugin keeps, nothing that is a model, a runtime or a log', () => {
   const plugin = ['store.js', 'concepts.js', 'posters.js', 'podcast.js', 'quiz.js', 'outline.js', 'voice.js', 'canvas-store.sys.mjs', 'reading-manager.sys.mjs',
-    'custom-properties.sys.mjs', 'translation-service.sys.mjs', 'local-tts.sys.mjs', 'notepad-service.sys.mjs'].map((f) => read('zotero-plugin/content/' + f)).join('\n');
+    'custom-properties.sys.mjs', 'translation-service.sys.mjs', 'local-tts.sys.mjs', 'notepad-service.sys.mjs', 'citations-service.sys.mjs'].map((f) => read('zotero-plugin/content/' + f)).join('\n');
   // Every nodus-* store the plugin writes is in a section or deliberately excluded.
-  const stores = new Set([...plugin.matchAll(/(?:join\([^;\n]*?|CACHE_DIR_NAME = )"(nodus-[a-z.-]+)"/g)].map((m) => m[1]));
+  const stores = new Set([...plugin.matchAll(/(?:join\([^;\n]*?|CACHE_DIR_NAME = |CACHE_DIR = |DECISIONS_FILE = )"(nodus-[a-z.-]+)"/g)].map((m) => m[1]));
   assert.ok(stores.size >= 14, 'found the stores: ' + [...stores].join(', '));
   const covered = new Set([...core.SECTIONS.flatMap((s) => s.sources.flatMap((x) => [x.path.split('/')[0], x.sqlite].filter(Boolean))), ...core.EXCLUDED.map((x) => x.path.split('/')[0])]);
   for (const store of stores) assert.ok(covered.has(store), store + ' is neither backed up nor excluded');
-  assert.deepEqual(core.SECTION_IDS, ['settings', 'chats', 'concepts', 'visuals', 'podcasts', 'quizzes', 'outlines', 'narration', 'canvas', 'notepad', 'notes', 'reading', 'properties', 'translations', 'semantic']);
+  assert.deepEqual(core.SECTION_IDS, ['settings', 'chats', 'concepts', 'visuals', 'podcasts', 'quizzes', 'outlines', 'narration', 'canvas', 'notepad', 'notes', 'reading', 'properties', 'citations', 'translations', 'semantic']);
   for (const x of ['nodus-zotero-tts', 'nodus-zotero-translate/runtime', 'nodus-zotero-translate/home', 'nodus-zotero-translate/interpreter']) {
     assert.ok(core.EXCLUDED.some((e) => e.path === x), x + ' excluded');
     assert.ok(!core.SECTIONS.some((s) => s.sources.some((src) => x.startsWith(src.path))), x + ' never inside a section');

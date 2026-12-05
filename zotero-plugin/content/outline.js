@@ -347,10 +347,6 @@
     while (used.has("s" + n)) n++;
     return "s" + n;
   }
-  function entryId(seed) {
-    const n = Number(seed) || 0;
-    return "s" + (n > 0 ? n : 1);
-  }
   function validPageIndex(index, totalPages) {
     const n = Number(index);
     if (!Number.isFinite(n) || n < 0) return -1;
@@ -477,7 +473,10 @@
       const key = matchKey(title) + ":" + pageIndex;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ title, level: Math.max(0, Math.min(MAX_LEVEL, Number(item.level) || 0)), pageIndex, pageLabel: pageLabelAt(labels, pageIndex, totalPages), quote: "", generated: false });
+      const entry = { title, level: Math.max(0, Math.min(MAX_LEVEL, Number(item.level) || 0)), pageIndex, pageLabel: (item.pageLabel && String(item.pageLabel)) || pageLabelAt(labels, pageIndex, totalPages), quote: "", generated: false };
+      // EPUB contents: the book's own link to the heading, more exact than a page.
+      if (typeof item.href === "string" && item.href) entry.href = item.href;
+      out.push(entry);
     }
     return normalizeLevels(out);
   }
@@ -495,7 +494,7 @@
       const key = matchKey(entry.title) + ":" + pageIndex;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({
+      const row = {
         id: entry.id || "s" + (out.length + 1),
         title: clipTitle(entry.title),
         level: Math.max(0, Math.min(MAX_LEVEL, Number(entry.level) || 0)),
@@ -503,7 +502,9 @@
         pageLabel: entry.pageLabel || pageLabelAt(labels, pageIndex, totalPages),
         quote: entry.quote || "",
         generated: !!entry.generated,
-      });
+      };
+      if (typeof entry.href === "string" && entry.href) row.href = entry.href;
+      out.push(row);
     }
     return normalizeLevels(out);
   }
@@ -602,7 +603,7 @@
   }
   function setPage(entries, id, pageIndex, pageLabel) {
     return (entries || []).map((entry) => entry.id === id
-      ? Object.assign({}, entry, { pageIndex, pageLabel: pageLabel || entry.pageLabel })
+      ? (({ href, ...rest }) => Object.assign(rest, { pageIndex, pageLabel: pageLabel || entry.pageLabel }))(entry) // a page set by hand replaces the book's link
       : entry);
   }
   // Add a section after the subtree of `afterId` (or at the end). Adding at a page
@@ -770,7 +771,7 @@
   }
   function headingNumber(text) {
     const s = String(text || "").trim();
-    const numeric = /^(\d{1,3}(?:[.\-]\d{1,3}){0,5})\s*[.)]?\s+\S/.exec(s);
+    const numeric = /^(\d{1,3}(?:[.-]\d{1,3}){0,5})\s*[.)]?\s+\S/.exec(s);
     if (numeric) return { depth: Math.min(MAX_LEVEL, numeric[1].split(/[.-]/).filter(Boolean).length - 1), kind: "number" };
     if (/^(?:part|chapter|section|capítulo|parte|sección|anexo|appendix)\b/i.test(s)) return { depth: 0, kind: "word" };
     if (/^(?:[IVXLCDM]{1,7}|[A-Z])[.)]\s+\S/.test(s)) return { depth: 0, kind: "letter" };

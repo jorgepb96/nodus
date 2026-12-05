@@ -1,5 +1,5 @@
 /* Localized dialogs for definitions, values, filters and reviewed AI suggestions. */
-import { TYPES, COLORS, CHOICE_TYPES, PropertyError, choicesFor, emptyValue, normalizeValue,
+import { TYPES, COLORS, CHOICE_TYPES, PropertyError, choicesFor, emptyValue,
   normalizeFilter, operatorsFor, readSuggestion, sameValue } from "./custom-properties-model.sys.mjs";
 
 const HTML = "http://www.w3.org/1999/xhtml";

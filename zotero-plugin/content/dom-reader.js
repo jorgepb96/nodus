@@ -90,7 +90,7 @@
       if (!cur) return;
       // Trim the end.
       while (cur.text.length && /\s/.test(cur.text[cur.text.length - 1])) { cur.text = cur.text.slice(0, -1); cur.map.pop(); }
-      if (cur.text.replace(/[\s​]/g, "").length) out.push(cur);
+      if (cur.text.replace(/[\s\u200b]/g, "").length) out.push(cur);
       cur = null;
     };
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {

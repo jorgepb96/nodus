@@ -288,7 +288,7 @@
         present ? h("span", { class: "rc-oncanvas", title: t("ex.onCanvasTip") }, icon("check", 11), t("ex.onCanvas")) : null);
       const meta = h("div", { class: "rc-src-meta" }, h("span", { text: typeLabel(r) }), r.kind === "item" && r.authors.length ? h("span", { class: "rc-ellipsis", text: " · " + r.authors.slice(0, 2).join(", ") }) : null);
       const body = [];
-      if (r.text) body.push(h("div", { class: "rc-src-quote", style: color ? { "--hl": color } : null, text: r.text.length > 320 ? r.text.slice(0, 320) + "…" : r.text }));
+      if (r.text && r.kind !== "note") body.push(h("div", { class: "rc-src-quote", style: color ? { "--hl": color } : null, text: r.text.length > 320 ? r.text.slice(0, 320) + "…" : r.text }));
       else if (r.kind === "note" && r.text) body.push(h("div", { class: "rc-src-text", text: r.text.slice(0, 220) }));
       if ((r.kind === "image" || r.kind === "ink") && !r.text) body.push(h("div", { class: "rc-src-text rc-muted" }, icon("image", 13), " ", t("kind." + r.kind)));
       const comment = r.comment ? core.plainText(r.comment) : "";

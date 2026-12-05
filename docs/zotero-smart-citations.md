@@ -1,6 +1,6 @@
 # Smart Citations (Nodus for Zotero)
 
-Smart Citations links the references in a PDF open in Zotero's reader with the user's Zotero
+Smart Citations links references in PDFs and EPUBs open in Zotero's reader with the user's Zotero
 library, and marks each one by state. Everything runs on this computer: no AI, no model, no
 API key, no external service. A search on the web or a PDF download happens only when the
 user clicks the action that asks for it.
@@ -29,11 +29,20 @@ A reference that cannot be identified is gray, never red. Gray and red can be hi
 | `zotero-plugin/content/citations-worker.mjs` | The analysis in a module ChromeWorker, so a long book never stalls the reader. |
 | `zotero-plugin/content/citations-service.sys.mjs` | Session service: prefs, library index kept current through `Zotero.Notifier`, attachment availability, confirmed matches, analysis cache, actions. |
 | `zotero-plugin/content/citations-reader.sys.mjs` | The reader: toolbar button and balloon, the drawing layer, hover and click, the popover. |
+| `zotero-plugin/content/citations-epub.sys.mjs` | EPUB text ranges, local reference analysis and links to notes and bibliography entries. |
 | `zotero-plugin/content/citations-strings.sys.mjs` | English and Spanish strings (the Nodus language, not Zotero's). |
 | `zotero-plugin/content/sidebar.{html,js}` | The Settings card. |
 | `scripts/test-zotero-citations.mjs` | Detection, parsing, matching, drawing and wiring tests over four synthetic documents. |
 
-## How a document is analysed
+## EPUB analysis
+
+Smart Citations reads the book’s XHTML text, including sections kept outside the current
+view. It detects bibliography entries, calls to notes, in-text citations and identifiers.
+Native links to notes and bibliography entries keep their navigation. The indicators use
+text ranges, so their positions follow scrolling, pagination and changes in the reader’s
+layout.
+
+## How a PDF is analysed
 
 1. The reader copies the characters of each page with `_ensureBasicPageData`, with Zotero's
    own overlays where it already has them. Pages near the reading position go first, then
@@ -102,7 +111,7 @@ the citing document stays where it was.
 
 ## Limitations
 
-- PDF only. EPUB and web snapshots are not analysed yet, and the card says so.
+- Web snapshots and books without readable text cannot be analysed.
 - Zotero's own citation detection exists only for documents of up to 100 pages; longer books
   rely on Smart Citations' engine alone.
 - Reference parsing is heuristic: unusual styles may leave a reference gray rather than

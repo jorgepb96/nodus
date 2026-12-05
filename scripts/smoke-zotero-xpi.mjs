@@ -305,7 +305,7 @@ function startup() {
               card: box(fdoc.querySelector('.nd-note')), tools: box(fdoc.querySelector('.nd-notes-tools')), seg: box(seg),
               docCard: box(fdoc.getElementById('nd-notes-doc')), search: box(fdoc.querySelector('.nd-notes-search')),
               lastToolRight: Math.round(Math.max(...tools.map(el => el.getBoundingClientRect().right)) * 10) / 10,
-              selects: [...fdoc.querySelectorAll('.nd-notes-select')].map(el => ({ width: Math.round(el.getBoundingClientRect().width), appearance: frame.getComputedStyle(el).appearance })),
+              pickers: [...fdoc.querySelectorAll('.nd-notes-picker .nd-pick-btn')].map(el => ({ width: Math.round(el.getBoundingClientRect().width), label: el.getAttribute('aria-label') })),
               icons: seg.classList.contains('nd-notes-seg--icons'),
               cutLabels: [...fdoc.querySelectorAll('.nd-notes-seg-label')].filter(el => el.offsetWidth && el.scrollWidth > el.clientWidth + 1).length,
             };
@@ -314,7 +314,15 @@ function startup() {
             const edge = row.card.right + 0.5;
             expect(row.lastToolRight <= edge && row.tools.right <= edge, 'Notes toolbar sticks out past the cards at ' + width + ': ' + JSON.stringify(row));
             expect(row.seg.right <= edge && row.search.right <= edge && row.docCard.right <= edge, 'Notes rows stick out past the cards at ' + width + ': ' + JSON.stringify(row));
-            expect(row.selects.every(s => s.appearance === 'none' && s.width >= 40), 'Unstyled or crushed dropdowns at ' + width + ': ' + JSON.stringify(row.selects));
+            expect(row.pickers.length === 2 && row.pickers.every(picker => picker.label && picker.width >= 40), 'Missing or crushed dropdowns at ' + width + ': ' + JSON.stringify(row.pickers));
+            const pickers = [...fdoc.querySelectorAll('.nd-notes-picker .nd-pick-btn')];
+            for (const button of pickers) {
+              button.click();
+              const menu = button.parentElement.querySelector('.nd-pick-menu');
+              expect(!menu.hidden && menu.querySelectorAll('[role=option]').length >= 2, 'Notes dropdown has no selectable options');
+              expect(pickers.filter(picker => picker.getAttribute('aria-expanded') === 'true').length === 1, 'Only the current Notes dropdown should be expanded');
+            }
+            pickers[1].click();
             expect(row.cutLabels === 0, 'Comment filters cut off at ' + width);
           }
           expect(report.widths[0].icons === true, 'A narrow sidebar should show the comment filters as icons');

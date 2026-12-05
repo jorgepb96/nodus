@@ -1,15 +1,18 @@
 # Translation Center (Nodus for Zotero)
 
-The Translation Center translates PDFs from the Zotero library and keeps their layout.
-It uses the AI providers configured in the plugin (the starred models of Standalone
-mode) and BabelDOC 0.8.1 as the layout engine. This page describes how it is built, for
-whoever maintains it.
+The Translation Center translates PDFs and EPUBs from the Zotero library using the
+starred models in Standalone mode. PDFs use BabelDOC 0.8.1 to preserve the layout.
+EPUBs translate the text of the book’s XHTML sections into a new EPUB, preserving the
+reading order, links, images and styles. The EPUB route supports a whole book or a
+selection of sections and runs without the PDF engine. EPUB output contains the
+translation. The PDF layouts are specific to PDF jobs.
 
 ## Files
 
 | File | Role |
 | --- | --- |
 | `zotero-plugin/content/translation-service.sys.mjs` | Engine install, queue, jobs, translated documents, calibration. Lives for the whole Zotero session. |
+| `zotero-plugin/content/translation-epub.sys.mjs` | EPUB package, spine inspection and text replacement through the existing provider client. |
 | `zotero-plugin/content/translation-core.sys.mjs` | Pure helpers: settings, page ranges, progress, estimates, costs. Tested in Node. |
 | `zotero-plugin/content/translation-center.{html,js,css}` | The window (Translate, Queue, Documents, Settings). It only observes the service and asks for actions. |
 | `zotero-plugin/content/translation-strings.sys.mjs` | English and Spanish strings; the window follows the Nodus language. |

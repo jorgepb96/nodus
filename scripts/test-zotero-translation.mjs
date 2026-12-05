@@ -295,7 +295,7 @@ test('window and buttons: versioned modules, a library button, a reader button a
   assert.match(bootstrapJs, /group\.insertBefore\(tbtn, btn\.nextSibling\)/);
   const group = bootstrapJs.slice(bootstrapJs.indexOf('function makeReaderGroup'), bootstrapJs.indexOf('function removeWithSection'));
   assert.ok(group.indexOf('attachReader') < group.indexOf('makeReaderTranslateButton'), 'the translate button comes after the bookmarks button');
-  assert.match(group, /reader\.type === "pdf"/);
+  assert.match(group, /type === "pdf" \|\| type === "epub"/);
   assert.match(bootstrapJs, /await Nodus\.translation\?\.shutdown\(\)/);
   assert.match(serviceJs, /registerMenu\(\{ menuID, pluginID, target/);
   assert.match(serviceJs, /"main\/library\/item"/);
@@ -452,6 +452,8 @@ test('window: no <select> relies on a native popup (a top-level chrome window ha
   // Every <select> added to the page, now or later, opens the window's own list.
   assert.match(center, /new MutationObserver\(\(records\) => \{[\s\S]{0,400}if \(n\.tagName === "SELECT"\) enhanceSelect\(n\);\s*else for \(const s of n\.querySelectorAll\("select"\)\) enhanceSelect\(s\);/);
   assert.match(center, /\}\)\.observe\(document\.body, \{ childList: true, subtree: true \}\);\s*for \(const s of document\.querySelectorAll\("select"\)\) enhanceSelect\(s\);/);
+  assert.match(center, /Object\.getOwnPropertyDescriptor\(HTMLSelectElement\.prototype, "value"\)/);
+  assert.match(center, /Object\.getOwnPropertyDescriptor\(HTMLSelectElement\.prototype, "selectedIndex"\)/);
   // The <select> stays the source of truth: change events, and .value set from code.
   assert.match(center, /sel\.dispatchEvent\(new Event\("change", \{ bubbles: true \}\)\);/);
   assert.match(center, /Object\.defineProperty\(sel, "value", \{ configurable: true, get\(\) \{ return selectValue\.get\.call\(sel\); \}, set\(v\) \{ selectValue\.set\.call\(sel, v\); sel\._ndSync\(\); \} \}\);/);
@@ -475,10 +477,10 @@ test('service: logs are really written, assets come from this version, costs are
   assert.match(center, /terminology: state\.terminology, autoAttach: state\.autoAttach, pricing, estimate,/);
   assert.match(center, /t\("q\.costVs", \{ cost: usd\(job\.cost\), estimate: usd\(planned\) \}\)/);
   assert.match(service, /ev\.type === "notice" && ev\.code === "REASONING_REQUIRED"[\s\S]{0,80}update\(id, \{ reasoning: true \}/);
-  assert.match(service, /seconds: outcome\.seconds \|\| 0 \}, \{ saveNow: true \}\);\s*learnFrom\(job\);/);
+  assert.match(service, /seconds: outcome\.seconds \|\| 0 \}, \{ saveNow: true \}\);\s*if \(!epub\) learnFrom\(job\);/);
   assert.match(service, /if \(!job \|\| job\.regenerateOf \|\| !job\.estimateInputs \|\| !job\.usage\) return;/, 'a format rebuilt from the cache says nothing about the model');
   assert.match(center, /estimate, estimateInputs: inputs,/, 'the job keeps what its estimate was computed from');
-  assert.match(center, /const calibration = ref && TS\.calibrationFor \? TS\.calibrationFor\(ref\.provider, ref\.model\) : null;/);
+  assert.match(center, /const calibration = inputs\.sourceType !== "epub" && ref && TS\.calibrationFor \? TS\.calibrationFor\(ref\.provider, ref\.model\) : null;/);
   // Terminology runs on the same translator: its tokens are already in the totals.
   const driver = read('runtime/babeldoc/nodus_babeldoc.py');
   assert.ok(!/getattr\(config, "term_extraction_token_usage"/.test(driver), 'term extraction is not counted twice');

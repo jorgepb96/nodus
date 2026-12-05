@@ -553,23 +553,24 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-src-item-title { font-size: 12px; font-weight: 600; }
 .nd-src-item-desc { font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
 .nd-src-item-check { flex: 0 0 auto; width: 14px; display: inline-flex; color: var(--nd-accent-text); align-self: center; }
-/* Section picker: opens upwards (the popover sits at the bottom of the chat) and
-   scrolls; the outline rows are indented by level, the reading position has a dot. */
-.nd-sec-menu { top: auto; bottom: calc(100% + 5px); overflow: auto; max-height: 360px; flex-wrap: nowrap; }
-.nd-sec-hint { padding: 4px 8px 6px; font-size: 10.5px; color: var(--nd-muted); line-height: 1.35; }
-.nd-sec-search { padding: 2px 4px 4px; }
-.nd-sec-search input { width: 100%; box-sizing: border-box; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--nd-border); background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 11.5px; }
-.nd-sec-list { display: flex; flex-direction: column; gap: 1px; padding-top: 4px; margin-top: 2px; border-top: 1px solid var(--nd-border); }
-.nd-sec-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
-.nd-sec-row:hover, .nd-sec-row:focus-visible { background: var(--nd-accent-soft); outline: none; }
+/* Section picker: viewport-sized, with readable titles and a separate page column. */
+.nd-sec-menu { position: fixed; top: auto; bottom: auto; box-sizing: border-box; width: min(390px, calc(100vw - 20px)); min-width: 0; max-width: none; padding: 8px; gap: 4px; overflow: auto; overscroll-behavior: contain; }
+.nd-sec-menu > * { flex: 0 0 auto; }
+.nd-sec-hint { padding: 3px 8px 5px; font-size: 11px; color: var(--nd-muted); line-height: 1.4; }
+.nd-sec-search { padding: 3px 2px; }
+.nd-sec-search input { appearance: none; width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--nd-border); background: var(--nd-card); color: var(--nd-fg); font: inherit; font-size: 12px; }
+.nd-sec-search input:focus-visible { outline: 2px solid var(--nd-accent-line); }
+.nd-sec-list { display: grid; gap: 2px; padding-top: 5px; border-top: 1px solid var(--nd-border); }
+.nd-sec-row { appearance: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; width: 100%; padding: 7px 8px; padding-inline-start: calc(8px + var(--nd-sec-depth, 0) * clamp(4px, 2vw, 10px)); border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: 12px; line-height: 1.4; text-align: start; cursor: pointer; }
+.nd-sec-row:hover, .nd-sec-row:focus-visible { background: var(--nd-accent-soft); }
+.nd-sec-row:focus-visible { outline: 2px solid var(--nd-accent-line); outline-offset: -2px; }
 .nd-sec-row--sel { background: var(--nd-accent-soft); color: var(--nd-accent-text); font-weight: 600; }
-.nd-sec-row-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nd-sec-row--top .nd-sec-row-title { font-weight: 600; }
-.nd-sec-row-pages { flex: 0 0 auto; font-size: 10px; color: var(--nd-muted); font-variant-numeric: tabular-nums; }
-.nd-sec-row--here .nd-sec-row-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--nd-accent); vertical-align: 1px; }
-.nd-sec-empty { padding: 8px; font-size: 11.5px; color: var(--nd-muted); line-height: 1.4; }
-.nd-sec-foot { display: flex; justify-content: flex-end; padding: 4px 4px 2px; margin-top: 2px; border-top: 1px solid var(--nd-border); }
-.nd-sec-link { border: 0; background: transparent; color: var(--nd-accent-text); font: inherit; font-size: 11px; cursor: pointer; padding: 3px 6px; border-radius: 5px; }
+.nd-sec-row-title { min-width: 0; overflow-wrap: anywhere; }
+.nd-sec-row-pages { justify-self: end; max-width: min(94px, 25vw); font-size: 11px; color: var(--nd-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: end; }
+.nd-sec-row--here .nd-sec-row-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: var(--nd-accent); vertical-align: 1px; }
+.nd-sec-empty { padding: 8px; font-size: 12px; color: var(--nd-muted); line-height: 1.4; }
+.nd-sec-foot { display: flex; justify-content: flex-end; padding: 5px 2px 0; border-top: 1px solid var(--nd-border); }
+.nd-sec-link { border: 0; background: transparent; color: var(--nd-accent-text); font: inherit; font-size: 11px; cursor: pointer; padding: 5px 7px; border-radius: 5px; }
 .nd-sec-link:hover { background: var(--nd-accent-soft); }
 .nd-evpill-seg--sec.nd-evpill-seg--on { color: #7c3aed; }
 /* The status gets the room left over (its full text is in its tooltip). */
@@ -577,7 +578,7 @@ h4.nd-md-h, h5.nd-md-h, h6.nd-md-h { font-size: 12.5px; }
 .nd-index-status--busy { color: var(--nd-accent-text) !important; }
 .nd-index-status--ok { color:#16803c !important; }
 .nd-index-status--warn { color:#b45309 !important; }
-.nd-evidencebar button:not(.nd-switch):not(.nd-src-btn) { padding:3px 7px; font-size:11px; }
+.nd-evidencebar button:not(.nd-switch):not(.nd-src-btn):not(.nd-sec-menu button) { padding: 3px 7px; font-size: 11px; }
 /* Show/hide citation chips: a small purple switch (display only). */
 .nd-switch { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 2px; margin: 0 2px; border: 0; background: transparent; cursor: pointer; border-radius: 999px; }
 .nd-switch-track { position: relative; width: 28px; height: 16px; border-radius: 999px; background: var(--nd-border); transition: background .15s; }
@@ -1499,6 +1500,8 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 
 /* Reading Manager */
 .nd-reading-panel { padding: 12px; gap: 10px; overflow: auto; }
+.nd-reading-panel--inactive > :not(#nd-reading-state) { display: none; }
+#nd-reading-reactivate { justify-self: start; }
 .nd-reading-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .nd-reading-actions [aria-pressed="true"] { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
 /* The reading actions: icon and a short name while the whole row fits; icons only
@@ -1944,6 +1947,15 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 /* Sort, grouping and the four tools: a grid whose two dropdown columns share whatever
    width is left (minmax(0, 1fr)), so the row is never wider than the cards below it. */
 .nd-notes-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) repeat(4, 27px); align-items: center; gap: 5px; padding: 0 0 8px; }
+.nd-notes-picker { min-width: 0; }
+.nd-notes-picker .nd-pick-btn { height: 27px; padding: 0 8px; border-radius: 7px; font-size: 11px; font-weight: 550; }
+.nd-notes-picker .nd-pick-btn:hover,
+.nd-notes-picker .nd-pick-btn[aria-expanded="true"] { background: var(--nd-accent-soft); }
+.nd-notes-picker .nd-pick-btn:focus-visible { outline: 2px solid var(--nd-accent-line); }
+.nd-notes-picker .nd-pick-btn[aria-expanded="true"] .nd-pick-chev { transform: rotate(180deg); }
+.nd-notes-picker .nd-pick-menu { right: auto; width: max(100%, 174px); max-width: min(240px, calc(100vw - 24px)); }
+.nd-notes-picker .nd-pick-item-title { white-space: normal; overflow-wrap: anywhere; }
+.nd-notes-picker .nd-pick-item:disabled { opacity: .5; cursor: default; background: transparent; }
 .nd-notes-count { flex: 0 0 auto; color: var(--nd-muted); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
 /* Native selects drawn flat like the tool buttons, with the panel's own chevron instead
    of the platform's grey dropmarker box. */
@@ -2027,6 +2039,7 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 @media (max-width: 360px) {
   .nd-notes-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) repeat(4, 25px); gap: 4px; }
   .nd-notes-select { padding: 0 18px 0 6px; font-size: 10.5px; background-position: right 5px center; }
+  .nd-notes-picker .nd-pick-btn { height: 25px; padding: 0 6px; font-size: 10.5px; }
   .nd-notes-tool { width: 25px; height: 25px; }
   .nd-notes-sync { font-size: 9.5px; }
 }
@@ -2064,11 +2077,12 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-backup-warn { font-size: 11.5px; line-height: 1.45; color: var(--nd-warn, #b7791f); }
 .nd-backup-note { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }
 
-/* Notepad: the shared document card, then the Notepad page filling the rest of the panel. */
-.nd-notepad-panel { padding: 12px 0 0; overflow: hidden; gap: 0; }
-.nd-notepad-panel > .nd-doc-card { flex: 0 0 auto; margin: 0 12px 4px; }
-.nd-notepad-root { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
-.nd-notepad-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: var(--nd-bg); }
+/* The embedded editor fills the space below the shared document card. */
+.nd-notepad-panel { padding: 12px 0 0; overflow: hidden; gap: 4px; }
+.nd-notepad-panel > .nd-doc-card { flex: 0 0 auto; margin-inline: 12px; }
+.nd-notepad-root { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; }
+.nd-notepad-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: var(--nd-bg); }
+.nd-notepad-frame:focus-visible { outline: 2px solid var(--nd-accent-line); outline-offset: -2px; }
 
 /* Auto-highlight range: three aligned choices (icon, title, line of detail), the
    section picker under its choice, actions on the right. */

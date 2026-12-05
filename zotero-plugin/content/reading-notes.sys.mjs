@@ -304,9 +304,29 @@ export function mountReadingNotes(win, options = {}) {
   exportTool.title = tr("exportPdf");
   exportTool.setAttribute("aria-label", tr("exportHint"));
   filterWrap.append(filterButton);
-  // Sort, grouping and every action share one compact row. The count moved to the
-  // footer so the two dropdowns and the four icon buttons fit without wrapping.
-  tools.append(sortSelect, groupSelect, filterWrap, compactButton, hideButton, exportTool);
+  // Keep the native selects as the source of values and disabled options.
+  const sortPicker = el("div", "nd-notes-picker"), groupPicker = el("div", "nd-notes-picker");
+  tools.append(options.makePicker ? sortPicker : sortSelect, options.makePicker ? groupPicker : groupSelect,
+    filterWrap, compactButton, hideButton, exportTool);
+
+  function syncPicker(host, select) {
+    if (!options.makePicker) return;
+    const items = Array.from(select.options, (option) => ({
+      value: option.value, label: option.textContent, disabled: option.disabled,
+    }));
+    const signature = JSON.stringify([select.value, items.map((item) => item.disabled)]);
+    if (host.dataset.pickerState === signature) return;
+    host.dataset.pickerState = signature;
+    const focused = host.contains(doc.activeElement);
+    options.makePicker(host, {
+      items, value: select.value, ariaLabel: select.getAttribute("aria-label"), search: false,
+      onChange(value) {
+        select.value = value;
+        select.dispatchEvent(new win.Event("change"));
+      },
+    });
+    if (focused) host.querySelector(".nd-pick-btn")?.focus({ preventScroll: true });
+  }
 
   const filters = el("div", "nd-notes-filters");
   filters.hidden = true;
@@ -438,6 +458,8 @@ export function mountReadingNotes(win, options = {}) {
       const option = groupSelect.querySelector('option[value="' + mode + '"]');
       if (option) option.disabled = mode === "heading" && !(state.outline && state.outline.entries && state.outline.entries.length);
     }
+    syncPicker(sortPicker, sortSelect);
+    syncPicker(groupPicker, groupSelect);
     compactButton.classList.toggle("nd-notes-tool--on", state.compact);
     compactButton.setAttribute("aria-pressed", state.compact ? "true" : "false");
     compactButton.title = tr(state.compact ? "expanded" : "compact");

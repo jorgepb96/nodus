@@ -53,6 +53,13 @@ const canvasSmoke = process.argv.includes('--canvas-smoke');
 // no key, model or runtime is in the zip, wipe, stage the import, then the normal restart
 // (phase 3) must put every file and preference back before anything opens them.
 const backupSmoke = process.argv.includes('--backup-smoke');
+// --notepad-smoke: Notepad on synthetic notes: the sidebar tab and its explorer (a
+// standalone note linked to a reference listed under that reference), the window, the
+// picker of Add to Notepad, an insertion into the open note, PDF/Word/HTML/Markdown
+// exports written for real, and the Zotero notes of a backup restored without
+// overwriting a note edited since. Captures go to --shots-dir.
+const notepadSmoke = process.argv.includes('--notepad-smoke');
+
 // --citations-smoke: Smart Citations on four synthetic PDFs (author-year, numeric, Spanish
 // footnotes, endnotes) against a small library: off by default, states drawn, hover and
 // click popover, toolbar balloon, zoom and rotation, Settings, and everything gone when off.
@@ -90,7 +97,7 @@ cpSync(xpiPath, installedXpi);
 // A minimal authored PDF exercises the actual Zotero reader/text extractor.
 const automaticPdfPath = path.join(profileDir, 'synthetic-automatic.pdf');
 const shotsDir = path.resolve(argValue('--shots-dir') || path.join(profileDir, 'shots'));
-if (layoutSmoke || canvasSmoke || backupSmoke || citationsSmoke) mkdirSync(shotsDir, { recursive: true });
+if (layoutSmoke || canvasSmoke || backupSmoke || notepadSmoke || citationsSmoke) mkdirSync(shotsDir, { recursive: true });
 // The update build: the same XPI at a higher version whose store.js announces itself.
 const updateVersion = manifest.version.split('.').slice(0, -1).concat('999').join('.');
 const updateXpiPath = path.join(profileDir, 'nodus-update.xpi');
@@ -493,6 +500,129 @@ function startup() {
           cw.close();
           await IOUtils.writeUTF8(shots + '/canvas.json', JSON.stringify(report, null, 2));
           Zotero.debug('[Nodus smoke] canvas passed ' + JSON.stringify(report));
+        }
+        if (phase === 'save-credentials' && ${notepadSmoke}) {
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+          const waitUntil = async (fn, label, ms = 60000) => { const deadline = Date.now() + ms; while (!(await fn())) { if (Date.now() > deadline) throw new Error('Notepad timeout: ' + label); await delay(100); } };
+          const shots = ${JSON.stringify(shotsDir)};
+          const snapWindow = async (target, name) => {
+            const w = Math.ceil(target.innerWidth), h = Math.ceil(target.innerHeight);
+            const canvas = target.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawWindow(target, 0, 0, w, h, 'rgb(255,255,255)');
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            await IOUtils.write(shots + '/' + name + '.png', new Uint8Array(await blob.arrayBuffer()));
+          };
+          const report = { zotero: Zotero.version };
+          const svc = store.importModule('notepad-service.sys.mjs').NotepadService;
+          // Synthetic sources only.
+          const parent = new Zotero.Item('journalArticle');
+          parent.setField('title', 'Synthetic tide tables');
+          parent.setCreators([{ firstName: 'Ada', lastName: 'Example', creatorType: 'author' }]);
+          parent.setField('date', '2024');
+          await parent.saveTx();
+          const other = new Zotero.Item('book');
+          other.setField('title', 'Synthetic field manual');
+          other.setCreators([{ firstName: 'Ben', lastName: 'Sample', creatorType: 'author' }]);
+          await other.saveTx();
+          const child = new Zotero.Item('note');
+          child.parentID = parent.id;
+          child.setNote('<div data-schema-version="9"><h1>Synthetic child note</h1><p>Low tide at <strong>dawn</strong>.</p></div>');
+          await child.saveTx();
+          const standalone = new Zotero.Item('note');
+          standalone.setNote('<div data-schema-version="9"><h1>Synthetic cross note</h1><p>Compares both sources.</p></div>');
+          await standalone.saveTx();
+          for (const ref of [parent, other]) { standalone.addRelatedItem(ref); ref.addRelatedItem(standalone); await ref.saveTx(); }
+          await standalone.saveTx();
+          const childDoc = svc.noteDocId(child), crossDoc = svc.noteDocId(standalone);
+          // Sidebar tab: the explorer of the selected reference lists its child note and the linked standalone note.
+          await win.ZoteroPane.selectItem(parent.id);
+          const frame = win.document.getElementById('nodus-sidebar-frame').contentWindow;
+          frame.switchTab('notepad');
+          let npDoc = null;
+          await waitUntil(() => { const f = frame.document.querySelector('#nd-notepad-root iframe'); npDoc = f && f.contentDocument; return npDoc && npDoc.querySelectorAll('.zs-card').length >= 2; }, 'sidebar explorer cards');
+          const titles = [...npDoc.querySelectorAll('.zs-card-title')].map(el => el.textContent);
+          report.sidebarCards = titles;
+          expect(titles.includes('Synthetic child note') && titles.includes('Synthetic cross note'), 'Item notes must list the child note and the linked standalone note: ' + titles);
+          await delay(600);
+          await snapWindow(win, 'notepad-sidebar');
+          // The window, on the child note.
+          const nw = svc.openWindow({ docId: childDoc });
+          await waitUntil(() => nw.document && nw.document.readyState === 'complete' && nw.NodusNotepad && nw.document.querySelector('.zs-doc .bn-editor'), 'window editor');
+          nw.resizeTo(1360, 860);
+          await delay(1500);
+          expect(nw.document.querySelector('.zs-doc .bn-editor').textContent.includes('Low tide'), 'The note opens in the editor');
+          await snapWindow(nw, 'notepad-window');
+          // Add to Notepad: the picker (modal) answers with the open note; the text lands in Zotero's note.
+          let pickerSeen = false;
+          const answerPicker = async () => {
+            await waitUntil(() => { const p = Services.ww.getWindowByName('nodus-notepad-picker', null); return p && p.document.readyState === 'complete' && p.document.querySelector('.zs-picker .zs-btn--primary'); }, 'picker', 30000);
+            const p = Services.ww.getWindowByName('nodus-notepad-picker', null);
+            await delay(500);
+            await snapWindow(p, 'notepad-picker');
+            pickerSeen = true;
+            p.document.querySelector('.zs-picker .zs-btn--primary').click();
+          };
+          const answering = answerPicker();
+          const added = await svc.add([{ kind: 'html', html: '<p>Inserted by the smoke check.</p>' }], { parent: win });
+          await answering;
+          expect(pickerSeen && added && added.docId === childDoc, 'Add to Notepad went to the open note: ' + JSON.stringify(added));
+          await waitUntil(() => Zotero.Items.get(child.id).getNote().includes('Inserted by the smoke check.'), 'autosave of the insertion', 30000);
+          // The linked-references strip of the standalone note.
+          const crossBefore = { html: Zotero.Items.get(standalone.id).getNote(), modified: Zotero.Items.get(standalone.id).dateModified };
+          nw.NodusNotepad.receive({ kind: 'open', docId: crossDoc });
+          await waitUntil(() => nw.document.querySelectorAll('.zs-links .zs-link-chip').length >= 2, 'linked references');
+          await delay(800);
+          await snapWindow(nw, 'notepad-cross-note');
+          // A note opened and left alone is never written: Zotero's formatting of it stays,
+          // and so does its date (no sync upload for reading a note).
+          await delay(3500);
+          const crossAfter = Zotero.Items.get(standalone.id);
+          expect(crossAfter.getNote() === crossBefore.html && crossAfter.dateModified === crossBefore.modified, 'Opening a note rewrote it: ' + crossAfter.dateModified + ' ' + crossBefore.modified);
+          // Exports written for real.
+          for (const format of ['pdf', 'docx', 'html', 'markdown']) {
+            const file = shots + '/notepad-export.' + (format === 'markdown' ? 'md' : format);
+            await nw.NodusNotepad.exportTo(childDoc, format, file);
+            const bytes = await IOUtils.read(file);
+            report['export_' + format] = bytes.length;
+            const head = String.fromCharCode(...bytes.slice(0, 5));
+            expect(format === 'pdf' ? head === '%PDF-' : format === 'docx' ? head.slice(0, 2) === 'PK' : format === 'html' ? head === '<!DOC' : head === '# Syn', 'Bad ' + format + ': ' + head);
+          }
+          // Backup of the Zotero notes, then a restore: a deleted note comes back with its key
+          // and links; a note edited since is kept, the backup becomes a version in its history.
+          const backup = store.importModule('backup-service.sys.mjs').BackupService;
+          const zipPath = shots + '/notepad-notes-backup.zip';
+          const exported = await backup.exportTo(zipPath, { sections: ['notes'], env: win });
+          const notesSection = exported.manifest.sections.find(sec => sec.id === 'notes');
+          report.backedUpNotes = notesSection && notesSection.files;
+          expect(notesSection && notesSection.files >= 2, 'Notes in the backup: ' + JSON.stringify(exported.manifest.sections));
+          nw.close();
+          const crossKey = standalone.key, crossHtml = standalone.getNote();
+          await standalone.eraseTx();
+          const edited = Zotero.Items.get(child.id);
+          edited.setNote('<div data-schema-version="9"><h1>Synthetic child note</h1><p>Edited after the backup.</p></div>');
+          await edited.saveTx();
+          await backup.stage(zipPath, { sections: ['notes'], env: win });
+          await backup.applyPending();
+          const restored = await svc.restoreBackedUpNotes();
+          report.restore = restored;
+          const back = Zotero.Items.getByLibraryAndKey(Zotero.Libraries.userLibraryID, crossKey);
+          expect(back && back.isNote() && back.getNote() === crossHtml, 'The deleted note is back with its key and text');
+          const backRelated = back.getRelationsByPredicate(Zotero.Relations.relatedItemPredicate).length;
+          expect(backRelated === 2, 'Its related references are back: ' + backRelated);
+          expect(Zotero.Items.get(child.id).getNote().includes('Edited after the backup.'), 'A note edited since is never overwritten');
+          const versions = await svc.listHistory(childDoc);
+          expect(versions.some(v => v.reason === 'backup'), 'The backed-up text is a version of the edited note');
+          // Spanish interface of the sidebar tab.
+          const setLang = (value) => { const sel = frame.document.getElementById('nd-lang'); sel.value = value; sel.dispatchEvent(new frame.Event('change')); };
+          setLang('es');
+          frame.switchTab('notepad');
+          await delay(1500);
+          expect(/Cuaderno/.test(frame.document.getElementById('nd-tab-notepad').textContent + frame.document.getElementById('nd-tab-notepad').title), 'The tab is called Cuaderno in Spanish');
+          await snapWindow(win, 'notepad-sidebar-es');
+          setLang('en');
+          await IOUtils.writeUTF8(shots + '/notepad.json', JSON.stringify(report, null, 2));
+          Zotero.debug('[Nodus smoke] notepad passed ' + JSON.stringify(report));
         }
         if (phase === 'save-credentials' && ${citationsSmoke}) {
           const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -907,7 +1037,7 @@ const startZotero = () => {
     env: { ...globalThis.process.env, MOZ_NO_REMOTE: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke || canvasSmoke || citationsSmoke) writeFileSync(path.join(profileDir, logName), output); };
+  const append = (chunk) => { output = (output + chunk.toString()).slice(-2_000_000); if (embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke || layoutSmoke || updateSmoke || canvasSmoke || notepadSmoke || citationsSmoke) writeFileSync(path.join(profileDir, logName), output); };
   process.stdout.on('data', append);
   process.stderr.on('data', append);
   return process;
@@ -979,7 +1109,7 @@ try {
     throw new Error(`Zotero did not start the registered add-on within ${timeoutMs} ms\nstate=${JSON.stringify(readState())}\n${diagnostic()}`);
   }
   writeFileSync(quitRequestPath, 'save-credentials');
-  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke || backupSmoke || citationsSmoke) ? 240_000 : 20_000);
+  const shutdownDeadline = Date.now() + ((embeddingBenchmark || embeddingSwitchSmoke || automaticPreparationSmoke) ? 1_800_000 : (layoutSmoke || updateSmoke || canvasSmoke || backupSmoke || notepadSmoke || citationsSmoke) ? 240_000 : 20_000);
   while (child.exitCode === null && child.signalCode === null && Date.now() < shutdownDeadline) {
     if (output.includes('[Nodus smoke] FAILED:')) throw new Error(diagnostic());
     await wait(100);
@@ -994,6 +1124,7 @@ try {
   if (layoutSmoke && !output.includes('[Nodus smoke] layout passed')) throw new Error('Missing layout proof');
   if (updateSmoke && !output.includes('[Nodus smoke] in-place update ran the new sidebar scripts')) throw new Error('Missing in-place update proof');
   if (canvasSmoke && !output.includes('[Nodus smoke] canvas passed')) throw new Error('Missing Research Canvas proof');
+  if (notepadSmoke && !output.includes('[Nodus smoke] notepad passed')) throw new Error('Missing Notepad proof');
   if (citationsSmoke && !output.includes('[Nodus smoke] citations passed')) throw new Error('Missing Smart Citations proof');
   if (backupSmoke && !output.includes('[Nodus smoke] backup exported and staged')) throw new Error('Missing backup export proof');
   const encryptedLogins = JSON.parse(readFileSync(path.join(profileDir, 'logins.json'), 'utf8'));
@@ -1023,7 +1154,7 @@ try {
   }
   succeeded = true;
   console.log(`Zotero live smoke passed: ${addon.id} v${manifest.version} on ${zoteroBin}`);
-  if (layoutSmoke || canvasSmoke || backupSmoke || citationsSmoke) console.log(`Captures: ${shotsDir}`);
+  if (layoutSmoke || canvasSmoke || backupSmoke || notepadSmoke || citationsSmoke) console.log(`Captures: ${shotsDir}`);
   console.log('registered=true active=true appDisabled=false userDisabled=false backgroundUpdates=disabled startup=true ui=true evidence=true normalShutdown=true credentials=encrypted migration=true credentialRestart=true credentialDeletion=true itemHistory=true historyRestart=true historyDeletion=true');
 } finally {
   await stopZotero();

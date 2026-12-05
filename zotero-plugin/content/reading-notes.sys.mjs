@@ -50,6 +50,7 @@ const STRINGS = {
     exportPdf: "Export PDF", exportHint: "Export the notes shown", preparing: "Preparing PDF preview…", saved: "PDF saved.",
     synced: "Synced with Zotero annotations",
     toCanvas: "Add to Research Canvas",
+    toNotepad: "Add to Notepad",
     bold: "Bold", italic: "Italic", subscript: "Subscript", superscript: "Superscript", removeFormat: "Remove formatting",
     note: "Note", highlight: "Highlight", underline: "Underline", image: "Image", ink: "Drawing", text: "Text", other: "Annotation",
   },
@@ -76,6 +77,7 @@ const STRINGS = {
     exportPdf: "Exportar PDF", exportHint: "Exportar las notas mostradas", preparing: "Preparando la vista previa del PDF…", saved: "PDF guardado.",
     synced: "Sincronizado con las anotaciones de Zotero",
     toCanvas: "Añadir a Research Canvas",
+    toNotepad: "Añadir al Cuaderno",
     bold: "Negrita", italic: "Cursiva", subscript: "Subíndice", superscript: "Superíndice", removeFormat: "Quitar formato",
     note: "Nota", highlight: "Resaltado", underline: "Subrayado", image: "Imagen", ink: "Dibujo", text: "Texto", other: "Anotación",
   },
@@ -462,6 +464,13 @@ export function mountReadingNotes(win, options = {}) {
     Promise.resolve(options.addToCanvas(ids.map((id) => ({ kind: "item", id })))).catch((error) => Zotero.logError(error));
   }
 
+  // Notepad: the picker asks where and how; the annotation keeps its link to the PDF.
+  function sendToNotepad(rows) {
+    const ids = rows.map((row) => row.annotationID).filter((id) => Number.isInteger(id));
+    if (!ids.length || !options.addToNotepad) return;
+    Promise.resolve(options.addToNotepad(ids.map((id) => ({ kind: "item", id })))).catch((error) => Zotero.logError(error));
+  }
+
   function emptyState(text) {
     const box = el("div", "nd-notes-empty");
     const mark = el("span", "nd-notes-emptyico");
@@ -521,7 +530,13 @@ export function mountReadingNotes(win, options = {}) {
       toCanvas.title = tr("toCanvas"); toCanvas.setAttribute("aria-label", tr("toCanvas"));
       toCanvas.addEventListener("click", () => sendToCanvas([row]));
     }
-    actions.append(navigate, edit, ...(toCanvas ? [toCanvas] : []), remove);
+    const toNotepad = options.addToNotepad && row.annotationID ? el("button", "nd-notes-icon nd-note-act", "") : null;
+    if (toNotepad) {
+      toNotepad.type = "button"; toNotepad.innerHTML = icon("pencil", 14);
+      toNotepad.title = tr("toNotepad"); toNotepad.setAttribute("aria-label", tr("toNotepad"));
+      toNotepad.addEventListener("click", () => sendToNotepad([row]));
+    }
+    actions.append(navigate, edit, ...(toCanvas ? [toCanvas] : []), ...(toNotepad ? [toNotepad] : []), remove);
     head.append(dot, meta, actions);
     article.append(head);
 

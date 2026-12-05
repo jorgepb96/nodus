@@ -61,7 +61,9 @@ function open(win, mode, context) {
       writeMeanings: value => Zotero.Prefs.set(MEANINGS_PREF, JSON.stringify(value)),
       // Same chrome package as this module, so the same CanvasService instance.
       addToCanvas: payloads => ChromeUtils.importESModule(new URL("./canvas-store.sys.mjs", import.meta.url).href)
-        .CanvasService.addToCanvas(payloads, { parent: win }) });
+        .CanvasService.addToCanvas(payloads, { parent: win }),
+      addToNotepad: payloads => ChromeUtils.importESModule(new URL("./notepad-service.sys.mjs", import.meta.url).href)
+        .NotepadService.add(payloads, { parent: win }) });
   } catch (error) {
     Zotero.logError(error);
     Services.prompt.alert(win, strings()("title"), strings()("loadError"));

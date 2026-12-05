@@ -794,6 +794,7 @@
         { label: t("act.copy"), icon: "copy", shortcut: keyName("C"), run: () => copySelection(false) },
         { label: t("act.cut"), icon: "copy", shortcut: keyName("X"), run: () => copySelection(true) },
         { label: t("act.duplicate"), icon: "copy", shortcut: keyName("D"), run: () => E.duplicateSelection() },
+        { label: t("act.toNotepad"), icon: "pencil", run: () => RC.attempt(() => selectionToNotepad()) },
         "-",
         { label: t("in.appearance"), icon: "star", sub: colorItems((c) => M.transact("color", () => { for (const id of sel) M.update(id, { style: { color: c } }); })) },
         { label: t("in.arrange"), icon: "layers", sub: [
@@ -917,6 +918,33 @@
   function typing(e) {
     const tg = e && e.target;
     return !!(app.engine && app.engine.editing) || !!(tg && (/INPUT|TEXTAREA/.test(tg.tagName) || tg.isContentEditable)) || !!document.querySelector(".rc-modal-back");
+  }
+  // The selected cards in Notepad, in selection order. Zotero cards travel as
+  // references (Notepad reads them from Zotero and cites them); the canvas's own
+  // cards as their content. Shapes, drawings and frames have no text to carry.
+  async function selectionToNotepad() {
+    const escapeText = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const payloads = [];
+    for (const id of app.engine.selection().elements) {
+      const el = app.model.get(id);
+      if (!el) continue;
+      const data = el.data || {};
+      if (core.ZOTERO_TYPES.includes(el.type) && data.ref) {
+        const item = Zotero.Items.getByLibraryAndKey(data.ref.libraryID, data.ref.key);
+        if (item) payloads.push({ kind: "item", id: item.id, libraryID: item.libraryID, key: item.key });
+      } else if ((el.type === "note" || el.type === "text") && data.html) {
+        payloads.push({ kind: "html", html: data.html, origin: "canvas" });
+      } else if (el.type === "todo") {
+        const items = (data.items || []).map((entry) => "<li>" + (entry.done ? "☑ " : "☐ ") + escapeText(entry.text) + "</li>").join("");
+        payloads.push({ kind: "html", html: (data.title ? "<p><strong>" + escapeText(data.title) + "</strong></p>" : "") + (items ? "<ul>" + items + "</ul>" : ""), origin: "canvas" });
+      } else if (el.type === "link" && data.url) {
+        payloads.push({ kind: "html", html: '<p><a href="' + escapeText(data.url) + '">' + escapeText(data.title || data.url) + "</a></p>", origin: "canvas" });
+      } else if (el.type === "image" && data.asset) {
+        payloads.push({ kind: "image", dataURL: await svc.assetDataURL(app.currentId, data.asset), name: data.name || data.asset, caption: data.alt || "" });
+      }
+    }
+    if (!payloads.length) return;
+    await NS.importModule("notepad-service.sys.mjs").NotepadService.add(payloads, { parent: window });
   }
   function clipPayload() {
     const sel = app.engine.selection();

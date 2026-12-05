@@ -198,6 +198,7 @@ async function startup({ version, rootURI, resourceURI }) {
   try {
     Nodus.accentObserver = Zotero.Prefs.registerObserver("nodus.accent", refreshLibraryButtonIcons);
     Nodus.langObserver = Zotero.Prefs.registerObserver("nodus.lang", refreshToolButtons);
+    Nodus.readerToolbarObserver = Zotero.Prefs.registerObserver("nodus.readerToolbar", relayoutReaderGroups);
     refreshLibraryButtonIcons();
   } catch (e) { log("accent observer: " + e); }
   log("startup complete v" + version);
@@ -285,6 +286,10 @@ async function shutdown(data, reason) {
   if (Nodus.langObserver) {
     try { Zotero.Prefs.unregisterObserver(Nodus.langObserver); } catch (e) {}
     Nodus.langObserver = null;
+  }
+  if (Nodus.readerToolbarObserver) {
+    try { Zotero.Prefs.unregisterObserver(Nodus.readerToolbarObserver); } catch (e) {}
+    Nodus.readerToolbarObserver = null;
   }
   if (Nodus.readerToolbarListener) {
     try { Zotero.Reader.unregisterEventListener("renderToolbar", Nodus.readerToolbarListener); } catch (e) {}
@@ -502,7 +507,7 @@ function refreshLibraryButtonIcons() {
   });
   refreshToolButtons();
 }
-function refreshToolButtons() { refreshTranslateButtons(); refreshCanvasButtons(); try { Nodus.citationsReader?.repaint(); } catch (e) {} }
+function refreshToolButtons() { refreshTranslateButtons(); refreshCanvasButtons(); relayoutReaderGroups(); try { Nodus.citationsReader?.repaint(); } catch (e) {} }
 
 function removeLibraryButton(window) {
   for (const b of libraryButtons(window)) b.remove();
@@ -721,7 +726,167 @@ function makeReaderGroup(doc, reader) {
   if (Nodus.translation && reader && (reader.type === "pdf" || reader._type === "pdf")) group.append(makeReaderTranslateButton(doc, reader));
   if (Nodus.canvas) group.append(makeReaderCanvasButton(doc, reader));
   try { Nodus.citationsReader?.attach(reader, doc, group); } catch (e) { Zotero.logError(e); }
+  layoutReaderGroup(doc, group, reader);
   return group;
+}
+// ------------------------------------------ reader toolbar: order, hidden, More
+// Settings → General → Reader buttons chooses the order of the tools beside the Nodus
+// mark and which ones wait under "⋯". The mark itself is always first and always shown.
+const READER_TOOLS = { listen: READ_BTN_ID, bookmarks: "nodus-bookmarks-btn", translate: READER_TRANSLATE_ID, canvas: READER_CANVAS_ID, citations: "nodus-citations-btn" };
+const READER_MORE_ID = "nodus-reader-more";
+const READER_MORE_MENU_ID = "nodus-reader-more-menu";
+const READER_OVERFLOW_ID = "nodus-reader-overflow";
+function readerToolbarLayout() {
+  let v = {};
+  try { v = JSON.parse(Zotero.Prefs.get("nodus.readerToolbar") || "{}") || {}; } catch (e) {}
+  const ids = Object.keys(READER_TOOLS);
+  const order = (Array.isArray(v.order) ? v.order : []).filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i);
+  for (const id of ids) if (!order.includes(id)) order.push(id);
+  const hidden = (Array.isArray(v.hidden) ? v.hidden : []).filter((id) => ids.includes(id));
+  return { order, hidden };
+}
+const READER_MORE_CSS = `
+#${READER_MORE_MENU_ID} { --bg: #fff; --fg: #1f2430; --border: rgba(0,0,0,.12); --hover: rgba(0,0,0,.06);
+  position: fixed; z-index: 10001; min-width: 190px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 4px;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--fg);
+  box-shadow: 0 8px 24px rgba(0,0,0,.2); font: 13px/1.3 -apple-system, "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column; gap: 1px; }
+@media (prefers-color-scheme: dark) { #${READER_MORE_MENU_ID} { --bg: #1c1c22; --fg: #e7e6ee; --border: rgba(255,255,255,.14); --hover: rgba(255,255,255,.08); } }
+#${READER_MORE_MENU_ID} button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 9px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; white-space: nowrap; }
+#${READER_MORE_MENU_ID} button:hover, #${READER_MORE_MENU_ID} button:focus-visible { background: var(--hover); outline: none; }
+#${READER_MORE_MENU_ID} .nodus-more-ico { flex: 0 0 18px; display: inline-flex; align-items: center; justify-content: center; }
+#${READER_MORE_MENU_ID} .nodus-more-ico svg { width: 16px; height: 16px; }
+`;
+function readerMoreLabel() {
+  let es = false;
+  try { es = Zotero.Prefs.get("nodus.lang") === "es"; } catch (e) {}
+  return es ? "Más herramientas de Nodus" : "More Nodus tools";
+}
+function closeReaderMoreMenu(doc, focus) {
+  const menu = doc && doc.getElementById(READER_MORE_MENU_ID);
+  if (!menu) return;
+  try { menu._unlisten && menu._unlisten(); } catch (e) {}
+  menu.remove();
+  const more = doc.getElementById(READER_MORE_ID);
+  if (more) { more.setAttribute("aria-expanded", "false"); if (focus) { try { more.focus(); } catch (e) {} } }
+}
+// The hidden tools, as menu rows: their own icon and name. Choosing one clicks the
+// real button (kept in a hidden box in the group), so it behaves as it does in the bar;
+// its balloon anchors under "⋯" while the button itself is out of sight.
+function openReaderMoreMenu(doc, reader) {
+  const more = doc.getElementById(READER_MORE_ID);
+  const overflow = doc.getElementById(READER_OVERFLOW_ID);
+  if (!more || !overflow) return;
+  if (doc.getElementById(READER_MORE_MENU_ID)) { closeReaderMoreMenu(doc, true); return; }
+  const tools = Array.from(overflow.children).filter((btn) => !btn.hidden);
+  if (!tools.length) return;
+  if (!doc.getElementById(READER_MORE_MENU_ID + "-style")) {
+    const style = doc.createElement("style");
+    style.id = READER_MORE_MENU_ID + "-style";
+    style.textContent = READER_MORE_CSS;
+    (doc.head || doc.documentElement).appendChild(style);
+  }
+  const menu = doc.createElement("div");
+  menu.id = READER_MORE_MENU_ID;
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", readerMoreLabel());
+  const accent = accentText(doc.defaultView);
+  for (const tool of tools) {
+    const row = doc.createElement("button");
+    row.type = "button";
+    row.setAttribute("role", "menuitem");
+    const icon = doc.createElement("span");
+    icon.className = "nodus-more-ico";
+    icon.style.color = accent;
+    const svg = tool.querySelector("svg");
+    if (svg) icon.appendChild(svg.cloneNode(true));
+    const name = doc.createElement("span");
+    name.textContent = tool.getAttribute("aria-label") || tool.title || tool.id;
+    row.append(icon, name);
+    row.addEventListener("click", () => { closeReaderMoreMenu(doc, false); tool.click(); });
+    menu.appendChild(row);
+  }
+  doc.body.appendChild(menu);
+  const r = more.getBoundingClientRect();
+  const win = doc.defaultView;
+  menu.style.top = Math.round(r.bottom + 6) + "px";
+  menu.style.left = Math.round(Math.max(8, Math.min(r.right - menu.offsetWidth, win.innerWidth - menu.offsetWidth - 8))) + "px";
+  more.setAttribute("aria-expanded", "true");
+  const items = () => Array.from(menu.querySelectorAll("button"));
+  menu.addEventListener("keydown", (event) => {
+    const list = items(); const at = list.indexOf(doc.activeElement);
+    if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeReaderMoreMenu(doc, true); }
+    else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      list[(at + (event.key === "ArrowDown" ? 1 : -1) + list.length) % list.length].focus();
+    } else if (event.key === "Tab") closeReaderMoreMenu(doc, false);
+  });
+  const docs = new Set([doc]);
+  try { if (reader && reader._window) docs.add(reader._window.document); } catch (e) {}
+  for (const view of [reader && reader._internalReader && reader._internalReader._primaryView, reader && reader._internalReader && reader._internalReader._secondaryView]) {
+    try { const inner = view && view._iframeWindow && view._iframeWindow.document; if (inner) docs.add(inner); } catch (e) {}
+  }
+  const outside = (event) => {
+    const t = event.target;
+    if (t && t.ownerDocument === doc && (menu.contains(t) || more.contains(t))) return;
+    closeReaderMoreMenu(doc, false);
+  };
+  for (const d of docs) { try { d.addEventListener("mousedown", outside, true); } catch (e) {} }
+  menu._unlisten = () => { for (const d of docs) { try { d.removeEventListener("mousedown", outside, true); } catch (e) {} } };
+  try { items()[0].focus(); } catch (e) {}
+}
+function makeReaderMoreButton(doc, reader) {
+  const btn = doc.createElement("button");
+  btn.id = READER_MORE_ID;
+  btn.className = "toolbar-button";
+  btn.type = "button";
+  btn.tabIndex = -1;
+  btn.setAttribute("aria-haspopup", "menu");
+  btn.setAttribute("aria-expanded", "false");
+  btn.style.alignItems = "center";
+  btn.style.justifyContent = "center";
+  btn.style.color = accentText(doc.defaultView);
+  btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+  btn.addEventListener("click", () => openReaderMoreMenu(doc, reader));
+  return btn;
+}
+// Put the group in the chosen order; hidden tools go to a box that is never shown, and
+// "⋯" appears only when that box holds something.
+function layoutReaderGroup(doc, group, reader) {
+  if (!doc || !group) return;
+  const { order, hidden } = readerToolbarLayout();
+  // The group may not be in the document yet (a toolbar being built): look inside it.
+  const inGroup = (id) => group.querySelector("#" + id);
+  let overflow = inGroup(READER_OVERFLOW_ID);
+  if (!overflow) {
+    overflow = doc.createElement("div");
+    overflow.id = READER_OVERFLOW_ID;
+    overflow.style.display = "none";
+  }
+  let more = inGroup(READER_MORE_ID);
+  if (!more) more = makeReaderMoreButton(doc, reader);
+  more.title = readerMoreLabel();
+  more.setAttribute("aria-label", more.title);
+  const mark = inGroup(READER_BTN_ID);
+  if (mark) group.prepend(mark);
+  for (const id of order) {
+    const btn = inGroup(READER_TOOLS[id]);
+    if (!btn) continue;
+    (hidden.includes(id) ? overflow : group).appendChild(btn);
+  }
+  group.append(more, overflow);
+  more.style.display = overflow.children.length ? "inline-flex" : "none";
+  closeReaderMoreMenu(doc, false);
+}
+function relayoutReaderGroups() {
+  for (const reader of (Zotero.Reader && Zotero.Reader._readers) || []) {
+    try {
+      const doc = reader && reader._iframeWindow && reader._iframeWindow.document;
+      const group = doc && doc.getElementById(READER_GROUP_ID);
+      if (group) layoutReaderGroup(doc, group, reader);
+    } catch (e) {}
+  }
 }
 // Accent, accent for text and the colour that reads on the accent, for reader balloons.
 function readerTheme(win) {

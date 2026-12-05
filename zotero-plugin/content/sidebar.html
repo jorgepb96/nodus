@@ -95,6 +95,16 @@
                   <div id="nd-ctx-menu" class="nd-src-menu" role="listbox" hidden></div>
                 </div>
               </div>
+              <!-- One section of the open PDF or EPUB, from its outline: chat, auto-highlight
+                   and Study then send only that section's text. -->
+              <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="sec.label">Section</span>
+                <div id="nd-section-dd" class="nd-src-dd nd-sec-dd">
+                  <button id="nd-section-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="sec.title" title="Send only one section of the document">
+                    <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-section-btn-label" class="nd-src-btn-label">Whole document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
+                  </button>
+                  <div id="nd-section-menu" class="nd-src-menu nd-sec-menu" role="listbox" hidden></div>
+                </div>
+              </div>
               <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="evpill.cites">Citations</span>
                 <button id="nd-cite-toggle" class="nd-switch" type="button" role="switch" aria-checked="true" data-i18n-title="cites.toggle" title="Show or hide citations in answers"><span class="nd-switch-track" aria-hidden="true"><span class="nd-switch-thumb"></span></span></button>
               </div>
@@ -225,10 +235,11 @@
 
     <!-- POSTERS: posters of the document open in the reader, and their gallery -->
     <section id="nd-panel-reading" class="nd-panel nd-reading-panel" role="tabpanel" aria-labelledby="nd-tab-reading" aria-hidden="true" data-panel="reading" hidden>
-      <div class="nd-reading-actions nd-reading-actions--top">
-        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" disabled title="Continue last reading" aria-label="Continue last reading" data-i18n-title="reading.resumeLast" data-i18n-aria="reading.resumeLast"><span class="nd-btn-ico" data-ico="play" aria-hidden="true"></span></button>
-        <button id="nd-reading-next" class="nd-btn-ghost" type="button" disabled title="Next in reading queue" aria-label="Next in reading queue" data-i18n-title="reading.next" data-i18n-aria="reading.next"><span class="nd-btn-ico" data-ico="chevron-right" aria-hidden="true"></span></button>
-        <button id="nd-reading-mark-read" class="nd-btn-ghost" type="button" disabled title="Mark as read" aria-label="Mark as read" data-i18n-title="reading.markRead" data-i18n-aria="reading.markRead"><span class="nd-btn-ico" data-ico="check" aria-hidden="true"></span></button>
+      <div id="nd-reading-top" class="nd-reading-actions nd-reading-actions--top">
+        <button id="nd-reading-resume" class="nd-btn-ghost" type="button" disabled title="Continue last reading" aria-label="Continue last reading" data-i18n-title="reading.resumeLast" data-i18n-aria="reading.resumeLast"><span class="nd-btn-ico" data-ico="play" aria-hidden="true"></span><span class="nd-reading-act-label" data-i18n="reading.resumeShort" aria-hidden="true">Continue</span></button>
+        <button id="nd-reading-next" class="nd-btn-ghost" type="button" disabled title="Next in reading queue" aria-label="Next in reading queue" data-i18n-title="reading.next" data-i18n-aria="reading.next"><span class="nd-btn-ico" data-ico="chevron-right" aria-hidden="true"></span><span class="nd-reading-act-label" data-i18n="reading.nextShort" aria-hidden="true">Next</span></button>
+        <button id="nd-reading-mark-read" class="nd-btn-ghost" type="button" disabled title="Mark as read" aria-label="Mark as read" data-i18n-title="reading.markRead" data-i18n-aria="reading.markRead"><span class="nd-btn-ico" data-ico="check" aria-hidden="true"></span><span class="nd-reading-act-label" data-i18n="reading.markReadShort" aria-hidden="true">Read</span></button>
+        <button id="nd-reading-queue-open" class="nd-btn-ghost" type="button" disabled title="Add the open document to the queue" aria-label="Add the open document to the queue" data-i18n-title="reading.addOpen" data-i18n-aria="reading.addOpen"><span class="nd-btn-ico" data-ico="list-plus" aria-hidden="true"></span><span class="nd-reading-act-label" data-i18n="reading.addShort" aria-hidden="true">Add</span></button>
       </div>
       <section class="nd-reading-card nd-reading-help">
         <h2 data-i18n="readingHelp.title"></h2>
@@ -525,6 +536,10 @@
             </div>
           </div>
           <div class="nd-pt-field"><div class="nd-pt-label" data-i18n="pt.lang">Language</div><div id="nd-qz-lang"></div></div>
+          <div class="nd-pt-field">
+            <label class="nd-check" for="nd-qz-read"><input type="checkbox" id="nd-qz-read" /> <span data-i18n="qz.readAloud">Read each question aloud</span></label>
+            <div class="nd-set-hint" data-i18n="qz.readAloudHint">The question, then each option with its letter, in the voice chosen in Listen. The speaker beside a question reads it at any time.</div>
+          </div>
         </div>
       </div>
 
@@ -549,7 +564,10 @@
           <button id="nd-qz-fwd" class="nd-iconbtn nd-qz-nav" type="button" data-i18n-title="qz.next" title="Next"></button>
         </div>
         <div class="nd-lm-bar"><span id="nd-qz-bar"></span></div>
-        <div id="nd-qz-question" class="nd-qz-question" tabindex="-1"></div>
+        <div class="nd-qz-qhead">
+          <div id="nd-qz-question" class="nd-qz-question" tabindex="-1"></div>
+          <span id="nd-qz-listen" class="nd-qz-listen-host"></span>
+        </div>
         <div id="nd-qz-options" class="nd-qz-options" role="radiogroup"></div>
         <div id="nd-qz-feedback" class="nd-qz-feedback" hidden></div>
       </div>
@@ -669,6 +687,11 @@
             <div id="nd-tabs-count-hint" class="nd-set-hint nd-tabs-count-hint"></div>
             <div id="nd-tabs-list" class="nd-tabs-list" role="list"></div>
             <div class="nd-set-hint" data-i18n="tabs.hint">Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Anything hidden, or beyond the number of tabs in the header, waits under More.</div>
+          </div>
+          <div class="nd-set-row" id="nd-rtb-row">
+            <div class="nd-set-label" data-i18n="rtb.title">Reader buttons</div>
+            <div id="nd-rtb-list" class="nd-tabs-list" role="list"></div>
+            <div class="nd-set-hint" data-i18n="rtb.hint">Drag a button to change the order (or Alt+↑/↓); the eye shows or hides it. Hidden buttons wait under ⋯ in the reader's toolbar. The Nodus button is always first.</div>
           </div>
           <div class="nd-set-row" id="nd-reading-settings">
             <div class="nd-set-label" data-i18n="reading.title"></div>

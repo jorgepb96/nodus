@@ -892,7 +892,9 @@ export function createCitationsReader({ theme, openSettings } = {}) {
     sub.append(more, restore);
     el.append(sub, make(doc, "div", "nsc-foot", tr("pop.footer")));
     doc.body.append(el);
-    const r = state.button.getBoundingClientRect();
+    // A button hidden under the reader toolbar's ⋯ has no box: the balloon hangs from ⋯.
+    const anchor = state.button.getClientRects().length ? state.button : doc.getElementById("nodus-reader-more") || state.button;
+    const r = anchor.getBoundingClientRect();
     el.style.top = (r.bottom + 7) + "px";
     el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, doc.defaultView.innerWidth - el.offsetWidth - 8)) + "px";
     state.settings = el;

@@ -6424,6 +6424,13 @@ function receiveReaderSelectionSafely(payload) {
 window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely, openSettings: openSettingsCard };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
+function closePickerMenus(doc) {
+  for (const menu of doc.querySelectorAll(".nd-pick-menu:not([hidden])")) {
+    menu.hidden = true;
+    menu.parentElement?.querySelector(".nd-pick-btn")?.setAttribute("aria-expanded", "false");
+  }
+}
+
 function makePicker(host, { items, value, onChange, placeholder, ariaLabel, search = true, icon = "" }) {
   // Builds in the host's own document: Settings, or the reader's listen balloon.
   const d = host.ownerDocument || document;
@@ -6481,7 +6488,7 @@ function makePicker(host, { items, value, onChange, placeholder, ariaLabel, sear
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!pop.hidden) { close(); return; }
-    Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    closePickerMenus(d);
     if (searchInput) searchInput.value = "";
     renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true");
     const target = searchInput || list.querySelector(".nd-pick-item--sel:not(:disabled)") || list.querySelector(".nd-pick-item:not(:disabled)");
@@ -6612,7 +6619,7 @@ function makeMultiPicker(host, { items, values, onChange, allLabel }) {
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!pop.hidden) { close(); return; }
-    Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    closePickerMenus(d);
     pop.hidden = false; btn.setAttribute("aria-expanded", "true");
     const first = list.querySelector(".nd-mpick-check"); if (first) first.focus();
   });
@@ -6621,7 +6628,7 @@ function makeMultiPicker(host, { items, values, onChange, allLabel }) {
   showLabel();
   host.appendChild(btn); host.appendChild(pop);
 }
-document.addEventListener("click", () => { $$(".nd-pick-menu").forEach((m) => { if (!m.hidden) { m.hidden = true; const b = m.parentNode && m.parentNode.querySelector(".nd-pick-btn"); if (b) b.setAttribute("aria-expanded", "false"); } }); });
+document.addEventListener("click", () => closePickerMenus(document));
 
 const GENDER_WORDS = { female: "female woman mujer femenina femenino voz femenina", male: "male man hombre masculina masculino voz masculina" };
 function voicePickItem(x) {
@@ -8286,7 +8293,7 @@ function renderPosterModelPicker() {
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!pop.hidden) { close(); return; }
-    Array.from(document.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
+    closePickerMenus(document);
     search.value = ""; renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.focus();
   });
   search.addEventListener("input", renderList);

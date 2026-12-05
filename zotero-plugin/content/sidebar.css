@@ -1163,6 +1163,10 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-qz-nav { width: 26px; height: 26px; flex: 0 0 auto; }
 .nd-qz-nav:disabled { opacity: .35; cursor: default; }
 .nd-qz-question { font-size: 14px; font-weight: 650; line-height: 1.45; }
+/* The question with its speaker: reads the question, then each option with its letter. */
+.nd-qz-qhead { display: flex; align-items: flex-start; gap: 8px; }
+.nd-qz-qhead .nd-qz-question { flex: 1 1 auto; min-width: 0; }
+.nd-qz-listen-host { flex: 0 0 auto; display: inline-flex; }
 .nd-qz-options { display: flex; flex-direction: column; gap: 7px; }
 .nd-qz-option { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 11px; border: 1px solid var(--nd-border); border-radius: 10px; background: var(--nd-bg); color: var(--nd-fg); font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left; cursor: pointer; transition: border-color .12s, background .12s; }
 .nd-qz-option:hover:not(:disabled) { border-color: var(--nd-accent-line); background: var(--nd-accent-soft); }
@@ -1240,6 +1244,7 @@ button.nd-conn--checking { cursor: progress; opacity: 0.8; }
 .nd-tabs-eye { width: 26px; height: 26px; }
 .nd-tabs-eye--off { color: var(--nd-muted); }
 .nd-tabs-lock { width: 26px; justify-content: center; }
+.nd-rtb-mark svg { width: 14px; height: 14px; display: block; }
 
 /* Providers: models load on their own (spinner while they arrive). */
 .nd-prov-loading { display: flex; align-items: center; gap: 8px; padding: 6px 2px; }
@@ -1477,13 +1482,16 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-reading-panel { padding: 12px; gap: 10px; overflow: auto; }
 .nd-reading-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .nd-reading-actions [aria-pressed="true"] { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
-/* The three reading actions are compact icon buttons: the labels live in the tooltip
-   (and the action + document title in the accessible name), so the row does not wrap or
-   take width away from the list when the sidebar is narrow. */
+/* The reading actions: icon and a short name while the whole row fits; icons only
+   (fitReadingActions adds --compact) when it does not. Always one row. The action and
+   the document title are in the tooltip and the accessible name. */
 .nd-reading-actions--top { flex-wrap: nowrap; justify-content: center; gap: 6px; }
-.nd-reading-actions--top .nd-btn-ghost { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; gap: 0; }
+.nd-reading-actions--top .nd-btn-ghost { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 30px; padding: 0 10px 0 8px; gap: 5px; white-space: nowrap; }
 .nd-reading-actions--top .nd-btn-ghost:disabled { opacity: .5; }
 .nd-reading-actions--top .nd-btn-ico { flex: 0 0 auto; display: inline-flex; }
+.nd-reading-act-label { font-size: 12px; font-weight: 600; }
+.nd-reading-actions--compact .nd-reading-act-label { display: none; }
+.nd-reading-actions--compact .nd-btn-ghost { width: 32px; padding: 0; gap: 0; }
 .nd-reading-card {
   display: grid;
   gap: 7px;
@@ -1526,6 +1534,16 @@ input.nd-cn-input { min-height: 34px; resize: none; }
   overflow-wrap: anywhere;
 }
 .nd-reading-item:hover { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
+/* Queue rows: drag a row, or use its arrows, to change the order. */
+#nd-reading-list li.nd-reading-row { gap: 4px; border-radius: 6px; }
+#nd-reading-list li.nd-reading-row[draggable="true"] { cursor: grab; }
+.nd-reading-move { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; color: var(--nd-muted); display: inline-flex; align-items: center; justify-content: center; opacity: .55; }
+.nd-reading-row:hover .nd-reading-move, .nd-reading-move:focus-visible { opacity: 1; }
+.nd-reading-move:hover:not(:disabled) { color: var(--nd-accent-text); background: var(--nd-accent-soft); }
+.nd-reading-move:disabled { opacity: .2; cursor: default; }
+.nd-reading-row--dragging { opacity: .45; }
+.nd-reading-row--before { box-shadow: inset 0 2px 0 var(--nd-accent); }
+.nd-reading-row--after { box-shadow: inset 0 -2px 0 var(--nd-accent); }
 /* Short instructions: how the library menu and the queue here work. */
 .nd-reading-help-list { margin: 0; padding-inline-start: 18px; font-size: 12px; line-height: 1.4; }
 .nd-reading-help-list li + li { margin-top: 4px; }

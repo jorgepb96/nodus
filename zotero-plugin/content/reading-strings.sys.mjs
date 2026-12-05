@@ -27,6 +27,11 @@ const I18N = {
     page: "Page {page}", pageOf: "Page {page} of {total}",
     epubPosition: "Position {page}", epubPositionOf: "Position {page} of {total}",
     snapshotPosition: "Scroll position {n}%", loadingPosition: "Waiting for reader position…",
+    resumeShort: "Continue", nextShort: "Next", markReadShort: "Read", addShort: "Add", removeShort: "Remove",
+    addOpen: "Add the open document to the queue", removeOpen: "Remove the open document from the queue",
+    noOpen: "Open a document in the reader to add it to the queue",
+    addedTo: "Added to {queue}.", removedFrom: "Removed from {queue}.",
+    moveUp: "Move up", moveDown: "Move down", dragRow: "Drag to change the order",
   },
   es: {
     title: "Gestor de lecturas", tab: "Lecturas", status: "Estado", queue: "Cola", progressColumn: "Progreso",
@@ -54,6 +59,11 @@ const I18N = {
     page: "Página {page}", pageOf: "Página {page} de {total}",
     epubPosition: "Posición {page}", epubPositionOf: "Posición {page} de {total}",
     snapshotPosition: "Posición en el documento {n} %", loadingPosition: "Esperando la posición del lector…",
+    resumeShort: "Continuar", nextShort: "Siguiente", markReadShort: "Leído", addShort: "Añadir", removeShort: "Quitar",
+    addOpen: "Añadir el documento abierto a la cola", removeOpen: "Retirar el documento abierto de la cola",
+    noOpen: "Abre un documento en el lector para añadirlo a la cola",
+    addedTo: "Añadido a {queue}.", removedFrom: "Retirado de {queue}.",
+    moveUp: "Subir", moveDown: "Bajar", dragRow: "Arrastra para cambiar el orden",
   },
 };
 

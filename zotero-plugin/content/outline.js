@@ -477,7 +477,10 @@
       const key = matchKey(title) + ":" + pageIndex;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ title, level: Math.max(0, Math.min(MAX_LEVEL, Number(item.level) || 0)), pageIndex, pageLabel: pageLabelAt(labels, pageIndex, totalPages), quote: "", generated: false });
+      const entry = { title, level: Math.max(0, Math.min(MAX_LEVEL, Number(item.level) || 0)), pageIndex, pageLabel: (item.pageLabel && String(item.pageLabel)) || pageLabelAt(labels, pageIndex, totalPages), quote: "", generated: false };
+      // EPUB contents: the book's own link to the heading, more exact than a page.
+      if (typeof item.href === "string" && item.href) entry.href = item.href;
+      out.push(entry);
     }
     return normalizeLevels(out);
   }
@@ -495,7 +498,7 @@
       const key = matchKey(entry.title) + ":" + pageIndex;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({
+      const row = {
         id: entry.id || "s" + (out.length + 1),
         title: clipTitle(entry.title),
         level: Math.max(0, Math.min(MAX_LEVEL, Number(entry.level) || 0)),
@@ -503,7 +506,9 @@
         pageLabel: entry.pageLabel || pageLabelAt(labels, pageIndex, totalPages),
         quote: entry.quote || "",
         generated: !!entry.generated,
-      });
+      };
+      if (typeof entry.href === "string" && entry.href) row.href = entry.href;
+      out.push(row);
     }
     return normalizeLevels(out);
   }
@@ -602,7 +607,7 @@
   }
   function setPage(entries, id, pageIndex, pageLabel) {
     return (entries || []).map((entry) => entry.id === id
-      ? Object.assign({}, entry, { pageIndex, pageLabel: pageLabel || entry.pageLabel })
+      ? (({ href, ...rest }) => Object.assign(rest, { pageIndex, pageLabel: pageLabel || entry.pageLabel }))(entry) // a page set by hand replaces the book's link
       : entry);
   }
   // Add a section after the subtree of `afterId` (or at the end). Adding at a page

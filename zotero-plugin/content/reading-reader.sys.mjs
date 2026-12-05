@@ -298,7 +298,9 @@ export function createReaderIntegration(Zotero, manager, css) {
     const panel = make(doc, "div", "nd-rm-reader");
     panel.id = PANEL_ID;
     panel.setAttribute("role", "dialog");
-    panel.style.top = Math.max(8, button.getBoundingClientRect().bottom + 7) + "px";
+    // A button hidden under the toolbar's "⋯" has no box: the balloon hangs from "⋯".
+    const anchor = button.getClientRects().length ? button : doc.getElementById("nodus-reader-more") || button;
+    panel.style.top = Math.max(8, anchor.getBoundingClientRect().bottom + 7) + "px";
     const head = make(doc, "header", "nd-rm-head");
     const logo = make(doc, "span", "nd-rm-logo");
     logo.innerHTML = icon("bookmark", 15);
@@ -376,7 +378,8 @@ export function createReaderIntegration(Zotero, manager, css) {
       if (inner) clickDocs.add(inner);
     }
     const outside = (event) => {
-      if (event.target !== button && !button.contains(event.target) && !panel.contains(event.target)) close(state);
+      const fromMenu = event.target?.closest?.("#nodus-reader-more-menu");
+      if (event.target !== button && !button.contains(event.target) && !panel.contains(event.target) && !fromMenu) close(state);
     };
     for (const clickDoc of clickDocs) clickDoc?.addEventListener("mousedown", outside, true);
     state.unlisten = () => { for (const clickDoc of clickDocs) clickDoc?.removeEventListener("mousedown", outside, true); };

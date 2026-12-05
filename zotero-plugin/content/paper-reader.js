@@ -348,14 +348,46 @@
       leadMarker: false, firstLineEnd: -1,
     });
   }
+  // The text column(s) of each page: the extent of its full-size, multi-line body
+  // paragraphs. Odd and even pages often have different margins, so a page with no
+  // body paragraph of its own (a page of quotes) borrows from a page of the same parity.
+  function bodyColumns(perPage, body) {
+    const own = new Map();
+    for (const { page, paras } of perPage) {
+      own.set(page.pageIndex, paras.filter((p) => body && p.size >= body * 0.95 && p.size <= body * 1.25 && p.text.length >= 150 && p.right > p.left)
+        .map((p) => ({ left: p.left, right: p.right })));
+    }
+    return (pageIndex) => {
+      for (const d of [0, -2, 2, -4, 4]) { const c = own.get(pageIndex + d); if (c && c.length) return c; }
+      return [];
+    };
+  }
+  // A block quote: set a little smaller than the body, inset from the column on both
+  // sides, two lines or more. Footnotes are just as small, but run the full width of
+  // the column (at most their first line is indented); photo captions are one
+  // centred line, or open with "Figure", "Table"…
+  const CAPTION_RE = /^(fig(ure|ura)?|fig\.|tab(le|la)|imagen|image|l[áa]mina|plate|gr[áa]fico|chart|mapa|map|fuente|source)\b/i;
+  function isBlockQuote(p, columns, body) {
+    if (!body || !p.size || p.size < body * 0.75 || p.size >= body * 1.05) return false;
+    if (!(p.right > p.left) || p.text.trim().length < 40 || CAPTION_RE.test(p.text.trim())) return false;
+    const multiLine = (p.firstLineEnd > 0 && p.firstLineEnd < p.text.length) || p.top - p.bottom > p.size * 1.8;
+    if (!multiLine) return false;
+    const col = columns.filter((c) => p.left < c.right && p.right > c.left);
+    if (!col.length) return false;
+    const left = Math.min(...col.map((c) => c.left)), right = Math.max(...col.map((c) => c.right));
+    const width = right - left;
+    return p.left - left >= body * 1.8 && right - p.right >= body * 1.2 && p.right - p.left >= width * 0.5;
+  }
   function bodyParagraphs(pages, body) {
     const kept = [];
     let keptChars = 0;
     const perPage = pages.map((page) => ({ page, paras: pageParagraphs(page, body) }));
     const heads = perPage.length > 1 ? repeatedHeads(perPage) : new Set();
+    const columnsOf = bodyColumns(perPage, body);
     for (const { page, paras } of perPage) {
       const vb = page.viewBox || [0, 0, 612, 792];
       const height = (vb[3] - vb[1]) || 792;
+      const columns = columnsOf(page.pageIndex);
       for (const raw of paras) {
         const p = withoutHeadLine(raw, vb, heads);
         const text = p.text.trim();
@@ -372,14 +404,16 @@
         if (isReferencesHeading(text)) return kept;
         if (p.firstLineEnd > 0 && keptChars > 2000 && isReferencesHeading(p.text.slice(0, p.firstLineEnd))) return kept;
         if (/^[\divxlcIVXLC.\s–-]+$/.test(text)) continue;
-        if (body && p.size && p.size < body * 0.9) continue;
+        // Indented quotations are read, though set smaller than the body.
+        const quote = !p.leadMarker && isBlockQuote(p, columns, body);
+        if (!quote && body && p.size && p.size < body * 0.9) continue;
         // Footnotes: in the lower half of the page and either a little smaller than
         // the body (some journals set them only ~5% smaller) or opening with a note
         // marker ("¹ …", or "1 …" in a smaller size).
         const lowerHalf = p.top < vb[1] + height * 0.5;
         const slightlySmaller = body && p.size && p.size < body * 0.97;
         const opensWithNote = p.leadMarker || (/^(\d{1,3}|[*†‡§])[\s.)]/.test(text) && slightlySmaller);
-        if (lowerHalf && (slightlySmaller || opensWithNote)) continue;
+        if (!quote && lowerHalf && (slightlySmaller || opensWithNote)) continue;
         // Running heads and footers: short or in another type size, in the top/bottom
         // bands. A long line of body text there (a tight margin, a paragraph that
         // continues from the previous page) is kept.

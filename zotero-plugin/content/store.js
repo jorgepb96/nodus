@@ -88,6 +88,25 @@
     });
     return getTabLayout();
   }
+  // The reader toolbar: order of the tools beside the Nodus mark, and the ones that wait
+  // under "⋯". bootstrap.js reads the same pref (nodus.readerToolbar) and normalises it
+  // the same way. The Nodus mark is not in the list: always first, never hidden.
+  const READER_TOOLS = ["listen", "bookmarks", "translate", "canvas"];
+  function getReaderToolbar() {
+    const v = PJSON("readerToolbar", {}) || {};
+    const order = (Array.isArray(v.order) ? v.order : []).filter((id, i, a) => READER_TOOLS.includes(id) && a.indexOf(id) === i);
+    for (const id of READER_TOOLS) if (!order.includes(id)) order.push(id);
+    const hidden = (Array.isArray(v.hidden) ? v.hidden : []).filter((id, i, a) => READER_TOOLS.includes(id) && a.indexOf(id) === i);
+    return { order, hidden };
+  }
+  function setReaderToolbar(v) {
+    const cur = getReaderToolbar();
+    SJSON("readerToolbar", {
+      order: Array.isArray(v && v.order) ? v.order : cur.order,
+      hidden: Array.isArray(v && v.hidden) ? v.hidden : cur.hidden,
+    });
+    return getReaderToolbar();
+  }
   // Exam: last options used and the text model per plugin mode.
   function getQuizPrefs() {
     const v = PJSON("quizPrefs", {}) || {};
@@ -96,6 +115,7 @@
       source: v.source === "saved" ? "saved" : "new",
       count: [3, 5, 10].includes(Number(v.count)) ? Number(v.count) : 5,
       lang: ["auto", "en", "es", "fr", "de", "it", "pt"].includes(v.lang) ? v.lang : "auto",
+      readAloud: v.readAloud === true,
       textModels: { standalone: ref(v.textModels && v.textModels.standalone), connected: ref(v.textModels && v.textModels.connected) },
     };
   }
@@ -987,7 +1007,7 @@
     getCustomPrompts, setCustomPrompts, addCustomPrompt, removeCustomPrompt, updateCustomPrompt,
     getCustomModes, setCustomModes, addCustomMode, removeCustomMode, updateCustomMode, getChatMode, setChatMode,
     getAutoUpdate, setAutoUpdate,
-    MOVABLE_TABS, FIXED_TABS, HEADER_TABS_MIN, HEADER_TABS_DEFAULT, getTabLayout, setTabLayout, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getOutlinePrefs, setOutlinePrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
+    MOVABLE_TABS, FIXED_TABS, HEADER_TABS_MIN, HEADER_TABS_DEFAULT, getTabLayout, setTabLayout, READER_TOOLS, getReaderToolbar, setReaderToolbar, getQuizPrefs, setQuizPrefs, getPosterPrefs, setPosterPrefs, getOutlinePrefs, setOutlinePrefs, getImageStars, isImageStarred, toggleImageStar, PRICE_CACHE_MAX, getModelPrices, getModelPricesAt, setModelPrices, getImagePrices, setImagePrices,
     DEFAULT_ACCENT, ACCENT_PRESETS, MAX_CUSTOM_ACCENTS, normalizeHex, getAccent, setAccent, getCustomAccents, addCustomAccent, removeCustomAccent,
     getAgent, setAgent, getAgentAuto, setAgentAuto,
     getHistoryEnabled, setHistoryEnabled, getHistoryRetention, setHistoryRetention,

@@ -2838,8 +2838,8 @@ test('voice: listen buttons, standalone tooltip and Settings pickers are wired',
 function synthPage(pageIndex, lines) {
   const chars = [];
   for (const line of lines) {
-    let x = 50;
     const [text, size, y, opts = {}] = line;
+    let x = opts.x != null ? opts.x : 50;
     [...text].forEach((c, i) => {
       if (c === ' ') { if (chars.length) chars[chars.length - 1].spaceAfter = true; return; }
       const w = size * 0.5;
@@ -3207,6 +3207,33 @@ test('tabs: an icon with a small name under it on every tab', () => {
   assert.match(css, /#nd-tabs\.nd-tabs--compact \.nd-tab-label \{ display: none; \}/);
   assert.match(js, /\$\$\("\.nd-tab-ico"\)\.forEach/);
   assert.match(readSource('zotero-plugin/content/icons.js'), /key: '/);
+});
+
+test('paper reader: an indented block quote set smaller is read, even low on the page; footnotes and captions are not', () => {
+  const { NodusPaperReader: R } = loadModule('paper-reader.js');
+  // Body 11pt across the column (x 50); a quotation at 10pt inset on both sides
+  // (x 90), in the lower half of the page where footnotes live; a one-line centred
+  // caption and a full-width footnote at the same small size.
+  const page = synthPage(0, [
+    ['Primera línea del párrafo del cuerpo que ocupa todo el ancho de la columna de texto', 11, 700],
+    ['y la segunda línea del mismo párrafo continúa con la misma letra hasta el margen', 11, 686],
+    ['derecho de la página, para presentar la cita que viene a continuación, que dice:', 11, 672, { para: true }],
+    ['Un segundo párrafo del cuerpo, también a toda la anchura de la columna de texto,', 11, 640],
+    ['explica cómo se cuidaba el huerto en los meses de invierno y por qué la fuente', 11, 626],
+    ['dejó de manar un año en que apenas llovió en toda la comarca durante el otoño.', 11, 612],
+    ['Las vecinas recuerdan aún aquellas tardes junto al brasero, contando historias', 11, 598],
+    ['mientras afuera el viento movía las ramas desnudas de los almendros del camino.', 11, 584, { para: true }],
+    ['El jardín amaneció cubierto de escarcha y los gorriones', 10, 380, { x: 90 }],
+    ['buscaban las migas que alguien había dejado en el banco', 10, 368, { x: 90 }],
+    ['de piedra, junto a la fuente que llevaba años sin agua.', 10, 356, { x: 90, para: true }],
+    ['Lámpara de aceite hallada en el desván de la casa vieja', 10, 300, { x: 140, para: true }],
+    ['3 Sobre este jardín pueden consultarse las cartas de la familia guardadas en el', 10, 120],
+    ['archivo municipal, en especial las del invierno en que se secó la fuente del patio.', 10, 108, { para: true }],
+  ]);
+  const texts = R.buildReadingPlan([page]).paragraphs.map((p) => p.text);
+  assert.ok(texts.includes('El jardín amaneció cubierto de escarcha y los gorriones buscaban las migas que alguien había dejado en el banco de piedra, junto a la fuente que llevaba años sin agua.'), 'the whole block quote is read');
+  assert.ok(!texts.some((t) => /Lámpara de aceite/.test(t)), 'a one-line caption is not read');
+  assert.ok(!texts.some((t) => /archivo municipal/.test(t)), 'a full-width footnote is still skipped');
 });
 
 test('paper reader: footnotes only slightly smaller or opening with a marker are skipped; drop caps join; left-column speakers go left', () => {
@@ -3730,32 +3757,101 @@ test('reading manager: bookmarks and native labels use their supported location 
   assert.equal(readingText('es', 'pageOf', { page: 2, total: 5 }), 'Página 2 de 5');
 });
 
-test('reading manager: the top actions are compact icon buttons with tooltips', () => {
+test('reading manager: the top actions show icon and a short name in one row, icons only when it does not fit', () => {
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
   const js = readSource('zotero-plugin/content/sidebar.js');
+  const strings = readSource('zotero-plugin/content/reading-strings.sys.mjs');
   const actions = [
-    ['nd-reading-resume', 'play', 'reading.resumeLast'],
-    ['nd-reading-next', 'chevron-right', 'reading.next'],
-    ['nd-reading-mark-read', 'check', 'reading.markRead'],
+    ['nd-reading-resume', 'play', 'reading.resumeLast', 'reading.resumeShort'],
+    ['nd-reading-next', 'chevron-right', 'reading.next', 'reading.nextShort'],
+    ['nd-reading-mark-read', 'check', 'reading.markRead', 'reading.markReadShort'],
+    ['nd-reading-queue-open', 'list-plus', 'reading.addOpen', 'reading.addShort'],
   ];
-  for (const [id, ico, key] of actions) {
+  for (const [id, ico, key, short] of actions) {
     const start = html.indexOf(`id="${id}"`);
+    assert.ok(start > 0, id + ' is in the top row');
     const tag = html.slice(start, html.indexOf('</button>', start));
     assert.match(tag, new RegExp(`data-ico="${ico}"`), id + ' keeps its icon');
     assert.match(tag, new RegExp(`data-i18n-title="${key}"`), id + ' has an action tooltip');
     assert.match(tag, new RegExp(`data-i18n-aria="${key}"`), id + ' has an accessible name');
-    assert.doesNotMatch(tag, /data-i18n="reading\./, id + ' has no visible text label');
+    assert.match(tag, new RegExp(`class="nd-reading-act-label" data-i18n="${short}" aria-hidden="true"`), id + ' has a short visible name');
+    const name = short.slice('reading.'.length);
+    assert.equal((strings.match(new RegExp(`\\b${name}: "`, 'g')) || []).length, 2, name + ' in English and Spanish');
   }
   const top = css.slice(css.indexOf('.nd-reading-actions--top'), css.indexOf('.nd-reading-card'));
-  assert.match(top, /width: 32px/);
+  assert.match(top, /\.nd-reading-actions--top \{ flex-wrap: nowrap;/, 'never two rows');
+  assert.match(top, /\.nd-reading-actions--compact \.nd-reading-act-label \{ display: none; \}/, 'icons only when the names do not fit');
+  assert.match(top, /\.nd-reading-actions--compact \.nd-btn-ghost \{ width: 32px;/);
   assert.match(top, /height: 30px/);
-  assert.doesNotMatch(top, /flex: 1 1 0/, 'the buttons no longer stretch and wrap');
-  assert.match(css, /\.nd-reading-actions--top \{[^}]*justify-content: center;/, 'the three actions sit centred');
+  assert.match(css, /\.nd-reading-actions--top \{[^}]*justify-content: center;/, 'the actions sit centred');
+  assert.match(js, /row\.classList\.toggle\("nd-reading-actions--compact", need > row\.clientWidth\)/, 'measured against the row width');
+  assert.match(js, /new ResizeObserver\(\(\) => fitReadingActions\(\)\)\.observe\(\$\("#nd-reading-top"\)\)/, 'follows the sidebar width');
   assert.match(js, /bindOpen\("#nd-reading-resume", last, "resumeLast"\)/);
   assert.match(js, /bindOpen\("#nd-reading-next", next, "next"\)/);
   assert.match(js, /button\.title = item \? label \+ " · " \+ item\.getDisplayTitle\(\) : label;/, 'the tooltip names the action and the document');
   assert.match(js, /button\.setAttribute\("aria-label", button\.title\)/);
+});
+
+test('reading manager: Add puts the open document in the queue on show, or the library queue when it is not in that collection', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /const scope = readingShownScope && RM\.allowed\(readingShownScope, item\) \? readingShownScope : RM\.globalScope\(item\.libraryID\);/);
+  assert.match(js, /const next = target\.queued \? order\.filter\(\(key\) => key !== target\.key\) : order\.concat\(target\.key\);/, 'a queued document is taken out again');
+  assert.match(js, /RM\.replaceQueue\(target\.scope, next, order\)/, 'through the Reading Manager, so the Queue column follows');
+  assert.match(js, /\$\("#nd-reading-queue-open"\)\.onclick = toggleOpenInQueue;/);
+  assert.match(js, /readingShownScope = scope \|\| null;/);
+});
+
+test('reading manager: the queue in the sidebar is reordered with arrows, Alt+arrows or drag and drop', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  const body = js.slice(js.indexOf('function moveReadingQueue('), js.indexOf('async function renderReadingTab()'));
+  assert.match(body, /RM\.replaceQueue\(scope, next, order\)/, 'the change is saved in the queue the library column reads');
+  assert.match(body, /RM\.notice\(t\("reading\.queueChanged"\)\)/, 'a queue changed meanwhile is not overwritten');
+  const render = js.slice(js.indexOf('async function renderReadingTab()'), js.indexOf('// ── Tags applied automatically'));
+  assert.match(render, /b\.disabled = up \? index === 0 : index === keys\.length - 1;/, 'no arrow past either end');
+  assert.match(render, /moveReadingQueue\(scope, key, index \+ \(up \? -1 : 1\), dir\)/);
+  assert.match(render, /row\.draggable = true;/);
+  assert.match(render, /setData\("application\/x-nodus-reading-row", key\)/);
+  assert.match(render, /moveReadingQueue\(scope, dragged, rest\.indexOf\(key\) \+ \(after \? 1 : 0\), "item"\)/, 'dropped above or below the row under the pointer');
+  assert.match(render, /event\.altKey/, 'Alt+arrows from the keyboard');
+  assert.match(css, /\.nd-reading-row--before \{ box-shadow: inset 0 2px 0 var\(--nd-accent\); \}/);
+});
+
+test('reader toolbar: order and visibility from Settings; the Nodus mark stays first; hidden tools wait under ⋯', async () => {
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  const rr = readSource('zotero-plugin/content/reading-reader.sys.mjs');
+  // One pref, normalised the same way on both sides.
+  const prefs = new Map();
+  const { NodusStore: NS } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero: { Prefs: { get: (k) => prefs.get(k), set: (k, v) => prefs.set(k, v) } } }) } });
+  assert.deepEqual([...NS.getReaderToolbar().order], ['listen', 'bookmarks', 'translate', 'canvas']);
+  assert.deepEqual([...NS.getReaderToolbar().hidden], []);
+  NS.setReaderToolbar({ order: ['canvas', 'nodus', 'listen', 'canvas'], hidden: ['bookmarks', 'nodus'] });
+  assert.deepEqual([...NS.getReaderToolbar().order], ['canvas', 'listen', 'bookmarks', 'translate'], 'unknown ids out, missing tools appended');
+  assert.deepEqual([...NS.getReaderToolbar().hidden], ['bookmarks'], 'the Nodus mark can never be hidden');
+  assert.ok(prefs.has('nodus.readerToolbar'));
+  assert.match(boot, /Zotero\.Prefs\.get\("nodus\.readerToolbar"\)/);
+  assert.match(boot, /const READER_TOOLS = \{ listen: READ_BTN_ID, bookmarks: "nodus-bookmarks-btn", translate: READER_TRANSLATE_ID, canvas: READER_CANVAS_ID \};/);
+  assert.match(boot, /registerObserver\("nodus\.readerToolbar", relayoutReaderGroups\)/, 'open readers follow the setting at once');
+  const layout = boot.slice(boot.indexOf('function layoutReaderGroup('), boot.indexOf('function relayoutReaderGroups('));
+  assert.match(layout, /if \(mark\) group\.prepend\(mark\);/, 'the mark is always first');
+  assert.match(layout, /\(hidden\.includes\(id\) \? overflow : group\)\.appendChild\(btn\);/);
+  assert.match(layout, /more\.style\.display = overflow\.children\.length \? "inline-flex" : "none";/, '⋯ only when something is hidden');
+  assert.match(boot, /layoutReaderGroup\(doc, group, reader\);\s*return group;/, 'new reader toolbars are laid out too');
+  assert.match(boot, /row\.addEventListener\("click", \(\) => \{ closeReaderMoreMenu\(doc, false\); tool\.click\(\); \}\);/, 'a menu row is the tool\'s own button');
+  // Balloons of a hidden tool hang from ⋯ and a click on the menu does not close them first.
+  assert.match(rr, /const anchor = button\.getClientRects\(\)\.length \? button : doc\.getElementById\("nodus-reader-more"\) \|\| button;/);
+  assert.match(js, /if \(!anchor \|\| !anchor\.getClientRects\(\)\.length\) anchor = doc\.getElementById\("nodus-reader-more"\) \|\| anchor;/);
+  assert.match(js, /t\.closest\("#nodus-read-btn, #nodus-reader-more-menu"\)/);
+  // Settings: the list beside the tabs, with the mark fixed on top.
+  assert.match(html, /<div id="nd-rtb-list" class="nd-tabs-list" role="list"><\/div>/);
+  assert.match(js, /function renderTabSettings\(focusId\) \{\s*renderTabCount\(\);\s*renderReaderToolbarSettings\(\);/);
+  assert.match(js, /el\("div", "nd-tabs-item nd-tabs-item--fixed"\)/);
+  for (const key of ['rtb.title', 'rtb.hint', 'rtb.nodus', 'rtb.listen', 'rtb.bookmarks', 'rtb.translate', 'rtb.canvas', 'rtb.fixed', 'rtb.pdfOnly']) {
+    assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}": "`, 'g')) || []).length, 2, key + ' in English and Spanish');
+  }
 });
 
 test('reading manager: Status and Queue sit beside a Progress column of their own', () => {
@@ -4394,7 +4490,7 @@ test('exam: skip questions, keep prior answers and confirm before returning to S
     tf: (key, vars) => key + JSON.stringify(vars),
     showConfirm: (...args) => { prompts.push(args); return new Promise((resolve) => { confirm = resolve; }); },
     renderQuizBank() {}, renderQuizHome() {}, renderQuizOptions() {}, logPosters: (error) => { throw error; },
-    ico() {}, setInterval() {},
+    ico() {}, setInterval() {}, voicePlayer: null,
   });
   const screen = js.slice(js.indexOf('function showQuizScreen('), js.indexOf('function setQuizProgress('));
   const run = js.slice(js.indexOf('function showQuizQuestion('), js.indexOf('function renderQuizResult('));
@@ -4440,6 +4536,96 @@ test('exam: skip questions, keep prior answers and confirm before returning to S
   assert.equal(quizState.session, null);
   assert.equal($('#nd-qz-setup').hidden, false);
   assert.equal($('#nd-qz-run').hidden, true);
+});
+
+test('study: a question is read aloud with its lettered options, by hand or on its own', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  assert.match(html, /<div class="nd-qz-qhead">\s*<div id="nd-qz-question"[^>]*><\/div>\s*<span id="nd-qz-listen"/);
+  assert.match(html, /<input type="checkbox" id="nd-qz-read" \/> <span data-i18n="qz\.readAloud">/);
+  assert.match(js, /"qz\.optionSpoken": "Opción \{letter\}: \{text\}"/);
+  assert.match(js, /"qz\.optionSpoken": "Option \{letter\}: \{text\}"/);
+  const prefStore = new Map();
+  const store = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero: { Prefs: { get: (k) => prefStore.get(k), set: (k, v) => prefStore.set(k, v) } } }) } }).NodusStore;
+  assert.equal(store.getQuizPrefs().readAloud, false, 'off by default');
+  store.setQuizPrefs({ readAloud: true });
+  assert.equal(store.getQuizPrefs().readAloud, true);
+
+  const played = [];
+  let stops = 0;
+  const player = {
+    state: { key: null },
+    isActive(key) { return this.state.key === key; },
+    stop() { stops++; this.state = { key: null }; },
+  };
+  const host = { innerHTML: 'old', children: [], appendChild(n) { this.children.push(n); } };
+  let prefs = { readAloud: true }, blocker = '';
+  const sandbox = vm.createContext({
+    $: (sel) => sel === '#nd-qz-listen' ? host : null,
+    voicePlayer: player,
+    NS: { getQuizPrefs: () => prefs },
+    voiceBlocker: () => blocker,
+    tf: (key, v) => (key === 'qz.optionSpoken' ? 'Opción ' + v.letter + ': ' + v.text : key),
+    makeListenButton: (key, getText, kind, cls) => ({ key, text: getText(), kind, cls }),
+    toggleListen: async (key, text, kind) => { played.push([key, text, kind]); player.state = { key }; },
+    Zotero: { logError() {} },
+  });
+  vm.runInContext(js.slice(js.indexOf('function quizSpokenText('), js.indexOf('function setQuizProgress(')), sandbox);
+  const q = { question: '¿Cuál es la capital?', options: ['Madrid', 'París;', 'Roma.', 'Lisboa '] };
+  assert.equal(sandbox.quizSpokenText(q), '¿Cuál es la capital?\n\nOpción A: Madrid.\n\nOpción B: París.\n\nOpción C: Roma.\n\nOpción D: Lisboa.');
+
+  const s = { blocks: 1, index: 0 };
+  sandbox.renderQuizListen(s, q);
+  assert.equal(host.children.length, 1);
+  assert.equal(host.children[0].key, 'quiz:1:0');
+  assert.equal(host.children[0].kind, 'plain');
+  assert.deepEqual(played.map((p) => p[0]), ['quiz:1:0'], 'read on its own when the option is on');
+
+  // The next question stops the previous one and reads itself.
+  host.children = []; s.index = 1;
+  sandbox.renderQuizListen(s, q);
+  assert.equal(stops, 1);
+  assert.deepEqual(played.map((p) => p[0]), ['quiz:1:0', 'quiz:1:1']);
+
+  // Answered, option off, or voices unavailable: only the speaker.
+  host.children = []; s.index = 2;
+  sandbox.renderQuizListen(s, { ...q, _answered: true });
+  prefs = { readAloud: false }; s.index = 3;
+  sandbox.renderQuizListen(s, q);
+  prefs = { readAloud: true }; blocker = 'voice.offline'; s.index = 4;
+  sandbox.renderQuizListen(s, q);
+  assert.equal(played.length, 2);
+  assert.equal(host.children.length, 3);
+
+  // Leaving the question screen stops a question being read, and nothing else.
+  player.state = { key: 'answer:7' };
+  sandbox.stopQuizReading();
+  assert.equal(player.state.key, 'answer:7');
+  player.state = { key: 'quiz:1:4' };
+  sandbox.stopQuizReading();
+  assert.equal(player.state.key, null);
+  assert.match(js, /if \(which !== "run"\) stopQuizReading\(\);/);
+  assert.match(js, /if \(q\._answered\) markQuizAnswer\(q, q\._choice\);\s*renderQuizListen\(s, q\);/);
+});
+
+test('sidebar: a click outside text fields leaves no caret for the Caps Lock badge', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const src = js.slice(js.indexOf('function dropStrayCaret('), js.indexOf('document.addEventListener("mouseup"'));
+  let removed = 0;
+  const sel = { rangeCount: 1, isCollapsed: true, removeAllRanges() { removed++; } };
+  const doc = { activeElement: { tagName: 'BUTTON' } };
+  const sandbox = vm.createContext({ window: { getSelection: () => sel }, document: doc });
+  vm.runInContext(src, sandbox);
+  sandbox.dropStrayCaret();
+  assert.equal(removed, 1, 'a caret on a button goes');
+  doc.activeElement = { tagName: 'TEXTAREA' };
+  sandbox.dropStrayCaret();
+  doc.activeElement = { tagName: 'DIV', isContentEditable: true };
+  sandbox.dropStrayCaret();
+  doc.activeElement = { tagName: 'BODY' }; sel.isCollapsed = false;
+  sandbox.dropStrayCaret();
+  assert.equal(removed, 1, 'text fields and real selections stay');
+  assert.match(js, /document\.addEventListener\("keydown", \(e\) => \{ if \(e\.key === "CapsLock"\) dropStrayCaret\(\); \}, true\);/);
 });
 
 test('screens: Info, Providers and Settings open from the header over the tools and give them back untouched', () => {
@@ -5353,6 +5539,40 @@ function memoryIo() {
     },
   };
 }
+
+test('outline: an EPUB\'s own table of contents keeps its links; a page set by hand replaces the link', () => {
+  const NO = outlineApi();
+  const items = [
+    { title: 'Prólogo', level: 0, pageIndex: 0, href: 'text/part0001.xhtml' },
+    { title: 'Capítulo 1', level: 0, pageIndex: 3, pageLabel: '9', href: 'text/part0002.xhtml#c1' },
+    { title: 'Primera parte', level: 1, pageIndex: 5, href: 'text/part0002.xhtml#s1' },
+  ];
+  const entries = NO.bookmarkEntries(items, { totalPages: 40, pageLabels: [] });
+  assert.deepEqual([...entries.map((e) => e.href)], ['text/part0001.xhtml', 'text/part0002.xhtml#c1', 'text/part0002.xhtml#s1']);
+  assert.equal(entries[1].pageLabel, '9', 'the print page of the EPUB page list');
+  const saved = NO.normalizeOutline({ entries, totalPages: 40, source: 'bookmarks', origin: 'native' }, { attachmentKey: 'ABCD1234', libraryID: 1 });
+  assert.equal(saved.entries[2].href, 'text/part0002.xhtml#s1', 'the link survives saving');
+  assert.equal(saved.origin, 'native');
+  const moved = NO.setPage(saved.entries, saved.entries[1].id, 7, '12');
+  assert.equal(moved[1].href, undefined, 'a page set by hand is where the entry goes now');
+  assert.equal(moved[1].pageIndex, 7);
+  assert.equal(moved[2].href, 'text/part0002.xhtml#s1', 'the others keep theirs');
+});
+
+test('outline: EPUBs open in the reader show their table of contents and navigate by its links', () => {
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /isEpub: contentType === "application\/epub\+zip"/);
+  const load = js.slice(js.indexOf('async function loadOutlineForDoc('), js.indexOf('async function renderOutlineTab('));
+  assert.match(load, /if \(doc\.isEpub\) \{\s*const toc = await outlineEpubDetection\(doc, view\);/, 'an EPUB reads its own contents, never the PDF detectors');
+  assert.match(js, /outline = state && \(NV \? NV\.unwrap\(state\.outline\) : state\.outline\);/, 'from the reader state Zotero fills from the nav/NCX');
+  assert.match(js, /const index = Number\(mapping\.getPageIndex\(range\)\);/, 'placed on the reader\'s own page mapping');
+  assert.match(js, /const location = doc\.isEpub && entry\.href \? \{ href: entry\.href \} : \{ pageIndex \};/);
+  assert.match(js, /const stats = outlineEpubStats\(doc\.reader\);/, 'the current page comes from the EPUB view');
+  assert.match(js, /return t\(outlineState\.doc\.isEpub \? "ol\.aiPdfOnly" : "ol\.pdfOnly"\);/, 'AI outlines stay PDF-only, with a reason');
+  for (const key of ['ol.aiPdfOnly', 'ol.epubNoToc', 'ol.epubLoading']) {
+    assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}": "`, 'g')) || []).length, 2, key + ' in English and Spanish');
+  }
+});
 
 test('outline: printed labels and physical pages are resolved separately', () => {
   const O = outlineApi();

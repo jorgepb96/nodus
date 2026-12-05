@@ -222,6 +222,7 @@ input, textarea { font: inherit; color: inherit; }
 /* ---------------------------------------------------------------- document */
 
 .zs-doc { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; height: 100%; }
+.zs-error-stack { margin: 0; max-height: 120px; overflow: auto; padding: 6px 8px; border-radius: 6px; background: var(--nd-card); color: var(--nd-muted); font: 10.5px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
 .zs-doc--failed { align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: var(--nd-muted); }
 .zs-doc--failed code { max-width: 100%; font-size: 11px; word-break: break-word; }
 .zs-doc-head { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 6px 8px; border-bottom: 1px solid var(--nd-border); }

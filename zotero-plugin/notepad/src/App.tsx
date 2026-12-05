@@ -123,6 +123,7 @@ function crashedView(error: Error, reset: () => void, back: () => void) {
   return <div className="zs-doc zs-doc--failed" role="alert">
     <p>{tr('editor.failed')}</p>
     <code>{String(error?.message || error)}</code>
+    {error?.stack && <pre className="zs-error-stack">{String(error.stack).split('\n').slice(0, 8).join('\n')}</pre>}
     <div className="zs-row">
       <button type="button" className="zs-btn" onClick={back}>{tr('act.back')}</button>
       <button type="button" className="zs-btn zs-btn--primary" onClick={reset}>{tr('act.retry')}</button>

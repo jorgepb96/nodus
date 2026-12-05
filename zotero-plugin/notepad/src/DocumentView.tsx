@@ -481,6 +481,7 @@ export const DocumentView = forwardRef<DocumentHandle, DocumentViewProps>((props
         fallback={(error, reset) => <div className="zs-doc zs-doc--failed" role="alert">
           <p>{tr('editor.failed')}</p>
           <code>{String(error?.message || error)}</code>
+          {error?.stack && <pre className="zs-error-stack">{String(error.stack).split('\n').slice(0, 8).join('\n')}</pre>}
           <div className="zs-row">
             <button type="button" className="zs-btn zs-btn--primary" onClick={() => { reset(); try { switchMode('editor'); } catch (e) { setMode('editor'); } }}>{tr('mode.editor')}</button>
             {props.onBack && <button type="button" className="zs-btn" onClick={props.onBack}>{tr('act.back')}</button>}

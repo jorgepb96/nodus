@@ -27,7 +27,11 @@ export const editorSideMenuOptions: FloatingUIOptions = {
         const firstLine = inline ?? content.querySelector<HTMLElement>('.bn-add-file-button');
         if (firstLine) {
           const box = firstLine.getBoundingClientRect();
-          const style = getComputedStyle(firstLine);
+          // The reference can be detached while a view reloads; measuring it must
+          // never take the editor down.
+          let style: CSSStyleDeclaration | null = null;
+          try { style = getComputedStyle(firstLine); } catch (e) { style = null; }
+          if (!style) return {};
           const lineHeight = inline
             ? (Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2)
             : box.height;

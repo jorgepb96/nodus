@@ -24,12 +24,12 @@ export const modules = {
     title: 'Zotero plugin',
     owns: any('zotero-plugin/', 'scripts/fixtures/zotero-embeddings/', 'scripts/prepare-zotero-harrier-onnx.py',
       'scripts/zotero-local-embedding-worker.mjs', '.github/workflows/zotero-plugin.yml',
-      '.github/workflows/release-zotero.yml', 'docs/zotero-plugin-releases/', 'docs/zotero-translation-center.md', 'docs/zotero-research-canvas.md', 'docs/zotero-backup.md',
+      '.github/workflows/release-zotero.yml', 'docs/zotero-plugin-releases/', 'docs/zotero-translation-center.md', 'docs/zotero-research-canvas.md', 'docs/zotero-backup.md', 'docs/zotero-smart-citations.md',
       // The Translation Center's BabelDOC driver and lock: only the plugin build reads them.
       'runtime/babeldoc/',
-      /^scripts\/(?:test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup)|build-zotero-xpi|smoke-zotero-xpi|zotero-plugin-release)\.mjs$/),
+      /^scripts\/(?:test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)|build-zotero-xpi|smoke-zotero-xpi|zotero-plugin-release)\.mjs$/),
     references: ['zotero-plugin/'],
-    tests: /^scripts\/test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup)\.mjs$/,
+    tests: /^scripts\/test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)\.mjs$/,
     commands: [['npm', 'run', 'zotero:xpi']],
   },
   office: {

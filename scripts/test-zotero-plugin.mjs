@@ -2016,7 +2016,7 @@ test('reader selection: Cite and Explain arrive once the sidebar is booted, then
   assert.match(receive, /try \{ await refreshItem\(false\); \} catch \(error\)/, 'syncs the source before quoting, without losing the citation if it fails');
   assert.match(receive, /state\.selection = String\(payload\.text \|\| ""\);\s*state\.selectionDraft = payload\.draft \|\| null;\s*showSelection\(\);\s*renderPromptMenu\(\);/);
   assert.match(receive, /if \(payload\.action === "explain"\) send\(t\("p\.explainSel"\)\);/, 'Explain quotes the text and sends the explanation prompt');
-  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely \};/);
+  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely, openSettings: openSettingsCard \};/);
   assert.match(js, /window\.addEventListener\("message", \(e\) => \{[\s\S]{0,260}receiveReaderSelectionSafely\(e\.data\);/);
   assert.match(js, /await refreshIndexStats\(\);\s*markBootReady\(\);/);
   assert.match(js, /boot\(\)\.catch\(\(e\) => \{ try \{ Zotero\.logError\(e\); \} catch \(x\) \{\} markBootReady\(\); \}\);/);
@@ -3046,7 +3046,7 @@ test('paper reader: toolbar button, sidebar session and margin speakers are wire
   assert.match(boot, /try \{ openListenBalloon\(Zotero\.getMainWindow\(\)\); \}/, 'the toolbar button opens the balloon directly');
   assert.match(boot, /if \(api\) \{ api\.toggleReaderPanel\(\); return; \}\s*toggleSidebar\(win, true\);/, 'a sidebar that never loaded is shown once, then the balloon opens');
   assert.match(boot, /w\.document\.readyState === "complete" && w\.NodusSidebar/);
-  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely \};/);
+  assert.match(js, /window\.NodusSidebar = \{ toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely, openSettings: openSettingsCard \};/);
   assert.match(js, /NPR\.readerNotice\(reader, tf\("voice\.failed"/, 'a failure is shown in the reader, never silent');
   assert.match(js, /e\.data\.type === "nodus-read-paper" && \(e\.source === window\.parent \|\| e\.source == null\)\) \{ openReaderPanelSafely\(\); return; \}/, 'the old message path still opens the listen balloon');
   assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi, null, reader\)/, 'a margin speaker continues from its paragraph');
@@ -3170,8 +3170,8 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   const css = readSource('zotero-plugin/content/sidebar.css');
   const settings = html.slice(html.indexOf('<section id="nd-panel-settings"'), html.indexOf('<!-- /SCREENS -->'));
   const cards = [...settings.matchAll(/<section class="nd-set" data-set="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight', 'backup']);
-  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 9, 'every card says what it is for');
+  assert.deepEqual(cards, ['connection', 'general', 'chat', 'context', 'semantic', 'voice', 'localvoice', 'highlight', 'citations', 'backup']);
+  assert.equal((settings.match(/class="nd-set-desc"/g) || []).length, 10, 'every card says what it is for');
   for (const id of ['nd-mode-seg', 'nd-test', 'nd-port', 'nd-token', 'nd-maxtokens', 'nd-cite-seconds', 'nd-history-enabled', 'nd-history-retention', 'nd-agent',
     'nd-ctx-fulltext', 'nd-ctx-strategy', 'nd-ctx-ocr', 'nd-ctx-ideas', 'nd-ctx-corpus', 'nd-embedding-model', 'nd-embedding-apply', 'nd-embedding-cancel', 'nd-embedding-status',
     'nd-index-stats', 'nd-index-prune', 'nd-index-clear', 'nd-voice-model', 'nd-voice-voice', 'nd-voice-lang', 'nd-voice-rate', 'nd-voice-hl-mode', 'nd-voice-hl-color',
@@ -3180,7 +3180,7 @@ test('settings: cards with a purpose line, consistent fields, and every control 
   }
   assert.match(settings, /id="nd-voice-rate" class="nd-range" type="range" min="0\.5" max="4" step="0\.05" value="1\.25"/);
   assert.match(css, /\.nd-settings select, #nd-lp-hl-mode, \.nd-settings input\[type="number"\]/, 'one look for every field');
-  for (const key of ['set.connection.t', 'set.chat.d', 'set.context.d', 'set.semantic.t', 'set.voice.d', 'set.highlight.t', 'set.general.d', 'voice.hlTitle', 'voice.hlAuto', 'set.backup.t', 'set.backup.d']) {
+  for (const key of ['set.connection.t', 'set.chat.d', 'set.context.d', 'set.semantic.t', 'set.voice.d', 'set.highlight.t', 'set.general.d', 'voice.hlTitle', 'voice.hlAuto', 'set.backup.t', 'set.backup.d', 'set.citations.t', 'set.citations.d']) {
     assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, `${key} in both languages`);
   }
   assert.match(js, /wireReadingHighlight\("nd-voice"\)/);

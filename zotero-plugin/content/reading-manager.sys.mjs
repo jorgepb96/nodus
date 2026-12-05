@@ -331,7 +331,8 @@ function run(task, errorKey = "error") {
 const manager = {
   tr, prefs, reference, scopeFor, globalScope, allowed, getQueue, getRecord, replaceQueue,
   itemFor, updatePosition, saveBookmark, editBookmark, setListenBookmark, clearListenBookmark, getListenBookmark, nextReading, openReading, overview, undo, notice, run,
-  get enabled() { return ready && !stopping && prefs("enabled"); },
+  get available() { return ready && !stopping; },
+  get enabled() { return this.available && prefs("enabled"); },
   get canUndo() { return !!history.length; },
   setStatus(items, status) { return editRecords(items, record => changeStatus(record, status), status === "read"); },
   setProgress(items, progress) { return editRecords(items, record => changeProgress(record, progress)); },
@@ -374,6 +375,7 @@ const manager = {
       queueCache.clear();
       emit({ membership: true });
     } }, ["collection-item", "collection", "item", "group"], "nodus-reading");
+    emit({ readiness: true });
   },
   async shutdown() {
     stopping = true;

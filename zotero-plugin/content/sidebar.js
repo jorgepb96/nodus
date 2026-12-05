@@ -15,11 +15,13 @@ const NH = window.NodusHighlighter;
 const NVoice = window.NodusVoice;
 const NPR = window.NodusPaperReader;
 const NDR = window.NodusDomReader; // EPUB and HTML snapshots
-// Session-long modules, imported from this plugin version's own chrome package like
-// bootstrap.js (NodusStore.importModule): a module cached from the previous version
-// (until Zotero restarts) is never used after an update, nor are its dependencies.
+// Use the initialized instance from bootstrap in the live sidebar.
 const RM = (() => {
   if (typeof location === "undefined" || typeof URLSearchParams === "undefined") return null;
+  try {
+    const manager = window.frameElement?.nodusReadingManager;
+    if (manager) return manager;
+  } catch (e) {}
   try { return NS.importModule("reading-manager.sys.mjs").ReadingManager; }
   catch (error) { Zotero.logError(error); return null; }
 })();
@@ -75,7 +77,7 @@ const I18N = {
     "ol.changePage": "Change the page", "ol.page": "Page", "ol.pageInvalid": "Enter a page between 1 and {total}.", "ol.pageUpdated": "Page updated.",
     "ol.currentPage": "Current page", "ol.of": "of {total}", "ol.goCurrent": "Go to the section you are reading", "ol.collapse": "Hide the generation controls", "ol.expand": "Show the generation controls",
     "ol.textModel": "Text model", "ol.searchModels": "Search text models", "ol.cancel": "Cancel",
-    "ol.editHeading": "Edit", "sec.label": "Section", "sec.title": "Send only one section of the document", "sec.hint": "Chat, auto-highlight and Study use only this section's text: fewer tokens on long documents.", "sec.whole": "Whole document", "sec.wholeDesc": "All of the document's text", "sec.reading": "The section you're reading", "sec.search": "Search sections", "sec.noMatch": "No section matches.", "sec.noDoc": "Open a PDF or EPUB in the reader to choose one of its sections.", "sec.unsupported": "Sections work with PDFs and EPUBs.", "sec.loading": "Reading the document's outline…", "sec.none": "This document has no outline yet. Detect it or mark its sections in Outline.", "sec.openOutline": "Open Outline", "sec.editOutline": "Edit in Outline", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Section: {title}", "ol.scopeNoticeEpub": "The user limited this conversation to the section \"{title}\". Answer only from that section; say so if it does not cover the question.", "hl.chooseTitle": "What should be highlighted?", "hl.optDoc": "Whole document", "hl.optDocDesc": "The most important passages of the whole text.", "hl.optSection": "One section", "hl.optSectionDesc": "Only the section you choose. Fewer tokens on long documents.", "hl.optSectionNone": "This document has no outline yet: mark its sections in Outline.", "hl.optPage": "Current page", "hl.optPageDesc": "Page {page}, the one open in the reader.", "hl.optPageNone": "Open the PDF in the reader to highlight its current page.", "hl.analyzingSection": "Reading the section \"{title}\" and highlighting its most important passages…", "hl.analyzingPage": "Reading page {page} and highlighting its most important passages…", "hl.noPageText": "Page {page} has no readable text.", "ol.scopeHeading": "Work with this section", "ol.chat": "Chat about it", "ol.summary": "Summarise it", "ol.study": "Study it", "ol.listen": "Listen from here", "ol.annotations": "Annotations here",
+    "ol.editHeading": "Edit", "sec.label": "Section", "sec.title": "Send only one section of the document", "sec.hint": "Chat, auto-highlight and Study use the text of the selected section.", "sec.whole": "Whole document", "sec.wholeDesc": "All of the document's text", "sec.reading": "The section you're reading", "sec.search": "Search sections", "sec.noMatch": "No section matches.", "sec.noDoc": "Open a PDF or EPUB in the reader to choose one of its sections.", "sec.unsupported": "Sections work with PDFs and EPUBs.", "sec.loading": "Reading the document's outline…", "sec.none": "This document has no outline yet. Detect it or mark its sections in Outline.", "sec.openOutline": "Open Outline", "sec.editOutline": "Edit in Outline", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Section: {title}", "ol.scopeNoticeEpub": "The user limited this conversation to the section \"{title}\". Answer only from that section; say so if it does not cover the question.", "hl.chooseTitle": "What should be highlighted?", "hl.failed": "Auto-highlight could not start.", "hl.optDoc": "Whole document", "hl.optDocDesc": "The most important passages of the whole text.", "hl.optSection": "One section", "hl.optSectionDesc": "Only the section you choose. Fewer tokens on long documents.", "hl.optSectionNone": "This document has no outline yet: mark its sections in Outline.", "hl.optPage": "Current page", "hl.optPageDesc": "Page {page}, the one open in the reader.", "hl.optPageNone": "Open the PDF in the reader to highlight its current page.", "hl.analyzingSection": "Reading the section \"{title}\" and highlighting its most important passages…", "hl.analyzingPage": "Reading page {page} and highlighting its most important passages…", "hl.noPageText": "Page {page} has no readable text.", "ol.scopeHeading": "Work with this section", "ol.chat": "Chat about it", "ol.summary": "Summarise it", "ol.study": "Study it", "ol.listen": "Listen from here", "ol.annotations": "Annotations here",
     "ol.chatPrompt": "About “{title}” (pages {from}–{to})…", "ol.summaryPrompt": "Summarise “{title}” (pages {from}–{to}): the question, the main arguments and the conclusions.", "ol.scopeChip": "Section: {title} · pages {from}–{to}", "ol.scopeClear": "Stop working with this section",
     "ol.scopeNotice": "The user limited this conversation to the section \"{title}\" (printed pages {from}–{to}). Answer only from that section; say so if it does not cover the question.", "ol.noAnnotations": "There are no annotations in this section.", "ol.annotationsTitle": "Annotations in “{title}”", "ol.annotationPage": "p. {page}", "ol.close": "Close",
     "ol.listenNeedsDoc": "Open the document in the reader to listen to a section.", "ol.listenNeedsPdf": "Listening to a section needs its PDF open in the reader.",
@@ -92,6 +94,7 @@ const I18N = {
     "pod.noVoices": "Install a voice that speaks the script language in the narration settings.", "pod.allModels": "All voice models", "pod.filterModels": "Filter by voice model", "pod.play": "Play", "pod.pause": "Pause", "pod.paused": "Paused",
     "pod.playFrom": "Play from this turn", "pod.playing": "Playing turn {n} of {total}", "pod.delete": "Delete script", "pod.deleteConfirm": "Delete this saved script?",
     "qz.back": "Back to Study", "qz.endConfirm": "End this attempt? Your answers so far will be saved.", "qz.endAttempt": "End attempt",
+    "reading.tab": "Reading", "readingPanel.disabled": "The Reading Manager is turned off.", "readingPanel.enable": "Enable Reading Manager", "readingPanel.unavailable": "Could not load the Reading Manager. Restart Zotero to try again.",
     "readingHelp.title": "How to use the Reading Manager", "readingHelp.intro": "Right-click an item in Zotero and open Reading Manager.", "readingHelp.status": "Status: Not started, Pending, In progress, Paused or Read. Set reading progress… records the percentage read.", "readingHelp.resume": "Continue reading: opens the item where you left it.", "readingHelp.queue": "Add to queue / Remove from queue: add or remove the item from the queue of the selected library or collection.", "readingHelp.move": "Move to start, Move to end and Set position… change its order in that queue.", "readingHelp.global": "Add to library queue / Remove from library queue: the same in the library-wide queue.", "readingHelp.undo": "Undo reading change: reverts the last change.", "readingHelp.tab": "Click a title in this list to open it where you left off. Current queue and Library queue switch the queue shown. The arrows, or dragging a title, change the order. Add puts the document open in the reader in the queue shown.",
     "readingTags.title": "Tags when marked as read", "readingTags.hint": "These tags are added automatically to every item you mark as read.", "readingTags.add": "Add tags", "readingTags.search": "Search tags", "readingTags.loading": "Loading tags…", "readingTags.none": "No tags in this library yet.", "readingTags.remove": "Remove {tag}",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
@@ -196,7 +199,7 @@ const I18N = {
     "backup.pending": "A backup is ready and goes in place when Zotero restarts.", "backup.restartNow": "Restart Zotero", "backup.discard": "Discard",
     "backup.restored": "Restored on {date}: {sections}.", "backup.busy": "Another backup is still running.",
     "set.highlight.t": "Auto-highlight", "set.highlight.d": "Colours for the passages that the auto-highlight button marks in the PDF.",
-    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "rtb.title": "Reader buttons", "rtb.hint": "Drag a button to change the order (or Alt+↑/↓); the eye shows or hides it. Hidden buttons wait under ⋯ in the reader's toolbar. The Nodus button is always first.", "rtb.nodus": "Nodus (opens the sidebar)", "rtb.listen": "Listen mode", "rtb.bookmarks": "Bookmarks", "rtb.translate": "Translation Center", "rtb.canvas": "Research Canvas", "rtb.citations": "Smart Citations", "rtb.fixed": "Always first and always shown", "rtb.pdfOnly": "PDF only", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Anything hidden, or beyond the number of tabs in the header, waits under More.", "tabs.count": "Tabs in the header", "tabs.countLess": "One tab fewer in the header", "tabs.countMore": "One more tab in the header", "tabs.countNames": "Plus More. Each tab shows its icon and its name; in a narrow sidebar, the icon alone.", "tabs.countIcons": "Plus More. With five tabs or more the header shows icons only; the name is in the tooltip.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
+    "set.general.t": "General", "set.general.d": "Language, accent colour, tabs and how to update the plugin.", "tabs.title": "Tabs", "rtb.title": "Reader buttons", "rtb.hint": "Drag a button to change the order (or Alt+↑/↓); the eye shows or hides it. Hidden buttons wait under ⋯ in the reader's toolbar. The Nodus button is always first.", "rtb.nodus": "Nodus (opens the sidebar)", "rtb.listen": "Listen mode", "rtb.bookmarks": "Bookmarks", "rtb.translate": "Translation Center", "rtb.canvas": "Research Canvas", "rtb.citations": "Smart Citations", "rtb.fixed": "Always first and always shown", "tabs.hint": "Drag a tab to change the order (or Alt+↑/↓); the eye shows or hides it. Anything hidden, or beyond the number of tabs in the header, waits under More.", "tabs.count": "Tabs in the header", "tabs.countLess": "One tab fewer in the header", "tabs.countMore": "One more tab in the header", "tabs.countNames": "Plus More. Each tab shows its icon and its name; in a narrow sidebar, the icon alone.", "tabs.countIcons": "Plus More. With five tabs or more the header shows icons only; the name is in the tooltip.", "tabs.more": "More", "tabs.moreTip": "More sections", "tabs.show": "Show {tab}", "tabs.hide": "Hide {tab}", "tabs.hiddenState": "hidden", "accent.title": "Accent colour", "accent.hint": "Colour of buttons, links and the Nodus mark. Pick any colour: it applies at once. Add it to the list to keep it at hand.", "accent.pick": "Pick a colour", "accent.save": "Add to the list", "accent.reset": "Restore default", "accent.saved": "Colour saved", "accent.remove": "Remove {color}", "accent.custom": "Saved colour {color}", "accent.default": "(default)", "accent.p.nodus": "Nodus violet", "accent.p.zotero": "Zotero red", "accent.p.blue": "Blue", "accent.p.teal": "Teal", "accent.p.green": "Green", "accent.p.amber": "Amber", "accent.p.pink": "Pink", "accent.p.graphite": "Graphite",
     "voice.hlTitle": "Highlight while reading a paper", "voice.hlAuto": "Automatic (follows the reader theme)", "voice.hlCustom": "Custom colour", "voice.hlPick": "Choose the colour",
     "voice.hlHint": "The sentence being read is marked in this colour and its paragraph in a lighter tone.",
     "rp.prevPara": "Previous paragraph (Shift+←)", "rp.prevSent": "Previous sentence (←)", "rp.nextSent": "Next sentence (→)", "rp.nextPara": "Next paragraph (Shift+→)",
@@ -415,7 +418,7 @@ const I18N = {
     "ol.changePage": "Cambiar la página", "ol.page": "Página", "ol.pageInvalid": "Escribe una página entre 1 y {total}.", "ol.pageUpdated": "Página actualizada.",
     "ol.currentPage": "Página actual", "ol.of": "de {total}", "ol.goCurrent": "Ir a la sección que estás leyendo", "ol.collapse": "Ocultar los controles de generación", "ol.expand": "Mostrar los controles de generación",
     "ol.textModel": "Modelo de texto", "ol.searchModels": "Buscar modelos de texto", "ol.cancel": "Cancelar",
-    "ol.editHeading": "Editar", "sec.label": "Sección", "sec.title": "Enviar solo una sección del documento", "sec.hint": "El chat, el auto-subrayado y Estudio usan solo el texto de esta sección: menos tokens en documentos largos.", "sec.whole": "Documento entero", "sec.wholeDesc": "Todo el texto del documento", "sec.reading": "La sección que estás leyendo", "sec.search": "Buscar secciones", "sec.noMatch": "Ninguna sección coincide.", "sec.noDoc": "Abre un PDF o un EPUB en el lector para elegir una de sus secciones.", "sec.unsupported": "Las secciones funcionan con PDF y EPUB.", "sec.loading": "Leyendo el índice del documento…", "sec.none": "Este documento aún no tiene índice. Detéctalo o marca sus secciones en Índice.", "sec.openOutline": "Abrir Índice", "sec.editOutline": "Editar en Índice", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Sección: {title}", "ol.scopeNoticeEpub": "El usuario ha limitado esta conversación a la sección «{title}». Responde solo con esa sección; dilo si no cubre la pregunta.", "hl.chooseTitle": "¿Qué quieres subrayar?", "hl.optDoc": "Documento entero", "hl.optDocDesc": "Los pasajes más importantes de todo el texto.", "hl.optSection": "Una sección", "hl.optSectionDesc": "Solo la sección que elijas. Menos tokens en documentos largos.", "hl.optSectionNone": "Este documento aún no tiene índice: marca sus secciones en Índice.", "hl.optPage": "Página actual", "hl.optPageDesc": "La página {page}, la que tienes abierta en el lector.", "hl.optPageNone": "Abre el PDF en el lector para subrayar su página actual.", "hl.analyzingSection": "Leyendo la sección «{title}» y subrayando sus pasajes más importantes…", "hl.analyzingPage": "Leyendo la página {page} y subrayando sus pasajes más importantes…", "hl.noPageText": "La página {page} no tiene texto legible.", "ol.scopeHeading": "Trabajar con esta sección", "ol.chat": "Chatear sobre ella", "ol.summary": "Resumirla", "ol.study": "Estudiarla", "ol.listen": "Escuchar desde aquí", "ol.annotations": "Anotaciones aquí",
+    "ol.editHeading": "Editar", "sec.label": "Sección", "sec.title": "Enviar solo una sección del documento", "sec.hint": "El chat, el auto-subrayado y Estudio usan el texto de la sección elegida.", "sec.whole": "Documento entero", "sec.wholeDesc": "Todo el texto del documento", "sec.reading": "La sección que estás leyendo", "sec.search": "Buscar secciones", "sec.noMatch": "Ninguna sección coincide.", "sec.noDoc": "Abre un PDF o un EPUB en el lector para elegir una de sus secciones.", "sec.unsupported": "Las secciones funcionan con PDF y EPUB.", "sec.loading": "Leyendo el índice del documento…", "sec.none": "Este documento aún no tiene índice. Detéctalo o marca sus secciones en Índice.", "sec.openOutline": "Abrir Índice", "sec.editOutline": "Editar en Índice", "sec.pages": "pp. {from}–{to}", "sec.page": "p. {from}", "ol.scopeChipEpub": "Sección: {title}", "ol.scopeNoticeEpub": "El usuario ha limitado esta conversación a la sección «{title}». Responde solo con esa sección; dilo si no cubre la pregunta.", "hl.chooseTitle": "¿Qué quieres subrayar?", "hl.failed": "No se pudo iniciar el subrayado automático.", "hl.optDoc": "Documento entero", "hl.optDocDesc": "Los pasajes más importantes de todo el texto.", "hl.optSection": "Una sección", "hl.optSectionDesc": "Solo la sección que elijas. Menos tokens en documentos largos.", "hl.optSectionNone": "Este documento aún no tiene índice: marca sus secciones en Índice.", "hl.optPage": "Página actual", "hl.optPageDesc": "La página {page}, la que tienes abierta en el lector.", "hl.optPageNone": "Abre el PDF en el lector para subrayar su página actual.", "hl.analyzingSection": "Leyendo la sección «{title}» y subrayando sus pasajes más importantes…", "hl.analyzingPage": "Leyendo la página {page} y subrayando sus pasajes más importantes…", "hl.noPageText": "La página {page} no tiene texto legible.", "ol.scopeHeading": "Trabajar con esta sección", "ol.chat": "Chatear sobre ella", "ol.summary": "Resumirla", "ol.study": "Estudiarla", "ol.listen": "Escuchar desde aquí", "ol.annotations": "Anotaciones aquí",
     "ol.chatPrompt": "Sobre «{title}» (páginas {from}–{to})…", "ol.summaryPrompt": "Resume «{title}» (páginas {from}–{to}): la pregunta, los argumentos principales y las conclusiones.", "ol.scopeChip": "Sección: {title} · páginas {from}–{to}", "ol.scopeClear": "Dejar de trabajar con esta sección",
     "ol.scopeNotice": "El usuario ha limitado esta conversación a la sección «{title}» (páginas impresas {from}–{to}). Responde solo con esa sección; dilo si no cubre la pregunta.", "ol.noAnnotations": "No hay anotaciones en esta sección.", "ol.annotationsTitle": "Anotaciones en «{title}»", "ol.annotationPage": "p. {page}", "ol.close": "Cerrar",
     "ol.listenNeedsDoc": "Abre el documento en el lector para escuchar una sección.", "ol.listenNeedsPdf": "Para escuchar una sección, su PDF debe estar abierto en el lector.",
@@ -432,6 +435,7 @@ const I18N = {
     "pod.noVoices": "Instala una voz del idioma del guion en los ajustes de narración.", "pod.allModels": "Todos los modelos de voz", "pod.filterModels": "Filtrar por modelo de voz", "pod.play": "Reproducir", "pod.pause": "Pausar", "pod.paused": "En pausa",
     "pod.playFrom": "Reproducir desde esta intervención", "pod.playing": "Reproduciendo intervención {n} de {total}", "pod.delete": "Eliminar guion", "pod.deleteConfirm": "¿Eliminar este guion guardado?",
     "qz.back": "Volver al inicio de Estudio", "qz.endConfirm": "¿Quieres terminar este intento? Se guardarán las respuestas que ya has dado.", "qz.endAttempt": "Terminar intento",
+    "reading.tab": "Lecturas", "readingPanel.disabled": "El gestor de lecturas está desactivado.", "readingPanel.enable": "Activar gestor de lecturas", "readingPanel.unavailable": "No se pudo cargar el gestor de lecturas. Reinicia Zotero para volver a intentarlo.",
     "readingHelp.title": "Cómo usar el gestor de lecturas", "readingHelp.intro": "Haz clic con el botón derecho en un elemento de Zotero y abre Gestor de lecturas.", "readingHelp.status": "Estado de lectura: Sin iniciar, Pendiente, En curso, En pausa o Leído. Cambiar el progreso… guarda el porcentaje leído.", "readingHelp.resume": "Continuar leyendo: abre el elemento donde lo dejaste.", "readingHelp.queue": "Añadir a la cola / Retirar de la cola: añaden o quitan el elemento de la cola de la biblioteca o colección seleccionada.", "readingHelp.move": "Mover al principio, Mover al final y Cambiar posición… cambian su orden en esa cola.", "readingHelp.global": "Añadir a la cola general / Retirar de la cola general: lo mismo en la cola de toda la biblioteca.", "readingHelp.undo": "Deshacer cambio de lectura: revierte el último cambio.", "readingHelp.tab": "Haz clic en un título de esta lista para abrirlo donde lo dejaste. Cola actual y Cola general cambian la cola que se muestra. Las flechas, o arrastrar un título, cambian el orden. Añadir pone en la cola mostrada el documento abierto en el lector.",
     "readingTags.title": "Etiquetas al marcar como leído", "readingTags.hint": "Estas etiquetas se añaden automáticamente a cada elemento que marques como leído.", "readingTags.add": "Añadir etiquetas", "readingTags.search": "Buscar etiquetas", "readingTags.loading": "Cargando etiquetas…", "readingTags.none": "Aún no hay etiquetas en esta biblioteca.", "readingTags.remove": "Quitar {tag}",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
@@ -536,7 +540,7 @@ const I18N = {
     "backup.pending": "Hay una copia lista que se colocará cuando Zotero se reinicie.", "backup.restartNow": "Reiniciar Zotero", "backup.discard": "Descartar",
     "backup.restored": "Restaurado el {date}: {sections}.", "backup.busy": "Todavía hay otra copia en curso.",
     "set.highlight.t": "Subrayado automático", "set.highlight.d": "Colores de los pasajes que el botón de auto-subrayado marca en el PDF.",
-    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "rtb.title": "Botones del lector", "rtb.hint": "Arrastra un botón para cambiar el orden (o Alt+↑/↓); el ojo lo muestra u oculta. Los botones ocultos esperan bajo ⋯ en la barra del lector. El botón de Nodus va siempre el primero.", "rtb.nodus": "Nodus (abre la barra lateral)", "rtb.listen": "Modo escucha", "rtb.bookmarks": "Marcadores", "rtb.translate": "Centro de traducción", "rtb.canvas": "Research Canvas", "rtb.citations": "Smart Citations", "rtb.fixed": "Siempre el primero y siempre visible", "rtb.pdfOnly": "Solo PDF", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Lo que ocultes, o lo que pase del número de pestañas de la cabecera, queda en Más.", "tabs.count": "Pestañas en la cabecera", "tabs.countLess": "Una pestaña menos en la cabecera", "tabs.countMore": "Una pestaña más en la cabecera", "tabs.countNames": "Más el botón Más. Cada pestaña muestra su icono y su nombre; con el panel estrecho, solo el icono.", "tabs.countIcons": "Más el botón Más. Con cinco pestañas o más la cabecera muestra solo iconos; el nombre sale al pasar el ratón.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
+    "set.general.t": "General", "set.general.d": "Idioma, color de acento, pestañas y cómo actualizar el plugin.", "tabs.title": "Pestañas", "rtb.title": "Botones del lector", "rtb.hint": "Arrastra un botón para cambiar el orden (o Alt+↑/↓); el ojo lo muestra u oculta. Los botones ocultos esperan bajo ⋯ en la barra del lector. El botón de Nodus va siempre el primero.", "rtb.nodus": "Nodus (abre la barra lateral)", "rtb.listen": "Modo escucha", "rtb.bookmarks": "Marcadores", "rtb.translate": "Centro de traducción", "rtb.canvas": "Research Canvas", "rtb.citations": "Smart Citations", "rtb.fixed": "Siempre el primero y siempre visible", "tabs.hint": "Arrastra una pestaña para cambiar el orden (o Alt+↑/↓); el ojo la muestra u oculta. Lo que ocultes, o lo que pase del número de pestañas de la cabecera, queda en Más.", "tabs.count": "Pestañas en la cabecera", "tabs.countLess": "Una pestaña menos en la cabecera", "tabs.countMore": "Una pestaña más en la cabecera", "tabs.countNames": "Más el botón Más. Cada pestaña muestra su icono y su nombre; con el panel estrecho, solo el icono.", "tabs.countIcons": "Más el botón Más. Con cinco pestañas o más la cabecera muestra solo iconos; el nombre sale al pasar el ratón.", "tabs.more": "Más", "tabs.moreTip": "Más secciones", "tabs.show": "Mostrar {tab}", "tabs.hide": "Ocultar {tab}", "tabs.hiddenState": "oculta", "accent.title": "Color de acento", "accent.hint": "Color de los botones, los enlaces y la marca de Nodus. Elige cualquier color: se aplica al momento. Añádelo a la lista para tenerlo a mano.", "accent.pick": "Elegir un color", "accent.save": "Añadir a la lista", "accent.reset": "Restablecer predeterminado", "accent.saved": "Color guardado", "accent.remove": "Quitar {color}", "accent.custom": "Color guardado {color}", "accent.default": "(predeterminado)", "accent.p.nodus": "Violeta Nodus", "accent.p.zotero": "Rojo Zotero", "accent.p.blue": "Azul", "accent.p.teal": "Verde azulado", "accent.p.green": "Verde", "accent.p.amber": "Ámbar", "accent.p.pink": "Rosa", "accent.p.graphite": "Grafito",
     "voice.hlTitle": "Resaltado al leer un artículo", "voice.hlAuto": "Automático (según el tema del lector)", "voice.hlCustom": "Color personalizado", "voice.hlPick": "Elige el color",
     "voice.hlHint": "La frase que se lee se marca en este color y su párrafo en un tono más suave.",
     "rp.prevPara": "Párrafo anterior (Mayús+←)", "rp.prevSent": "Frase anterior (←)", "rp.nextSent": "Frase siguiente (→)", "rp.nextPara": "Párrafo siguiente (Mayús+→)",
@@ -2086,9 +2090,18 @@ function moveReadingQueue(scope, key, to, focus) {
 }
 async function renderReadingTab() {
   const panel = $("#nd-panel-reading");
-  if (!RM?.enabled || !panel || panel.hidden) return;
-  const pane = activeZoteroPane();
+  if (!panel || panel.hidden) return;
   const generation = ++readingRenderID;
+  const enabled = !!RM?.enabled;
+  panel.classList.toggle("nd-reading-panel--inactive", !enabled);
+  $("#nd-reading-state").hidden = enabled;
+  if (!enabled) {
+    const canEnable = !!RM?.available;
+    $("#nd-reading-status").textContent = t(canEnable ? "readingPanel.disabled" : "readingPanel.unavailable");
+    $("#nd-reading-reactivate").hidden = !canEnable;
+    return;
+  }
+  const pane = activeZoteroPane();
   readingScopeID = RM.scope(pane)?.id;
   const result = await RM.overview(pane, readingGlobal);
   if (generation !== readingRenderID || panel.hidden) return;
@@ -2309,6 +2322,7 @@ function wireReadingTags() {
 function wireReadingManager() {
   const settings = $("#nd-reading-settings");
   if (!RM) { settings.hidden = true; return; }
+  $("#nd-reading-reactivate").onclick = () => RM.setPref("enabled", true);
   wireReadingTags();
   document.addEventListener("mousedown", (event) => {
     const picker = $("#nd-reading-tags");
@@ -2321,7 +2335,7 @@ function wireReadingManager() {
     for (const [key, selector] of Object.entries(controls)) {
       const input = $(selector);
       input.checked = !!RM.prefs(key);
-      input.disabled = key !== "enabled" && !RM.prefs("enabled");
+      input.disabled = !RM.available || (key !== "enabled" && !RM.enabled);
     }
     applyTabLayout();
   };
@@ -2342,7 +2356,7 @@ function wireReadingManager() {
       .catch((error) => { Zotero.logError(error); RM.notice(RM.tr("error")); });
   };
   const unsubscribe = RM.subscribe(change => {
-    if (change.preference) { refreshSettings(); renderTabSettings(); }
+    if (change.preference || change.readiness) { refreshSettings(); renderTabSettings(); }
     if (change.language) {
       state.lang = NS.getLang();
       $("#nd-lang").value = state.lang;
@@ -2350,10 +2364,10 @@ function wireReadingManager() {
       renderTabSettings();
       wireReadingTags();
     }
-    if (change.language || change.status || change.queues || change.membership || change.preference || change.last) refresh();
+    if (change.language || change.status || change.queues || change.membership || change.preference || change.readiness || change.last) refresh();
   });
   const timer = setInterval(() => {
-    if ($("#nd-panel-reading").hidden) return;
+    if (!RM.enabled || $("#nd-panel-reading").hidden) return;
     if (RM.scope(activeZoteroPane())?.id !== readingScopeID) refresh(); else syncReadingMarkButton();
   }, 700);
   window.addEventListener("unload", () => { clearInterval(timer); unsubscribe(); }, { once: true });
@@ -4029,14 +4043,11 @@ function highlightRangeText(raw, range, attachment) {
 }
 function chooseHighlightRange() {
   return (async () => {
-    const reader = activeReader();
     const doc = outlineSyncDoc();
-    if (doc) await loadChatOutline();
-    const entries = (doc && outlineState.data && outlineState.data.entries) || [];
-    let pageIndex = -1;
-    try { pageIndex = reader && NV && NV.currentPageIndex ? Number(NV.currentPageIndex(reader)) : -1; } catch (e) { pageIndex = -1; }
-    if (!Number.isFinite(pageIndex)) pageIndex = -1;
-    const pageLabel = pageIndex >= 0 ? (outlinePageLabel(pageIndex) || String(pageIndex + 1)) : "";
+    if (doc?.isPdf) await loadChatOutline();
+    const entries = (doc?.isPdf && outlineState.data?.entries) || [];
+    const { index: pageIndex, label } = doc?.isPdf ? outlinePageInfo() : { index: -1, label: "" };
+    const pageLabel = pageIndex >= 0 ? label || String(pageIndex + 1) : "";
     // The section offered first: the chat's own, else the one being read.
     const scope = state.sectionScope;
     let entryId = scope && outlineState.data && String(scope.attachmentKey) === String(outlineState.data.attachmentKey) ? scope.entryId : null;
@@ -6413,7 +6424,7 @@ function receiveReaderSelectionSafely(payload) {
 window.NodusSidebar = { toggleReaderPanel: openReaderPanelSafely, receiveSelection: receiveReaderSelectionSafely, openSettings: openSettingsCard };
 
 // ── Settings: model, language and voice pickers with a lax search box ──
-function makePicker(host, { items, value, onChange, placeholder, search = true, icon = "" }) {
+function makePicker(host, { items, value, onChange, placeholder, ariaLabel, search = true, icon = "" }) {
   // Builds in the host's own document: Settings, or the reader's listen balloon.
   const d = host.ownerDocument || document;
   const el = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -6423,8 +6434,13 @@ function makePicker(host, { items, value, onChange, placeholder, search = true, 
   const btn = el("button", "nd-pick-btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
   if (icon) { const mark = el("span", "nd-pick-icon"); mark.innerHTML = ico(icon, 13); btn.appendChild(mark); }
   btn.appendChild(el("span", "nd-pick-label", current ? current.label : "—"));
+  if (ariaLabel) {
+    btn.setAttribute("aria-label", current ? ariaLabel + " · " + current.label : ariaLabel);
+    if (current) btn.title = current.label;
+  }
   const chev = el("span", "nd-pick-chev"); chev.innerHTML = ico("chevron", 13); btn.appendChild(chev);
   const pop = el("div", "nd-pick-menu"); pop.hidden = true; pop.setAttribute("role", "listbox");
+  if (ariaLabel) pop.setAttribute("aria-label", ariaLabel);
   // Short, fixed lists (5 or fewer settings choices) read better without a search box.
   const withSearch = search !== false;
   let searchInput = null;
@@ -6439,6 +6455,7 @@ function makePicker(host, { items, value, onChange, placeholder, search = true, 
     for (const it of shown) {
       const row = el("button", "nd-pick-item" + (current && it.value === current.value ? " nd-pick-item--sel" : "")); row.type = "button"; row.setAttribute("role", "option");
       row.setAttribute("aria-selected", current && it.value === current.value ? "true" : "false");
+      row.disabled = !!it.disabled;
       const txt = el("span", "nd-pick-item-txt"); txt.appendChild(el("span", "nd-pick-item-title", it.label));
       if (it.sub || it.price) {
         const sub = el("span", "nd-pick-item-sub", it.sub || "");
@@ -6451,7 +6468,11 @@ function makePicker(host, { items, value, onChange, placeholder, search = true, 
       }
       row.appendChild(txt);
       const check = el("span", "nd-src-item-check"); if (current && it.value === current.value) check.innerHTML = ico("check", 14); row.appendChild(check);
-      row.addEventListener("click", () => { close(); onChange(it.value); });
+      row.addEventListener("click", () => {
+        close();
+        if (ariaLabel) btn.focus({ preventScroll: true });
+        onChange(it.value);
+      });
       list.appendChild(row);
     }
     if (!shown.length) list.appendChild(el("div", "nd-dd-empty", t("voice.noMatch")));
@@ -6463,9 +6484,24 @@ function makePicker(host, { items, value, onChange, placeholder, search = true, 
     Array.from(d.querySelectorAll(".nd-pick-menu")).forEach((m) => { m.hidden = true; });
     if (searchInput) searchInput.value = "";
     renderList(); pop.hidden = false; btn.setAttribute("aria-expanded", "true");
-    const target = searchInput || list.querySelector(".nd-pick-item--sel") || list.querySelector(".nd-pick-item");
+    const target = searchInput || list.querySelector(".nd-pick-item--sel:not(:disabled)") || list.querySelector(".nd-pick-item:not(:disabled)");
     if (target) target.focus();
   });
+  if (ariaLabel && !searchInput) {
+    btn.addEventListener("keydown", (e) => {
+      if (pop.hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); btn.click(); }
+    });
+    pop.addEventListener("keydown", (e) => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+      const rows = Array.from(list.querySelectorAll(".nd-pick-item:not(:disabled)"));
+      if (!rows.length) return;
+      e.preventDefault();
+      const index = rows.indexOf(d.activeElement);
+      const next = e.key === "Home" ? 0 : e.key === "End" ? rows.length - 1
+        : (index + (e.key === "ArrowDown" ? 1 : rows.length - 1) + rows.length) % rows.length;
+      rows[next].focus();
+    });
+  }
   if (searchInput) {
     searchInput.addEventListener("input", renderList);
     searchInput.addEventListener("keydown", (e) => {
@@ -7141,7 +7177,7 @@ function renderSectionList(list, query) {
     if (q && !fold(entry.title).includes(q)) return;
     const scope = outlineScopeFor(entry);
     const row = sectionMenuRow(index === here ? "nd-sec-row--here" : "", entry.title, sectionScopeLabel(scope), () => chooseChatSection(entry), sectionChosen(entry));
-    if (!q) row.style.paddingLeft = (8 + Math.min(5, Number(entry.level) || 0) * 12) + "px";
+    if (!q) row.style.setProperty("--nd-sec-depth", String(Math.min(5, Math.max(0, Number(entry.level) || 0))));
     list.appendChild(row);
     shown++;
   });
@@ -7204,11 +7240,19 @@ function chooseChatSection(entry) {
   if (entry) outlineSetScope(entry); else clearSectionScope();
   closeSectionMenu(true);
 }
-// The menu opens upwards and fits between the button and the top of the window.
+// Anchor to the button while keeping the menu inside the sidebar viewport.
 function fitSectionMenu(menu, btn) {
-  fitMenu(menu);
-  const room = Math.round(btn.getBoundingClientRect().top - 14);
-  menu.style.maxHeight = Math.max(160, Math.min(380, room)) + "px";
+  const edge = 10, gap = 6;
+  const anchor = btn.getBoundingClientRect();
+  const width = menu.getBoundingClientRect().width;
+  const above = anchor.top - edge - gap;
+  const below = window.innerHeight - anchor.bottom - edge - gap;
+  const opensUp = above >= below;
+  const left = Math.max(edge, Math.min(anchor.right - width, window.innerWidth - edge - width));
+  menu.style.left = left + "px";
+  menu.style.top = opensUp ? "" : anchor.bottom + gap + "px";
+  menu.style.bottom = opensUp ? window.innerHeight - anchor.top + gap + "px" : "";
+  menu.style.maxHeight = Math.max(0, Math.min(440, opensUp ? above : below)) + "px";
 }
 async function openSectionMenu() {
   const menu = $("#nd-section-menu"), btn = $("#nd-section-btn"); if (!menu || !btn) return;
@@ -7235,6 +7279,7 @@ function openSectionPickerFromChip() {
 function wireSectionPicker() {
   const btn = $("#nd-section-btn"), menu = $("#nd-section-menu"); if (!btn || !menu) return;
   btn.addEventListener("click", (e) => { e.stopPropagation(); if (menu.hidden) openSectionMenu().catch(logOutline); else closeSectionMenu(false); });
+  window.addEventListener("resize", () => { if (!menu.hidden && btn.getClientRects().length) fitSectionMenu(menu, btn); });
   menu.addEventListener("keydown", (e) => {
     const items = Array.from(menu.querySelectorAll(".nd-src-item, .nd-sec-search input, .nd-sec-row, .nd-sec-link"));
     const at = items.indexOf(document.activeElement);
@@ -9195,6 +9240,7 @@ async function renderNotesTab() {
         try { return (outlineStore && await outlineStore.load({ libraryID: current.att.libraryID, attachmentKey: current.att.key })) || null; } catch (e) { return null; }
       } : null,
       confirm: (message, okLabel) => showConfirm(message, okLabel),
+      makePicker,
       readMeanings: readAnnotationColorMeanings,
       addToCanvas: (payloads) => addToResearchCanvas(payloads),
       addToNotepad: (payloads) => addToNotepad(payloads),
@@ -12334,7 +12380,7 @@ function headerTabsMax() {
 const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", notes: "notes", notepad: "pencil", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
 function tabAvailable(id) {
   const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
-  return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || !!(RM && RM.enabled));
+  return !!tab && tab.dataset.unavailable !== "1";
 }
 // head: the tabs drawn in the header. more: everything that lives under More,
 // whether because it is hidden in Settings or because it does not fit. Both keep
@@ -12361,9 +12407,8 @@ function applyTabLayout() {
   fitTabLabels();
   syncMoreActive();
   // The open tool stays open even when its tab moves under More: hiding a tab only
-  // takes it out of the header, and More marks where it is. Only a tool that is
-  // nowhere in the bar any more (the Reading Manager was turned off, a module could
-  // not load) gives way to the first tab still in the header.
+  // takes it out of the header, and More marks where it is. A tool removed from
+  // both places gives way to the first tab still in the header.
   const active = nav.querySelector(".nd-tab--active");
   if (active && active.hidden && !plan.more.includes(active.getAttribute("data-tab"))) {
     const first = plan.head[0];
@@ -12520,7 +12565,7 @@ function renderReaderToolbarSettings(focusId) {
   const clear = () => list.querySelectorAll(".nd-tabs-item").forEach((r) => r.classList.remove("nd-tabs-item--before", "nd-tabs-item--after"));
   order.forEach((id, index) => {
     const off = hidden.includes(id);
-    const name = t("rtb." + id) + (id === "translate" || id === "citations" ? " (" + t("rtb.pdfOnly") + ")" : "");
+    const name = t("rtb." + id);
     const row = el("div", "nd-tabs-item" + (off ? " nd-tabs-item--hidden" : "")); row.setAttribute("role", "listitem"); row.tabIndex = 0;
     row.draggable = true; row.dataset.tool = id; row.setAttribute("aria-label", name + (off ? " · " + t("tabs.hiddenState") : ""));
     const grip = el("span", "nd-tabs-grip"); grip.innerHTML = ico("grip", 14); row.appendChild(grip);
@@ -12887,9 +12932,14 @@ function wire() {
   });
   $("#nd-highlight-btn").addEventListener("click", async () => {
     if (state.busy) return;
-    const range = await chooseHighlightRange().catch((e) => { try { Zotero.logError(e); } catch (x) {} return null; });
-    if (!range) return;
-    autoHighlight(range).catch((e) => { try { Zotero.logError(e); } catch (x) {} });
+    try {
+      const range = await chooseHighlightRange();
+      if (!range) return;
+      await autoHighlight(range);
+    } catch (error) {
+      try { Zotero.logError(error); } catch (e) {}
+      showToast(t("hl.failed"));
+    }
   });
   $("#nd-hl-high").addEventListener("change", saveHlColors);
   $("#nd-hl-medium").addEventListener("change", saveHlColors);

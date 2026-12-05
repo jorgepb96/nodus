@@ -2453,19 +2453,23 @@ test('sidebar stylesheet: each plugin version loads its own URL, so an update ne
   const boot = readSource('zotero-plugin/bootstrap.js');
   assert.doesNotMatch(html, /<link[^>]+sidebar\.css/, 'no unversioned stylesheet link that a stale cache could serve');
   assert.ok(html.indexOf('style-loader.js') < html.indexOf('<body>'), 'the stylesheet is attached before the body renders');
-  assert.match(loader, /"\?v=" \+ encodeURIComponent\(version\)/);
-  assert.match(loader, /addEventListener\("error"[\s\S]{0,80}link\.href = base/, 'falls back to the plain URL if the versioned one fails');
   assert.match(boot, /Nodus\.version = version \|\| "";/);
-  assert.match(boot, /sidebar\.html" \+ \(Nodus\.version \? "\?v=" \+ encodeURIComponent\(Nodus\.version\) : ""\)/);
-  // Runs in a DOM-less sandbox: the link it creates carries the version.
-  const appended = [];
-  const link = { rel: '', href: '', addEventListener() {} };
+  const links = [];
+  let onError;
+  const link = { rel: '', href: '', addEventListener(type, fn) { if (type === 'error') onError = fn; } };
   vm.runInNewContext(loader, {
-    location: { search: '?v=5.19.1.2' }, URLSearchParams,
-    document: { createElement: () => link, head: { appendChild: (n) => appended.push(n) } },
+    location: { search: '?v=5.19.1.2' }, URL, URLSearchParams,
+    document: {
+      currentScript: { src: 'chrome://nodus-5-19-1-2/content/style-loader.js' },
+      createElement: () => link, head: { appendChild: (node) => links.push(node) },
+    },
   });
-  assert.equal(appended.length, 1);
+  assert.equal(links.length, 1);
+  assert.equal(link.href, 'chrome://nodus-5-19-1-2/content/sidebar.css');
+  onError();
   assert.equal(link.href, 'chrome://nodus/content/sidebar.css?v=5.19.1.2');
+  onError();
+  assert.equal(link.href, 'chrome://nodus/content/sidebar.css');
   const css = readSource('zotero-plugin/content/sidebar.css');
   assert.match(css, /\.nd-item-head \{ display: flex; align-items: flex-end;/, 'card icons sit at the bottom-right');
   assert.match(css, /\.nd-item-icons \{[^}]*gap: 6px/, 'card icons are spaced apart');
@@ -3852,7 +3856,7 @@ test('reader toolbar: order and visibility from Settings; the Nodus mark stays f
   assert.match(html, /<div id="nd-rtb-list" class="nd-tabs-list" role="list"><\/div>/);
   assert.match(js, /function renderTabSettings\(focusId\) \{\s*renderTabCount\(\);\s*renderReaderToolbarSettings\(\);/);
   assert.match(js, /el\("div", "nd-tabs-item nd-tabs-item--fixed"\)/);
-  for (const key of ['rtb.title', 'rtb.hint', 'rtb.nodus', 'rtb.listen', 'rtb.bookmarks', 'rtb.translate', 'rtb.canvas', 'rtb.fixed', 'rtb.pdfOnly']) {
+  for (const key of ['rtb.title', 'rtb.hint', 'rtb.nodus', 'rtb.listen', 'rtb.bookmarks', 'rtb.translate', 'rtb.canvas', 'rtb.fixed', 'rtb.citations']) {
     assert.equal((js.match(new RegExp(`"${key.replace('.', '\\.')}": "`, 'g')) || []).length, 2, key + ' in English and Spanish');
   }
 });
@@ -5004,7 +5008,7 @@ test('session modules: each plugin version imports its own module graph (no stal
   // One chrome package per plugin version, registered next to chrome://nodus/.
   assert.match(boot, /packages\.push\(\["content", modulePackage\(Nodus\.version\), rootURI \+ "content\/"\]\)/);
   assert.match(boot, /chromeHandle = aomStartup\.registerChrome\(manifestURI, packages\);/);
-  assert.match(boot, /iframe\.setAttribute\("src", "chrome:\/\/nodus\/content\/sidebar\.html" \+ \(Nodus\.version \? "\?v=" \+ encodeURIComponent\(Nodus\.version\)/, 'the sidebar learns the version from its own URL');
+  assert.match(boot, /iframe\.setAttribute\("src", "chrome:\/\/" \+ sidebarPackage \+ "\/content\/sidebar\.html" \+ \(Nodus\.version \? "\?v=" \+ encodeURIComponent\(Nodus\.version\)/, 'the sidebar learns the version from its own URL');
   assert.match(boot, /NODUS_VERSION: Nodus\.version \|\| ""/, 'the translate popup scope gets it too');
   assert.match(boot, /Nodus\.databases = importNodusModule\("evidence-db\.sys\.mjs"\)\.EvidenceDatabases;/);
   assert.match(readSource('zotero-plugin/content/local-tts.sys.mjs'), /loadSubScriptWithOptions\("chrome:\/\/nodus\/content\/runtime\/tts-shared\.js", \{ target: scope, ignoreCache: true \}\)/);
@@ -6280,7 +6284,7 @@ test('reading notes: the tab, native edits, shared PDF export and the fourth pop
   assert.match(css, /\.nd-note \{/);
   assert.match(css, /\.nd-notes-filters \{/);
   // One compact toolbar row: sort, grouping, filters, view toggles and download.
-  assert.match(notes, /tools\.append\(sortSelect, groupSelect, filterWrap, compactButton, hideButton, exportTool\)/);
+  assert.match(notes, /tools\.append\(options\.makePicker \? sortPicker : sortSelect, options\.makePicker \? groupPicker : groupSelect,\s*filterWrap, compactButton, hideButton, exportTool\)/);
   assert.match(notes, /root\.append\(search, segments, colors, tools, message, list, foot, filters\)/);
   assert.match(notes, /foot\.append\(sync, count, footExport\)/);
   assert.match(notes, /exportTool\.disabled = !matched\.length \|\| !!state\.preview/);
@@ -6535,7 +6539,8 @@ test('section scope: chosen from the chat popover, shown on the pill, and reopen
   assert.match(bar, /<span class="nd-ev-label" data-i18n="sec\.label">Section<\/span>\s*<div id="nd-section-dd" class="nd-src-dd nd-sec-dd">/);
   assert.match(bar, /<div id="nd-section-menu" class="nd-src-menu nd-sec-menu" role="listbox" hidden><\/div>/);
   assert.ok(bar.indexOf('nd-ctx-dd') < bar.indexOf('nd-section-dd'), 'after Document text');
-  assert.match(css, /\.nd-sec-menu \{ top: auto; bottom: calc\(100% \+ 5px\);/, 'opens upwards');
+  assert.match(css, /\.nd-sec-menu \{[^}]*position: fixed/, 'the sidebar viewport bounds the menu');
+  assert.match(js, /function fitSectionMenu\(menu, btn\) \{[\s\S]*?menu\.style\.maxHeight/);
   // The same outline as the Outline tab, loaded the same way, refreshed when it arrives.
   assert.match(js, /async function loadChatOutline\(\) \{[\s\S]*?await loadOutlineForDoc\(doc, view\);/);
   assert.match(js, /if \(outlineState === view && sectionMenuOpen\(\)\) renderSectionMenu\(\);/);
@@ -6554,7 +6559,7 @@ test('section scope: chosen from the chat popover, shown on the pill, and reopen
   }
 });
 
-test('auto-highlight: a modal chooses the whole document, one section or the current page', () => {
+test('auto-highlight: a modal chooses the whole document, one section or the current page', async () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const icons = readSource('zotero-plugin/content/icons.js');
   const sandbox = vm.createContext({});
@@ -6579,12 +6584,54 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
   assert.match(modal, /b\.setAttribute\("role", "radio"\); b\.disabled = !o\.enabled;/);
   assert.match(modal, /makePicker\(sectionHost, \{/);
   assert.match(modal, /const ok = el\("button", "nd-btn-primary", t\("modal\.highlight"\)\);/);
-  assert.match(js, /const range = await chooseHighlightRange\(\)[\s\S]*?if \(!range\) return;\s*autoHighlight\(range\)/);
+  assert.match(js, /const range = await chooseHighlightRange\(\)[\s\S]*?if \(!range\) return;\s*await autoHighlight\(range\)/);
   assert.match(js, /const ranged = highlightRangeText\(raw, range, readerAttachment\(reader\)\);/);
   assert.match(js, /const note = range && range\.kind === "page" \? HL_PAGE_NOTE : "";/);
+  const dom = new JSDOM('<div id="nodus-app"></div>');
+  const document = dom.window.document;
+  const reader = {};
+  const doc = { isPdf: true, reader };
+  const pageSandbox = vm.createContext({
+    document,
+    state: { sectionScope: null },
+    outlineState: { doc, data: { entries: [], pageLabels: ['i', 'ii'], totalPages: 2 } },
+    outlineSyncDoc: () => doc,
+    loadChatOutline: async () => {},
+    NV: { currentPageIndex: () => 1 },
+    NO: { pageLabelAt: (labels, index) => labels[index], activeIndex: () => -1 },
+    $: (selector) => document.querySelector(selector),
+    el: (tag, cls, text) => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    },
+    ico: () => '',
+    t: (key) => key,
+    tf: (key, vars) => key + ' ' + vars.page,
+    setTimeout: () => {},
+  });
+  vm.runInContext(sliceFn(js, 'function outlinePageInfo(', 'function outlineSyncDoc(') + modal, pageSandbox);
+  try {
+    const chosen = pageSandbox.chooseHighlightRange();
+    await Promise.race([chosen, new Promise((resolve) => setImmediate(resolve))]);
+    const dialog = document.querySelector('[role=dialog]');
+    assert.ok(dialog, 'clicking auto-highlight in a PDF opens the dialog');
+    const pageChoice = dialog.querySelector('[data-choice=page]');
+    assert.equal(pageChoice.disabled, false);
+    assert.match(pageChoice.textContent, /hl\.optPageDesc ii/);
+    pageChoice.click();
+    dialog.querySelector('.nd-btn-primary').click();
+    const range = await chosen;
+    assert.equal(range.kind, 'page');
+    assert.equal(range.pageIndex, 1);
+    assert.equal(range.pageLabel, 'ii');
+    assert.equal(document.querySelector('[role=dialog]'), null);
+  } finally { dom.window.close(); }
+
   const i18n = extractI18n(js);
   for (const key of ['hl.chooseTitle', 'hl.optDoc', 'hl.optDocDesc', 'hl.optSection', 'hl.optSectionDesc', 'hl.optSectionNone', 'hl.optPage', 'hl.optPageDesc',
-    'hl.optPageNone', 'hl.analyzingSection', 'hl.analyzingPage', 'hl.noPageText']) {
+    'hl.optPageNone', 'hl.failed', 'hl.analyzingSection', 'hl.analyzingPage', 'hl.noPageText']) {
     assert.ok(i18n.en[key] && i18n.es[key], key + ' in both languages');
   }
 });

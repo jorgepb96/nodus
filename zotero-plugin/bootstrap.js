@@ -373,8 +373,11 @@ function injectSidebar(window) {
   iframe.setAttribute("id", "nodus-sidebar-frame");
   iframe.setAttribute("flex", "1");
   iframe.setAttribute("disableglobalhistory", "true");
-  // ?v= gives each plugin version its own stylesheet URL (style-loader.js).
-  iframe.setAttribute("src", "chrome://nodus/content/sidebar.html" + (Nodus.version ? "?v=" + encodeURIComponent(Nodus.version) : ""));
+  // Give the sidebar the manager that loaded this profile's queues in startup().
+  iframe.nodusReadingManager = Nodus.readingManager;
+  // The sidebar and its relative style loader come from this version's chrome package.
+  const sidebarPackage = modulePackage(Nodus.version) || "nodus";
+  iframe.setAttribute("src", "chrome://" + sidebarPackage + "/content/sidebar.html" + (Nodus.version ? "?v=" + encodeURIComponent(Nodus.version) : ""));
   sidebar.appendChild(iframe);
 
   browser.appendChild(splitter);
@@ -748,7 +751,7 @@ function makeReaderGroup(doc, reader) {
   group.style.cssText = "display:flex;flex-direction:row;align-items:center;gap:3px;";
   group.append(makeReaderButton(doc), makeReadButton(doc));
   Nodus.readingManager?.attachReader(reader, doc, group, () => readerTheme(doc.defaultView));
-  if (Nodus.translation && reader && (reader.type === "pdf" || reader._type === "pdf")) group.append(makeReaderTranslateButton(doc, reader));
+  if (Nodus.translation && [reader?.type, reader?._type].some((type) => type === "pdf" || type === "epub")) group.append(makeReaderTranslateButton(doc, reader));
   if (Nodus.canvas) group.append(makeReaderCanvasButton(doc, reader));
   try { Nodus.citationsReader?.attach(reader, doc, group); } catch (e) { Zotero.logError(e); }
   layoutReaderGroup(doc, group, reader);

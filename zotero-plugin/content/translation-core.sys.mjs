@@ -297,6 +297,27 @@ const CHARS_PER_TOKEN = { cjk: 1.3, default: 4.1 };
 const AVERAGE_BLOCK_CHARS = 180;
 const isCjk = (code) => /^(ja|ko|zh)/.test(String(code || ""));
 const asPages = (value) => (Array.isArray(value) ? value.map((n) => Math.max(0, Number(n) || 0)) : null);
+
+export const EPUB_BATCH_CHARS = 3200;
+export const EPUB_BATCH_FRAGMENTS = 40;
+
+export function estimateEpubTokens({ chars, blocks, langIn, langOut, terminology }) {
+  const chapters = asPages(chars) || [];
+  const textBlocks = asPages(blocks) || [];
+  const characters = chapters.reduce((sum, size) => sum + size, 0);
+  const fragments = textBlocks.reduce((sum, size) => sum + size, 0);
+  const requests = chapters.reduce((sum, size, i) => sum + Math.max(
+    Math.ceil(size / EPUB_BATCH_CHARS), Math.ceil((textBlocks[i] || 0) / EPUB_BATCH_FRAGMENTS),
+  ), 0);
+  const textTokens = Math.ceil(characters / (isCjk(langIn) ? CHARS_PER_TOKEN.cjk : CHARS_PER_TOKEN.default));
+  const answer = isCjk(langOut) && !isCjk(langIn) ? 1.3 : !isCjk(langOut) && isCjk(langIn) ? 0.7 : 1;
+  return {
+    input: textTokens + fragments * 4 + requests * (terminology ? 150 : 100),
+    output: Math.ceil(textTokens * answer) + fragments * 4,
+    requests, textTokens, reasoning: 0, cachedInput: 0, learned: 0, reasoningKnown: false,
+  };
+}
+
 // chars / blocks: per page (preferred: BabelDOC works page by page) or totals.
 export function estimateTokens({ chars, blocks, pages, langIn, langOut, terminology }) {
   let perPage = asPages(chars);
@@ -527,10 +548,10 @@ export function findPendingDuplicate(jobs, { libraryID, attachmentKey, langOut, 
   return (jobs || []).find((j) => ACTIVE.has(j.status) && j.libraryID === libraryID && j.attachmentKey === attachmentKey && j.langOut === langOut && j.format === format && (j.pages || "") === (pages || "")) || null;
 }
 // A file name that every file system accepts.
-export function safeFileName(title, langOut, format) {
+export function safeFileName(title, langOut, format, sourceType) {
   const base = String(title || "document").normalize("NFC").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 120) || "document";
   const suffix = format === "mono" ? "" : format === "bilingual" ? " bilingual" : " interleaved";
-  const name = base + " (" + langOut + suffix + ").pdf";
+  const name = base + " (" + langOut + suffix + ")." + (sourceType === "epub" ? "epub" : "pdf");
   return /^(con|prn|aux|nul|com\d|lpt\d)(\.|\s|$)/i.test(name) ? "_" + name : name;
 }
 export function filterDocuments(documents, { query, lang, format, link } = {}) {

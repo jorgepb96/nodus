@@ -382,14 +382,16 @@
   }
 
   // ───────────────────────────── selection → documents
-  async function pdfAttachmentFor(item) {
+  const isEpub = (doc) => doc?.sourceType === "epub";
+  const selectedFormat = (doc) => isEpub(doc) ? "mono" : state.format;
+  const translatableAttachment = (item) => item?.isAttachment() && ["application/pdf", "application/epub+zip"].includes(item.attachmentContentType);
+  async function attachmentFor(item) {
     if (!item) return null;
-    if (item.isAttachment()) return item.isPDFAttachment() ? item : null;
+    if (item.isAttachment()) return translatableAttachment(item) ? item : null;
     if (!item.isRegularItem()) return null;
     const best = await item.getBestAttachment().catch(() => null);
-    if (best && best.isPDFAttachment()) return best;
-    for (const id of item.getAttachments()) { const a = Zotero.Items.get(id); if (a && a.isPDFAttachment()) return a; }
-    return null;
+    if (translatableAttachment(best)) return best;
+    return item.getAttachments().map((id) => Zotero.Items.get(id)).find(translatableAttachment) || null;
   }
   async function addItems(itemIDs, replace) {
     const ids = [...new Set((itemIDs || []).map(Number).filter((n) => n > 0))];
@@ -397,7 +399,7 @@
     for (const id of ids) {
       const item = await Zotero.Items.getAsync(id).catch(() => null);
       if (!item) continue;
-      const att = await pdfAttachmentFor(item);
+      const att = await attachmentFor(item);
       const parent = item.isAttachment() ? item.parentItem : item;
       const title = (parent && parent.getDisplayTitle()) || (att && att.getDisplayTitle()) || item.getDisplayTitle();
       if (att && state.docs.some((d) => d.attachmentID === att.id)) continue;
@@ -405,6 +407,7 @@
       const doc = {
         itemID: parent ? parent.id : item.id, attachmentID: att ? att.id : 0, libraryID: (att || item).libraryID,
         itemKey: parent ? parent.key : "", attachmentKey: att ? att.key : "", title, info: null, inspecting: !!att, error: att ? null : "noPdf",
+        sourceType: att?.attachmentContentType === "application/epub+zip" ? "epub" : "pdf",
       };
       state.docs.push(doc);
       if (att) inspectDoc(doc);
@@ -426,7 +429,7 @@
   }
   async function loadOutline(doc) {
     let entries = [];
-    try {
+    if (!isEpub(doc)) try {
       const saved = await NO.store({ IOUtils, PathUtils }).load({ libraryID: doc.libraryID, attachmentKey: doc.attachmentKey });
       if (saved && saved.entries && saved.entries.length) entries = saved.entries.map((e) => ({ title: e.title, level: Number(e.level) || 0, pageIndex: Number(e.pageIndex) || 0 }));
     } catch (e) {}
@@ -458,7 +461,7 @@
     const total = doc && doc.info ? doc.info.pages : 0;
     if (state.scope === "pages") {
       const r = core.parsePageRange(state.pagesText, total);
-      return r.ok ? { ok: true, spec: r.spec, list: r.pages, label: "pp. " + r.spec } : { ok: false, error: r.error, max: r.max };
+      return r.ok ? { ok: true, spec: r.spec, list: r.pages, label: isEpub(doc) ? t("scope.epubRange", { range: r.spec }) : "pp. " + r.spec } : { ok: false, error: r.error, max: r.max };
     }
     if (state.scope === "section") {
       if (!state.outline || state.section < 0 || !state.outline[state.section]) return { ok: false, error: "section" };
@@ -473,16 +476,15 @@
   function estimateInputs(doc, sel, langIn) {
     const list = sel.list;
     return {
-      // Per page: BabelDOC batches each page's paragraphs on their own.
+      sourceType: doc.sourceType,
       chars: core.pageValues(doc.info.chars, list), blocks: core.pageValues(doc.info.blocks, list),
       pages: list ? list.length : doc.info.pages, langIn: langIn || "en", langOut: state.langOut, terminology: state.terminology,
     };
   }
   // The estimate of one document with what earlier jobs taught about this model.
   function docEstimate(inputs, ref, pricing) {
-    const base = core.estimateTokens(inputs);
-    const calibration = ref && TS.calibrationFor ? TS.calibrationFor(ref.provider, ref.model) : null;
-    const tokens = core.calibrate(base, calibration);
+    const calibration = inputs.sourceType !== "epub" && ref && TS.calibrationFor ? TS.calibrationFor(ref.provider, ref.model) : null;
+    const tokens = inputs.sourceType === "epub" ? core.estimateEpubTokens(inputs) : core.calibrate(core.estimateTokens(inputs), calibration);
     return { tokens, cost: core.estimateCost(tokens.input || tokens.output ? tokens : null, pricing) };
   }
   function estimate() {
@@ -521,7 +523,7 @@
     let changed = false;
     for (const doc of state.docs) {
       if (!doc.attachmentKey) continue;
-      const spec = { libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, langOut: state.langOut, format: state.format, pages: selectedPages(doc).spec || "" };
+      const spec = { libraryID: doc.libraryID, attachmentKey: doc.attachmentKey, langOut: state.langOut, format: selectedFormat(doc), pages: selectedPages(doc).spec || "" };
       const existing = await TS.existingFor(spec).catch(() => null);
       const pending = TS.pendingDuplicate(spec);
       const sig = JSON.stringify([existing && existing.sameFormat.length, existing && existing.otherFormat.length, !!pending]);
@@ -569,18 +571,19 @@
     if (doc.inspecting) meta.append(h("span", { text: t("tr.inspecting") }));
     if (doc.info) {
       const n = doc.info.pages;
-      meta.append(h("span", { text: doc.info.approximate ? t("tr.pagesApprox", { n }) : n === 1 ? t("tr.pagesOne") : t("tr.pages", { n }) }));
+      meta.append(h("span", { text: isEpub(doc) ? t("tr.epubSections", { n }) : doc.info.approximate ? t("tr.pagesApprox", { n }) : n === 1 ? t("tr.pagesOne") : t("tr.pages", { n }) }));
       if (doc.info.bytes) meta.append(h("span", { text: bytes(doc.info.bytes) }));
       const d = doc.info.detected;
       if (d && d.code) meta.append(h("span", { text: t("tr.detected", { lang: langName(d.code) }) }));
       if (doc.info.scanned) flags.append(h("span", { class: "tc-pill tc-pill--warn", title: t("tr.scanned") }, icon("alert", 12), t("tr.scanned").split(":")[0]));
       else if (doc.info.scannedPages && doc.info.scannedPages.length) flags.append(h("span", { class: "tc-pill tc-pill--warn" }, t("tr.someScanned", { n: doc.info.scannedPages.length })));
     }
+    if (isEpub(doc) && doc.info && !doc.info.chars.some(Boolean)) flags.append(h("span", { class: "tc-pill tc-pill--warn", text: t("err.TR_EPUB_EMPTY") }));
     if (doc.error) flags.append(h("span", { class: "tc-pill tc-pill--bad" }, doc.error === "noPdf" ? t("tr.noPdf") : errText(doc.error)));
     if (doc.pending) flags.append(h("span", { class: "tc-pill tc-pill--accent" }, t("tr.inQueue")));
-    else if (doc.existing && doc.existing.sameFormat.length) flags.append(h("span", { class: "tc-pill tc-pill--ok" }, icon("check", 12), t("tr.existing", { lang: langInline(state.langOut), format: t("format." + state.format) })));
+    else if (doc.existing && doc.existing.sameFormat.length) flags.append(h("span", { class: "tc-pill tc-pill--ok" }, icon("check", 12), t("tr.existing", { lang: langInline(state.langOut), format: t("format." + selectedFormat(doc)) })));
     return h("div", { class: "tc-doc" },
-      h("div", { class: "tc-doc-icon", html: ico("file", 18) }, h("b", { text: "PDF" })),
+      h("div", { class: "tc-doc-icon", html: ico("file", 18) }, h("b", { text: isEpub(doc) ? "EPUB" : "PDF" })),
       h("div", { style: "min-width:0" }, h("div", { class: "tc-doc-title tc-clamp2", title: doc.title, text: doc.title }), meta, flags.childNodes.length ? flags : null),
       h("button", { type: "button", class: "tc-icon-btn tc-icon-btn--bad", title: t("tr.remove"), "aria-label": t("tr.remove"), html: ico("x"),
         onclick: () => { state.docs = state.docs.filter((d) => d !== doc); state.outline = null; state.section = -1; if (state.docs.length === 1) loadOutline(state.docs[0]); if (state.docs.length !== 1) state.scope = "all"; renderTranslate(); } }));
@@ -663,7 +666,9 @@
     const model = h("div", { class: "tc-section" }, h("label", { class: "tc-label", for: "tc-model", text: t("tr.model") }), modelSel, modelNotes);
 
     // Format
-    const formats = h("div", { class: "tc-section" }, h("div", { class: "tc-label", text: t("tr.format") }),
+    const hasPdf = state.docs.some((doc) => doc.attachmentKey && !isEpub(doc));
+    const hasEpub = state.docs.some(isEpub);
+    const formats = hasEpub && !hasPdf ? h("p", { class: "tc-hint", text: t("tr.epubOutput") }) : h("div", { class: "tc-section" }, h("div", { class: "tc-label", text: t("tr.format") }),
       h("div", { class: "tc-formats", role: "group", "aria-label": t("tr.format") }, core.FORMATS.map((f) =>
         h("button", { type: "button", class: "tc-format", "aria-pressed": String(state.format === f), onclick: () => { state.format = f; scheduleExisting(); renderTranslate(); } },
           formatArt(f), h("b", { text: t("format." + f) }), h("span", { text: t("format." + f + ".d") })))));
@@ -674,11 +679,12 @@
       h("input", { type: "radio", name: "tc-scope", value, checked: state.scope === value || null, disabled: disabled || null,
         onchange: () => { state.scope = value; scheduleExisting(); renderTranslate(); } }),
       h("span", { text: label }), extra ? h("div", { class: "tc-radio-extra" }, extra) : null);
+    const rangeCount = (n) => isEpub(one) ? t("tr.epubSections", { n }) : n === 1 ? t("scope.countOne") : t("scope.count", { n });
     let pagesExtra = null, sectionExtra = null;
     if (one && state.scope === "pages") {
-      const input = h("input", { class: "tc-input" + (sel.ok ? "" : " tc-input--invalid"), id: "tc-pages", value: state.pagesText, placeholder: t("scope.pagesPh"), "aria-invalid": sel.ok ? null : "true",
+      const input = h("input", { class: "tc-input" + (sel.ok ? "" : " tc-input--invalid"), id: "tc-pages", value: state.pagesText, placeholder: t(isEpub(one) ? "scope.epubPh" : "scope.pagesPh"), "aria-invalid": sel.ok ? null : "true",
         oninput: (e) => { state.pagesText = e.target.value; scheduleExisting(); renderTranslate(); } });
-      pagesExtra = [input, h("span", { class: "tc-hint", text: sel.ok ? (sel.list.length === 1 ? t("scope.countOne") : t("scope.count", { n: sel.list.length })) : t("range." + sel.error, { max: sel.max }) })];
+      pagesExtra = [input, h("span", { class: "tc-hint", text: sel.ok ? rangeCount(sel.list.length) : t(isEpub(one) && sel.error === "out-of-range" ? "scope.epubOutOfRange" : "range." + sel.error, { max: sel.max }) })];
     }
     if (one && state.scope === "section") {
       if (!state.outline || !state.outline.length) sectionExtra = h("span", { class: "tc-hint", text: t("scope.noSection") });
@@ -688,16 +694,16 @@
           h("option", { value: "-1", text: t("scope.pickSection") }),
           state.outline.map((entry, i) => {
             const r = NO.entryRange(state.outline, i, total);
-            return h("option", { value: String(i), text: " ".repeat(Math.min(4, entry.level)) + entry.title + " · " + t("scope.sectionPages", { range: core.sectionPages(r.startPage, r.endPage) }) });
+            return h("option", { value: String(i), text: " ".repeat(Math.min(4, entry.level)) + entry.title + " · " + t(isEpub(one) ? "scope.epubRange" : "scope.sectionPages", { range: core.sectionPages(r.startPage, r.endPage) }) });
           }));
         s.value = String(state.section);
-        sectionExtra = [s, sel.ok && sel.list ? h("span", { class: "tc-hint", text: sel.list.length === 1 ? t("scope.countOne") : t("scope.count", { n: sel.list.length }) }) : null];
+        sectionExtra = [s, sel.ok && sel.list ? h("span", { class: "tc-hint", text: rangeCount(sel.list.length) }) : null];
       }
     }
     const scope = h("div", { class: "tc-section" }, h("div", { class: "tc-label", text: t("tr.scope") }),
       h("div", { class: "tc-scope", role: "radiogroup", "aria-label": t("tr.scope") },
         radio("all", t("scope.all")),
-        radio("pages", t("scope.pages"), pagesExtra, !one),
+        radio("pages", t(isEpub(one) ? "scope.epubSections" : "scope.pages"), pagesExtra, !one),
         radio("section", t("scope.section"), sectionExtra, !one)),
       !one && state.docs.length > 1 ? h("span", { class: "tc-hint", text: t("scope.onlyOne") }) : null);
 
@@ -722,7 +728,7 @@
       else if (est.cost) { value = usd(est.cost.usd); if (est.cost.max) note = t("est.peak", { max: usd(est.cost.max) }); }
       else if (!est.tokens.input && est.reused) value = usd(0);
       else note = t("est.noPrice");
-      estBox.append(h("div", { class: "tc-estimate-value" }, value, " ", h("small", { text: t("est.pages", { n: est.pages }) })));
+      estBox.append(h("div", { class: "tc-estimate-value" }, value, " ", h("small", { text: t(hasEpub ? (hasPdf ? "tr.mixedUnits" : "tr.epubSections") : "est.pages", { n: est.pages }) })));
       if (note) estBox.append(h("div", { class: "tc-hint", text: note }));
       if (est.tokens.input) estBox.append(h("div", { class: "tc-hint", text: t("est.tokens", { input: fmtInt(est.tokens.input), output: fmtInt(est.tokens.output), requests: fmtInt(est.tokens.requests) }) }));
       if (est.reused) estBox.append(h("div", { class: "tc-hint", text: t("dup.reuse", { lang: langInline(state.langOut) }) }));
@@ -730,9 +736,9 @@
       if (est.cost && !est.cost.local && !est.cost.free) {
         estBox.append(h("div", { class: "tc-hint", text: est.learned ? t(est.learned === 1 ? "est.learnedOne" : "est.learned", { n: est.learned }) : t("est.firstRun") }));
       }
-      estBox.append(h("div", { class: "tc-hint", text: est.approx ? t("est.approx") : t("est.note") }));
+      estBox.append(h("div", { class: "tc-hint", text: hasEpub ? t("est.epubApprox") : est.approx ? t("est.approx") : t("est.note") }));
     }
-    const usable = state.docs.filter((d) => d.attachmentKey && !(d.info && d.info.scanned) && d.error !== "TR_PDF_ENCRYPTED" && d.error !== "TR_NOT_PDF");
+    const usable = state.docs.filter((d) => d.attachmentKey && !(d.info && d.info.scanned) && (!isEpub(d) || d.info?.chars?.some(Boolean)) && d.error !== "TR_PDF_ENCRYPTED" && d.error !== "TR_NOT_PDF");
     // A document already in the target language has nothing to translate.
     const translatable = usable.filter((d) => effectiveLangIn(d) !== state.langOut);
     const canQueue = translatable.length && current && !current.subscription && sel.ok && !(current.needsKey && state.keys.get(current.provider) === false);
@@ -741,8 +747,8 @@
       h("button", { type: "button", class: "tc-btn tc-btn--primary tc-btn--block", disabled: !canQueue || null, onclick: () => enqueueNow() },
         icon("languages"), translatable.length > 1 ? t("tr.enqueueN", { n: translatable.length }) : t("tr.enqueue")),
       h("div", { class: "tc-engine-line" }, icon("lock", 13), t("tr.original")),
-      engineLine(),
-      state.engine && !state.engine.installed && state.engine.supported && !state.engine.job ? h("div", { class: "tc-note tc-note--warn" }, icon("info"), h("span", { text: t("tr.installFirst") })) : null);
+      hasPdf || !hasEpub ? engineLine() : null,
+      hasPdf && state.engine && !state.engine.installed && state.engine.supported && !state.engine.job ? h("div", { class: "tc-note tc-note--warn" }, icon("info"), h("span", { text: t("tr.installFirst") })) : null);
 
     panel.append(h("div", { class: "tc-translate" }, form, h("aside", { class: "tc-aside" }, estBox, action)));
     $("#tc-main").scrollTop = keepScroll;
@@ -761,7 +767,7 @@
     await refreshExisting();
     const specs = [];
     for (const doc of state.docs) {
-      if (!doc.attachmentKey || (doc.info && doc.info.scanned)) continue;
+      if (!doc.attachmentKey || (doc.info && doc.info.scanned) || (isEpub(doc) && !doc.info?.chars?.some(Boolean))) continue;
       const sel = selectedPages(doc);
       if (!sel.ok) continue;
       const langIn = effectiveLangIn(doc);
@@ -775,7 +781,7 @@
       const spec = {
         libraryID: doc.libraryID, itemKey: doc.itemKey, attachmentKey: doc.attachmentKey, title: doc.title,
         langIn, langInAuto: state.langIn === "auto", langOut: state.langOut, provider: ref.provider, model: ref.model,
-        format: state.format, pages: sel.spec, scopeLabel: sel.label, pageCount: sel.list ? sel.list.length : doc.info ? doc.info.pages : 0,
+        format: selectedFormat(doc), sourceType: doc.sourceType, pages: sel.spec, scopeLabel: sel.label, pageCount: sel.list ? sel.list.length : doc.info ? doc.info.pages : 0,
         terminology: state.terminology, autoAttach: state.autoAttach, pricing, estimate, estimateInputs: inputs,
       };
       if (doc.pending) { toast(t("dup.pending", { title: doc.title })); continue; }
@@ -814,7 +820,7 @@
         h("div", { class: "tc-job-meta" },
           h("span", null, icon("languages", 12), (job.langIn ? langName(job.langIn) : t("tr.auto")) + " → " + langName(job.langOut)),
           h("span", null, icon("bot", 12), h("span", { class: "tc-ellipsis", text: providerLabel(job.provider) + " · " + job.model })),
-          h("span", null, icon("file", 12), t("format." + job.format) + (job.scopeLabel ? " · " + job.scopeLabel : job.pageCount ? " · " + t("est.pages", { n: job.pageCount }) : "")),
+          h("span", null, icon("file", 12), t("format." + job.format) + (job.scopeLabel ? " · " + job.scopeLabel : job.pageCount ? " · " + t(isEpub(job) ? "tr.epubSections" : "est.pages", { n: job.pageCount }) : "")),
           h("span", { text: t("q.created", { date: fmtDate(job.createdAt) }) }))),
       h("div", { class: "tc-job-actions" },
         queued ? [
@@ -886,7 +892,7 @@
       h("span", { class: "tc-grow" }),
       h("button", { type: "button", class: "tc-btn", disabled: !jobs.some((j) => core.FINISHED.has(j.status)) || null, onclick: () => TS.clearFinished() }, icon("trash", 14), t("q.clearFinished"))));
     const e = state.engine;
-    if (e && queued && !running) {
+    if (e && queued && !running && jobs.some((job) => job.status === "queued" && !isEpub(job))) {
       if (e.job) panel.append(h("div", { class: "tc-note tc-note--accent", style: "margin-bottom:12px" }, icon("hourglass"), h("span", { text: t("q.installing") })));
       else if (!e.installed) panel.append(h("div", { class: "tc-note tc-note--warn", style: "margin-bottom:12px" }, icon("alert"),
         h("span", null, t("q.engineMissing"), " ", h("button", { type: "button", class: "tc-link", onclick: () => selectTab("settings") }, t("tab.settings")))));
@@ -944,7 +950,7 @@
       { icon: "notes", label: t("d.toNotepad"), run: () => attempt(() => docToNotepad(doc)), disabled: !doc.originalExists && !doc.attached },
       "-",
       { icon: "pencil", label: t("d.rename"), run: () => renameDoc(doc) },
-      { icon: "files", label: t("d.otherFormat"), run: () => otherFormat(doc), disabled: !doc.originalExists },
+      { icon: "files", label: t("d.otherFormat"), run: () => otherFormat(doc), disabled: isEpub(doc) || !doc.originalExists },
       "-",
       { icon: "locate", label: t("d.locate"), run: () => attempt(() => TS.locateOriginal(doc.id)), disabled: !doc.originalExists },
       doc.attached
@@ -960,7 +966,10 @@
     const payloads = [];
     const attachment = doc.attachmentItemID ? Zotero.Items.get(doc.attachmentItemID) : null;
     const label = escapeText(doc.title || doc.originalTitle || "");
-    payloads.push({ kind: "html", origin: "translation", html: "<p>" + (attachment ? '<a href="zotero://open-pdf/library/items/' + attachment.key + '">' + label + "</a>" : label) + "</p>" });
+    const library = attachment && Zotero.Libraries.get(attachment.libraryID);
+    const target = library?.libraryType === "group" ? "groups/" + library.groupID : "library";
+    const action = isEpub(doc) ? "select" : "open-pdf";
+    payloads.push({ kind: "html", origin: "translation", html: "<p>" + (attachment ? '<a href="zotero://' + action + "/" + target + "/items/" + attachment.key + '">' + label + "</a>" : label) + "</p>" });
     let original = null;
     try { original = doc.attachmentKey ? Zotero.Items.getByLibraryAndKey(Number(doc.libraryID), doc.attachmentKey) : null; } catch (e) {}
     const top = original ? (original.parentItem || original) : null;
@@ -1011,9 +1020,10 @@
       title: doc.title, wide: true, body: grid,
       buttons: [{ label: t("pv.openFull"), value: "open" }, { label: t("c.close"), value: null, kind: "primary" }],
     });
-    TS.previewPages(doc.id, 4).then((urls) => {
-      if (!urls.length) { grid.replaceChildren(h("div", { class: "tc-hint", text: t("pv.failed") })); return; }
-      grid.replaceChildren(...urls.map((u, i) => h("img", { src: u, alt: doc.title + " · " + (i + 1) })));
+    const load = isEpub(doc) ? TS.previewEpub(doc.id).then((text) => text ? [h("p", { text })] : [])
+      : TS.previewPages(doc.id, 4).then((urls) => urls.map((u, i) => h("img", { src: u, alt: doc.title + " · " + (i + 1) })));
+    load.then((nodes) => {
+      grid.replaceChildren(...(nodes.length ? nodes : [h("div", { class: "tc-hint", text: t("pv.failed") })]));
     }).catch((e) => grid.replaceChildren(h("div", { class: "tc-hint", text: errText(e) })));
     if ((await shown) === "open") attempt(() => TS.openDocument(doc.id));
   }
@@ -1031,7 +1041,7 @@
         h("div", { class: "tc-doccard-title tc-clamp2", title: doc.title, text: doc.title }),
         h("dl", { class: "tc-meta" },
           metaRow(t("m.source") + " → " + t("m.target"), (doc.langIn ? langName(doc.langIn) : "?") + " → " + langName(doc.langOut)),
-          metaRow(t("m.pages"), (doc.pageCount ? fmtInt(doc.pageCount) : "—") + (doc.scopeLabel ? " · " + doc.scopeLabel : "")),
+          metaRow(t(isEpub(doc) ? "m.epubSections" : "m.pages"), (doc.pageCount ? fmtInt(doc.pageCount) : "—") + (doc.scopeLabel ? " · " + doc.scopeLabel : "")),
           metaRow(t("m.size"), bytes(doc.bytes)),
           metaRow(t("m.date"), fmtDate(doc.createdAt)),
           metaRow(t("m.model"), doc.model),

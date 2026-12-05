@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jorge Pérez Burgueño and Nodus contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Smart Citations in Zotero's PDF reader: the toolbar button and its settings balloon, a
-// drawing layer per page and the popover of each reference.
+// Smart Citations in Zotero's PDF and EPUB reader: toolbar, markers and reference popovers.
 //
 // The layer never takes the pointer (pointer-events: none), so selecting, annotating and
 // following links work as before. Hover and click are read from ordinary, passive
@@ -12,6 +11,7 @@
 /* eslint-disable no-undef */
 import { CitationService as S } from "./citations-service.sys.mjs";
 import { percentRect } from "./citations-doc.sys.mjs";
+import { analyzeEpub, epubRange, epubView } from "./citations-epub.sys.mjs";
 
 const { Zotero } = ChromeUtils.importESModule("chrome://zotero/content/zotero.mjs");
 const { setTimeout, clearTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
@@ -72,6 +72,8 @@ const UI_CSS = `
 .nsc-btn:hover{background:var(--nsc-chip)}
 .nsc-btn.nsc-primary{background:var(--nsc-accent,#cc2936);border-color:var(--nsc-accent,#cc2936);color:var(--nsc-on,#fff)}
 .nsc-btn:disabled{opacity:.5;cursor:default}
+.nsc-actions--pair{flex-wrap:nowrap;align-items:stretch}
+.nsc-actions--pair>.nsc-btn{flex:1 1 auto;min-width:0;padding-inline:8px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .nsc-sub{border-top:1px solid var(--nsc-line);margin-top:10px;padding-top:4px;display:flex;gap:4px 8px;flex-wrap:wrap}
 .nsc-link{font:inherit;border:0;background:none;color:var(--nsc-muted);font-size:11.5px;padding:4px 2px;cursor:pointer;text-decoration:none}
 .nsc-link:hover{color:var(--nsc-fg);text-decoration:underline}
@@ -172,7 +174,11 @@ export function createCitationsReader({ theme, openSettings } = {}) {
     const pv = primaryView(reader);
     if (!pv) throw new Error("no view");
     await pv.initializedPromise;
-    for (let i = 0; i < 100 && !pdfApp(reader)?.pdfDocument; i++) await new Promise((r) => setTimeout(r, 100));
+    for (let i = 0; i < 100; i++) {
+      if (state.epub ? epubView(reader) : pdfApp(reader)?.pdfDocument) return;
+      if (state.detached || !S.pref("enabled")) return;
+      await new Promise((r) => setTimeout(r, 100));
+    }
   }
 
   const hasNative = (reader) => { try { return Object.keys(rawPV(reader)?._processedPageOverlays || {}).length > 0; } catch (e) { return false; } };
@@ -200,6 +206,22 @@ export function createCitationsReader({ theme, openSettings } = {}) {
       setStatus(state, "waiting");
       await waitReady(state);
       if (job.cancelled) return;
+      if (state.epub) {
+        const book = epubView(reader);
+        if (!book) throw new Error("EPUB view unavailable");
+        setStatus(state, "readingEpub");
+        const detect = Object.fromEntries(["body", "notes", "endnotes", "bibliography", "abbreviated"].map((key) => [key, !!S.pref(key)]));
+        const snapshot = await analyzeEpub(book, {
+          detect, cancelled: () => job.cancelled,
+          pause: () => new Promise((resolve) => setTimeout(resolve, 0)),
+        });
+        if (!snapshot || job.cancelled) return;
+        state.epubSnapshot = { book, blocks: snapshot.blocks };
+        state.result = snapshot.result;
+        setStatus(state, "matching");
+        await refresh(state);
+        return;
+      }
       if (!force) {
         const cached = await S.cachedAnalysis(attachment);
         if (cached && !job.cancelled) { trace("cached " + state.docKey); state.result = cached; await refresh(state); return; }
@@ -282,13 +304,14 @@ export function createCitationsReader({ theme, openSettings } = {}) {
 
   async function refresh(state) {
     if (!state.result) return;
-    if (!state.result.analyzable) { state.resolved = { marks: [], total: 0, linked: 0 }; setStatus(state, "scanned"); clearLayers(state); return; }
-    const resolved = await S.resolveDocument(state.result, state.docKey);
-    if (state.cancelled && !S.pref("enabled")) return;
+    if (!state.result.analyzable) { state.resolved = { marks: [], total: 0, linked: 0 }; setStatus(state, state.epub ? "noEpubText" : "scanned"); clearLayers(state); return; }
+    const result = state.result;
+    const resolved = await S.resolveDocument(result, state.docKey);
+    if (state.detached || state.result !== result || !S.pref("enabled")) return;
     state.resolved = resolved;
     state.version = (state.version || 0) + 1;
     state.byPage = new Map();
-    for (const m of resolved.marks) for (const pl of m.places) {
+    if (!state.epub) for (const m of resolved.marks) for (const pl of m.places) {
       const list = state.byPage.get(pl.pageIndex) || [];
       list.push({ mark: m, rects: pl.rects });
       state.byPage.set(pl.pageIndex, list);
@@ -313,12 +336,79 @@ export function createCitationsReader({ theme, openSettings } = {}) {
     (doc.head || doc.documentElement).append(st);
   }
 
+  function viewDoc(state) { return state.epub ? epubView(state.reader)?.doc || null : pdfDoc(state); }
+
   function clearLayers(state) {
-    const doc = pdfDoc(state);
+    const doc = state.pdfDocRef || viewDoc(state);
     if (doc) for (const n of Array.from(doc.querySelectorAll("." + LAYER))) n.remove();
   }
 
+  function drawEpub(state) {
+    const snapshot = state.epubSnapshot;
+    if (!snapshot || !state.resolved) return;
+    const { book, blocks } = snapshot;
+    const doc = book.doc;
+    const win = doc.defaultView;
+    if (!win) return;
+    clearLayers(state);
+    ensureStyle(doc, "nodus-sc-style", LAYER_CSS);
+    const layer = make(doc, "div", LAYER);
+    layer.style.position = "fixed";
+    const style = S.pref("style") === "highlight" ? "highlight" : S.pref("style") === "icon" ? "icon" : "underline";
+    layer.dataset.style = style;
+    const dark = scheme(state.reader) === "dark";
+    const colors = S.colors(dark ? "dark" : "light");
+    const visible = new Set();
+    for (const [index, root] of book.roots.entries()) {
+      if (!root.isConnected) continue;
+      const rect = root.getBoundingClientRect();
+      if (rect.right > 0 && rect.left < win.innerWidth && rect.bottom > 0 && rect.top < win.innerHeight) visible.add(index);
+    }
+    const hits = [];
+    for (const mark of state.resolved.marks) {
+      const color = colors[mark.state];
+      for (const place of mark.places) {
+        const block = blocks[place.block];
+        if (!block || !visible.has(block.rootIndex)) continue;
+        const range = epubRange(block, place.from, place.to);
+        if (!range) continue;
+        let last = null;
+        for (const rect of range.getClientRects()) {
+          if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= win.innerWidth || rect.bottom <= 0 || rect.top >= win.innerHeight) continue;
+          const item = make(doc, "div", "nsc-r nsc-" + mark.state);
+          item.dataset.mark = mark.id;
+          item.style.left = rect.left + "px";
+          item.style.top = rect.top + "px";
+          item.style.width = rect.width + "px";
+          item.style.height = rect.height + "px";
+          item.style.setProperty("--c", color);
+          item.style.setProperty("--bg", hexA(color, dark ? 0.30 : 0.16));
+          item.style.setProperty("--bg2", hexA(color, dark ? 0.42 : 0.26));
+          layer.append(item);
+          last = { mark, viewportRect: rect };
+          hits.push(last);
+        }
+        if (style === "icon" && last) {
+          const button = make(doc, "button", "nsc-dot", "·");
+          button.type = "button";
+          button.title = statusLabel(mark.items[0]);
+          button.setAttribute("aria-label", button.title);
+          button.style.left = Math.min(last.viewportRect.right, win.innerWidth - 14) + "px";
+          button.style.top = last.viewportRect.top + "px";
+          button.style.setProperty("--c", color);
+          const anchor = last;
+          button.addEventListener("click", () => openPopover(state, mark, true, anchor));
+          layer.append(button);
+        }
+      }
+    }
+    state.epubHits = hits;
+    if (hits.length) doc.documentElement.append(layer);
+    if (state.hover) setHover(state, state.hover, true);
+  }
+
   function drawAll(state, force = false) {
+    if (state.epub) { drawEpub(state); return; }
     const doc = pdfDoc(state);
     if (!doc || !state.byPage) return;
     // The reader can replace the view's document (a tab loaded in the background, a reload):
@@ -388,6 +478,8 @@ export function createCitationsReader({ theme, openSettings } = {}) {
   // ───────────────────────────────────────── pointer
 
   function markAtPoint(state, event) {
+    if (state.epub) return state.epubHits?.find(({ viewportRect: r }) =>
+      event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) || null;
     const doc = pdfDoc(state);
     const target = event.target;
     const pageEl = target && target.closest ? target.closest(".page[data-page-number]") : null;
@@ -419,7 +511,7 @@ export function createCitationsReader({ theme, openSettings } = {}) {
   }
 
   function setHover(state, hit, on) {
-    const doc = pdfDoc(state);
+    const doc = viewDoc(state);
     if (!doc) return;
     for (const n of Array.from(doc.querySelectorAll(".nsc-r.nsc-hover"))) n.classList.remove("nsc-hover");
     if (on && hit) for (const n of Array.from(doc.querySelectorAll(`.nsc-r[data-mark="${hit.mark.id}"]`))) n.classList.add("nsc-hover");
@@ -448,7 +540,8 @@ export function createCitationsReader({ theme, openSettings } = {}) {
 
   function onClick(state, event) {
     if (event.button !== 0 || event.detail > 1) return;
-    const win = pdfWin(state.reader);
+    if (state.epub && event.target?.closest?.("a[href], a[data-href], .nsc-dot")) return;
+    const win = state.epub ? viewDoc(state)?.defaultView : pdfWin(state.reader);
     const sel = win && win.getSelection ? win.getSelection() : null;
     if (sel && !sel.isCollapsed) return;
     const hit = markAtPoint(state, event);
@@ -506,9 +599,13 @@ export function createCitationsReader({ theme, openSettings } = {}) {
   }
 
   function anchorBox(state, hit, mark) {
-    const win = pdfWin(state.reader);
+    const win = state.epub ? viewDoc(state)?.defaultView : pdfWin(state.reader);
     const frame = win?.frameElement;
     const fr = frame ? frame.getBoundingClientRect() : { left: 0, top: 0 };
+    if (hit?.viewportRect) {
+      const r = hit.viewportRect;
+      return { left: fr.left + r.left, top: fr.top + r.top, bottom: fr.top + r.bottom };
+    }
     if (hit && hit.box) {
       return { left: fr.left + hit.box.left + hit.rect.left * hit.box.width, top: fr.top + hit.box.top + hit.rect.top * hit.box.height, bottom: fr.top + hit.box.top + (hit.rect.top + hit.rect.height) * hit.box.height };
     }
@@ -690,7 +787,10 @@ export function createCitationsReader({ theme, openSettings } = {}) {
       if (parsed && (parsed.title || parsed.doi)) secondary.push(link(tr("act.searchOnline"), () => act(state, () => S.searchOnline(parsed))));
     }
     if (primary[0]) primary[0].classList.add("nsc-primary");
-    const row = make(doc, "div", "nsc-actions"); row.append(...primary); el.append(row);
+    const paired = item.state === "red" && primary.length === 2;
+    const row = make(doc, "div", paired ? "nsc-actions nsc-actions--pair" : "nsc-actions");
+    row.append(...primary);
+    el.append(row);
     if (item.state !== "gray") secondary.push(link(tr("act.correct"), () => { state.pop.view = "choose"; state.pop.pinned = true; renderPopover(state); }));
     secondary.push(link(tr("act.dismiss"), () => act(state, async () => { await S.dismiss(state.docKey, item.fp); closePopover(state); }, tr("toast.dismissed"))));
     const sub = make(doc, "div", "nsc-sub"); sub.append(...secondary); el.append(sub);
@@ -824,6 +924,8 @@ export function createCitationsReader({ theme, openSettings } = {}) {
     if (s.kind === "done") return tr("run.done", { n: s.n, linked: s.linked });
     if (s.kind === "none") return tr("run.none");
     if (s.kind === "scanned") return tr("run.scanned");
+    if (s.kind === "noEpubText") return tr("run.noEpubText");
+    if (s.kind === "readingEpub") return tr("run.readingEpub");
     if (s.kind === "failed") return tr("run.failed");
     if (s.kind === "manual") return tr("run.manual");
     return tr("run.waiting");
@@ -920,7 +1022,7 @@ export function createCitationsReader({ theme, openSettings } = {}) {
 
   function listen(state) {
     if (state.listening) return;
-    const doc = pdfDoc(state);
+    const doc = viewDoc(state);
     if (!doc) return;
     state.onMove = (e) => onMove(state, e);
     state.onClick = (e) => onClick(state, e);
@@ -932,18 +1034,26 @@ export function createCitationsReader({ theme, openSettings } = {}) {
     doc.addEventListener("click", state.onClick, { passive: true, capture: true });
     doc.addEventListener("mouseleave", state.onLeave, { passive: true });
     doc.addEventListener("keydown", state.onKey, { passive: true });
-    const viewer = doc.getElementById("viewer") || doc.body;
+    const viewer = state.epub ? doc.body : doc.getElementById("viewer") || doc.body;
     const Obs = doc.defaultView.MutationObserver;
     let queued = false;
-    state.mutation = new Obs(() => {
+    state.scheduleDraw = () => {
       if (queued) return;
       queued = true;
-      doc.defaultView.requestAnimationFrame(() => { queued = false; drawAll(state); });
-    });
+      doc.defaultView.requestAnimationFrame(() => {
+        queued = false;
+        if (state.listening && state.pdfDocRef === doc) drawAll(state);
+      });
+    };
+    if (state.epub) {
+      doc.addEventListener("scroll", state.scheduleDraw, { capture: true, passive: true });
+      doc.defaultView.addEventListener("resize", state.scheduleDraw);
+    }
+    state.mutation = new Obs(state.scheduleDraw);
     state.mutation.observe(viewer, { childList: true, subtree: true });
     state.pdfDocRef = doc;
     state.listening = true;
-    try { watchNativePopups(state); } catch (e) { Zotero.logError(e); }
+    if (!state.epub) try { watchNativePopups(state); } catch (e) { Zotero.logError(e); }
   }
 
   function unlisten(state) {
@@ -954,6 +1064,10 @@ export function createCitationsReader({ theme, openSettings } = {}) {
       doc.removeEventListener("click", state.onClick, { capture: true });
       doc.removeEventListener("mouseleave", state.onLeave);
       doc.removeEventListener("keydown", state.onKey);
+      if (state.epub) {
+        doc.removeEventListener("scroll", state.scheduleDraw, { capture: true });
+        doc.defaultView.removeEventListener("resize", state.scheduleDraw);
+      }
     } catch (e) {}
     try { state.mutation?.disconnect(); } catch (e) {}
     try { state.nativeObserver?.disconnect(); } catch (e) {}
@@ -969,6 +1083,8 @@ export function createCitationsReader({ theme, openSettings } = {}) {
     closePopover(state);
     clearLayers(state);
     state.result = null; state.resolved = null; state.byPage = null; state.hover = null; state.nativeHover = null;
+    if (state.epub) state.pdfDocRef?.getElementById("nodus-sc-style")?.remove();
+    state.epubSnapshot = null; state.epubHits = null;
     setStatus(state, "idle");
   }
 
@@ -1007,7 +1123,8 @@ export function createCitationsReader({ theme, openSettings } = {}) {
 
   return {
     attach(reader, doc, group) {
-      if (!reader || (reader.type !== "pdf" && reader._type !== "pdf") || reader._isTransient?.()) return;
+      const type = [reader?.type, reader?._type].find((value) => value === "pdf" || value === "epub");
+      if (!type || reader._isTransient?.()) return;
       // The reader hands its document over without Xrays; DOM calls need them (a waived
       // MutationObserver cannot read options built here).
       try { doc = Cu.unwaiveXrays(doc); } catch (e) {}
@@ -1024,7 +1141,7 @@ export function createCitationsReader({ theme, openSettings } = {}) {
         button.setAttribute("aria-haspopup", "dialog");
         button.setAttribute("aria-controls", SETTINGS_ID);
         button.setAttribute("aria-expanded", "false");
-        state = { reader, doc, button };
+        state = { reader, doc, button, epub: type === "epub" };
         readers.set(doc, state);
         button.addEventListener("click", () => openSettingsBalloon(state));
         state.unsubscribe = S.onChange((ev) => onServiceChange(state, ev));

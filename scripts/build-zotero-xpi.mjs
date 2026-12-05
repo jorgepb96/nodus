@@ -190,6 +190,7 @@ export function buildXpi() {
       'content/translation-center.html',
       'content/translation-service.sys.mjs',
       'content/translation-core.sys.mjs',
+      'content/translation-epub.sys.mjs',
       'content/translation-strings.sys.mjs',
       // Research Canvas: the window, its picker and the session modules it loads.
       ...['research-canvas.html', 'research-canvas.css', 'canvas-picker.html', 'canvas-picker.js', 'canvas-style-loader.js',
@@ -203,7 +204,7 @@ export function buildXpi() {
       'content/backup-zip.sys.mjs', 'content/backup-core.sys.mjs', 'content/backup-service.sys.mjs',
       // Smart Citations: the engine, its worker and the reader layer.
       ...['citations-text.sys.mjs', 'citations-match.sys.mjs', 'citations-doc.sys.mjs', 'citations-strings.sys.mjs',
-        'citations-service.sys.mjs', 'citations-reader.sys.mjs', 'citations-worker.mjs'].map((name) => `content/${name}`),
+        'citations-service.sys.mjs', 'citations-reader.sys.mjs', 'citations-epub.sys.mjs', 'citations-worker.mjs'].map((name) => `content/${name}`),
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.wasm',
       'icons/nodus.svg',

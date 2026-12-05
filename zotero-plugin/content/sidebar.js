@@ -369,12 +369,12 @@ const I18N = {
     "reasoning.title": "Thinking / reasoning effort (if the model supports it)",
     "reasoning.default": "Auto", "reasoning.off": "Off", "reasoning.low": "Low", "reasoning.medium": "Medium", "reasoning.high": "High",
     "hl.btn": "Auto-highlight the document", "hl.title": "Auto-highlight colors", "hl.high": "Very important", "hl.medium": "Important",
-    "hl.hint": "Open the PDF in Zotero's reader, then press 🖍️ to highlight the most important passages (red = very important, yellow = important).",
+    "hl.hint": "Open the PDF or EPUB in Zotero's reader, then press 🖍️ to highlight the most important passages (red = very important, yellow = important).",
     "hl.analyzing": "Reading the document and highlighting the most important passages…",
-    "hl.noReader": "Open the document in Zotero's PDF reader first, then press 🖍️ again.",
+    "hl.noReader": "Open a PDF or EPUB in Zotero's reader first, then press 🖍️ again.",
     "hl.noText": "Couldn't read the document text.", "hl.noPassages": "The model didn't return any passages to highlight.",
     "hl.result": "🖍️ Highlighted {n} passages — {high} very important (red), {medium} important (yellow).",
-    "hl.missed": "{n} couldn't be located in the PDF and were skipped.",
+    "hl.missed": "{n} couldn't be located in the document and were skipped.",
     "hl.revert": "Undo highlights", "hl.reverted": "Highlights removed.", "hl.redo": "Redo highlights", "hl.redone": "Highlights restored.",
     "model.search": "Search models…", "model.pinHint": "— pin models in Providers —", "model.noMatch": "No models match.",
     "prov.delKey": "Remove API key", "prov.delKeyConfirm": "Remove the saved {provider} API key? This can't be undone.",
@@ -710,12 +710,12 @@ const I18N = {
     "reasoning.title": "Razonamiento / esfuerzo de pensamiento (si el modelo lo permite)",
     "reasoning.default": "Auto", "reasoning.off": "No", "reasoning.low": "Bajo", "reasoning.medium": "Medio", "reasoning.high": "Alto",
     "hl.btn": "Auto-subrayar el documento", "hl.title": "Colores de auto-subrayado", "hl.high": "Muy importante", "hl.medium": "Importante",
-    "hl.hint": "Abre el PDF en el lector de Zotero y pulsa 🖍️ para subrayar los pasajes más importantes (rojo = muy importante, amarillo = importante).",
+    "hl.hint": "Abre el PDF o EPUB en el lector de Zotero y pulsa 🖍️ para subrayar los pasajes más importantes (rojo = muy importante, amarillo = importante).",
     "hl.analyzing": "Leyendo el documento y subrayando los pasajes más importantes…",
-    "hl.noReader": "Abre primero el documento en el lector de PDF de Zotero y vuelve a pulsar 🖍️.",
+    "hl.noReader": "Abre un PDF o EPUB en el lector de Zotero y vuelve a pulsar 🖍️.",
     "hl.noText": "No se pudo leer el texto del documento.", "hl.noPassages": "El modelo no devolvió pasajes para subrayar.",
     "hl.result": "🖍️ Subrayados {n} pasajes — {high} muy importantes (rojo), {medium} importantes (amarillo).",
-    "hl.missed": "{n} no se pudieron localizar en el PDF y se omitieron.",
+    "hl.missed": "{n} no se pudieron localizar en el documento y se omitieron.",
     "hl.revert": "Deshacer subrayados", "hl.reverted": "Subrayados eliminados.", "hl.redo": "Rehacer subrayados", "hl.redone": "Subrayados restaurados.",
     "model.search": "Buscar modelos…", "model.pinHint": "— fija modelos en Proveedores —", "model.noMatch": "Ningún modelo coincide.",
     "prov.delKey": "Eliminar API key", "prov.delKeyConfirm": "¿Eliminar la API key guardada de {provider}? No se puede deshacer.",
@@ -4001,7 +4001,7 @@ function loadConversation(id) {
 // ─────────────────────────────────────────── auto-highlight
 const HL_SYSTEM =
   "You pick the most important passages of a document to highlight for a student. " +
-  "Read the DOCUMENT TEXT and choose the passages that matter most, as EXACT verbatim quotes copied from the text — do NOT paraphrase, keep the exact wording so they can be located in the PDF. " +
+  "Read the DOCUMENT TEXT and choose the passages that matter most, as EXACT verbatim quotes copied from the text — do NOT paraphrase, keep the exact wording so they can be located in the document. " +
   "Assign each a level: 'high' for the few MOST important (core thesis, key definitions, critical findings/conclusions) and 'medium' for important supporting points. " +
   "Prefer a single sentence or a short clause per passage (never a whole paragraph). Return between 8 and 25 passages. " +
   'Respond with ONLY a JSON array and nothing else: [{"text":"exact quote","level":"high|medium"}].';
@@ -4044,18 +4044,20 @@ function highlightRangeText(raw, range, attachment) {
 function chooseHighlightRange() {
   return (async () => {
     const doc = outlineSyncDoc();
-    if (doc?.isPdf) await loadChatOutline();
-    const entries = (doc?.isPdf && outlineState.data?.entries) || [];
-    const { index: pageIndex, label } = doc?.isPdf ? outlinePageInfo() : { index: -1, label: "" };
+    if (doc?.isPdf || doc?.isEpub) await loadChatOutline();
+    if (doc && outlineState.doc?.reader !== doc.reader) return null;
+    const entries = (outlineState.data?.entries || []).filter((entry) => doc?.isPdf || (doc?.isEpub && entry.href));
+    const { index, label } = doc?.isPdf || doc?.isEpub ? outlinePageInfo() : { index: -1, label: "" };
+    const pageIndex = doc?.isPdf ? index : -1;
     const pageLabel = pageIndex >= 0 ? label || String(pageIndex + 1) : "";
     // The section offered first: the chat's own, else the one being read.
     const scope = state.sectionScope;
     let entryId = scope && outlineState.data && String(scope.attachmentKey) === String(outlineState.data.attachmentKey) ? scope.entryId : null;
     if (!entries.some((e) => e.id === entryId)) {
-      const here = pageIndex >= 0 ? NO.activeIndex(entries, pageIndex) : -1;
+      const here = index >= 0 ? NO.activeIndex(entries, index) : -1;
       entryId = here >= 0 ? entries[here].id : (entries[0] ? entries[0].id : null);
     }
-    let choice = scope && entryId && entries.length ? "section" : "doc";
+    let choice = "doc";
     return new Promise((resolve) => {
       const previous = document.activeElement;
       const modal = el("div", "nd-modal");
@@ -4067,8 +4069,8 @@ function chooseHighlightRange() {
       const options = [
         { id: "doc", icon: "book", title: t("hl.optDoc"), desc: t("hl.optDocDesc"), enabled: true },
         { id: "section", icon: "outline", title: t("hl.optSection"), desc: entries.length ? t("hl.optSectionDesc") : t("hl.optSectionNone"), enabled: entries.length > 0 },
-        { id: "page", icon: "page", title: t("hl.optPage"), desc: pageIndex >= 0 ? tf("hl.optPageDesc", { page: pageLabel }) : t("hl.optPageNone"), enabled: pageIndex >= 0 },
       ];
+      if (!doc?.isEpub) options.push({ id: "page", icon: "page", title: t("hl.optPage"), desc: pageIndex >= 0 ? tf("hl.optPageDesc", { page: pageLabel }) : t("hl.optPageNone"), enabled: pageIndex >= 0 });
       const sectionHost = el("div", "nd-hl-section");
       const buttons = [];
       const paint = () => {
@@ -4114,7 +4116,7 @@ function chooseHighlightRange() {
       ok.addEventListener("click", () => {
         if (choice === "section") {
           const entry = entries.find((e) => e.id === entryId);
-          const picked = entry ? outlineScopeWithText(entry) : null;
+          const picked = entry ? outlineScopeFor(entry) : null;
           done(picked ? { kind: "section", scope: picked } : null);
         } else if (choice === "page") done({ kind: "page", pageIndex, pageLabel });
         else done({ kind: "doc" });
@@ -4139,10 +4141,11 @@ async function autoHighlight(range) {
   if (state.busy || !NH) return;
   if (!(await ensureConnected())) { if (!state.conv) startNewConversation(); addMessage("assistant", t("chat.offline")); return; }
   if (!currentModel()) { if (!state.conv) startNewConversation(); addMessage("assistant", t("chat.noModel")); return; }
-  // Highlight the PDF the user is looking at, not whichever reader tab is first.
   const reader = activeReader();
-  const rp = NH.getReaderPdf(reader);
-  if (!rp) { if (!state.conv) startNewConversation(); addMessage("assistant", t("hl.noReader")); return; }
+  const rp = reader && NH.getReaderPdf(reader);
+  const dom = !rp && reader ? NDR?.domView(reader) : null;
+  const epub = dom?.kind === "epub" ? dom : null;
+  if (!rp && !epub) { if (!state.conv) startNewConversation(); addMessage("assistant", t("hl.noReader")); return; }
   if (!state.conv) startNewConversation();
   state.busy = true; state.abort = new AbortController(); updateSendEnabled();
   const bodyEl = addMessage("assistant", range && range.kind === "section" && range.scope
@@ -4151,18 +4154,33 @@ async function autoHighlight(range) {
   const signal = state.abort.signal;
   // Load every page's text layer while the model thinks: the reader only keeps
   // the pages on screen, and quotes are searched across the whole PDF.
-  const pageDataP = NH.collectPageData(rp, signal);
-  pageDataP.catch(() => {});
+  const pageDataP = rp ? NH.collectPageData(rp, signal) : null;
+  pageDataP?.catch(() => {});
   try {
-    const raw = await getDocumentText();
-    const ranged = highlightRangeText(raw, range, readerAttachment(reader));
+    const attachment = readerAttachment(reader);
+    const scope = range?.kind === "section" ? range.scope : null;
+    if (scope && (String(attachment?.key) !== String(scope.attachmentKey) || Number(attachment?.libraryID) !== Number(scope.libraryID))) {
+      bodyEl.textContent = t("hl.noText");
+      return;
+    }
+    const bounds = epub && scope ? epubSectionBounds(reader, scope.href, scope.nextHref) : null;
+    let ranged;
+    if (epub) {
+      const roots = bounds?.containers || epub.roots;
+      ranged = roots.length && (!scope || bounds) ? epubTextBetween(roots, bounds?.start || roots[0], bounds?.end) : "";
+    } else {
+      const raw = await getDocumentText();
+      ranged = highlightRangeText(raw, range, attachment);
+    }
     if (range && range.kind === "page" && !ranged.trim()) { bodyEl.textContent = tf("hl.noPageText", { page: range.pageLabel || String(range.pageIndex + 1) }); return; }
     const docInfo = NU ? NU.sampleDocText(ranged, DOC_CHAR_LIMIT) : { text: ranged };
     if (!docInfo.text) { bodyEl.textContent = t("hl.noText"); return; }
     const note = range && range.kind === "page" ? HL_PAGE_NOTE : "";
     const passages = state.mode === "connected" ? await fetchHighlightsConnected(docInfo.text, signal) : await fetchHighlightsStandalone(docInfo.text, signal, note);
     if (!passages || !passages.length) { bodyEl.textContent = t("hl.noPassages"); return; }
-    const res = await NH.highlightPassages(passages, state.hlColors, { reader: rp.reader, signal, pageData: await pageDataP });
+    const res = epub
+      ? await NDR.highlightEpubPassages(reader, epub, passages, state.hlColors, bounds, signal)
+      : await NH.highlightPassages(passages, state.hlColors, { reader, signal, pageData: await pageDataP });
     if (res.error === "no-reader") { bodyEl.textContent = t("hl.noReader"); return; }
     if (res.error === "no-text") { bodyEl.textContent = t("hl.noText"); return; }
     renderHighlightResult(bodyEl, res);
@@ -11802,17 +11820,29 @@ function epubTextBetween(containers, start, end, limit) {
   }
   return out.join("").replace(/[ \t\u00a0]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 }
-function epubSectionText(reader, href, nextHref) {
+function epubSectionBounds(reader, href, nextHref) {
   const parts = outlineEpubView(reader);
   const view = parts && parts.view;
-  if (!view || typeof view._getHrefTarget !== "function" || !href) return "";
+  if (!view || typeof view._getHrefTarget !== "function" || !href) return null;
   try {
     const renderers = Array.from(NV ? NV.unwrap(view._sectionRenderers) : view._sectionRenderers);
     const containers = renderers.map((r) => { const u = NV ? NV.unwrap(r) : r; return u && u.container; });
     const target = (h) => { try { return h ? view._getHrefTarget(h) || null : null; } catch (e) { return null; } };
     const start = target(href);
-    return start ? epubTextBetween(containers, start, target(nextHref)) : "";
-  } catch (e) { logOutline(e); return ""; }
+    const end = target(nextHref);
+    const first = containers.findIndex((root) => root?.contains(start));
+    if (first < 0) return null;
+    const last = end ? containers.findIndex((root) => root?.contains(end)) : containers.length - 1;
+    return {
+      containers: containers.slice(first, Math.max(first, last) + 1),
+      start,
+      end: last >= first ? end : null,
+    };
+  } catch (e) { logOutline(e); return null; }
+}
+function epubSectionText(reader, href, nextHref) {
+  const bounds = epubSectionBounds(reader, href, nextHref);
+  return bounds ? epubTextBetween(bounds.containers, bounds.start, bounds.end) : "";
 }
 // Squashed text (no whitespace, case or soft hyphens) and its 32-character
 // shingles: an index chunk belongs to the section when its head or tail is in it.

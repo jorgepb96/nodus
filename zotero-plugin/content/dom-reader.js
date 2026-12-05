@@ -81,7 +81,7 @@
 
   // Paragraphs of one root: [{ block, text, map }] where map[i] = [textNode, offset]
   // for each character of text (spaces collapsed, text trimmed).
-  function rootParagraphs(root, extraSkip) {
+  function rootParagraphs(root, extraSkip, includesNode) {
     const doc = root.ownerDocument;
     const out = [];
     const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
@@ -96,7 +96,7 @@
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const value = n.nodeValue || "";
       if (!value.trim() && (!cur || /\s$/.test(cur.text) || !cur.text)) continue;
-      if (isSkipped(n.parentNode, extraSkip)) continue;
+      if ((includesNode && !includesNode(n)) || isSkipped(n.parentNode, extraSkip)) continue;
       const block = blockOf(n);
       if (!cur || cur.block !== block) { flush(); cur = { block, text: "", map: [] }; }
       for (let i = 0; i < value.length; i++) {
@@ -291,37 +291,80 @@
   // Letters and digits only, lowercase, without accents: the cited text comes from
   // Zotero's extracted text, whose spaces, quotes and hyphens differ from the DOM.
   function foldChar(ch) { return String(ch).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); }
+  function passageIndex(root, includesNode) {
+    let norm = "";
+    const map = [];
+    for (const p of rootParagraphs(root, "", includesNode)) {
+      for (let i = 0; i < p.text.length; i++) {
+        const folded = foldChar(p.text[i]);
+        norm += folded;
+        for (let j = 0; j < folded.length; j++) map.push(p.map[i]);
+      }
+    }
+    return { norm, map };
+  }
+  function indexedRange(root, map, start, length) {
+    const a = map[start], b = map[Math.min(map.length - 1, start + length - 1)];
+    if (!a || !b) return null;
+    const range = root.ownerDocument.createRange();
+    range.setStart(a[0], a[1]);
+    range.setEnd(b[0], b[1] + 1);
+    return range;
+  }
+  const normalizedQuote = (quote) => Array.from(String(quote || ""), foldChar).join("");
   // The DOM range of `quote` in the view's text (whole book for EPUB), or null.
   function findPassage(roots, quote) {
-    let target = "";
-    for (const ch of String(quote || "")) target += foldChar(ch);
+    const target = normalizedQuote(quote);
     if (target.length < 8) return null;
+    // The start of the passage, else a piece from its middle (its edges may be cut).
+    const probes = [[0, Math.min(90, target.length)], [Math.floor(target.length / 3), Math.min(70, target.length - Math.floor(target.length / 3))]];
     for (const root of roots) {
-      let norm = "";
-      const map = [];
-      for (const p of rootParagraphs(root)) {
-        for (let i = 0; i < p.text.length; i++) {
-          const f = foldChar(p.text[i]);
-          for (let k = 0; k < f.length; k++) { norm += f[k]; map.push(p.map[i]); }
-        }
-      }
-      // The start of the passage, else a piece from its middle (its edges may be cut).
-      const probes = [[0, Math.min(90, target.length)], [Math.floor(target.length / 3), Math.min(70, target.length - Math.floor(target.length / 3))]];
+      const { norm, map } = passageIndex(root);
       for (const [from, len] of probes) {
         if (len < 12) continue;
         const at = norm.indexOf(target.slice(from, from + len));
         if (at < 0) continue;
-        const start = Math.max(0, at - from);
-        const end = Math.min(map.length - 1, start + target.length - 1);
-        const a = map[start], b = map[end];
-        if (!a || !b) continue;
-        const range = root.ownerDocument.createRange();
-        range.setStart(a[0], a[1]);
-        range.setEnd(b[0], Math.min(b[1] + 1, (b[0].nodeValue || "").length));
-        return range;
+        const range = indexedRange(root, map, Math.max(0, at - from), target.length);
+        if (range) return range;
       }
     }
     return null;
+  }
+  // Persistent EPUB highlights require a complete match within the chosen epigraph.
+  async function highlightEpubPassages(reader, view, passages, colors, bounds, signal) {
+    const roots = bounds?.containers || view.roots;
+    const pending = new Map(passages.map((passage) => [normalizedQuote(passage.text), passage]));
+    const applied = [];
+    const Cu = Components.utils;
+    const manager = view.ir._annotationManager;
+    const global = Cu.getGlobalForObject(manager);
+    for (const [i, root] of roots.entries()) {
+      if (!pending.size) break;
+      if (i % 8 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+      signal.throwIfAborted();
+      if (!root) continue;
+      const start = i === 0 ? bounds?.start : null;
+      const end = i === roots.length - 1 ? bounds?.end : null;
+      const include = (node) => (!start || start.contains(node) || (start.compareDocumentPosition(node) & 4))
+        && (!end || (!end.contains(node) && !(end.compareDocumentPosition(node) & 4)));
+      const { norm, map } = passageIndex(root, include);
+      for (const [quote, passage] of pending) {
+        if (quote.length < 8) continue;
+        const at = norm.indexOf(quote);
+        if (at < 0) continue;
+        try {
+          const range = indexedRange(root, map, at, quote.length);
+          const annotation = range && view.pv.getAnnotationFromRange(range, "highlight", colors[passage.level] || colors.medium);
+          if (!annotation) continue;
+          const data = JSON.parse(JSON.stringify(annotation));
+          const saved = manager.addAnnotation(Cu.cloneInto(data, global));
+          if (!saved) continue;
+          applied.push({ key: saved.id || saved.key, level: passage.level, annotation: data });
+          pending.delete(quote);
+        } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+      }
+    }
+    return { applied, missed: Array.from(pending.values(), (passage) => passage.text), reader };
   }
   // Show the range (the view's own navigation) and highlight it for `seconds`.
   function showRange(view, range, seconds, color) {
@@ -362,6 +405,6 @@
     // pure (tested)
     buildDomPlan, rootParagraphs, findPassage,
     // reader
-    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark, showRange,
+    domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark, showRange, highlightEpubPassages,
   };
 })();

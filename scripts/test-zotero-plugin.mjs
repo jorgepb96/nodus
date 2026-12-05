@@ -6585,7 +6585,7 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
   assert.match(modal, /makePicker\(sectionHost, \{/);
   assert.match(modal, /const ok = el\("button", "nd-btn-primary", t\("modal\.highlight"\)\);/);
   assert.match(js, /const range = await chooseHighlightRange\(\)[\s\S]*?if \(!range\) return;\s*await autoHighlight\(range\)/);
-  assert.match(js, /const ranged = highlightRangeText\(raw, range, readerAttachment\(reader\)\);/);
+  assert.match(js, /ranged = highlightRangeText\(raw, range, attachment\);/);
   assert.match(js, /const note = range && range\.kind === "page" \? HL_PAGE_NOTE : "";/);
   const dom = new JSDOM('<div id="nodus-app"></div>');
   const document = dom.window.document;

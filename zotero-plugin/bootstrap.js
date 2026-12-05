@@ -333,7 +333,21 @@ function eachMainWindow(fn) {
 
 function injectSidebar(window) {
   const doc = window.document;
-  if (doc.getElementById(SIDEBAR_ID)) return;
+  if (doc.getElementById(SIDEBAR_ID)) {
+    // An in-place XPI update keeps the existing frame, and with it the previous
+    // version's reader scripts. Point it at the installed version once, so the
+    // speakers, menus and services are the new ones without a full restart.
+    try {
+      const frame = doc.getElementById("nodus-sidebar-frame");
+      const version = Nodus.version || "";
+      const wanted = "chrome://" + (modulePackage(version) || "nodus") + "/content/sidebar.html";
+      const src = frame && String(frame.getAttribute("src") || "");
+      if (frame && src && src.split("?")[0] !== wanted) {
+        frame.setAttribute("src", wanted + (version ? "?v=" + encodeURIComponent(version) : ""));
+      }
+    } catch (error) { log(error); }
+    return;
+  }
   const browser = doc.getElementById("browser");
   if (!browser) { log("#browser not found"); return; }
 

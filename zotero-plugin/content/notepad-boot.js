@@ -7,6 +7,26 @@
 /* eslint-disable no-undef */
 (function () {
   "use strict";
+  // Floating UI (BlockNote's menus, toolbars and side menu) walks overflow
+  // ancestors and can hand a Range or a Window to getComputedStyle while the
+  // editor is inside this iframe. Gecko throws "Argument 1 is not an object"
+  // and React unmounts the whole Notepad; answer with the root element instead.
+  try {
+    const nativeGetComputedStyle = window.getComputedStyle;
+    window.getComputedStyle = function (element, pseudo) {
+      let target = element;
+      try {
+        if (target && target.nodeType === 9) target = target.documentElement;
+        else if (target && target.nodeType === 11) target = target.host || (target.ownerDocument && target.ownerDocument.documentElement);
+        else if (target && target.startContainer) {
+          const start = target.startContainer;
+          target = start.nodeType === 1 ? start : start.parentElement;
+        } else if (target && target.window === target) target = target.document && target.document.documentElement;
+        if (!target || target.nodeType !== 1 || (target.ownerDocument && target.ownerDocument !== document)) target = document.documentElement;
+      } catch (e) { target = document.documentElement; }
+      return nativeGetComputedStyle.call(window, target, pseudo);
+    };
+  } catch (e) {}
   const { Zotero } = ChromeUtils.importESModule("chrome://zotero/content/zotero.mjs");
   window.Zotero = Zotero;
   let version = "";

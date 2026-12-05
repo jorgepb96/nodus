@@ -32,6 +32,11 @@ export const SECTIONS = [
   { id: "outlines", icon: "outline", sources: [{ root: "profile", path: "nodus-zotero-outlines", dir: true }] },
   { id: "narration", icon: "volume", sources: [{ root: "profile", path: "nodus-zotero-audio", dir: true }] },
   { id: "canvas", icon: "canvas", sources: [{ root: "data", path: "nodus-canvas", dir: true }] },
+  // Advanced documents, their images, versions, drafts and inbox. Zotero notes are in Zotero.
+  { id: "notepad", icon: "pencil", sources: [{ root: "data", path: "nodus-notepad", dir: true }] },
+  // Zotero's own notes (every library). They live in Zotero's database, so the backup
+  // writes one JSON per note; on restore Notepad puts back the ones that are missing.
+  { id: "notes", icon: "notes", zoteroNotes: true, sources: [{ root: "data", path: "nodus-notepad-notes", dir: true }] },
   { id: "reading", icon: "book", sources: [{ root: "data", path: "nodus-reading.json" }] },
   { id: "properties", icon: "sliders", sources: [{ root: "data", path: "nodus-custom-properties.json" }] },
   { id: "translations", icon: "languages", sources: [
@@ -142,6 +147,31 @@ export function importablePrefs(doc) {
 const KEY = /^[A-Z0-9]{8}$/;
 const NAME_REF = /^(\d{1,9})-([A-Z0-9]{8})(?=$|[.\-_])/;
 const STRING_REFS = /(^|[:,])(\d{1,9}):([A-Z0-9]{8})(?=$|[,:])/g;
+
+// ───────────────────────────── Zotero notes
+export const NOTES_DIR = "nodus-notepad-notes";
+export const NOTE_FORMAT = "nodus-zotero-note";
+/** Where one backed-up note goes: nodus-notepad-notes/<libraryID>-<KEY>.json (remapped like any item file). */
+export function noteRel(libraryID, key) {
+  if (!Number.isInteger(Number(libraryID)) || !KEY.test(String(key || ""))) throw new Error("BACKUP_BAD_NOTE");
+  return NOTES_DIR + "/" + Number(libraryID) + "-" + key + ".json";
+}
+/**
+ * What restoring a backed-up note does, given the item with its key in Zotero now
+ * ({ isNote, html } or null). A note is never overwritten: when Zotero's note differs,
+ * the backed-up text goes into the note's history in Notepad, where it can be restored.
+ *   create   the note is missing: recreate it with its key
+ *   same     Zotero has the same text
+ *   history  Zotero's note differs: keep it, offer the backup as a version
+ *   copy     the key now belongs to another kind of item: recreate it with a new key
+ *   skip     not a backed-up note
+ */
+export function noteRestoreAction(record, current) {
+  if (!record || record.format !== NOTE_FORMAT || typeof record.html !== "string" || !KEY.test(String(record.key || "")) || !Number.isInteger(Number(record.libraryID))) return "skip";
+  if (!current) return "create";
+  if (current.isNote === false) return "copy";
+  return current.html === record.html ? "same" : "history";
+}
 
 /** A file named after an item ("1-ABCD2345.json", "1-ABCD2345-….f32"). */
 export function refFromName(fileName) {

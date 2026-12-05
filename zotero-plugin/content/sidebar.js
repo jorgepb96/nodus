@@ -50,7 +50,7 @@ const TYPING_HTML = '<span class="nd-typing" aria-label="…"><span class="nd-ty
 
 const I18N = {
   en: {
-    "tab.outline": "Outline", "tab.notes": "Notes", "ol.title": "Outline", "ol.structural": "Structural", "ol.thematic": "Thematic", "ol.type": "Outline type",
+    "tab.outline": "Outline", "tab.notes": "Notes", "tab.notepad": "Notepad", "tab.notepadTip": "Write with Notepad", "ol.title": "Outline", "ol.structural": "Structural", "ol.thematic": "Thematic", "ol.type": "Outline type",
     "ol.origin.native": "Native outline", "ol.origin.detected": "Detected automatically", "ol.origin.ai": "Generated with AI", "ol.origin.edited": "Edited manually",
     "ol.proposal": "Proposal", "ol.nativeProposalTitle": "Native outline found", "ol.detectedProposalTitle": "Outline detected on this device",
     "ol.nativeProposalSub": "From the document's own outline · {n} sections", "ol.detectedProposalSub": "Detected locally · {confidence}% confidence · {n} sections",
@@ -178,7 +178,7 @@ const I18N = {
     "backup.hint": "Not included: API keys, tokens and sign-ins, downloaded models and voices, logs. Notes and annotations live in your Zotero library and travel with Zotero sync.",
     "backup.sec.settings": "Settings", "backup.sec.chats": "Chats", "backup.sec.concepts": "Concepts", "backup.sec.visuals": "Visuals (posters and images)",
     "backup.sec.podcasts": "Podcasts", "backup.sec.quizzes": "Questions and quizzes", "backup.sec.outlines": "Outlines", "backup.sec.narration": "Narrated audio",
-    "backup.sec.canvas": "Research Canvas", "backup.sec.reading": "Reading", "backup.sec.properties": "Custom properties", "backup.sec.translations": "Translations",
+    "backup.sec.canvas": "Research Canvas", "backup.sec.notepad": "Notepad documents", "backup.sec.notes": "Zotero notes", "backup.sec.reading": "Reading", "backup.sec.properties": "Custom properties", "backup.sec.translations": "Translations",
     "backup.sec.semantic": "Semantic search index",
     "backup.files": "{n} files · {size}", "backup.file": "1 file · {size}", "backup.prefs": "{n} settings", "backup.empty": "Empty",
     "backup.total": "{size} in {n} sections", "backup.nothing": "Choose at least one section.", "backup.counting": "Measuring…",
@@ -361,7 +361,7 @@ const I18N = {
     "item.multi": "{n} documents selected",
     "meta.title": "Document details", "meta.open": "View metadata", "meta.reorder": "Drag to reorder", "meta.hint": "Drag a field to change the order of the metadata.", "meta.titleField": "Title", "meta.save": "Save changes", "meta.edit": "Edit", "meta.readHint": "Read-only. Click Edit to change the metadata.", "meta.copy": "Copy", "meta.copied": "Copied", "meta.copyFailed": "Could not copy the value.", "meta.saved": "Saved in Zotero.", "meta.saveFailed": "Could not save: {error}", "meta.discard": "Discard the changes to the metadata?", "meta.discardOk": "Discard", "meta.kind": "Type", "meta.creators": "Creators", "meta.tags": "Tags", "meta.close": "Close", "meta.empty": "No metadata to show.",
     "msg.copy": "Copy", "msg.edit": "Edit & resend", "msg.regenerate": "Regenerate",
-    "msg.saveNote": "Save as note", "msg.toCanvas": "Add to Research Canvas", "cn.toCanvas": "Add to Research Canvas", "pt.toCanvas": "Add to Research Canvas", "msg.noteSaved": "Response saved as a Zotero note ✓", "msg.noteTitle": "Nodus — {title}",
+    "msg.saveNote": "Save as note", "msg.toCanvas": "Add to Research Canvas", "cn.toCanvas": "Add to Research Canvas", "pt.toCanvas": "Add to Research Canvas", "msg.toNotepad": "Add to Notepad", "msg.noteSaved": "Response saved as a Zotero note ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Thinking / reasoning effort (if the model supports it)",
     "reasoning.default": "Auto", "reasoning.off": "Off", "reasoning.low": "Low", "reasoning.medium": "Medium", "reasoning.high": "High",
     "hl.btn": "Auto-highlight the document", "hl.title": "Auto-highlight colors", "hl.high": "Very important", "hl.medium": "Important",
@@ -389,7 +389,7 @@ const I18N = {
     "update.on": "Automatic updates on.", "update.off": "Automatic updates off.",
   },
   es: {
-    "tab.outline": "Índice", "tab.notes": "Notas", "ol.title": "Índice", "ol.structural": "Estructural", "ol.thematic": "Temático", "ol.type": "Tipo de índice",
+    "tab.outline": "Índice", "tab.notes": "Notas", "tab.notepad": "Cuaderno", "tab.notepadTip": "Escribir en el Cuaderno", "ol.title": "Índice", "ol.structural": "Estructural", "ol.thematic": "Temático", "ol.type": "Tipo de índice",
     "ol.origin.native": "Índice nativo", "ol.origin.detected": "Detectado automáticamente", "ol.origin.ai": "Generado con IA", "ol.origin.edited": "Editado manualmente",
     "ol.proposal": "Propuesta", "ol.nativeProposalTitle": "Índice nativo encontrado", "ol.detectedProposalTitle": "Índice detectado en este dispositivo",
     "ol.nativeProposalSub": "Del índice del propio documento · {n} secciones", "ol.detectedProposalSub": "Detectado localmente · {confidence} % de confianza · {n} secciones",
@@ -517,7 +517,7 @@ const I18N = {
     "backup.hint": "No se incluye: claves API, tokens ni inicios de sesión, modelos y voces descargados ni registros. Las notas y anotaciones viven en tu biblioteca de Zotero y viajan con la sincronización de Zotero.",
     "backup.sec.settings": "Ajustes", "backup.sec.chats": "Chats", "backup.sec.concepts": "Conceptos", "backup.sec.visuals": "Visuales (pósters e imágenes)",
     "backup.sec.podcasts": "Podcasts", "backup.sec.quizzes": "Preguntas y cuestionarios", "backup.sec.outlines": "Esquemas", "backup.sec.narration": "Audio narrado",
-    "backup.sec.canvas": "Research Canvas", "backup.sec.reading": "Lectura", "backup.sec.properties": "Propiedades personalizadas", "backup.sec.translations": "Traducciones",
+    "backup.sec.canvas": "Research Canvas", "backup.sec.notepad": "Documentos del Cuaderno", "backup.sec.notes": "Notas de Zotero", "backup.sec.reading": "Lectura", "backup.sec.properties": "Propiedades personalizadas", "backup.sec.translations": "Traducciones",
     "backup.sec.semantic": "Índice de búsqueda semántica",
     "backup.files": "{n} archivos · {size}", "backup.file": "1 archivo · {size}", "backup.prefs": "{n} ajustes", "backup.empty": "Vacío",
     "backup.total": "{size} en {n} secciones", "backup.nothing": "Elige al menos una sección.", "backup.counting": "Midiendo…",
@@ -700,7 +700,7 @@ const I18N = {
     "item.multi": "{n} documentos seleccionados",
     "meta.title": "Detalles del documento", "meta.open": "Ver metadatos", "meta.reorder": "Arrastra para reordenar", "meta.hint": "Arrastra un campo para cambiar el orden de los metadatos.", "meta.titleField": "Título", "meta.save": "Guardar cambios", "meta.edit": "Editar", "meta.readHint": "Solo lectura. Pulsa Editar para cambiar los metadatos.", "meta.copy": "Copiar", "meta.copied": "Copiado", "meta.copyFailed": "No se pudo copiar el valor.", "meta.saved": "Guardado en Zotero.", "meta.saveFailed": "No se pudo guardar: {error}", "meta.discard": "¿Descartar los cambios de los metadatos?", "meta.discardOk": "Descartar", "meta.kind": "Tipo", "meta.creators": "Autores", "meta.tags": "Etiquetas", "meta.close": "Cerrar", "meta.empty": "No hay metadatos que mostrar.",
     "msg.copy": "Copiar", "msg.edit": "Editar y reenviar", "msg.regenerate": "Regenerar",
-    "msg.saveNote": "Guardar como nota", "msg.toCanvas": "Añadir a Research Canvas", "cn.toCanvas": "Añadir a Research Canvas", "pt.toCanvas": "Añadir a Research Canvas", "msg.noteSaved": "Respuesta guardada como nota de Zotero ✓", "msg.noteTitle": "Nodus — {title}",
+    "msg.saveNote": "Guardar como nota", "msg.toCanvas": "Añadir a Research Canvas", "cn.toCanvas": "Añadir a Research Canvas", "pt.toCanvas": "Añadir a Research Canvas", "msg.toNotepad": "Añadir al Cuaderno", "msg.noteSaved": "Respuesta guardada como nota de Zotero ✓", "msg.noteTitle": "Nodus — {title}",
     "reasoning.title": "Razonamiento / esfuerzo de pensamiento (si el modelo lo permite)",
     "reasoning.default": "Auto", "reasoning.off": "No", "reasoning.low": "Bajo", "reasoning.medium": "Medio", "reasoning.high": "Alto",
     "hl.btn": "Auto-subrayar el documento", "hl.title": "Colores de auto-subrayado", "hl.high": "Muy importante", "hl.medium": "Importante",
@@ -1669,7 +1669,7 @@ const BACKUP = (() => {
     return svc;
   } catch (e) { try { Zotero.logError(e); } catch (x) {} return null; }
 })();
-const BACKUP_ICONS = { settings: "gear", chats: "message", concepts: "bulb", visuals: "image", podcasts: "waveform", quizzes: "exam", outlines: "outline", narration: "volume", canvas: "canvas", reading: "book", properties: "sliders", translations: "languages", semantic: "search" };
+const BACKUP_ICONS = { settings: "gear", chats: "message", concepts: "bulb", visuals: "image", podcasts: "waveform", quizzes: "exam", outlines: "outline", narration: "volume", canvas: "canvas", notepad: "pencil", notes: "notes", reading: "book", properties: "sliders", translations: "languages", semantic: "search" };
 const backupState = { summary: null, chosen: null, running: false };
 const backupBytes = (n) => (BACKUP ? BACKUP.core.formatBytes(n, state.lang) : formatBytes(n));
 function backupMeta(row) {
@@ -3111,6 +3111,12 @@ function attachMessageActions(wrap, role, index, rawText) {
       addToResearchCanvas([{ kind: "html", html: body ? body.innerHTML : "", origin: "chat", ...(body ? {} : { kind: "text", text: String(rawText || "") }) }]);
     });
     row.appendChild(toCanvas);
+    const toNotepad = el("button", "nd-msg-act"); toNotepad.innerHTML = ico("pencil", 14); toNotepad.title = t("msg.toNotepad");
+    toNotepad.addEventListener("click", () => {
+      const body = wrap.querySelector(".nd-body");
+      addToNotepad(body ? [{ kind: "html", html: body.innerHTML, origin: "chat" }] : [{ kind: "text", text: String(rawText || ""), origin: "chat" }]);
+    });
+    row.appendChild(toNotepad);
     if (NC) {
       const toConcepts = el("button", "nd-msg-act"); toConcepts.innerHTML = ico("library", 14); toConcepts.title = t("msg.toConcepts");
       toConcepts.addEventListener("click", () => openConceptsWith({ fromText: String(rawText || "").slice(0, 60000), kind: "ai" }));
@@ -3129,6 +3135,14 @@ function addToResearchCanvas(payloads) {
   try { svc = NS.importModule("canvas-store.sys.mjs").CanvasService; } catch (e) { try { Zotero.logError(e); } catch (x) {} }
   if (!svc) return Promise.resolve(null);
   return svc.addToCanvas(payloads, { parent: Zotero.getMainWindow() }).catch((e) => { try { Zotero.logError(e); } catch (x) {} showToast(t("agent.fail")); return null; });
+}
+// Notepad (notepad-service.sys.mjs): the picker asks where it goes and how;
+// it never replaces the note open in Notepad.
+function addToNotepad(payloads) {
+  let svc = null;
+  try { svc = NS.importModule("notepad-service.sys.mjs").NotepadService; } catch (e) { try { Zotero.logError(e); } catch (x) {} }
+  if (!svc) return Promise.resolve(null);
+  return svc.add(payloads, { parent: Zotero.getMainWindow() }).catch((e) => { try { Zotero.logError(e); } catch (x) {} showToast(t("agent.fail")); return null; });
 }
 // Save ONE assistant answer as a Zotero note, attached to the open item (or
 // standalone when nothing is open). Titled after the question it answers.
@@ -7199,6 +7213,15 @@ function showSelection() {
     save.onclick = () => openConceptsWith({ quote: String(state.selection).trim().slice(0, 4000), kind: "quote" });
     box.appendChild(save);
   }
+  const toNotepad = el("button", "nd-conv-del nd-sel-concept"); toNotepad.type = "button"; toNotepad.innerHTML = ico("pencil", 13); toNotepad.appendChild(document.createTextNode(" " + t("msg.toNotepad"))); toNotepad.style.float = "right";
+  toNotepad.onclick = () => {
+    const draft = state.selectionDraft || null;
+    let reader = null;
+    try { reader = NS.importModule("notepad-service.sys.mjs").NotepadService.activeReader(); } catch (e) {}
+    addToNotepad([{ kind: "selection", attachmentID: reader && reader.itemID ? reader.itemID : null, text: String(state.selection || ""),
+      position: draft ? draft.position : null, pageLabel: draft ? draft.pageLabel : "", color: draft ? draft.color : "" }]);
+  };
+  box.appendChild(toNotepad);
   box.appendChild(el("div", null, "“" + state.selection.slice(0, 400) + (state.selection.length > 400 ? "…" : "") + "”"));
 }
 let toastTimer = null;
@@ -7901,6 +7924,14 @@ async function posterToCanvas(entry) {
   await addToResearchCanvas([{ kind: "image", bytes, name: (entry.title || "poster").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 90) + "." + ext,
     width: img && img.naturalWidth, height: img && img.naturalHeight }]);
 }
+// A poster as a figure in Notepad (the note keeps its own copy of the image).
+async function posterToNotepad(entry) {
+  const bytes = await posterStore.read(entry);
+  const ext = entry.file.split(".").pop().toLowerCase();
+  const img = $("#nd-pt-v-img");
+  await addToNotepad([{ kind: "image", bytes, name: (entry.title || "poster").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 90) + "." + ext,
+    width: img && img.naturalWidth, height: img && img.naturalHeight, caption: entry.title || "" }]);
+}
 async function savePosterFile(entry) {
   const bytes = await posterStore.read(entry);
   const ext = entry.file.split(".").pop();
@@ -7965,7 +7996,7 @@ function wirePosters() {
   if (!NPT || !posterStore) { const tab = $("#nd-tab-posters"); if (tab) { tab.dataset.unavailable = "1"; tab.hidden = true; } return; }
   const set = (sel, name, size) => { const e = $(sel); if (e) e.innerHTML = ico(name, size); };
   $$(".nd-pt-head-ico, .nd-pt-go-ico").forEach((e) => { e.innerHTML = ico(e.getAttribute("data-ico"), 15); });
-  set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-canvas", "canvas", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
+  set("#nd-pt-refresh", "refresh", 13); set("#nd-pt-v-attach", "note-add", 16); set("#nd-pt-v-save", "download", 16); set("#nd-pt-v-canvas", "canvas", 16); set("#nd-pt-v-notepad", "pencil", 16); set("#nd-pt-v-delete", "trash", 16); set("#nd-pt-v-close", "x", 16);
   for (const [id, key] of [["#nd-pt-orient", "orientation"], ["#nd-pt-scope", "scope"]]) {
     $$(id + " .nd-seg-btn").forEach((b) => b.addEventListener("click", () => { NS.setPosterPrefs({ [key]: b.dataset.v }); renderPosterOptions(); }));
   }
@@ -7988,6 +8019,7 @@ function wirePosters() {
   on("#nd-pt-v-close", () => closePosterViewer());
   on("#nd-pt-v-save", () => posterState.viewer && savePosterFile(posterState.viewer.entry).catch(logPosters));
   on("#nd-pt-v-canvas", () => posterState.viewer && posterToCanvas(posterState.viewer.entry).catch(logPosters));
+  on("#nd-pt-v-notepad", () => posterState.viewer && posterToNotepad(posterState.viewer.entry).catch(logPosters));
   on("#nd-pt-v-attach", () => posterState.viewer && attachPoster(posterState.viewer.entry).catch(logPosters));
   on("#nd-pt-v-delete", () => posterState.viewer && deletePoster(posterState.viewer.entry).catch(logPosters));
   if (stage) {
@@ -8538,6 +8570,29 @@ function closeReadingNotes() {
   notesKey = "";
   if (notesTimer) { clearTimeout(notesTimer); notesTimer = null; }
 }
+// ---------------------------------------------------------------- Notepad
+// The tab holds the shared document card and the Notepad page (notepad.html), loaded the
+// first time the tab opens and kept afterwards so an open note keeps its place. The page
+// follows the item on its own and never replaces an open note when the item changes.
+function notepadTabOpen() { return $("#nd-panel-notepad")?.hidden === false; }
+function renderNotepadTab() {
+  syncDocCard("#nd-notepad-doc", "#nd-notepad-doc-title", readerDocumentItem(), t("pt.noDocShort"));
+  const root = $("#nd-notepad-root");
+  if (!root || root.querySelector("iframe")) return;
+  const frame = document.createElement("iframe");
+  frame.className = "nd-notepad-frame";
+  frame.setAttribute("title", t("tab.notepadTip"));
+  let version = "";
+  try { version = new URLSearchParams(location.search).get("v") || ""; } catch (e) {}
+  frame.src = "chrome://nodus/content/notepad.html?layout=sidebar" + (version ? "&v=" + encodeURIComponent(version) : "");
+  root.appendChild(frame);
+}
+/** bootstrap.js (via the Notepad service) brings the tab forward when a document moves here. */
+function showNotepadTab() {
+  if (!tabAvailable("notepad")) return;
+  switchTab("notepad");
+}
+window.NodusSidebar.showNotepad = showNotepadTab;
 async function renderNotesTab() {
   if (!notesTabOpen()) return;
   // The open-item card is the same one Listen, Outline, Visuals and Study use, in the
@@ -8567,6 +8622,7 @@ async function renderNotesTab() {
       confirm: (message, okLabel) => showConfirm(message, okLabel),
       readMeanings: readAnnotationColorMeanings,
       addToCanvas: (payloads) => addToResearchCanvas(payloads),
+      addToNotepad: (payloads) => addToNotepad(payloads),
     });
     notesKey = currentKey;
   } else {
@@ -9324,6 +9380,7 @@ function renderConceptDetail() {
   tools.appendChild(cnIconButton("pencil", t("cn.edit"), () => openConceptForm({ mode: "edit", id: c.id })));
   tools.appendChild(cnIconButton("note-add", t("cn.toNote"), () => conceptToZoteroNote(c.id)));
   tools.appendChild(cnIconButton("canvas", t("cn.toCanvas"), () => { const html = NC.toNoteHtml(cnState.lib, c.id); if (html) addToResearchCanvas([{ kind: "html", html, origin: "concepts", color: "purple" }]); }));
+  tools.appendChild(cnIconButton("pencil", t("msg.toNotepad"), () => { const html = NC.toNoteHtml(cnState.lib, c.id); if (html) addToNotepad([{ kind: "html", html, origin: "concepts" }]); }));
   tools.appendChild(cnIconButton("trash", t("cn.delete"), async () => {
     if (!(await showConfirm(tf("cn.deleteConfirm", { name: c.name }), t("modal.delete")))) return;
     await cnUpdate((lib) => { lib.concepts = lib.concepts.filter((x) => x.id !== c.id); for (const x of lib.concepts) x.relations = x.relations.filter((r) => r.to !== c.id); });
@@ -10746,6 +10803,7 @@ function openOutlineMenu(entry, anchor) {
   menu.appendChild(outlineMenuButton("exam", t("ol.study"), () => outlineScopeTo("study", entry)));
   menu.appendChild(outlineMenuButton("volume", t("ol.listen"), () => outlineScopeTo("listen", entry)));
   menu.appendChild(outlineMenuButton("highlighter", t("ol.annotations"), () => outlineScopeTo("annotations", entry)));
+  menu.appendChild(outlineMenuButton("pencil", t("msg.toNotepad"), () => { closeOutlineMenu(); outlineToNotepad(entry); }));
   menu.appendChild(el("div", "nd-ol-menu-sep"));
   menu.appendChild(outlineMenuButton("trash", t("ol.delete"), () => outlineDelete(entry), { danger: true }));
   const width = 232, height = Math.min(menu.scrollHeight || 360, window.innerHeight - 16);
@@ -10957,6 +11015,32 @@ function sectionScopedText(doc, text) {
   const parts = String(text || "").split("\f");
   if (parts.length <= 1) return text;
   return parts.slice(scope.startPage, scope.endPage + 1).join("\f");
+}
+// A section of the outline in Notepad: its headings (with the subsections) and
+// a Zotero citation of the document at its pages. Nothing is invented: the
+// citation is the document's own item, the pages its own labels.
+function outlineToNotepad(entry) {
+  const data = outlineState.data;
+  const scope = outlineScopeFor(entry);
+  if (!data || !scope) return;
+  const index = data.entries.findIndex((row) => row.id === entry.id);
+  const end = outlineSubtreeEnd(data.entries, index);
+  const base = Number(entry.level) || 0;
+  const escapeText = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let html = "";
+  for (let i = index; i < end; i++) {
+    const row = data.entries[i];
+    const level = Math.min(4, 2 + (Number(row.level) || 0) - base);
+    html += "<h" + level + ">" + escapeText(row.title) + "</h" + level + ">";
+  }
+  const payloads = [{ kind: "html", html, origin: "outline" }];
+  let parent = null;
+  try { parent = data.itemKey ? Zotero.Items.getByLibraryAndKey(data.libraryID, data.itemKey) : null; } catch (e) {}
+  if (parent && parent.isRegularItem()) {
+    const locator = scope.fromLabel && scope.toLabel && scope.fromLabel !== scope.toLabel ? scope.fromLabel + "–" + scope.toLabel : (scope.fromLabel || "");
+    payloads.push({ kind: "item", id: parent.id, locator });
+  }
+  addToNotepad(payloads);
 }
 function outlineSetScope(entry) {
   const scope = outlineScopeFor(entry);
@@ -11409,7 +11493,7 @@ function headerTabsMax() {
   const max = NS.getTabLayout ? Number(NS.getTabLayout().max) : NaN;
   return Number.isFinite(max) && max > 0 ? max : HEADER_TABS_DEFAULT;
 }
-const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", notes: "notes", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
+const TAB_ICONS = { chat: "message", listen: "volume", reading: "book", outline: "outline", notes: "notes", notepad: "pencil", posters: "image", concepts: "library", quiz: "exam", podcast: "waveform", providers: "key", settings: "gear" };
 function tabAvailable(id) {
   const tab = $('#nd-tabs .nd-tab[data-tab="' + id + '"]');
   return !!tab && tab.dataset.unavailable !== "1" && (id !== "reading" || !!(RM && RM.enabled));
@@ -11651,6 +11735,7 @@ function switchTab(name) {
   if (name === "reading") renderReadingTab().catch(Zotero.logError);
   if (name === "outline") renderOutlineTab().catch(logOutline);
   if (name === "notes") renderNotesTab().catch(logPosters);
+  if (name === "notepad") renderNotepadTab();
   if (name === "posters") renderPostersTab().catch(logPosters);
   if (name === "podcast") renderPodcastTab().catch(logPosters);
   if (name === "quiz") renderQuizTab().catch(logPosters);
@@ -11785,6 +11870,7 @@ function wire() {
   wirePodcast();
   wireConcepts();
   wireDocCard("#nd-lp-doc"); wireDocCard("#nd-pt-doc"); wireDocCard("#nd-qz-doc"); wireDocCard("#nd-notes-doc");
+  wireDocCard("#nd-notepad-doc");
   wireOutline();
   wireQuiz();
   applyTabLayout();
@@ -12066,6 +12152,7 @@ function registerNotifier() {
           if (outlineTabOpen()) renderOutlineTab().catch(logOutline);
           if (podcastTabOpen()) renderPodcastTab().catch(logPosters);
           if (notesTabOpen()) renderNotesTab().catch(logPosters);
+          if (notepadTabOpen()) renderNotepadTab();
         }
         else if (event === "modify" || event === "add" || event === "delete") {
           scheduleRefresh(true);

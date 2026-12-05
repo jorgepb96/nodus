@@ -29,6 +29,7 @@
       <button id="nd-tab-chat" class="nd-tab nd-tab--active" role="tab" aria-selected="true" aria-controls="nd-panel-chat" tabindex="0" data-tab="chat" data-i18n-title="tab.chat" title="Chat"><span class="nd-tab-ico" data-ico="message" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.chat">Chat</span></button>
       <button id="nd-tab-listen" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-listen" tabindex="-1" data-tab="listen" data-i18n-title="tab.listen" title="Listen"><span class="nd-tab-ico" data-ico="volume" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.listen">Listen</span></button>
       <button id="nd-tab-reading" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-reading" tabindex="-1" data-tab="reading" data-i18n-title="reading.tab" hidden><span class="nd-tab-ico" data-ico="book" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="reading.tab"></span></button>
+      <button id="nd-tab-notepad" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-notepad" tabindex="-1" data-tab="notepad" data-i18n-title="tab.notepadTip" title="Write with Notepad"><span class="nd-tab-ico" data-ico="pencil" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.notepad">Notepad</span></button>
       <button id="nd-tab-outline" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-outline" tabindex="-1" data-tab="outline" data-i18n-title="tab.outline" title="Outline"><span class="nd-tab-ico" data-ico="outline" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.outline">Outline</span></button>
       <button id="nd-tab-notes" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-notes" tabindex="-1" data-tab="notes" data-i18n-title="tab.notes" title="Reading Notes"><span class="nd-tab-ico" data-ico="notes" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.notes">Notes</span></button>
       <button id="nd-tab-posters" class="nd-tab" role="tab" aria-selected="false" aria-controls="nd-panel-posters" tabindex="-1" data-tab="posters" data-i18n-title="tab.posters" title="Visuals"><span class="nd-tab-ico" data-ico="image" aria-hidden="true"></span><span class="nd-tab-label" data-i18n="tab.posters">Visuals</span></button>
@@ -365,6 +366,18 @@
         </div>
       </div>
       <div id="nd-notes-root"></div>
+    </section>
+
+    <!-- NOTEPAD: notes and documents written with the Nodus Scriptor editor. The card is the
+         shared one; notepad.html (loaded on first open) holds the explorer and the editor. -->
+    <section id="nd-panel-notepad" class="nd-panel nd-notepad-panel" role="tabpanel" aria-labelledby="nd-tab-notepad" aria-hidden="true" data-panel="notepad" hidden>
+      <div class="nd-doc-card" id="nd-notepad-doc">
+        <div class="nd-item-head">
+          <span class="nd-doc-ico"></span>
+          <div id="nd-notepad-doc-title" class="nd-item-title"></div>
+        </div>
+      </div>
+      <div id="nd-notepad-root" class="nd-notepad-root"></div>
     </section>
 
     <section id="nd-panel-posters" class="nd-panel nd-posters-panel" role="tabpanel" aria-labelledby="nd-tab-posters" aria-hidden="true" data-panel="posters" hidden>
@@ -907,6 +920,7 @@
           <button id="nd-pt-v-fit" class="nd-btn-ghost nd-pt-v-btn" type="button" data-i18n="pt.fit">Fit</button>
           <button id="nd-pt-v-attach" class="nd-iconbtn" type="button" data-i18n-title="pt.attach" title="Save to the Zotero item"></button>
           <button id="nd-pt-v-canvas" class="nd-iconbtn" type="button" data-i18n-title="pt.toCanvas" title="Add to Research Canvas"></button>
+          <button id="nd-pt-v-notepad" class="nd-iconbtn" type="button" data-i18n-title="msg.toNotepad" title="Add to Notepad"></button>
           <button id="nd-pt-v-save" class="nd-iconbtn" type="button" data-i18n-title="pt.download" title="Save as file"></button>
           <button id="nd-pt-v-delete" class="nd-iconbtn nd-pt-v-danger" type="button" data-i18n-title="pt.delete" title="Delete"></button>
           <button id="nd-pt-v-close" class="nd-iconbtn" type="button" data-i18n-title="about.close" title="Close"></button>

@@ -53,11 +53,11 @@
   }
   // Tab bar: the order of the movable tabs and the hidden ones. Providers and Settings
   // are fixed at the end and can be neither moved nor hidden.
-  const MOVABLE_TABS = ["chat", "listen", "reading", "notes", "outline", "posters", "concepts", "quiz", "podcast"];
+  const MOVABLE_TABS = ["chat", "listen", "reading", "notes", "notepad", "outline", "posters", "concepts", "quiz", "podcast"];
   const FIXED_TABS = ["providers", "settings"];
   // A tab added in a newer version joins the header next to the tool it belongs with
   // instead of being buried under More; the user can still drag it anywhere.
-  const NEW_TAB_AFTER = { notes: "reading" };
+  const NEW_TAB_AFTER = { notes: "reading", notepad: "notes" };
   // How many tools the header shows before More: the user's choice, from two up to
   // every movable tab. Four unless they change it.
   const HEADER_TABS_MIN = 2;

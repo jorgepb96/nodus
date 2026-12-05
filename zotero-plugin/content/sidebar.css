@@ -2025,3 +2025,9 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-backup-import .nd-backup-sections { margin: 0; }
 .nd-backup-warn { font-size: 11.5px; line-height: 1.45; color: var(--nd-warn, #b7791f); }
 .nd-backup-note { font-size: 11.5px; line-height: 1.45; color: var(--nd-muted); }
+
+/* Notepad: the shared document card, then the Notepad page filling the rest of the panel. */
+.nd-notepad-panel { padding: 12px 0 0; overflow: hidden; gap: 0; }
+.nd-notepad-panel > .nd-doc-card { flex: 0 0 auto; margin: 0 12px 4px; }
+.nd-notepad-root { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
+.nd-notepad-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: var(--nd-bg); }

@@ -56,6 +56,64 @@ async function sectionFiles(sec) {
   return files;
 }
 
+// ───────────────────────────── Zotero notes
+/** Every note of every user and group library (not in the trash), as backup "files" built on demand. */
+async function noteFiles(sec) {
+  const source = sec.sources[0];
+  const out = [];
+  for (const library of Zotero.Libraries.getAll()) {
+    if (!["user", "group"].includes(library.libraryType)) continue;
+    const search = new Zotero.Search();
+    search.libraryID = library.libraryID;
+    search.addCondition("itemType", "is", "note");
+    search.addCondition("deleted", "false");
+    const items = await Zotero.Items.getAsync(await search.search());
+    for (const item of items) {
+      if (!item || item.deleted || (item.parentItem && item.parentItem.deleted)) continue;
+      out.push({
+        root: source.root, rel: core.noteRel(item.libraryID, item.key), source,
+        size: (item.getNote() || "").length, mtime: Date.parse(String(item.dateModified).replace(" ", "T") + "Z") || Date.now(),
+        build: () => noteBytes(item),
+      });
+    }
+  }
+  return out;
+}
+function base64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+/** One note as JSON: its HTML, where it sits (parent, collections), tags, related items and embedded images. */
+async function noteBytes(item) {
+  const related = [];
+  try {
+    for (const uri of item.getRelationsByPredicate(Zotero.Relations.relatedItemPredicate) || []) {
+      const id = Zotero.URI.getURIItemID(uri);
+      const other = id ? Zotero.Items.get(id) : null;
+      if (other) related.push({ libraryID: other.libraryID, key: other.key });
+    }
+  } catch (e) {}
+  const images = [];
+  for (const id of item.getAttachments ? item.getAttachments() : []) {
+    const att = Zotero.Items.get(id);
+    if (!att || att.attachmentLinkMode !== Zotero.Attachments.LINK_MODE_EMBEDDED_IMAGE) continue;
+    try {
+      const path = await att.getFilePathAsync();
+      if (path) images.push({ key: att.key, contentType: att.attachmentContentType || "", data: base64(await IOUtils.read(path)) });
+    } catch (e) {}
+  }
+  const record = {
+    format: core.NOTE_FORMAT, version: 1, libraryID: item.libraryID, key: item.key,
+    parentKey: item.parentKey || null, dateAdded: item.dateAdded, dateModified: item.dateModified,
+    title: item.getNoteTitle() || "", html: item.getNote() || "",
+    collectionKeys: (item.getCollections() || []).map((id) => { const c = Zotero.Collections.get(id); return c ? c.key : null; }).filter(Boolean),
+    tags: (item.getTags() || []).map((t) => ({ tag: t.tag, type: t.type || 0 })),
+    related, images,
+  };
+  return new TextEncoder().encode(JSON.stringify(record));
+}
+
 // ───────────────────────────── preferences
 function readPrefs() {
   const branch = Services.prefs.getBranch(PREF_BRANCH);
@@ -184,7 +242,7 @@ export const BackupService = {
     const out = [];
     for (const sec of core.SECTIONS) {
       if (sec.prefs) { const prefs = core.exportablePrefs(readPrefs()); out.push({ id: sec.id, files: prefs.length, bytes: JSON.stringify(prefs).length, prefs: true }); continue; }
-      const files = await sectionFiles(sec);
+      const files = sec.zoteroNotes ? await noteFiles(sec) : await sectionFiles(sec);
       out.push({ id: sec.id, files: files.length, bytes: files.reduce((n, f) => n + f.size, 0) });
     }
     return out;
@@ -218,7 +276,7 @@ export const BackupService = {
       let prefCount = 0;
       try {
         const plan = [];
-        for (const sec of chosen) plan.push({ sec, files: sec.prefs ? [] : await sectionFiles(sec) });
+        for (const sec of chosen) plan.push({ sec, files: sec.prefs ? [] : sec.zoteroNotes ? await noteFiles(sec) : await sectionFiles(sec) });
         const total = plan.reduce((n, p) => n + p.files.reduce((m, f) => m + f.size, 0), 0) || 1;
         let done = 0;
         for (const { sec, files } of plan) {
@@ -234,7 +292,8 @@ export const BackupService = {
             const name = core.entryName(sec.id, f.root, f.rel);
             let bytes, snapshot = null;
             try {
-              if (f.source.sqlite && baseName(f.rel) === f.source.sqlite) { snapshot = await sqliteSnapshot(f.abs); bytes = await IOUtils.read(snapshot); }
+              if (f.build) bytes = await f.build();
+              else if (f.source.sqlite && baseName(f.rel) === f.source.sqlite) { snapshot = await sqliteSnapshot(f.abs); bytes = await IOUtils.read(snapshot); }
               else bytes = await IOUtils.read(f.abs);
             } catch (e) {
               Zotero.debug("[Nodus backup] skipped unreadable " + f.rel + ": " + e);

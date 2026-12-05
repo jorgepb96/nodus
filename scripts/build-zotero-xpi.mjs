@@ -17,6 +17,7 @@
 //                        SHA-256 integrity hash. Zotero 9 and 10 require update_url
 //                        even when background updates are disabled per add-on.
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -58,10 +59,12 @@ function parseBase() {
 // Files to include: the whole plugin tree, minus junk. manifest.json lands at
 // the zip root (required by Zotero) because we add paths relative to pluginDir.
 const SKIP = new Set(['.DS_Store', 'Thumbs.db']);
+// notepad/ holds Notepad's sources, build and tests; only its bundle ships (content/runtime/notepad/).
+const SKIP_TOP = new Set(['notepad']);
 function collectFiles(dir, rel = '') {
   const out = [];
   for (const name of readdirSync(dir).sort()) {
-    if (SKIP.has(name) || name.startsWith('.')) continue;
+    if (SKIP.has(name) || name.startsWith('.') || (!rel && SKIP_TOP.has(name))) continue;
     const abs = path.join(dir, name);
     const relPath = rel ? `${rel}/${name}` : name;
     if (statSync(abs).isDirectory()) out.push(...collectFiles(abs, relPath));
@@ -151,6 +154,9 @@ export function buildXpi() {
       loader: { '.json': 'json' },
       logLevel: 'warning',
     });
+    // Notepad: the editor bundle (BlockNote and Nodus Scriptor's components), its lazily
+    // loaded chunks and fonts. esbuild plugins need the async API, so it runs as a step.
+    execFileSync(process.execPath, [path.join(pluginDir, 'notepad', 'build.mjs'), path.join(runtimeDir, 'notepad')], { stdio: ['ignore', 'ignore', 'inherit'] });
     const ttsDir = path.join(runtimeDir, 'tts');
     mkdirSync(ttsDir, { recursive: true });
     for (const name of TTS_SIDECAR_FILES) cpSync(path.join(ttsSidecarDir, name), path.join(ttsDir, name));
@@ -190,6 +196,9 @@ export function buildXpi() {
         'canvas-app.js', 'canvas-engine.js', 'canvas-explorer.js', 'canvas-inspector.js', 'canvas-ui.js',
         'canvas-core.sys.mjs', 'canvas-render.sys.mjs', 'canvas-sources.sys.mjs', 'canvas-store.sys.mjs', 'canvas-strings.sys.mjs']
         .map((name) => `content/${name}`),
+      // Notepad: the page, its boot script, the session service and the editor bundle.
+      'content/notepad.html', 'content/notepad-boot.js', 'content/notepad-service.sys.mjs',
+      'content/runtime/notepad/main.js', 'content/runtime/notepad/main.css', 'content/runtime/notepad/LICENSES.txt',
       // Settings → Backup: the zip, what goes in it, and the restore at startup.
       'content/backup-zip.sys.mjs', 'content/backup-core.sys.mjs', 'content/backup-service.sys.mjs',
       'content/runtime/ort-wasm-simd-threaded.jsep.mjs',

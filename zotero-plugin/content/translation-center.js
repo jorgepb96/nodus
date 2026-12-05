@@ -162,8 +162,8 @@
   // this list, which looks like the sidebar's pickers (makePicker in sidebar.js). An
   // <option> may carry data-sub (a second line) and data-price; a <select> data-search="on"
   // or "off" forces the search box, which long lists get anyway.
-  const selectValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
-  const selectIndex = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+  const selectValue = Object.getOwnPropertyDenotepad(HTMLSelectElement.prototype, "value");
+  const selectIndex = Object.getOwnPropertyDenotepad(HTMLSelectElement.prototype, "selectedIndex");
   const SEARCH_FROM = 9;
   const fold = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
   let openList = null;
@@ -943,6 +943,7 @@
       { icon: "external", label: t("d.open"), run: () => attempt(() => TS.openDocument(doc.id)), disabled: !doc.exists && !doc.attached },
       { icon: "download", label: t("d.download"), run: async () => { const p = await attempt(() => TS.saveDocumentAs(doc.id, window)); if (p) toast(t("d.savedTo", { path: p })); }, disabled: !doc.exists },
       { icon: "folder", label: t("d.reveal"), run: () => attempt(() => TS.revealDocument(doc.id)) },
+      { icon: "notes", label: t("d.toNotepad"), run: () => attempt(() => docToNotepad(doc)), disabled: !doc.originalExists && !doc.attached },
       "-",
       { icon: "pencil", label: t("d.rename"), run: () => renameDoc(doc) },
       { icon: "files", label: t("d.otherFormat"), run: () => otherFormat(doc), disabled: !doc.originalExists },
@@ -953,6 +954,20 @@
         : { icon: "file-check", label: t("d.attach"), run: () => attachDoc(doc), disabled: !doc.exists || !doc.originalExists },
       { icon: "trash", label: t("d.delete"), bad: true, run: () => deleteDoc(doc) },
     ]);
+  }
+  // A translation in Notepad: a link to its Zotero attachment (when attached) and
+  // a citation of the original's item. The translated text itself stays in the PDF.
+  async function docToNotepad(doc) {
+    const escapeText = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const payloads = [];
+    const attachment = doc.attachmentItemID ? Zotero.Items.get(doc.attachmentItemID) : null;
+    const label = escapeText(doc.title || doc.originalTitle || "");
+    payloads.push({ kind: "html", origin: "translation", html: "<p>" + (attachment ? '<a href="zotero://open-pdf/library/items/' + attachment.key + '">' + label + "</a>" : label) + "</p>" });
+    let original = null;
+    try { original = doc.attachmentKey ? Zotero.Items.getByLibraryAndKey(Number(doc.libraryID), doc.attachmentKey) : null; } catch (e) {}
+    const top = original ? (original.parentItem || original) : null;
+    if (top && top.isRegularItem()) payloads.push({ kind: "item", id: top.id });
+    await NS.importModule("notepad-service.sys.mjs").NotepadService.add(payloads, { parent: window });
   }
   async function attachDoc(doc) { if (await attempt(() => TS.attach(doc.id), t("d.attached")) !== undefined) refreshDocuments(); }
   async function detachDoc(doc) {

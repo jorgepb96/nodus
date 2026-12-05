@@ -7,7 +7,7 @@ import { annotationImageLoader, element, openAnnotation, renderComment } from ".
 const PAGE_SIZE = 50;
 export const MARKER = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cc2936" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 9-9m-4 5 5 5m-4 4 8-8M6 15l-3 3v3h6l3-3"/></svg>';
 
-export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, tr, style, reportStyle, readMeanings, writeMeanings, addToCanvas }) {
+export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, tr, style, reportStyle, readMeanings, writeMeanings, addToCanvas, addToNotepad }) {
   const doc = win.document;
   const make = (tag, cls, text) => element(doc, tag, cls, text);
   const localDate = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" });
@@ -140,7 +140,15 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
   const selectedToCanvas = addToCanvas
     ? button("toCanvasSelected", () => sendToCanvas(rows.filter(row => selected.has(row.id))))
     : null;
-  tools.append(counts, labeled("sort", sort), selectResults, clearSelection, ...(selectedToCanvas ? [selectedToCanvas] : []));
+  // Notepad asks where and how; it reads the annotations from Zotero and keeps their source.
+  const sendToNotepad = list => {
+    const payloads = list.map(row => row.annotationID).filter(Number.isInteger).map(id => ({ kind: "item", id }));
+    if (payloads.length && addToNotepad) Promise.resolve(addToNotepad(payloads)).catch(error => Zotero.logError(error));
+  };
+  const selectedToNotepad = addToNotepad
+    ? button("toNotepadSelected", () => sendToNotepad(rows.filter(row => selected.has(row.id))))
+    : null;
+  tools.append(counts, labeled("sort", sort), selectResults, clearSelection, ...(selectedToCanvas ? [selectedToCanvas] : []), ...(selectedToNotepad ? [selectedToNotepad] : []));
 
   const results = make("div", "nd-ann-results");
   results.tabIndex = 0;
@@ -329,6 +337,7 @@ export function mountAnnotationCenter(win, { Zotero, scopes, initial, language, 
       }
     }, "nd-ann-icon", "↗"));
     if (addToCanvas && Number.isInteger(row.annotationID)) actions.append(button("toCanvas", () => sendToCanvas([row]), "nd-ann-icon", "+"));
+    if (addToNotepad && Number.isInteger(row.annotationID)) actions.append(button("toNotepad", () => sendToNotepad([row]), "nd-ann-icon", "✎"));
     item.append(check, main, actions);
     return item;
   }

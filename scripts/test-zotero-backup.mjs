@@ -77,13 +77,13 @@ test('zip: damage is caught, unsafe names are refused', async () => {
 
 test('sections: everything the plugin keeps, nothing that is a model, a runtime or a log', () => {
   const plugin = ['store.js', 'concepts.js', 'posters.js', 'podcast.js', 'quiz.js', 'outline.js', 'voice.js', 'canvas-store.sys.mjs', 'reading-manager.sys.mjs',
-    'custom-properties.sys.mjs', 'translation-service.sys.mjs', 'local-tts.sys.mjs'].map((f) => read('zotero-plugin/content/' + f)).join('\n');
+    'custom-properties.sys.mjs', 'translation-service.sys.mjs', 'local-tts.sys.mjs', 'notepad-service.sys.mjs'].map((f) => read('zotero-plugin/content/' + f)).join('\n');
   // Every nodus-* store the plugin writes is in a section or deliberately excluded.
   const stores = new Set([...plugin.matchAll(/(?:join\([^;\n]*?|CACHE_DIR_NAME = )"(nodus-[a-z.-]+)"/g)].map((m) => m[1]));
   assert.ok(stores.size >= 14, 'found the stores: ' + [...stores].join(', '));
   const covered = new Set([...core.SECTIONS.flatMap((s) => s.sources.flatMap((x) => [x.path.split('/')[0], x.sqlite].filter(Boolean))), ...core.EXCLUDED.map((x) => x.path.split('/')[0])]);
   for (const store of stores) assert.ok(covered.has(store), store + ' is neither backed up nor excluded');
-  assert.deepEqual(core.SECTION_IDS, ['settings', 'chats', 'concepts', 'visuals', 'podcasts', 'quizzes', 'outlines', 'narration', 'canvas', 'reading', 'properties', 'translations', 'semantic']);
+  assert.deepEqual(core.SECTION_IDS, ['settings', 'chats', 'concepts', 'visuals', 'podcasts', 'quizzes', 'outlines', 'narration', 'canvas', 'notepad', 'notes', 'reading', 'properties', 'translations', 'semantic']);
   for (const x of ['nodus-zotero-tts', 'nodus-zotero-translate/runtime', 'nodus-zotero-translate/home', 'nodus-zotero-translate/interpreter']) {
     assert.ok(core.EXCLUDED.some((e) => e.path === x), x + ' excluded');
     assert.ok(!core.SECTIONS.some((s) => s.sources.some((src) => x.startsWith(src.path))), x + ' never inside a section');
@@ -186,4 +186,22 @@ test('wiring: a Settings card, the restore before anything opens its files, in t
   assert.doesNotMatch(svc, /LoginManager|loginManager|getSecureKey|readSecureKey/, 'the password store is never read');
   const build = read('scripts/build-zotero-xpi.mjs');
   for (const f of ['backup-zip.sys.mjs', 'backup-core.sys.mjs', 'backup-service.sys.mjs']) assert.match(build, new RegExp(f.replace(/\./g, '\\.')));
+});
+
+test('Zotero notes: one JSON per note, placed and remapped like any item file, never overwritten on restore', () => {
+  assert.equal(core.noteRel(1, 'ABCD2345'), 'nodus-notepad-notes/1-ABCD2345.json');
+  assert.throws(() => core.noteRel(1, '../x'));
+  const placed = core.placeEntry('notes/data/' + core.noteRel(3, 'ABCD2345'));
+  assert.equal(placed.section, 'notes');
+  assert.equal(placed.root, 'data');
+  assert.equal(core.placeEntry('notes/profile/nodus-notepad-notes/1-ABCD2345.json'), null, 'only under the data directory');
+  assert.equal(core.remapName('3-ABCD2345.json', { 3: 7 }), '7-ABCD2345.json');
+  const record = { format: core.NOTE_FORMAT, libraryID: 3, key: 'ABCD2345', parentKey: 'PARENT01', html: '<div data-schema-version="9"><p>Draft</p></div>' };
+  assert.equal(core.remapJson(record, { 3: 7 }).libraryID, 7, 'the library follows the map');
+  assert.deepEqual(core.refsFromJson(record).map((r) => r.key).sort(), ['ABCD2345', 'PARENT01'], 'the note and its parent are listed in items.json');
+  assert.equal(core.noteRestoreAction(record, null), 'create');
+  assert.equal(core.noteRestoreAction(record, { isNote: true, html: record.html }), 'same');
+  assert.equal(core.noteRestoreAction(record, { isNote: true, html: '<div><p>Edited since</p></div>' }), 'history', 'a newer note is kept; the backup becomes a version');
+  assert.equal(core.noteRestoreAction(record, { isNote: false, html: '' }), 'copy');
+  for (const bad of [null, {}, { ...record, format: 'other' }, { ...record, key: 'bad' }, { ...record, html: 3 }]) assert.equal(core.noteRestoreAction(bad, null), 'skip');
 });

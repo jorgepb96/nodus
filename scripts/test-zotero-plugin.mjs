@@ -19,6 +19,8 @@ import { readingText } from '../zotero-plugin/content/reading-strings.sys.mjs';
 import { cleanDefinition, matchesFilter, normalizeFilter, normalizeValue, pruneValue, readSuggestion, sortKey } from '../zotero-plugin/content/custom-properties-model.sys.mjs';
 import { annotationSort, collectDocumentAnnotations, filterAnnotations, searchText } from '../zotero-plugin/content/annotation-data.sys.mjs';
 import { READING_NOTES_STRINGS, groupNotes, headingForRow, readingNotesStrings, sortNotes } from '../zotero-plugin/content/reading-notes.sys.mjs';
+// Notepad's own suite lives beside its sources (zotero-plugin/notepad/) and runs with this one.
+import '../zotero-plugin/notepad/test.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pluginDir = path.join(repoRoot, 'zotero-plugin');
@@ -4485,10 +4487,10 @@ test('tabs: Settings → General orders and hides the tabs; Providers and Settin
   const prefs = new Map();
   const Zotero = { Prefs: { get: (key) => prefs.get(key), set: (key, value) => prefs.set(key, value) } };
   const { NodusStore: store } = loadModule('store.js', { ChromeUtils: { importESModule: () => ({ Zotero }) } });
-  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'notes', 'outline', 'posters', 'concepts', 'quiz', 'podcast'], 'default order');
+  assert.deepEqual([...store.getTabLayout().order], ['chat', 'listen', 'reading', 'notes', 'notepad', 'outline', 'posters', 'concepts', 'quiz', 'podcast'], 'default order');
   assert.deepEqual([...store.getTabLayout().hidden], []);
   store.setTabLayout({ order: ['quiz', 'settings', 'chat', 'bogus', 'chat'], hidden: ['listen', 'providers', 'settings'] });
-  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'notes', 'outline', 'posters', 'concepts', 'podcast'], 'unknown and fixed ids dropped, missing tabs appended');
+  assert.deepEqual([...store.getTabLayout().order], ['quiz', 'chat', 'listen', 'reading', 'notes', 'notepad', 'outline', 'posters', 'concepts', 'podcast'], 'unknown and fixed ids dropped, missing tabs appended');
   assert.deepEqual([...store.getTabLayout().hidden], ['listen'], 'Providers and Settings can never be hidden');
   assert.deepEqual([...store.FIXED_TABS], ['providers', 'settings']);
   // How many tools the header shows: four by default, two at least, every tool at most.
@@ -6109,7 +6111,19 @@ test('reading notes: the fourth popup button creates one native annotation with 
   doc.body.append(container);
   listener({ doc, reader, params: { annotation: draft }, append: (node) => container.append(node) });
   const buttons = [...container.querySelectorAll('button')];
-  assert.deepEqual(buttons.map((button) => button.title), ['Cite', 'Explain', 'Translate', 'Comment'], 'the Nodus balloon has a fourth action');
+  assert.deepEqual(buttons.map((button) => button.title), ['Cite', 'Explain', 'Translate', 'Comment', 'Add to Notepad'], 'the Nodus balloon has a fourth action, and Add to Notepad');
+  // Add to Notepad hands the passage, its page and position to the service, which asks where it goes.
+  const added = [];
+  sandbox.Nodus.notepad = { add: (payloads, options) => { added.push({ payloads, options }); return Promise.resolve(null); } };
+  reader.itemID = 77;
+  buttons[4].click();
+  assert.equal(added.length, 1);
+  assert.equal(added[0].payloads[0].kind, 'selection');
+  assert.equal(added[0].payloads[0].attachmentID, 77);
+  assert.equal(added[0].payloads[0].pageLabel, '12');
+  assert.equal(added[0].payloads[0].text, draft.text);
+  assert.deepEqual(JSON.parse(JSON.stringify(added[0].payloads[0].position)), draft.position);
+  assert.equal(added[0].options.parent, win, 'the picker is modal over the main window');
   buttons[3].click();
   const input = container.querySelector('.nd-rich-input');
   assert.ok(input, 'the comment editor opens in the balloon');

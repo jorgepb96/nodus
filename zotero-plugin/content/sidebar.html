@@ -60,7 +60,12 @@
       <div id="nd-mini-dock" class="nd-mini-dock" aria-hidden="true"><div class="nd-mini-drawer"></div></div>
       <div id="nd-embed-progress" class="nd-embed-progress" hidden><div id="nd-embed-progress-bar" class="nd-embed-progress-bar"></div></div>
       <div id="nd-section-scope" class="nd-section-scope" hidden></div>
-      <div id="nd-selection" hidden></div>
+      <!-- The quoted passage, on its own, and the actions underneath so they never
+           cover the text. -->
+      <div id="nd-selection-box" class="nd-selection-box" hidden>
+        <div id="nd-selection"></div>
+        <div id="nd-selection-actions" class="nd-sel-actions"></div>
+      </div>
       <div id="nd-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div id="nd-prompt-menu" class="nd-menu" hidden></div>
       <div id="nd-composer-resizer" class="nd-resizer" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="composer.resize" title="Drag to resize the message box"></div>
@@ -100,7 +105,7 @@
                    and Study then send only that section's text. -->
               <div class="nd-ev-row"><span class="nd-ev-label" data-i18n="sec.label">Section</span>
                 <div id="nd-section-dd" class="nd-src-dd nd-sec-dd">
-                  <button id="nd-section-btn" class="nd-src-btn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="sec.title" title="Send only one section of the document">
+                  <button id="nd-section-btn" class="nd-src-btn" type="button" aria-haspopup="dialog" data-i18n-title="sec.title" title="Send only part of the document">
                     <span class="nd-src-btn-ico" aria-hidden="true"></span><span id="nd-section-btn-label" class="nd-src-btn-label">Whole document</span><span class="nd-src-btn-chev" aria-hidden="true"></span>
                   </button>
                   <div id="nd-section-menu" class="nd-src-menu nd-sec-menu" role="listbox" hidden></div>
@@ -271,12 +276,12 @@
       </section>
       <section class="nd-reading-card">
         <div class="nd-reading-actions">
-          <button id="nd-reading-current" class="nd-btn-ghost" type="button" data-i18n="reading.current" aria-pressed="true"></button>
-          <button id="nd-reading-global" class="nd-btn-ghost" type="button" data-i18n="reading.global" aria-pressed="false"></button>
+          <button id="nd-reading-current" class="nd-btn-ghost" type="button" aria-pressed="true"><span class="nd-btn-ico" data-ico="outline" aria-hidden="true"></span><span data-i18n="reading.current">Current queue</span></button>
+          <button id="nd-reading-global" class="nd-btn-ghost" type="button" aria-pressed="false"><span class="nd-btn-ico" data-ico="library" aria-hidden="true"></span><span data-i18n="reading.global">Library queue</span></button>
         </div>
         <ol id="nd-reading-list"></ol>
         <p id="nd-reading-empty"></p>
-        <button id="nd-reading-undo" class="nd-btn-ghost" type="button" data-i18n="reading.undo" disabled></button>
+        <button id="nd-reading-undo" class="nd-btn-ghost" type="button" disabled><span class="nd-btn-ico" data-ico="undo" aria-hidden="true"></span><span data-i18n="reading.undo">Undo reading change</span></button>
       </section>
     </section>
 

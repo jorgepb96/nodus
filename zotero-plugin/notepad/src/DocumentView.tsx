@@ -21,7 +21,7 @@ import { referenceLabel } from './library';
 import { Panel, type PanelId } from './Panels';
 import { Icon } from './shim/ui';
 import { tr } from './strings';
-import { Confirm, IconButton, Prompt, Segmented, useMenu, useToast, type MenuItem } from './ui';
+import { Confirm, ErrorBoundary, IconButton, Prompt, Segmented, useMenu, useToast, type MenuItem } from './ui';
 import * as actions from './actions';
 import { dataUrlBytes } from './images';
 
@@ -477,6 +477,15 @@ export const DocumentView = forwardRef<DocumentHandle, DocumentViewProps>((props
     {draft && <div className="zs-banner zs-banner--warn"><Icon name="history" size={14} /><div><b>{tr('recover.title')}</b><p>{tr('recover.body', { time: new Date(draft.time).toLocaleString() })}</p>
       <div className="zs-row"><button type="button" className="zs-btn" onClick={() => recover(false)}>{tr('recover.discard')}</button><button type="button" className="zs-btn zs-btn--primary" onClick={() => recover(true)}>{tr('recover.restore')}</button></div></div></div>}
     <div className="zs-doc-body">
+      <ErrorBoundary key={`${docId}:${editorKey}:${mode}`} onError={error => { try { (globalThis as any).Zotero?.logError?.(error); } catch (e) { /* no logger */ } }}
+        fallback={(error, reset) => <div className="zs-doc zs-doc--failed" role="alert">
+          <p>{tr('editor.failed')}</p>
+          <code>{String(error?.message || error)}</code>
+          <div className="zs-row">
+            <button type="button" className="zs-btn zs-btn--primary" onClick={() => { reset(); try { switchMode('editor'); } catch (e) { setMode('editor'); } }}>{tr('mode.editor')}</button>
+            {props.onBack && <button type="button" className="zs-btn" onClick={props.onBack}>{tr('act.back')}</button>}
+          </div>
+        </div>}>
       <div className="zs-scroll">
         <div className="zs-page" style={{ display: mode === 'markdown' ? 'none' : undefined }}>
           {open.kind === 'doc' && mode === 'reading' && <h1 className="zs-reading-title">{title}</h1>}
@@ -492,6 +501,7 @@ export const DocumentView = forwardRef<DocumentHandle, DocumentViewProps>((props
           onChange={event => { const text = event.target.value; state.current.markdown = text; setMarkdown(text); clearTimeout(markdownTimer.current); markdownTimer.current = setTimeout(() => applyMarkdown(text, false), 700); }} />}
       </div>
       {layout === 'sidebar' && panel && <div className="zs-sheet">{panelContent}</div>}
+      </ErrorBoundary>
     </div>
     <footer className="zs-doc-foot">
       <span className={`zs-status zs-status--${status}`}>{statusText}</span>

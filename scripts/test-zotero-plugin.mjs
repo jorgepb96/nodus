@@ -5953,11 +5953,12 @@ test('outline: a section is a real scope for chat, summary, study, listening and
   assert.match(js, /indexes = sectionScopedIndexes\(indexes\);/);
   assert.match(js, /const scopeNote = sectionScopeNotice\(\); if \(scopeNote\) parts\.push\(scopeNote\);/);
   assert.ok(js.includes('+ (sectionScopeNotice() ? "\\n\\n" + sectionScopeNotice() : "");'));
-  assert.match(js, /function sectionScopedIndexes\(indexes\)/);
+  assert.match(js, /function sectionScopedIndexes\(indexes, scopeArg\)/);
   assert.match(js, /function sectionScopedText\(doc, text, scopeArg\)/);
   // Study: the questions only see the section and say so in the prompt.
-  assert.match(js, /if \(scope\) text = sectionScopedText\(doc, text\);/);
-  assert.match(js, /section: scope \? scope\.title : ""/);
+  assert.match(js, /text = sectionScopedText\(doc, text, quizState\.scopes\);/);
+  assert.match(js, /section: sectionScopeSummary\(quizState\.scopes\)/);
+  assert.match(js, /const picked = await chooseSectionScopes\(\{ title: t\("qz\.scopeTitle"\)/, 'Study asks for its scope');
   assert.match(quiz, /The text is the section/);
   // Listen: starts at the first paragraph of the section and stops when it ends.
   assert.match(js, /await togglePaperReading\(null, null, doc\.reader, \{ startPage: scope\.startPage, endPage: scope\.endPage, title: scope\.title \}\);/);
@@ -5969,7 +5970,7 @@ test('outline: a section is a real scope for chat, summary, study, listening and
   assert.match(js, /outlineAnnotationModal\(entry, rows\)/);
   // The scope travels with the section and can be cleared without touching the outline.
   assert.match(js, /function outlineScopeFor\(entry\)/);
-  assert.match(js, /host\.hidden = !scope;/);
+  assert.match(js, /host\.hidden = !scopes\.length;/);
   assert.match(js, /clearSectionScope\(\)/);
 });
 
@@ -6497,7 +6498,9 @@ test('section scope: chat evidence keeps only the section (PDF pages with the sh
   const state = { sectionScope: null };
   const sandbox = vm.createContext({ state });
   vm.runInContext(
-    sliceFn(js, 'function squashText(', 'function renderSectionScope(')
+    'const scopeList = (value) => !value ? [] : Array.isArray(value) ? value.filter(Boolean) : Array.isArray(value.scopes) ? value.scopes.filter(Boolean) : [value];'
+    + 'const activeSectionScopes = () => (Array.isArray(state.sectionScopes) && state.sectionScopes.length) ? state.sectionScopes : (state.sectionScope ? [state.sectionScope] : []);'
+    + sliceFn(js, 'function squashText(', 'function renderSectionScope(')
     + sliceFn(js, 'function sectionScopedIndexes(', 'function outlineSetScope(')
     + 'this.sectionScopedIndexes = sectionScopedIndexes; this.sectionScopedText = sectionScopedText;', sandbox);
   const chunk = (pageIndex, text) => ({ pageIndex, text });
@@ -6531,7 +6534,7 @@ test('section scope: chat evidence keeps only the section (PDF pages with the sh
   assert.equal(sandbox.sectionScopedIndexes([epub])[0], epub, 'no chunk matched: nothing is cut rather than sending nothing');
 });
 
-test('section scope: chosen from the chat popover, shown on the pill, and reopened from the chip', () => {
+test('section scope: chosen from the chat picker, shown on the pill, and reopened from the chip', () => {
   const js = readSource('zotero-plugin/content/sidebar.js');
   const html = readSource('zotero-plugin/content/sidebar.html');
   const css = readSource('zotero-plugin/content/sidebar.css');
@@ -6545,7 +6548,10 @@ test('section scope: chosen from the chat popover, shown on the pill, and reopen
   assert.match(js, /async function loadChatOutline\(\) \{[\s\S]*?await loadOutlineForDoc\(doc, view\);/);
   assert.match(js, /if \(outlineState === view && sectionMenuOpen\(\)\) renderSectionMenu\(\);/);
   assert.match(js, /function chooseChatSection\(entry\) \{\s*if \(entry\) outlineSetScope\(entry\); else clearSectionScope\(\);/);
-  assert.match(js, /if \(state\.sectionScope\) parts\.splice\(2, 0, \["sec", "outline"/);
+  assert.match(js, /async function chooseSectionScopes\(options = \{\}\)/);
+  assert.match(js, /async function chooseChatScopes\(\) \{[\s\S]*?const picked = await chooseSectionScopes\(\{ multiple: true, allowWhole: true/);
+  assert.match(js, /const secScopes = activeSectionScopes\(\);\n {2}if \(secScopes\.length\) parts\.splice\(2, 0, \["sec", "outline"/);
+  assert.match(js, /if \(picked\.whole\) clearSectionScope\(\); else setSectionScopes\(picked\.scopes\);/);
   assert.match(js, /function renderSectionScope\(\) \{\s*renderSectionPicker\(\);[\s\S]*?host\.onclick = \(\) => openSectionPickerFromChip\(\);/);
   assert.match(js, /closeContextMenu\(false\); closeSectionMenu\(false\);/);
   assert.match(js, /wireContextPicker\(\);\n {2}wireSectionPicker\(\);/);
@@ -6554,7 +6560,8 @@ test('section scope: chosen from the chat popover, shown on the pill, and reopen
   assert.match(js, /if \(scope\.kind === "epub" && !scope\.paged\) return tf\("ol\.scopeNoticeEpub", \{ title: scope\.title \}\);/);
   const i18n = extractI18n(js);
   for (const key of ['sec.label', 'sec.title', 'sec.hint', 'sec.whole', 'sec.wholeDesc', 'sec.reading', 'sec.search', 'sec.noMatch', 'sec.noDoc',
-    'sec.unsupported', 'sec.loading', 'sec.none', 'sec.openOutline', 'sec.editOutline', 'sec.pages', 'sec.page', 'ol.scopeChipEpub', 'ol.scopeNoticeEpub']) {
+    'sec.unsupported', 'sec.loading', 'sec.none', 'sec.openOutline', 'sec.editOutline', 'sec.pages', 'sec.page', 'ol.scopeChipEpub', 'ol.scopeNoticeEpub',
+    'sec.count', 'sec.pickerTitle', 'sec.pickerHint', 'sec.apply', 'sec.noticeMulti', 'ol.scopeChipMany']) {
     assert.ok(i18n.en[key] && i18n.es[key], key + ' in both languages');
   }
 });
@@ -6565,6 +6572,8 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
   const sandbox = vm.createContext({});
   vm.runInContext(
     'var state = { sectionScope: null };'
+    + 'const scopeList = (value) => !value ? [] : Array.isArray(value) ? value.filter(Boolean) : Array.isArray(value.scopes) ? value.scopes.filter(Boolean) : [value];'
+    + 'const activeSectionScopes = () => (Array.isArray(state.sectionScopes) && state.sectionScopes.length) ? state.sectionScopes : (state.sectionScope ? [state.sectionScope] : []);'
     + sliceFn(js, 'function sectionScopedText(', 'function outlineScopeWithText(')
     + sliceFn(js, 'function highlightRangeText(', 'function chooseHighlightRange(')
     + 'this.highlightRangeText = highlightRangeText;', sandbox);

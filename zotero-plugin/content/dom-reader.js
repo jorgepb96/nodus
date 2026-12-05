@@ -245,26 +245,84 @@
     try { const el = s.range.sn.parentElement; if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
   }
   const SPEAKER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+  const SPEAKER_SIZE = 22, SPEAKER_MIN = 16, SPEAKER_GAP = 6, SPEAKER_STEP = 24;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  // The lines of a paragraph actually on screen. A block's box can be much wider
+  // than its text (padding, a float, a drop cap) and span several columns when it
+  // is split across pages, so the text's own rects are the only reliable anchor.
+  function paragraphLines(doc, plan, index, vp) {
+    let range; try { range = paragraphRange(doc, plan, index); } catch (e) { return []; }
+    if (!range) return [];
+    let rects; try { rects = Array.from(range.getClientRects()); } catch (e) { return []; }
+    return rects.filter((r) => r && r.width > 1 && r.height > 1 && isVisible(r, vp));
+  }
+  function isRendered(el) {
+    try { if (typeof el.checkVisibility === "function") return el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }); } catch (e) {}
+    try {
+      const style = el.ownerDocument.defaultView.getComputedStyle(el);
+      return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0";
+    } catch (e) { return true; }
+  }
+  // A speaker just outside the paragraph's text, on the side of the reader that
+  // has room for it: it never covers the text when a margin is wide enough and
+  // shrinks in a narrow reader. Close paragraphs take turns between margins
+  // before one drops below its line, and no two speakers ever overlap.
+  function speakerSpot(rects, vp, placed, rtl) {
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    for (const r of rects) {
+      left = Math.min(left, r.left); right = Math.max(right, r.right);
+      top = Math.min(top, r.top); bottom = Math.max(bottom, Math.min(vp.h, r.bottom));
+    }
+    const leftRoom = Math.max(0, left), rightRoom = Math.max(0, vp.w - right);
+    const fitsLeft = leftRoom >= SPEAKER_SIZE + SPEAKER_GAP, fitsRight = rightRoom >= SPEAKER_SIZE + SPEAKER_GAP;
+    let sides;
+    if (fitsLeft && fitsRight) sides = rtl ? ["right", "left"] : ["left", "right"];
+    else if (fitsLeft) sides = ["left", "right"];
+    else if (fitsRight) sides = ["right", "left"];
+    else sides = rightRoom > leftRoom ? ["right", "left"] : ["left", "right"];
+    const room = sides[0] === "left" ? leftRoom : rightRoom;
+    const size = Math.max(SPEAKER_MIN, Math.min(SPEAKER_SIZE, Math.floor(room - SPEAKER_GAP)));
+    const xOf = (side) => clamp(side === "left" ? left - size - SPEAKER_GAP : right + SPEAKER_GAP, 4, Math.max(4, vp.w - size - 4));
+    const maxY = Math.max(4, vp.h - size - 4);
+    const y0 = clamp(top - 1, 4, maxY);
+    const free = (side, y) => {
+      const x = xOf(side), box = { left: x, top: y, right: x + size, bottom: y + size };
+      return !placed.some((other) => intersects(box, other));
+    };
+    // Beside the first line, then anywhere within the paragraph, then below it.
+    for (let y = y0; y <= Math.min(bottom - size, maxY); y += SPEAKER_STEP) {
+      for (const side of sides) if (free(side, y)) return { left: xOf(side), top: y, size };
+    }
+    for (let y = y0; y <= maxY; y += SPEAKER_STEP) {
+      for (const side of sides) if (free(side, y)) return { left: xOf(side), top: y, size };
+    }
+    return null;
+  }
   // A lilac speaker beside each paragraph on screen (redrawn as the view moves).
   function drawParagraphButtons(session, label, onClick, activeParagraph) {
     const { doc, plan } = session;
     const root = layer(doc);
     root.querySelectorAll(".nodus-read-btn").forEach((n) => n.remove());
     const vp = viewport(doc);
-    const placed = [];
+    const placed = [], seen = new Set();
+    let rtl = false; try { rtl = doc.defaultView.getComputedStyle(doc.body).direction === "rtl"; } catch (e) {}
     for (const p of plan.paragraphs) {
-      let rect; try { if (!p.block.isConnected) continue; rect = p.block.getBoundingClientRect(); } catch (e) { continue; }
-      if (!isVisible(rect, vp)) continue;
-      let top = Math.max(2, rect.top);
-      while (placed.some((t) => Math.abs(t - top) < 26)) top += 26;
-      placed.push(top);
-      const left = rect.left > 34 ? rect.left - 30 : Math.min(vp.w - 26, rect.right + 6);
+      if (!p.block.isConnected || seen.has(p.block)) continue;
+      seen.add(p.block);
+      let rect; try { rect = p.block.getBoundingClientRect(); } catch (e) { continue; }
+      if (!isVisible(rect, vp) || !isRendered(p.block)) continue;
+      const lines = paragraphLines(doc, plan, p.index, vp);
+      if (!lines.length) continue;
+      const spot = speakerSpot(lines, vp, placed, rtl);
+      if (!spot) continue;
+      placed.push({ left: spot.left, top: spot.top, right: spot.left + spot.size, bottom: spot.top + spot.size });
       const btn = doc.createElement("button");
       btn.type = "button"; btn.className = "nodus-read-btn"; btn.title = label; btn.setAttribute("aria-label", label);
       btn.innerHTML = SPEAKER;
       const active = p.index === activeParagraph;
-      btn.style.cssText = "position:fixed;pointer-events:auto;cursor:pointer;width:22px;height:22px;padding:0;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;"
-        + "color:" + accentHex() + ";background:" + (active ? accentA(0.28) : accentA(0.10)) + ";left:" + left + "px;top:" + top + "px;";
+      btn.style.cssText = "position:fixed;pointer-events:auto;cursor:pointer;width:" + spot.size + "px;height:" + spot.size + "px;padding:0;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;"
+        + "color:" + accentHex() + ";background:" + (active ? accentA(0.28) : accentA(0.10)) + ";left:" + spot.left + "px;top:" + spot.top + "px;";
       btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); onClick(p.index); });
       root.appendChild(btn);
     }
@@ -403,7 +461,7 @@
   window.NodusDomReader = {
     setAccent,
     // pure (tested)
-    buildDomPlan, rootParagraphs, findPassage,
+    buildDomPlan, rootParagraphs, findPassage, speakerSpot,
     // reader
     domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, clear, mark, showRange, highlightEpubPassages,
   };

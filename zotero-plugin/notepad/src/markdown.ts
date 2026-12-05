@@ -183,7 +183,17 @@ function newBlock(type: string, props: Record<string, unknown>): NativeBlock {
 
 /** Block types that would not come back identical from Markdown, for the warning. */
 export function markdownLosses(blocks: NativeBlock[]): string[] {
-  const strip = (list: NativeBlock[]): unknown => list.map(block => ({ type: block.type, props: block.props, content: block.content ?? [], children: strip(block.children ?? []) }));
+  // What a trip through Markdown must keep: the block structure and its text.
+  // Default properties the editor fills in (alignment, colours) are not losses,
+  // and inline atoms travel as reversible tokens.
+  const shape = (content: unknown): unknown => {
+    if (!Array.isArray(content)) return content ?? [];
+    return content.map(item => {
+      const entry = item as { type?: string; text?: string } | null;
+      return entry && typeof entry.text === 'string' ? entry.text : { type: entry?.type ?? '' };
+    });
+  };
+  const strip = (list: NativeBlock[]): unknown => list.map(block => ({ type: block.type, content: shape(block.content), children: strip(block.children ?? []) }));
   const back = markdownToBlocks(blocksToMarkdown(blocks), null);
   const lost = new Set<string>();
   const compare = (a: NativeBlock[], b: NativeBlock[]) => {

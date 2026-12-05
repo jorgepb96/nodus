@@ -580,7 +580,9 @@ async function newNote({ parentID = null, libraryID = null, collectionID = null,
   note.libraryID = parent ? parent.libraryID : (libraryID || Zotero.Libraries.userLibraryID);
   if (parent) note.parentID = parent.id;
   else if (collectionID) note.addToCollection(collectionID);
-  note.setNote(html || '<div data-schema-version="9"><h1></h1></div>');
+  // Zotero stores a note as <div class="zotero-note znv1">…</div> and normalises an empty
+  // one to an empty paragraph; start there so the first save does not rewrite it.
+  note.setNote(html || '<div data-schema-version="9"><p></p></div>');
   await note.saveTx();
   return note;
 }

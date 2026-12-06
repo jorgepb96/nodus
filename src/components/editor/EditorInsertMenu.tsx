@@ -49,7 +49,7 @@ export const EditorInsertController = forwardRef<EditorInsertHandle, { items: Ed
     if (!element) return;
     const box = element.getBoundingClientRect();
     let lineHeight = 32;
-    try { lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight) || 32; } catch (e) { /* detached while reloading */ }
+    try { lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight) || 32; } catch { /* detached while reloading */ }
     anchor.current = { element, box, rect: new DOMRect(box.x, box.y, 0, Math.min(box.height, lineHeight)) };
     setButtonBlockId(blockId);
     setSearch('');

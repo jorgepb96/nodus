@@ -30,7 +30,7 @@ export const editorSideMenuOptions: FloatingUIOptions = {
           // The reference can be detached while a view reloads; measuring it must
           // never take the editor down.
           let style: CSSStyleDeclaration | null = null;
-          try { style = getComputedStyle(firstLine); } catch (e) { style = null; }
+          try { style = getComputedStyle(firstLine); } catch { style = null; }
           if (!style) return {};
           const lineHeight = inline
             ? (Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2)

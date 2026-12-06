@@ -9,7 +9,7 @@
 // fork): `{c, rect:[x1,y1,x2,y2], inlineRect, fontSize, italic, bold, rotation,
 // spaceAfter, lineBreakAfter, paragraphBreakAfter, ignorable}` in PDF user space (y up).
 
-export const ENGINE_VERSION = 5;
+export const ENGINE_VERSION = 6;
 
 // ───────────────────────────────────────────────────────────── normalization
 
@@ -165,6 +165,46 @@ export function charStyle(ch) {
   return style;
 }
 
+const SMALL_CAPS = /(?:^|[-_,+])(?:sc|smcp|smallcaps|caps)\d*$|smallcaps|smcp/i;
+const smallCapsFonts = new Map();
+function isSmallCapsFont(name) {
+  let v = smallCapsFonts.get(name);
+  if (v === undefined) {
+    v = SMALL_CAPS.test(String(name || "").replace(/^[A-Z]{6}\+/, ""));
+    if (smallCapsFonts.size > 2000) smallCapsFonts.clear();
+    smallCapsFonts.set(name, v);
+  }
+  return v;
+}
+
+/**
+ * Small capitals drawn with a small-caps font come out of the PDF in whatever case the
+ * font maps (often lowercase, with stray capitals: "GabriEl" for GABRIEL). The glyph
+ * size tells the truth: full-size letters are capitals, reduced ones lowercase. Only a
+ * line whose small-caps letters really come in two sizes is rewritten.
+ */
+function smallCapsCase(line, chars) {
+  let full = 0, small = Infinity, any = false;
+  for (let i = line.from; i <= line.to; i++) {
+    const ch = chars[i];
+    if (!ch || !/\p{L}/u.test(ch.c) || !ch.fontSize || !isSmallCapsFont(ch.fontName)) continue;
+    any = true;
+    if (ch.fontSize > full) full = ch.fontSize;
+    if (ch.fontSize < small) small = ch.fontSize;
+  }
+  if (!any || small > full * 0.85) return;
+  let text = "";
+  for (let k = 0; k < line.text.length; k++) {
+    const ci = line.map[k];
+    const ch = ci >= 0 ? chars[ci] : null;
+    const c = line.text[k];
+    if (ch && ch.fontSize && isSmallCapsFont(ch.fontName) && /\p{L}/u.test(c)) text += ch.fontSize > full * 0.85 ? c.toUpperCase() : c.toLowerCase();
+    else text += c;
+  }
+  // Same length: toUpperCase could grow a few letters ("ß" → "SS"); keep the map aligned.
+  if (text.length === line.text.length) line.text = text;
+}
+
 export function pageLines(page) {
   const chars = page?.chars || [];
   const lines = [];
@@ -194,6 +234,7 @@ export function pageLines(page) {
       cur.fontSize = mode(cur.sizes) || 0;
       delete cur.sizes;
       cur.bold = chars.slice(cur.from, cur.to + 1).filter((c) => c.c.trim()).every((c) => charStyle(c).bold);
+      smallCapsCase(cur, chars);
       lines.push(cur);
       cur = null;
     }
@@ -239,6 +280,36 @@ export function layoutPage(page) {
     for (const l of zone) notes.push(l);
   }
   return { pageIndex: page.pageIndex, viewBox: page.viewBox, lines, body, furniture, noteLines: new Set(notes) };
+}
+
+/**
+ * Running heads and feet across the document: a line at the very top or bottom of a page
+ * whose words (numbers aside) come back on a quarter of the pages (three at least). Journals alternate them
+ * (author on even pages, journal and page on odd ones), so each text is counted alone.
+ * They go into each page's furniture.
+ */
+export function markRunningLines(layouts) {
+  if (layouts.length < 3) return;
+  const keyOf = (l) => normWords(l.text.replace(/\d+/g, " ")).slice(0, 80);
+  const edges = layouts.map((lay) => {
+    const byTop = [...lay.lines].sort((a, b) => b.y1 - a.y1);
+    return byTop.length > 4 ? [...byTop.slice(0, 2), ...byTop.slice(-2)] : [];
+  });
+  // A note line can repeat too ("Ibid., p. 4."), but not on a quarter of the pages.
+  const enough = Math.max(3, Math.ceil(layouts.length * 0.25));
+  const pagesByKey = new Map();
+  edges.forEach((ls, i) => {
+    for (const l of ls) {
+      const k = keyOf(l);
+      if (k.length < 4 || l.text.length > 120) continue;
+      let set = pagesByKey.get(k);
+      if (!set) pagesByKey.set(k, (set = new Set()));
+      set.add(i);
+    }
+  });
+  edges.forEach((ls, i) => {
+    for (const l of ls) if ((pagesByKey.get(keyOf(l))?.size || 0) >= enough) { layouts[i].furniture.add(l); layouts[i].noteLines.delete(l); }
+  });
 }
 
 /** The note number a line opens with, or null. */
@@ -312,6 +383,11 @@ export function sectionHeading(line, body) {
   if (t.length > 60) return null;
   const h = headingText(line);
   if (!h) return null;
+  // A heading starts with a capital (or a number) and is not set smaller than the text:
+  // a lowercase "sources" or a small "Sources" is a label inside a figure or a table.
+  const first = t.replace(/^\s*(?:[0-9]+(?:\.[0-9]+)*|[ivxlcdm]+)[.)]?\s+/i, "").charAt(0);
+  const caps = t === t.toUpperCase() && /\p{Lu}/u.test(t);
+  if ((BIB_HEADINGS.test(h) || NOTE_HEADINGS.test(h)) && (/\p{Ll}/u.test(first) || (!caps && body && line.fontSize && line.fontSize < body * 0.88))) return null;
   if (BIB_HEADINGS.test(h)) return "bib";
   if (NOTE_HEADINGS.test(h)) return headingLike(line, body) || t.length < 20 ? "notes" : null;
   if (headingLike(line, body) && OTHER_HEADINGS.test(h)) return "other";
@@ -322,13 +398,17 @@ const AUTHOR_START = new RegExp([
   "^(?:(?:van|von|de|da|del|della|di|du|le|la|el|al|mac|o['’])\\s?)*[\\p{Lu}][\\p{L}\\p{M}'’\\-]+(?:\\s[\\p{Lu}][\\p{L}\\p{M}'’\\-]+){0,2},\\s",
   "^[\\p{Lu}]{2,}[\\p{Lu}\\p{M}'’\\- ]*[,:]?\\s",
   "^[—–\\-_]{2,}",
+  // One long dash: "the same author" in Spanish and French lists ("—Title. City, 2001.").
+  "^[—―]\\s?(?=[\\p{Lu}¿¡«\"“(])",
   "^[\\p{Lu}][\\p{L}\\p{M}'’\\-]+\\s[\\p{Lu}]{1,3}[,.]\\s",
   "^[\\p{Lu}]\\.(?:\\s?[\\p{Lu}]\\.)*\\s?[\\p{Lu}][\\p{L}\\p{M}'’\\-]+",
 ].join("|"), "u");
 
 export function authorStart(text) { return AUTHOR_START.test(String(text ?? "").trim()); }
 
-const NUMBERED = /^\s*(?:\[(\d{1,4})\]|\((\d{1,4})\)|(\d{1,4})[.)])\s*(?=\S)/u;
+// "12." or "12)" opens an entry, but not "10.1590/…" (a DOI wrapped onto its own line) nor
+// "2004." (a year at the start of a continuation line).
+const NUMBERED = /^\s*(?:\[(\d{1,4})\]|\((\d{1,4})\)|(\d{1,3})[.)](?![\d/]))\s*(?=\S)/u;
 
 /** Splits the lines of a bibliography or notes section into entries. */
 export function splitEntries(lines, { notes = false } = {}) {
@@ -337,8 +417,19 @@ export function splitEntries(lines, { notes = false } = {}) {
   const numbered = notes || numberedLines >= Math.min(3, Math.max(1, Math.round(lines.length / 6)));
   const entries = [];
   let cur = null;
-  // Left edge of each column (pages may have two).
-  const colKey = (l) => l.pageIndex + ":" + Math.round(l.x0 / 120);
+  // Left edge of each column (pages may have two). Lines of a page group by their left
+  // edge: a hanging indent (up to ~60 pt) stays in its column, a second column does not.
+  const column = new Map();
+  const byPage = new Map();
+  for (const l of lines) { let a = byPage.get(l.pageIndex); if (!a) byPage.set(l.pageIndex, (a = [])); a.push(l); }
+  for (const [pageIndex, ls] of byPage) {
+    let start = -Infinity, n = -1;
+    for (const l of [...ls].sort((a, b) => a.x0 - b.x0)) {
+      if (l.x0 > start + 60) { start = l.x0; n++; }
+      column.set(l, pageIndex + ":" + n);
+    }
+  }
+  const colKey = (l) => column.get(l);
   const lefts = new Map();
   for (const l of lines) {
     const k = colKey(l);
@@ -369,7 +460,8 @@ export function splitEntries(lines, { notes = false } = {}) {
       const prevEnds = /[.)\]]\s*$|\d\s*$|\/\S*$/.test(prev.text.trim());
       // Hanging indent (the usual layout): every entry starts at the left edge and its
       // other lines are indented, so the edge alone decides.
-      if (hanging.get(colKey(l))) start = atLeft;
+      // A "same author" dash may sit indented like the continuation lines.
+      if (hanging.get(colKey(l))) start = atLeft || (/^[—―]/.test(l.text.trim()) && prevEnds);
       else start = prev.paraEnd || (atLeft && authorStart(l.text) && prevEnds);
     }
     if (start || !cur) {
@@ -446,8 +538,16 @@ export function parseReference(text, stream = null, base = 0) {
   const url = /https?:\/\/[^\s<>"]+/.exec(raw);
   if (url) ref.url = url[0].replace(/[.,;)]+$/, "");
   // Year: in brackets after the authors first (APA, Harvard), else the first plausible year.
-  const yp = /\((1[5-9]\d\d|20[0-4]\d)([a-z])?(?:[,;][^)]*)?\)/u.exec(raw) || /(?:^|[.,]\s)(1[5-9]\d\d|20[0-4]\d)([a-z])?[.,]\s/u.exec(raw);
-  const yAny = yp || YEAR_RE.exec(raw);
+  const yp = /\((1[5-9]\d\d|20[0-4]\d)([a-z])?(?:[,;][^)]*)?\)/u.exec(raw) || /(?:^|[.,]\s)(1[5-9]\d\d|20[0-4]\d)([a-z])?[.,](?:\s|$)/u.exec(raw);
+  let yAny = yp || YEAR_RE.exec(raw);
+  // A year inside the quoted title ("… (1939-1959)») is not the year of publication when
+  // another one follows the title.
+  const quotedTitle = /[“"«]([^”"»]{6,}?)[”"»]/u.exec(raw);
+  if (yAny && quotedTitle && yAny.index > quotedTitle.index && yAny.index < quotedTitle.index + quotedTitle[0].length) {
+    const after = raw.slice(quotedTitle.index + quotedTitle[0].length);
+    const later = /\((1[5-9]\d\d|20[0-4]\d)([a-z])?(?:[,;][^)]*)?\)/u.exec(after) || /(?:^|[.,]\s)(1[5-9]\d\d|20[0-4]\d)([a-z])?[.,](?:\s|$)/u.exec(after) || YEAR_RE.exec(after);
+    if (later) { later.index += quotedTitle.index + quotedTitle[0].length; yAny = later; }
+  }
   if (yAny) { ref.year = Number(yAny[1]); ref.yearSuffix = yAny[2] || ""; ref.yearAt = yAny.index + yAny[0].indexOf(yAny[1]); }
   // Authors: up to the year when it comes early, else up to the title.
   let authorEnd = -1;
@@ -459,13 +559,30 @@ export function parseReference(text, stream = null, base = 0) {
   const capsName = /^((?:[\p{Lu}][\p{Lu}\p{M}'’-]+\s?){1,3},\s(?:[\p{Lu}][\p{L}\p{M}.'’-]*\s?){1,3})[,:]\s/u.exec(raw);
   const vancouver = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?\s[\p{Lu}]{1,3}(?:,\s(?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?\s[\p{Lu}]{1,3})*(?:,?\set\sal)?)\.\s/u.exec(raw);
   // "Surname, Given. Title…" (Chicago bibliography without italics to tell the title).
-  const chicago = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?,\s[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}]\.)*(?:(?:,\s|,?\s(?:and|y|e|et|und|&)\s)[\p{Lu}][^.:]{2,60}?)?)\.\s/u.exec(raw);
-  if (vancouver && !yearEarly) authorEnd = vancouver[1].length;
+  const chicago = /^((?:(?:van|von|de|da|del|di|le|la)\s)?[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?,\s[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+){0,2}(?:\s[\p{Lu}]\.)*(?:(?:,\s|,?\s(?:and|y|e|et|und|&)\s)[\p{Lu}][^.:]{2,60}?)?)\.\s/u.exec(raw);
+  // Both name patterns may fit ("SURNAME, Given, y OTHER, Given."): the longer one keeps
+  // the co-authors.
+  let named = capsName && chicago ? (chicago[1].length > capsName[1].length ? chicago : capsName) : capsName || chicago;
+  // "SURNAME, Given. & OTHER, Given. (eds.)." — co-authors after the full stop, then the role.
+  if (named) {
+    let end = named[1].length;
+    const more = /^\.?\s*(?:&|y|and|e|et|und)\s+(?:[\p{Lu}][\p{L}\p{M}'’-]+\s?){1,3},\s[\p{Lu}][\p{L}\p{M}'’-]+(?:\s[\p{Lu}][\p{L}\p{M}'’-]+)?(?=[.,]\s)/u;
+    for (let k = 0, m; k < 6 && (m = more.exec(raw.slice(end))); k++) end += m[0].length;
+    const role = /^\.?\s*[([](?:eds?|dirs?|coords?|comps?|hrsg)\.?[)\]]/iu.exec(raw.slice(end));
+    if (role) end += role[0].length;
+    if (end !== named[1].length) named = [raw.slice(0, end), raw.slice(0, end)];
+  }
+  // "——." or "—Title": the same authors as the entry before (the caller fills them in).
+  const dash = /^(?:[—―_]{1,}|-{2,}|–{2,})\s*[.,]?\s*(?:(?:eds?|dir|coord|comp|trad|trans)\.?[,.]?\s*)?/iu.exec(raw);
+  if (dash) authorEnd = dash[0].length;
+  else if (vancouver && !yearEarly) authorEnd = vancouver[1].length;
   else if (yearEarly) authorEnd = ref.yearAt;
   else if (quoted && quoted.index < raw.length * 0.6) authorEnd = quoted.index;
+  // "SURNAME, Given. Chapter. In EDITOR (ed.). *Book*": the name pattern ends well before the
+  // italic book title, which is not where the authors stop.
+  else if (italics.length && named && named[1].length < italics[0].from - 3) authorEnd = named[1].length;
   else if (italics.length && italics[0].from > 3) authorEnd = italics[0].from;
-  else if (capsName) authorEnd = capsName[1].length;
-  else if (chicago) authorEnd = chicago[1].length;
+  else if (named) authorEnd = named[1].length;
   else {
     // "Surname, Name: Title" (humanities) or "Surname AB, Other C. Title." (Vancouver).
     const colon = /^[^:]{3,80}?:\s/u.exec(raw);
@@ -486,7 +603,11 @@ export function parseReference(text, stream = null, base = 0) {
     const first = italics[0];
     // "Title of chapter. In Book Title" (APA): roman title before an italic container.
     const between = raw.slice(Math.max(0, (ref.yearAt != null && ref.yearAt < first.from ? raw.indexOf(")", ref.yearAt) + 1 || ref.yearAt + 4 : authorEnd)), first.from);
-    const lead = between.replace(/^[\s.,:)]+/, "").replace(/\s*(?:\bIn:?|\bEn:?)\s*(?:[^.]*?\(eds?\.?\)|[^.]*?\(dirs?\.?\)|[^.]*?\(coords?\.?\)|[^.]*?\(comps?\.?\))?[\s,.]*$/i, "").trim();
+    const lead = between.replace(/^[\s.,:)]+/, "")
+      // "… In: EDITOR, Given. & OTHER, Given. (eds.)." before the book: the editors may carry
+      // periods of their own, so the cut starts at the sentence that opens with In/En.
+      .replace(/(?:^|[.?!]\s+)(?:In|En):?\s+.{0,240}?[([](?:eds?|dirs?|coords?|comps?|hrsg)\.?[)\]][\s,.]*$/, "")
+      .replace(/\s*(?:\bIn:?|\bEn:?)\s*(?:[^.]*?\(eds?\.?\)|[^.]*?\(dirs?\.?\)|[^.]*?\(coords?\.?\)|[^.]*?\(comps?\.?\))?[\s,.]*$/i, "").trim();
     if (lead.replace(/[^\p{L}]/gu, "").length >= 6 && lead.trim().split(/\s+/).length >= 2) { ref.title = lead.replace(/[.,]\s*$/, ""); ref.container = first.text.replace(/[,.]\s*\d*\s*$/, "").replace(/[,.]\s*$/, ""); }
     else { ref.title = first.text.replace(/[,.:]\s*$/, ""); const second = italics[1]; if (second) ref.container = second.text.replace(/[,.]\s*$/, ""); }
   } else {

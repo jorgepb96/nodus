@@ -335,6 +335,49 @@ function startup() {
           report.reading = { left: Math.round(buttons[0].left - outer.left), right: Math.round(outer.right - buttons[buttons.length - 1].right) };
           await snap('reading-' + 640);
           expect(Math.abs(report.reading.left - report.reading.right) <= 2, 'Reading actions are not centred: ' + JSON.stringify(report.reading));
+          // Listen: the speed slider draws its own track (no platform box behind it) and
+          // the pronunciation dictionary opens from its card.
+          frame.switchTab('listen');
+          await delay(700);
+          // This profile has no voice model: show the options card anyway to measure it.
+          fdoc.getElementById('nd-lp-blocked').hidden = true; fdoc.getElementById('nd-lp-main').hidden = false;
+          await delay(200);
+          const rate = fdoc.getElementById('nd-lp-rate');
+          const rateStyle = frame.getComputedStyle(rate);
+          report.listen = { rateBackground: rateStyle.backgroundColor, rateAppearance: rateStyle.appearance || rateStyle.MozAppearance, dictButton: !!fdoc.getElementById('nd-lp-dict') };
+          await snap('listen-640');
+          expect(['rgba(0, 0, 0, 0)', 'transparent'].includes(report.listen.rateBackground) && report.listen.rateAppearance === 'none', 'The speed slider still paints a box: ' + JSON.stringify(report.listen));
+          frame.NodusStore.setPronunciations([{ id: 'p1', term: 'Nginx', say: 'engine x', lang: 'en', scope: 'library' }, { id: 'p2', term: 'Qatar', say: 'Catar', lang: 'es', scope: 'item', itemRef: parent.libraryID + '/' + parent.key, itemTitle: 'Synthetic layout check' }]);
+          fdoc.getElementById('nd-lp-dict').click();
+          await waitUntil(() => fdoc.querySelectorAll('#nd-dict-manager .nd-dict-row').length === 2, 'dictionary manager');
+          await snap('dictionary-manager');
+          fdoc.querySelector('#nd-dict-manager .nd-dict-add').click();
+          await waitUntil(() => fdoc.getElementById('nd-dict-editor'), 'dictionary editor');
+          fdoc.getElementById('nd-dict-term').value = 'Zotero';
+          fdoc.querySelector('#nd-dict-editor .nd-dict-lang .nd-pick-btn').click();
+          await delay(200);
+          await snap('dictionary-editor-language');
+          fdoc.querySelector('#nd-dict-editor .nd-dict-lang .nd-pick-btn').click();
+          const scopes = [...fdoc.querySelectorAll('#nd-dict-editor .nd-dict-scope [role=radio]')];
+          report.listen.scopes = scopes.map(b => ({ checked: b.getAttribute('aria-checked'), disabled: b.disabled }));
+          await snap('dictionary-editor');
+          fdoc.querySelector('#nd-dict-editor .nd-btn-ghost').click();
+          await delay(200);
+          fdoc.querySelector('#nd-dict-manager .nd-btn-primary').click();
+          // The reader's selection balloon: six actions of one size in a 3 × 2 grid.
+          let popupListener = null;
+          try { popupListener = (Zotero.Reader._registeredListeners || []).find(l => l.type === 'renderTextSelectionPopup' && l.pluginID === 'nodus-zotero@nodus.app'); } catch (e) {}
+          if (popupListener) {
+            const host = win.document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+            host.style.cssText = 'position:fixed;left:20px;top:20px;width:250px;background:#fff;z-index:99999;';
+            win.document.documentElement.append(host);
+            popupListener.handler({ doc: win.document, reader: Zotero.Reader._readers.find(r => r.itemID === attachment.id), params: { text: 'Synthetic selection' }, append: node => host.append(node) });
+            await delay(100);
+            const sizes = [...host.querySelectorAll('button[aria-label]')].slice(0, 6).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+            report.listen.popupButtons = sizes;
+            host.remove();
+            expect(sizes.length === 6 && sizes.every(([w, h]) => w === sizes[0][0] && h === sizes[0][1]), 'Selection balloon buttons differ in size: ' + JSON.stringify(sizes));
+          } else report.listen.popupButtons = 'listener not reachable';
           await IOUtils.writeUTF8(shots + '/layout.json', JSON.stringify(report, null, 2));
           Zotero.debug('[Nodus smoke] layout passed ' + JSON.stringify(report));
         }

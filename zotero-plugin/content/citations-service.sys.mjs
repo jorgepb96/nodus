@@ -376,6 +376,13 @@ export async function resolveDocument(result, docKey) {
   const states = new Map();
   for (const ref of refs.values()) states.set(ref.id, await refState(ref));
   const dismissed = new Set(decisions.dismissed?.[docKey] || []);
+  // The document's own DOI or ISBN (on its first page, in its running heads) is not a citation.
+  let selfID = null;
+  try {
+    const cut = String(docKey || "").indexOf("_");
+    const att = cut > 0 ? Zotero.Items.getByLibraryAndKey(Number(docKey.slice(0, cut)), docKey.slice(cut + 1)) : null;
+    if (att) selfID = att.parentItemID || att.id;
+  } catch (e) {}
   const showMissing = !!pref("missing"), showGray = !!pref("ambiguous");
   const out = [];
   let linked = 0;
@@ -404,6 +411,7 @@ export async function resolveDocument(result, docKey) {
         items.push({ fp: ref.fp, ref, ...states.get(id) });
       }
       if (!items.length) continue;
+      if (selfID != null && (mark.kind === "doi" || mark.kind === "isbn") && items.every((it) => it.record && it.record.id === selfID)) continue;
       if (mark.ambiguous) {
         // Several entries of the reference list fit the citation: the reader chooses.
         const cands = [];

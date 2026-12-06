@@ -223,6 +223,9 @@
     SJSON("accentCustom", list); return list;
   }
   function setVoicePrefs(v) { SJSON("voicePrefs", Object.assign(getVoicePrefs(), v || {})); }
+  // Pronunciation dictionary (NodusVoice cleans and bounds the list).
+  function getPronunciations() { const v = PJSON("pronunciations", []); return Array.isArray(v) ? v : []; }
+  function setPronunciations(list) { SJSON("pronunciations", Array.isArray(list) ? list : []); }
   // Show the purple citation chips in answers (display only; answers keep them).
   function getShowCitations() { return P("showCitations", true) !== false; }
   function setShowCitations(v) { S("showCitations", !!v); }
@@ -999,7 +1002,7 @@
       if (!list.includes(String(fingerprint))) { list.push(String(fingerprint)); S("embeddingCached", JSON.stringify(list.slice(-12))); }
     },
     importModule: importNodusModule,
-    getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
+    getMode, setMode, getLang, setLang, getModel, setModel, getMaxTokens, setMaxTokens, getCiteHighlightSeconds, setCiteHighlightSeconds, getShowCitations, setShowCitations, getVoicePrefs, setVoicePrefs, getPronunciations, setPronunciations, getReasoning, setReasoning, getHlColors, setHlColors, getContext, setContext,
     getReadTags, setReadTags,
     ZOTERO_COLORS, getMarkColor, setMarkColor,
     SOURCE_SCOPES, getSourceScope, setSourceScope, getOnboarded, setOnboarded,

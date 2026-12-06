@@ -995,7 +995,7 @@ const POPUP_I18N = {
     underlineComment: "Underline & comment",
     colorNames: { "#ffd400": "Yellow", "#ff6666": "Red", "#5fb236": "Green", "#2ea8e5": "Blue", "#a28ae5": "Purple", "#e56eee": "Magenta", "#f19837": "Orange", "#aaaaaa": "Gray" },
     commentFailed: "Could not create the annotation.", commentNoDraft: "This selection cannot be annotated from here.",
-    addNotepad: "Add to Notepad",
+    addNotepad: "Add to Notepad", addDictionary: "Add to the pronunciation dictionary",
   },
   es: {
     cite: "Citar", explain: "Explicar", translate: "Traducir", comment: "Comentar",
@@ -1006,7 +1006,7 @@ const POPUP_I18N = {
     underlineComment: "Subrayar y comentar",
     colorNames: { "#ffd400": "Amarillo", "#ff6666": "Rojo", "#5fb236": "Verde", "#2ea8e5": "Azul", "#a28ae5": "Morado", "#e56eee": "Magenta", "#f19837": "Naranja", "#aaaaaa": "Gris" },
     commentFailed: "No se pudo crear la anotación.", commentNoDraft: "Esta selección no se puede anotar desde aquí.",
-    addNotepad: "Añadir al Cuaderno",
+    addNotepad: "Añadir al Cuaderno", addDictionary: "Añadir al diccionario de pronunciación",
   },
 };
 const POPUP_ICO = {
@@ -1014,6 +1014,7 @@ const POPUP_ICO = {
   book: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
   lang: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>',
   comment: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>',
+  dictionary: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/></svg>',
   pencil: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.38 3.62a2.12 2.12 0 1 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84.84-2.87a2 2 0 0 1 .5-.86z"/></svg>',
 };
 const POPUP_LANGS = ["English", "Spanish", "French", "German", "Italian", "Portuguese", "Dutch", "Catalan", "Galician", "Basque", "Russian", "Ukrainian", "Polish", "Czech", "Greek", "Turkish", "Arabic", "Hebrew", "Persian", "Hindi", "Bengali", "Urdu", "Chinese (Simplified)", "Chinese (Traditional)", "Japanese", "Korean", "Vietnamese", "Thai", "Indonesian", "Malay", "Filipino", "Swedish", "Norwegian", "Danish", "Finnish", "Icelandic", "Romanian", "Hungarian", "Bulgarian", "Croatian", "Serbian", "Slovak", "Slovenian", "Latin", "Swahili"];
@@ -1292,15 +1293,16 @@ function registerSelectionPopup() {
 
       const row = doc.createElement("div");
       // Zotero owns the popup and may make it narrower than our preferred
-      // width. Let actions shrink (and, if more are added, wrap) inside that
-      // available width instead of allowing their intrinsic content to escape.
-      row.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;";
+      // width. A grid of equal columns keeps every action the same size, also
+      // on the second row (a wrapping flex row stretched the last button), and
+      // lets them shrink inside that width instead of escaping it.
+      row.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;";
       const mkBtn = (label, iconSvg) => {
         const b = doc.createElement("button");
         b.type = "button";
         b.title = label;
         b.setAttribute("aria-label", label);
-        b.style.cssText = "flex:1 1 44px;min-width:0;max-width:100%;height:32px;box-sizing:border-box;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;padding:5px;border:1px solid " + accentRgba(.35) + ";border-radius:6px;background:#fff;color:" + accentHex() + ";cursor:pointer;";
+        b.style.cssText = "width:100%;min-width:0;max-width:100%;height:32px;box-sizing:border-box;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;padding:5px;border:1px solid " + accentRgba(.35) + ";border-radius:6px;background:#fff;color:" + accentHex() + ";cursor:pointer;";
         b.innerHTML = iconSvg;
         return b;
       };
@@ -1309,7 +1311,8 @@ function registerSelectionPopup() {
       const translateBtn = mkBtn(L.translate, POPUP_ICO.lang);
       const commentBtn = mkBtn(L.comment, POPUP_ICO.comment);
       const notepadBtn = mkBtn(L.addNotepad, POPUP_ICO.pencil);
-      row.appendChild(citeBtn); row.appendChild(explainBtn); row.appendChild(translateBtn); row.appendChild(commentBtn); row.appendChild(notepadBtn);
+      const dictionaryBtn = mkBtn(L.addDictionary, POPUP_ICO.dictionary);
+      row.appendChild(citeBtn); row.appendChild(explainBtn); row.appendChild(translateBtn); row.appendChild(commentBtn); row.appendChild(notepadBtn); row.appendChild(dictionaryBtn);
       wrap.appendChild(row);
 
       const trArea = doc.createElement("div");
@@ -1332,6 +1335,13 @@ function registerSelectionPopup() {
           position: draft ? draft.position : null, pageLabel: draft ? draft.pageLabel : "", color: draft ? draft.color : "",
         };
         Promise.resolve(Nodus.notepad && Nodus.notepad.add([payload], { parent: Zotero.getMainWindow() })).catch((e) => Zotero.logError(e));
+      });
+      // The pronunciation dictionary lives in the sidebar: it opens there, with the
+      // selection as the word and the open document as the default scope.
+      dictionaryBtn.addEventListener("click", () => {
+        const reader = event.reader;
+        const win = Zotero.getMainWindow(); toggleSidebar(win, true);
+        sendSelectionToSidebar(win, { type: "nodus-selection", text: String(text || ""), action: "dictionary", attachmentID: reader && reader.itemID ? reader.itemID : null });
       });
       let commentPanel = null;
       commentBtn.addEventListener("click", () => {

@@ -18,11 +18,17 @@ from the immutable release tag and its source archives:
 - Tar archive: https://github.com/jorgepb96/nodus/archive/refs/tags/v5.21.0.tar.gz
 - ZIP archive: https://github.com/jorgepb96/nodus/archive/refs/tags/v5.21.0.zip
 
-The source includes the desktop app, Nodus Server, the Zotero add-on, build
-scripts, lockfile and the material needed to rebuild the distributed work.
-Install the locked dependencies with `npm ci`, then use the build commands in
+The source includes the desktop app, Nodus Server, build scripts, lockfile and
+the material needed to rebuild the distributed work. Install the locked
+dependencies with `npm ci`, then use the build commands in
 [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) and
 [`server/README.md`](server/README.md).
+
+The installers also carry Nodus for Zotero (`nodus-zotero.xpi`). Up to
+5.21.0.17 it was built from this repository; it's now developed and released in
+[jorgepb96/nodus-for-zotero](https://github.com/jorgepb96/nodus-for-zotero).
+The XPI has its own `SOURCE_CODE.md`, which names the release tag of its
+source.
 
 ## Modified network deployments
 

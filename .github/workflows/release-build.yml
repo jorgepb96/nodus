@@ -578,8 +578,11 @@ jobs:
           done
 
   build-zotero-plugin:
-    # The fixed-name plugin assets remain stable-only: installed plugins resolve
-    # updates through /releases/latest and must never be pointed at a prerelease.
+    # Nodus for Zotero is released from jorgepb96/nodus-for-zotero. A stable
+    # Nodus release attaches that repository's Latest XPI and updates.json: the
+    # app bundles the same XPI, and plugin copies older than 5.21.0.17 read
+    # their updates from this repository's Latest release. The fixed-name
+    # assets stay stable-only, so a prerelease never becomes an update source.
     if: inputs.channel == 'latest'
     needs: prepare-release
     runs-on: ubuntu-latest
@@ -592,23 +595,6 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
 
-      # The immutable v5.7.3 tag still has a packaging test expecting v5.7.2.
-      # Use the corrected test from this workflow commit; plugin source and
-      # source-offer contents continue to come from the release tag.
-      - name: Checkout v5.7.3 Zotero packaging test
-        if: inputs.tag == 'v5.7.3'
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .release-tools
-          sparse-checkout: scripts/test-zotero-plugin.mjs
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Apply v5.7.3 Zotero packaging test
-        if: inputs.tag == 'v5.7.3'
-        run: node -e "require('node:fs').copyFileSync('.release-tools/scripts/test-zotero-plugin.mjs', 'scripts/test-zotero-plugin.mjs')"
-
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
@@ -618,19 +604,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      # Plugin-only releases (zotero-vX.Y.Z.N) carry a four-part version; a
-      # Nodus release must ship the plugin at exactly its own version.
-      - name: Check the plugin version matches the Nodus release
-        run: |
-          # Tags older than the plugin-only channel do not have the checker.
-          if [[ -f scripts/zotero-plugin-release.mjs ]]; then
-            node scripts/zotero-plugin-release.mjs --nodus-tag "$RELEASE_TAG"
-          fi
-
-      - name: Verify plugin
-        run: node --test scripts/test-zotero-plugin.mjs
-
-      - name: Build fixed-name XPI and update manifest
+      # Tags up to v5.21.0 build the XPI from their own sources; later tags
+      # fetch the Latest Nodus for Zotero release and check its hash.
+      - name: Fetch the Nodus for Zotero XPI and its update manifest
         env:
           ZOTERO_XPI_BASE: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}/
         run: npm run zotero:xpi
@@ -753,8 +729,14 @@ jobs:
             echo "::error::Downloaded Zotero XPI hash does not match updates.json"
             exit 1
           fi
-          if [[ "$link" != "https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/nodus-zotero.xpi" ]]; then
-            echo "::error::updates.json does not point at this immutable release tag"
+          # The feed links an immutable Nodus for Zotero release tag.
+          if [[ ! "$link" =~ ^https://github\.com/jorgepb96/nodus-for-zotero/releases/download/v[0-9]+(\.[0-9]+){2,3}/nodus-zotero\.xpi$ ]]; then
+            echo "::error::updates.json does not point at a Nodus for Zotero release tag: $link"
+            exit 1
+          fi
+          curl -fsSL -o "$verify_dir/published.xpi" "$link"
+          if [[ "sha256:$(sha256sum "$verify_dir/published.xpi" | awk '{print $1}')" != "$expected" ]]; then
+            echo "::error::The XPI at $link does not match updates.json"
             exit 1
           fi
           unzip -t "$verify_dir/nodus-zotero.xpi" >/dev/null

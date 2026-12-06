@@ -3,6 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPOSITORY = 'jorgepb96/nodus';
+// Nodus for Zotero is released from its own repository since 5.21.0.17. Its
+// downloads join the plugin counters; the plugin releases published here
+// before the move keep counting too.
+export const PLUGIN_REPOSITORY = 'jorgepb96/nodus-for-zotero';
 const DEFAULT_OUTPUT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../site/data/github-release-downloads.json',
@@ -119,47 +123,11 @@ export function pickLatestRelease(releases) {
   return latest;
 }
 
-const PLUGIN_URL_PREFIX = `https://github.com/${REPOSITORY}/releases/download/`;
-
 // zotero-vX.Y.Z.N (plugin-only) and vX.Y.Z (Nodus, which also ships the plugin) as
 // comparable numbers: the plugin of v5.20.0 is 5.20.0.0, older than zotero-v5.20.0.7.
 function pluginVersionOf(tag) {
   const match = /^(?:zotero-)?v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(tag || ''));
   return match ? match.slice(1).map((part) => Number(part || 0)) : null;
-}
-
-function comparePluginVersions(a, b) {
-  for (let i = 0; i < 4; i += 1) if (a[i] !== b[i]) return a[i] - b[i];
-  return 0;
-}
-
-/**
- * The newest Nodus for Zotero: plugin-only releases are never Latest, so
- * /releases/latest/download/nodus-zotero.xpi serves the last desktop release's plugin.
- * Returns { version, tag, url } of the highest published release with the XPI, or null.
- */
-export function pickLatestZoteroPlugin(releases) {
-  let best = null;
-  for (const release of Array.isArray(releases) ? releases : []) {
-    if (!release || release.draft || release.prerelease) continue;
-    const version = pluginVersionOf(release.tag_name);
-    if (!version) continue;
-    const asset = (Array.isArray(release.assets) ? release.assets : []).find((entry) => isZoteroPluginAsset(entry?.name));
-    if (!asset) continue;
-    const url = `${PLUGIN_URL_PREFIX}${release.tag_name}/nodus-zotero.xpi`;
-    if (!best || comparePluginVersions(version, best.parts) > 0) {
-      best = { parts: version, version: version.join('.'), tag: release.tag_name, url };
-    }
-  }
-  return best ? { version: best.version, tag: best.tag, url: best.url } : null;
-}
-
-function normalizeZoteroPlugin(value) {
-  if (!value || typeof value !== 'object') return null;
-  const { version, tag, url } = value;
-  if (typeof version !== 'string' || typeof tag !== 'string' || typeof url !== 'string') return null;
-  if (!pluginVersionOf(tag) || url !== `${PLUGIN_URL_PREFIX}${tag}/nodus-zotero.xpi`) return null;
-  return { version, tag, url };
 }
 
 /**
@@ -184,23 +152,42 @@ export function countSameVersionPluginReleases(releases, latestRelease) {
   return downloads;
 }
 
-export function sumReleaseDownloads(releases) {
+function xpiDownloads(release) {
+  let downloads = 0;
+  for (const asset of Array.isArray(release?.assets) ? release.assets : []) {
+    const count = Number(asset?.download_count);
+    if (isZoteroPluginAsset(asset?.name) && Number.isFinite(count) && count >= 0) downloads += count;
+  }
+  return downloads;
+}
+
+/**
+ * releases: jorgepb96/nodus. pluginReleases: jorgepb96/nodus-for-zotero, whose
+ * Latest release is the newest plugin, so it sets the latest-version Zotero
+ * counter once it has one.
+ */
+export function sumReleaseDownloads(releases, pluginReleases = []) {
   const counts = emptyCounts();
 
   for (const release of Array.isArray(releases) ? releases : []) {
     if (!release || release.draft) continue;
     addReleaseAssets(counts, release);
   }
+  for (const release of Array.isArray(pluginReleases) ? pluginReleases : []) {
+    if (!release || release.draft) continue;
+    counts.zotero += xpiDownloads(release);
+  }
 
   const latestRelease = pickLatestRelease(releases);
   const latest = emptyCounts();
   if (latestRelease) addReleaseAssets(latest, latestRelease);
-  latest.zotero += countSameVersionPluginReleases(releases, latestRelease);
+  const latestPlugin = pickLatestRelease(pluginReleases);
+  latest.zotero = latestPlugin
+    ? xpiDownloads(latestPlugin)
+    : latest.zotero + countSameVersionPluginReleases(releases, latestRelease);
   latest.version = typeof latestRelease?.tag_name === 'string' ? latestRelease.tag_name : null;
 
-  const stats = withOverall({ ...counts, latest: withOverall(latest) });
-  const zoteroPlugin = pickLatestZoteroPlugin(releases);
-  return zoteroPlugin ? { ...stats, zoteroPlugin } : stats;
+  return withOverall({ ...counts, latest: withOverall(latest) });
 }
 
 function hasNextPage(linkHeader) {
@@ -208,11 +195,11 @@ function hasNextPage(linkHeader) {
     && linkHeader.split(',').some((part) => /rel="next"/.test(part));
 }
 
-export async function fetchAllReleases({ fetchImpl = fetch, token = process.env.GITHUB_TOKEN } = {}) {
+export async function fetchAllReleases({ fetchImpl = fetch, token = process.env.GITHUB_TOKEN, repository = REPOSITORY } = {}) {
   const releases = [];
 
   for (let page = 1; page <= 1000; page += 1) {
-    const url = new URL(`https://api.github.com/repos/${REPOSITORY}/releases`);
+    const url = new URL(`https://api.github.com/repos/${repository}/releases`);
     url.searchParams.set('per_page', '100');
     url.searchParams.set('page', String(page));
 
@@ -282,8 +269,7 @@ function normalizeStats(value) {
   const latest = value.latest === undefined ? withOverall(emptyCounts()) : normalizeCounts(value.latest);
   if (!latest) return null;
   latest.version = typeof value.latest?.version === 'string' ? value.latest.version : null;
-  const zoteroPlugin = normalizeZoteroPlugin(value.zoteroPlugin);
-  return { ...counts, latest, ...(zoteroPlugin ? { zoteroPlugin } : {}), updatedAt: value.updatedAt };
+  return { ...counts, latest, updatedAt: value.updatedAt };
 }
 
 async function readLastValidStats(outputPath) {
@@ -302,7 +288,8 @@ export async function refreshReleaseDownloadStats({
 } = {}) {
   try {
     const releases = await fetchAllReleases({ fetchImpl, token });
-    const stats = { ...sumReleaseDownloads(releases), updatedAt: now().toISOString() };
+    const pluginReleases = await fetchAllReleases({ fetchImpl, token, repository: PLUGIN_REPOSITORY });
+    const stats = { ...sumReleaseDownloads(releases, pluginReleases), updatedAt: now().toISOString() };
     await mkdir(path.dirname(outputPath), { recursive: true });
     const temporaryPath = `${outputPath}.tmp`;
     await writeFile(temporaryPath, `${JSON.stringify(stats, null, 2)}\n`, 'utf8');

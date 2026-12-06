@@ -19,19 +19,8 @@ const any = (...patterns) => file => patterns.some(pattern => typeof pattern ===
 // tests: the module's own suites, even when they never name its directory.
 // commands: build and packaging steps run after the tests.
 // Skill capabilities are not a module: the app imports them at startup.
+// Nodus for Zotero was one until it moved to jorgepb96/nodus-for-zotero.
 export const modules = {
-  zotero: {
-    title: 'Zotero plugin',
-    owns: any('zotero-plugin/', 'scripts/fixtures/zotero-embeddings/', 'scripts/prepare-zotero-harrier-onnx.py',
-      'scripts/zotero-local-embedding-worker.mjs', '.github/workflows/zotero-plugin.yml',
-      '.github/workflows/release-zotero.yml', 'docs/zotero-plugin-releases/', 'docs/zotero-translation-center.md', 'docs/zotero-research-canvas.md', 'docs/zotero-backup.md', 'docs/zotero-smart-citations.md',
-      // The Translation Center's BabelDOC driver and lock: only the plugin build reads them.
-      'runtime/babeldoc/',
-      /^scripts\/(?:test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)|build-zotero-xpi|smoke-zotero-xpi|zotero-plugin-release)\.mjs$/, 'scripts/eslint-zotero.cjs'),
-    references: ['zotero-plugin/'],
-    tests: /^scripts\/test-zotero-(?:plugin|harrier-graph|memory-lifecycle|translation|canvas|backup|citations)\.mjs$/,
-    commands: [['npm', 'run', 'lint:zotero'], ['npm', 'run', 'zotero:xpi']],
-  },
   office: {
     title: 'Word and LibreOffice copilot',
     owns: any('word-addin/', 'scripts/nodus_copilot.py',

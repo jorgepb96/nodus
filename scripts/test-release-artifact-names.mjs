@@ -125,14 +125,11 @@ test('every README download counter reads a count the deploy publishes', () => {
   const base = 'https://github.com/jorgepb96/nodus/releases/latest/download/';
   const readme = read('README.md');
   const rows = readme.split('\n').filter((line) => line.includes(base));
-  const manifestVersion = JSON.parse(read('zotero-plugin/manifest.json')).version;
   const zoteroRows = readme.split('\n').filter((line) => line.includes('/nodus-zotero.xpi'));
   assert.equal(zoteroRows.length, 1, 'README.md offers the Zotero plugin in one row');
-  // Plugin-only releases never become Latest and use their own download URL.
-  const zoteroDownload = /^\d+\.\d+\.\d+\.\d+$/.test(manifestVersion)
-    ? `/releases/download/zotero-v${manifestVersion}/nodus-zotero.xpi`
-    : '/releases/latest/download/nodus-zotero.xpi';
-  assert.ok(zoteroRows[0].includes(zoteroDownload), `the Zotero row links the download for ${manifestVersion}`);
+  // Nodus for Zotero is released from its own repository, whose Latest release is always the newest plugin.
+  const zoteroDownload = 'https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi';
+  assert.ok(zoteroRows[0].includes(zoteroDownload), 'the Zotero row links the Latest Nodus for Zotero release');
 
   const ROW_KEYS = [
     { name: 'Nodus-mac-arm64.dmg', key: 'macosArm64' },

@@ -91,20 +91,18 @@ test('the final gate rejects failed, cancelled, missing and unexpected skipped j
   const skipped = { result: 'skipped' };
   assertJobResults(docs, { ...jobs, quality: skipped, linux: skipped, unit: skipped, e2e: skipped, light: { result: 'success' } });
   assert.throws(() => assertJobResults(docs, { ...jobs, linux: { result: 'skipped' } }));
-  const zotero = routeChanges(['zotero-plugin/content/sidebar.js']);
+  const office = routeChanges(['word-addin/taskpane.js']);
   const moduleOnly = { ...jobs, quality: skipped, linux: skipped, unit: skipped, e2e: skipped, modules: { result: 'success' } };
-  assertJobResults(zotero, moduleOnly);
+  assertJobResults(office, moduleOnly);
   for (const value of ['failure', 'cancelled', 'skipped', undefined]) {
-    assert.throws(() => assertJobResults(zotero, { ...moduleOnly, modules: { result: value } }));
+    assert.throws(() => assertJobResults(office, { ...moduleOnly, modules: { result: value } }));
   }
-  assert.throws(() => assertJobResults(zotero, { ...moduleOnly, unit: { result: 'success' } }));
+  assert.throws(() => assertJobResults(office, { ...moduleOnly, unit: { result: 'success' } }));
   assert.throws(() => assertJobResults(route, { ...jobs, modules: { result: 'success' } }));
 });
 
 test('a change confined to one module runs only that module, never the application suite', () => {
   const cases = {
-    zotero: ['zotero-plugin/content/sidebar.js', 'zotero-plugin/manifest.json', 'scripts/build-zotero-xpi.mjs',
-      'scripts/test-zotero-plugin.mjs', 'scripts/fixtures/zotero-embeddings/retrieval.json', '.github/workflows/zotero-plugin.yml'],
     office: ['word-addin/taskpane.js', 'word-addin/manifest.xml', 'scripts/nodus_copilot.py', 'scripts/test-libreoffice-copilot.mjs'],
     support: ['apps/nodus-support/ui/App.tsx', 'apps/nodus-support/main.mjs', 'scripts/support-release.mjs',
       'scripts/verify-nodus-support-ui.mjs', 'scripts/lib/supportFixtures.mjs', '.github/workflows/release-support.yml'],
@@ -118,8 +116,8 @@ test('a change confined to one module runs only that module, never the applicati
       assert.equal(route[lane], false, `${name}: ${file} selected ${lane}`);
     }
   }
-  const several = routeChanges(['zotero-plugin/bootstrap.js', 'word-addin/chat.js', 'README.md']);
-  assert.deepEqual(several.modules, ['zotero', 'office']);
+  const several = routeChanges(['browser-extension/popup.js', 'word-addin/chat.js', 'README.md']);
+  assert.deepEqual(several.modules, ['office', 'extension']);
   assert.equal(several.full, false);
   assert.equal(several.light, true, 'documentation beside a module keeps its own lane');
 });
@@ -138,9 +136,9 @@ test('application code beside a module, and module code the app imports, keep co
     assert.ok(route.full, file);
     assert.deepEqual(route.modules, [name], `${file} still packages its module`);
   }
-  const mixed = routeChanges(['zotero-plugin/content/sidebar.js', 'src/views/Settings.tsx']);
+  const mixed = routeChanges(['word-addin/taskpane.js', 'src/views/Settings.tsx']);
   assert.ok(mixed.full);
-  assert.deepEqual(mixed.modules, ['zotero'], 'the module still builds its own package');
+  assert.deepEqual(mixed.modules, ['office'], 'the module still builds its own package');
   for (const file of ['package.json', 'package-lock.json']) assert.deepEqual(routeChanges([file]).modules, moduleNames, file);
   for (const [files, mode] of [[[], 'manual'], [[], 'merge_group'], [[], 'release'], [['scripts/ci-modules.mjs'], 'pull_request']]) {
     const route = routeChanges(files, mode);
@@ -171,15 +169,15 @@ test('a module runs its own suites, every test naming it, and tests that import 
   try {
     fs.mkdirSync(path.join(root, 'scripts'));
     const files = {
-      'test-zotero-plugin.mjs': '',
-      'test-site-pages.mjs': "read('zotero-plugin/manifest.json')",
-      'test-release-tooling.mjs': "import { sign } from './build-zotero-xpi.mjs';",
+      'test-nodus-support-ui.mjs': '',
+      'test-site-pages.mjs': "read('apps/nodus-support/package.json')",
+      'test-release-tooling.mjs': "import { icons } from './generate-support-icons.mjs';",
       'test-unrelated.mjs': "read('electron/main.ts')",
     };
     for (const [file, source] of Object.entries(files)) fs.writeFileSync(path.join(root, 'scripts', file), source);
-    assert.deepEqual(moduleTests('zotero', root), ['scripts/test-site-pages.mjs', 'scripts/test-zotero-plugin.mjs']);
-    assert.deepEqual(moduleTests('zotero', root, ['scripts/build-zotero-xpi.mjs', 'electron/main.ts']),
-      ['scripts/test-release-tooling.mjs', 'scripts/test-site-pages.mjs', 'scripts/test-zotero-plugin.mjs']);
+    assert.deepEqual(moduleTests('support', root), ['scripts/test-nodus-support-ui.mjs', 'scripts/test-site-pages.mjs']);
+    assert.deepEqual(moduleTests('support', root, ['scripts/generate-support-icons.mjs', 'electron/main.ts']),
+      ['scripts/test-nodus-support-ui.mjs', 'scripts/test-release-tooling.mjs', 'scripts/test-site-pages.mjs']);
     assert.throws(() => moduleTests('typo', root), /Unknown module/);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
   const repo = fileURLToPath(new URL('..', import.meta.url));

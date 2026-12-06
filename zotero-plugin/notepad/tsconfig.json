@@ -1,7 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "paths": { "@shared/*": ["../../shared/*"] }
-  },
-  "include": ["src", "../../src/global.d.ts", "../../src/assets.d.ts"]
-}

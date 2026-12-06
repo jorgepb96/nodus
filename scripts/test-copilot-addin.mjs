@@ -230,16 +230,10 @@ try {
   assert.match(taskpaneCss, /\.prompt-stale\[hidden\] \{ display: none; \}/);
   assert.match(taskpaneCss, /@media \(hover: none\), \(pointer: coarse\)[\s\S]*\.word-chat-message-actions \{ opacity: \.82;/, 'chat actions must stay visible on touch devices');
 
-  // The pane and the Zotero sidebar are one product: they must not drift into
-  // two different accents. Both read their violet from their own stylesheet.
-  const zoteroCss = fs.readFileSync(path.join(repoRoot, 'zotero-plugin/content/sidebar.css'), 'utf8');
-  const zoteroAccent = (zoteroCss.match(/--nd-accent:\s*(#[0-9a-f]{6})/i) || [])[1];
-  assert.equal(typeof zoteroAccent, 'string', 'the Zotero sidebar must declare its accent');
-  assert.match(
-    taskpaneCss,
-    new RegExp(`--primary: ${zoteroAccent}`, 'i'),
-    'the Word pane must use the same accent as the Zotero sidebar',
-  );
+  // The pane and the Nodus for Zotero sidebar are one product: they must not
+  // drift into two different accents. The sidebar (jorgepb96/nodus-for-zotero)
+  // defaults to Zotero red, #cc2936.
+  assert.match(taskpaneCss, /--primary: #cc2936/i, 'the Word pane must use the same accent as the Zotero sidebar');
 
   // An explicit display on a class beats the UA [hidden] rule, which is why the
   // search box used to stay on screen in the prompts tab.

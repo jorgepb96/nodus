@@ -52,8 +52,6 @@ LOCKS = {
     "torch-cpu": ("requirements-torch-cpu.lock", ["win32-x64", "linux-x64", "darwin-x64"]),
     "torch-cuda": ("requirements-torch-cuda.lock", ["win32-x64", "linux-x64"]),
     "pocket": ("requirements-pocket.lock", ["darwin-arm64", "win32-x64", "linux-x64"]),
-    # The Translation Center of Nodus for Zotero (runtime/babeldoc/lock.sh).
-    "babeldoc": ("../babeldoc/requirements-babeldoc.lock", ["darwin-arm64", "darwin-x64", "win32-x64", "linux-x64"]),
 }
 
 

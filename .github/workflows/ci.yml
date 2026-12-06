@@ -3,9 +3,9 @@ name: CI
 # Build once, then run six Linux test shards and three E2E groups on isolated runners.
 # Lint and TypeScript run alongside the build and remain required by the final gate.
 # Complete coverage; native and specialized checks follow changed paths.
-# Documentation has a fast lane, and self-contained modules (Zotero plugin,
-# Word/LibreOffice copilot, Nodus Support, browser extension) run only their
-# own checks when nothing else changed; see
+# Documentation has a fast lane, and self-contained modules (Word/LibreOffice
+# copilot, Nodus Support, browser extension) run only their own checks when
+# nothing else changed; see
 # scripts/ci-modules.mjs. The final test job is an unconditional gate.
 # Exact original configuration: .github/actions-budget/ (explicit restore only).
 on:
@@ -598,16 +598,6 @@ jobs:
           CI_BASE: ${{ github.event.pull_request.base.sha }}
           CI_HEAD: ${{ github.event.pull_request.head.sha }}
         run: xvfb-run --auto-servernum node scripts/ci-modules.mjs ${{ matrix.module }}
-      - name: Share the installable Zotero plugin for review
-        if: matrix.module == 'zotero'
-        uses: actions/upload-artifact@v7
-        with:
-          name: nodus-zotero-plugin-${{ github.run_attempt }}
-          path: |
-            dist-zotero/nodus-zotero.xpi
-            dist-zotero/updates.json
-          if-no-files-found: error
-          retention-days: 7
 
   test:
     needs: [changes, quality, linux, unit, e2e, light, platform, scheme, server, modules]

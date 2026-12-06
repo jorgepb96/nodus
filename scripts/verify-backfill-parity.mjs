@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 // difference is confined to files that never reach the app bundle.
 //
 // build.files ships dist/, dist-electron/, word-addin/, browser-extension/,
-// zotero-plugin/, electron/assets/ and scripts/nodus_copilot.py, and the first
+// electron/assets/ and scripts/nodus_copilot.py, and the first
 // two are compiled from src/, electron/ and shared/. Nothing below is in that
 // set. package.json is the single exception: electron-builder always packs it,
 // so it gets a stricter rule of its own.

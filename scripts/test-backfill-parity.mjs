@@ -35,13 +35,13 @@ test('packaging files may differ from the tag; product files may not', () => {
     'electron/ai/codexSubscription.ts',
     'shared/providers.ts',
     'scripts/nodus_copilot.py',
-    'zotero-plugin/manifest.json',
+    'word-addin/manifest.xml',
   ]), [
     'src/views/BasicsTutorial.tsx',
     'electron/ai/codexSubscription.ts',
     'shared/providers.ts',
     'scripts/nodus_copilot.py',
-    'zotero-plugin/manifest.json',
+    'word-addin/manifest.xml',
   ]);
 });
 

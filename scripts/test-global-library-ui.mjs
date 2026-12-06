@@ -504,20 +504,14 @@ test('reader chat uses the shared AI engine and persists beside the document', a
 });
 
 test('Zotero bridge exposes import, status and clean-reader navigation', async () => {
-  const [server, sidebar] = await Promise.all([
-    readSource('electron/zotero-plugin/server.ts'), readSource('zotero-plugin/content/sidebar.js'),
-  ]);
+  // The sidebar's side is tested in jorgepb96/nodus-for-zotero.
+  const server = await readSource('electron/zotero-plugin/server.ts');
   for (const route of ['/api/z/library/status', '/api/z/library/import', '/api/z/library/open']) assert.match(server, new RegExp(route));
   assert.match(server, /startZoteroLibraryImport/);
-  assert.match(sidebar, /renderLibraryActions/);
-  assert.match(sidebar, /library\.open/);
   assert.match(server, /ZOTERO_PLUGIN_PROTOCOL_VERSION = 4/);
   assert.match(server, /minimumPluginProtocol/);
   assert.match(server, /librarySyncV2: true/);
   assert.match(server, /lastClientProtocol < ZOTERO_PLUGIN_PROTOCOL_VERSION/);
-  assert.match(sidebar, /X-Nodus-Zotero-Protocol": "4"/);
-  assert.match(sidebar, /serverInfo\.capabilities\.globalLibrary/,
-    'plugin v4 hides global-Library actions when a v3 desktop does not advertise them');
 });
 
 test('metadata management keeps editing focused, supports bulk confirmation and requires an explicit duplicate merge', async () => {

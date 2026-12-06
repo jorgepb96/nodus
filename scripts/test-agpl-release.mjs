@@ -7,7 +7,6 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { pluginVersionAllowed } from './zotero-plugin-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => readFile(path.join(root, relative), 'utf8');
@@ -25,11 +24,10 @@ test('Nodus 5 carries the unmodified GNU AGPL v3 license text', async () => {
 });
 
 test('all first-party release metadata identifies 5.21.0 as AGPL-3.0-only', async () => {
-  const [pkg, lock, serverPkg, plugin, citation] = await Promise.all([
+  const [pkg, lock, serverPkg, citation] = await Promise.all([
     json('package.json'),
     json('package-lock.json'),
     json('server/package.json'),
-    json('zotero-plugin/manifest.json'),
     read('CITATION.cff'),
   ]);
 
@@ -40,21 +38,17 @@ test('all first-party release metadata identifies 5.21.0 as AGPL-3.0-only', asyn
   assert.equal(lock.packages[''].license, LICENSE_ID);
   assert.equal(serverPkg.version, VERSION);
   assert.equal(serverPkg.license, LICENSE_ID);
-  // The plugin carries the Nodus version, or a plugin-only X.Y.Z.N with its notes.
-  assert.ok(pluginVersionAllowed(plugin.version, VERSION, root), `plugin version ${plugin.version} is neither ${VERSION} nor a documented ${VERSION}.N`);
-  assert.equal(plugin.license, LICENSE_ID);
   assert.match(citation, new RegExp(`^version: "${VERSION.replace(/\./g, '\\.')}"$`, 'm'));
   assert.match(citation, /^license: ["']AGPL-3\.0-only["']$/m);
 });
 
-test('desktop, server, container and Zotero package expose corresponding source', async () => {
-  const [pkg, versionModule, server, api, dockerfile, xpiBuilder, sourceOffer] = await Promise.all([
+test('desktop, server and container expose corresponding source', async () => {
+  const [pkg, versionModule, server, api, dockerfile, sourceOffer] = await Promise.all([
     json('package.json'),
     read('server/lib/version.mjs'),
     read('server/server.mjs'),
     read('server/lib/routes/api.mjs'),
     read('server/Dockerfile'),
-    read('scripts/build-zotero-xpi.mjs'),
     read('SOURCE_CODE.md'),
   ]);
 
@@ -68,7 +62,6 @@ test('desktop, server, container and Zotero package expose corresponding source'
   assert.match(api, /sourceCodeUrl: NODUS_SOURCE_URL/);
   assert.match(dockerfile, /org\.opencontainers\.image\.licenses="AGPL-3\.0-only"/);
   assert.match(dockerfile, /COPY LICENSE SOURCE_CODE\.md THIRD_PARTY_NOTICES\.md/);
-  assert.match(xpiBuilder, /SOURCE_CODE\.md/);
   assert.match(sourceOffer, /NODUS_SOURCE_URL/);
   assert.match(sourceOffer, new RegExp(`releases/tag/v${VERSION.replace(/\./g, '\\.')}`));
 });

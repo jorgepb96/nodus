@@ -102,7 +102,9 @@ Stable and Beta are separate GitHub Actions entry points backed by the shared
 
 - **Stable release** accepts only a package version and tag in the form `x.y.z`
   and `vX.Y.Z`. It publishes the existing `latest*.yml` updater manifests,
-  installers, and stable Zotero plugin assets, then marks the release as latest.
+  installers, and the Nodus for Zotero XPI and `updates.json` of the Latest
+  [nodus-for-zotero](https://github.com/jorgepb96/nodus-for-zotero) release,
+  then marks the release as latest.
 - **Beta release** accepts only `x.y.z-beta.n` and `vX.Y.Z-beta.N`. It publishes
   `beta*.yml` plus the matching installers, marks the release as a prerelease,
   and never uploads a stable updater manifest.

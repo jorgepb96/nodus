@@ -55,6 +55,7 @@ const APP_PAGES = [
   { slug: 'reader', page: 'mobile' },
   { slug: 'presenter', page: 'mobile' },
   { slug: 'drift', page: 'mobile' },
+  { slug: 'zotero-plugin', page: 'zotero' },
 ];
 const metaContent = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]+)"`))?.[1];
 
@@ -91,7 +92,7 @@ test('front page presents the family', () => {
   const home = read('index.html');
   assert.match(home, /id="desktop"/);
   assert.match(home, /id="mobile"/);
-  for (const slug of ['nodus', 'imago', 'link', 'reader', 'presenter', 'drift']) {
+  for (const slug of ['nodus', 'imago', 'link', 'reader', 'presenter', 'drift', 'zotero-plugin']) {
     assert.ok(home.includes(`href="${slug}/"`), `the front page links to /${slug}/`);
   }
   assert.match(home, /"@type": "WebSite"/);
@@ -105,7 +106,7 @@ test('the header and the footers lead to every app', () => {
   assert.match(header, /href: \(base\) => `\$\{base\}#mobile`/);
   const footers = [read('site-footer.js'), read('index.html'), read('nodus/index.html')];
   for (const footer of footers) {
-    for (const slug of ['nodus', 'imago', 'link', 'reader', 'presenter', 'drift']) {
+    for (const slug of ['nodus', 'imago', 'link', 'reader', 'presenter', 'drift', 'zotero-plugin']) {
       assert.match(footer, new RegExp(`href="(?:\\$\\{base\\}|\\.\\./)?${slug}/">Nodus `), `footer links to ${slug}`);
     }
   }
@@ -113,7 +114,7 @@ test('the header and the footers lead to every app', () => {
 
 test('the sitemap lists the front page, Nodus Research and every app page', () => {
   const sitemap = read('sitemap.xml');
-  for (const url of ['/', '/nodus/', '/imago/', '/link/', '/reader/', '/presenter/', '/drift/']) {
+  for (const url of ['/', '/nodus/', '/imago/', '/link/', '/reader/', '/presenter/', '/drift/', '/zotero-plugin/']) {
     assert.ok(sitemap.includes(`<loc>https://nodusresearch.com${url}</loc>`), `sitemap lists ${url}`);
   }
 });
@@ -163,7 +164,7 @@ test('site.js opens named dialogs and only lets the header chip use the default 
   assert.match(site, /data-repo/);
 });
 
-const PAGE_GLYPHS = { 'index.html': 'n', 'imago/index.html': 'i', 'link/index.html': 'l', 'reader/index.html': 'r', 'presenter/index.html': 'p', 'drift/index.html': 'd' };
+const PAGE_GLYPHS = { 'index.html': 'n', 'imago/index.html': 'i', 'link/index.html': 'l', 'reader/index.html': 'r', 'presenter/index.html': 'p', 'drift/index.html': 'd', 'zotero-plugin/index.html': 'z' };
 
 function loadGlyphs() {
   const source = read('assets/js/organism.js');
@@ -175,7 +176,7 @@ function loadGlyphs() {
 
 test('every app letter is drawn in the logo language, inside the area the N uses', () => {
   const { glyphPoints, GLYPHS } = loadGlyphs();
-  assert.deepEqual(Object.keys(GLYPHS).sort(), ['d', 'i', 'l', 'n', 'p', 'r']);
+  assert.deepEqual(Object.keys(GLYPHS).sort(), ['d', 'i', 'l', 'n', 'p', 'r', 'z']);
   for (const name of Object.keys(GLYPHS)) {
     const points = glyphPoints(900, name);
     assert.ok(points.length > 600, `${name} has enough points to read as a letter`);
@@ -204,7 +205,7 @@ test('each launcher icon leads to its app', () => {
   for (const [slug, page] of [['research', 'nodus/'], ['imago', 'imago/'], ['link', 'link/'], ['reader', 'reader/'], ['presenter', 'presenter/'], ['drift', 'drift/']]) {
     assert.match(icons, new RegExp(`<a class="icon-link" href="${page}"><img class="app-icon" src="assets/family/icons/${slug}\\.webp`), `the ${slug} icon links to /${page}`);
   }
-  assert.match(icons, /<a class="icon-link" href="zotero-plugin\/" aria-label="Zotero plugin">/);
+  assert.match(icons, /<a class="icon-link" href="zotero-plugin\/" aria-label="Nodus for Zotero">/);
   assert.match(icons, /<a class="icon-link" href="https:\/\/chromewebstore\.google\.com\/detail\/[^"]+" target="_blank" rel="noopener" aria-label="Chrome extension on the Chrome Web Store">/);
   assert.match(read('assets/css/family.css'), /\.launcher-icons \{[^}]*justify-content: center;/);
 });

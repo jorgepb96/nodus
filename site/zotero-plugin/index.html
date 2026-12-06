@@ -7,34 +7,36 @@ SPDX-License-Identifier: AGPL-3.0-only
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Nodus Zotero Plugin | Local-First Research Assistant</title>
-<meta name="description" content="Install the Nodus Zotero plugin for local-first semantic search, cited answers and evidence audits across PDF, EPUB and HTML attachments inside Zotero."/>
+<title>Nodus for Zotero | Free AI plugin for Zotero with cited answers</title>
+<meta name="description" content="Nodus for Zotero is a free, open-source Zotero plugin. Chat with your PDFs and get cited answers, see which references you own, listen offline and translate."/>
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"/>
-<meta property="og:title" content="Nodus Zotero Plugin | Local-First Research Assistant"/>
-<meta property="og:description" content="Semantic search, cited answers and evidence-grounded research inside Zotero, with a local index and optional connection to the Nodus desktop app."/>
+<meta name="author" content="Jorge Pérez Burgueño"/>
+<meta property="og:title" content="Nodus for Zotero | Free AI plugin for Zotero with cited answers"/>
+<meta property="og:description" content="Nodus for Zotero is a free, open-source Zotero plugin. Chat with your PDFs and get cited answers, see which references you own, listen offline and translate."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://nodusresearch.com/zotero-plugin/"/>
 <meta property="og:site_name" content="Nodus Research"/>
 <meta property="og:locale" content="en_GB"/>
-<meta property="og:image" content="https://nodusresearch.com/assets/social/nodus-research-og.png"/>
-<meta property="og:image:type" content="image/png"/>
+<meta property="og:image" content="https://nodusresearch.com/assets/social/zotero-plugin-og.jpg"/>
+<meta property="og:image:type" content="image/jpeg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="Nodus Research with a screenshot of the Nodus academic knowledge graph"/>
+<meta property="og:image:alt" content="Nodus for Zotero, the research toolkit for Zotero: a pocket knife with a highlighter, a voice, linked notes and translation. Annotate, listen, translate, cite."/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Nodus Zotero Plugin"/>
-<meta name="twitter:description" content="A local-first research assistant for semantic search and cited answers inside Zotero."/>
-<meta name="twitter:image" content="https://nodusresearch.com/assets/social/nodus-research-og.png"/>
-<meta name="twitter:image:alt" content="Nodus Research with a screenshot of the Nodus academic knowledge graph"/>
+<meta name="twitter:title" content="Nodus for Zotero | Free AI plugin for Zotero with cited answers"/>
+<meta name="twitter:description" content="Nodus for Zotero is a free, open-source Zotero plugin. Chat with your PDFs and get cited answers, see which references you own, listen offline and translate."/>
+<meta name="twitter:image" content="https://nodusresearch.com/assets/social/zotero-plugin-og.jpg"/>
+<meta name="twitter:image:alt" content="Nodus for Zotero, the research toolkit for Zotero: a pocket knife with a highlighter, a voice, linked notes and translation. Annotate, listen, translate, cite."/>
 <link rel="canonical" href="https://nodusresearch.com/zotero-plugin/"/>
 <link rel="icon" href="../favicon.ico" sizes="any"/>
-<link rel="icon" type="image/png" href="../favicon.png" sizes="512x512"/>
-<link rel="icon" type="image/svg+xml" href="../assets/nodus-logo.svg"/>
-<link rel="apple-touch-icon" href="../apple-touch-icon.png"/>
+  <link rel="icon" type="image/png" href="../favicon.png" sizes="512x512"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/nodus-logo.svg"/>
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png"/>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-latin.woff2" crossorigin/>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/fraunces-latin.woff2" crossorigin/>
 <link rel="stylesheet" href="../assets/css/nodus.css?v=20261117a"/>
-<link rel="stylesheet" href="../assets/css/guide.css?v=20260823a"/>
+<link rel="stylesheet" href="../assets/css/home.css?v=20260928t"/>
+<link rel="stylesheet" href="../assets/css/family.css?v=20261206a"/>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,186 +45,590 @@ SPDX-License-Identifier: AGPL-3.0-only
       "@type": "BreadcrumbList",
       "@id": "https://nodusresearch.com/zotero-plugin/#breadcrumb",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Nodus Research", "item": "https://nodusresearch.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Zotero integration", "item": "https://nodusresearch.com/zotero/" },
-        { "@type": "ListItem", "position": 3, "name": "Nodus Zotero Plugin", "item": "https://nodusresearch.com/zotero-plugin/" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Nodus Research",
+          "item": "https://nodusresearch.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Nodus for Zotero",
+          "item": "https://nodusresearch.com/zotero-plugin/"
+        }
       ]
     },
     {
       "@type": "WebPage",
       "@id": "https://nodusresearch.com/zotero-plugin/#webpage",
       "url": "https://nodusresearch.com/zotero-plugin/",
-      "name": "Nodus Zotero Plugin",
-      "description": "A local-first Zotero research assistant for semantic search, cited answers and evidence audits.",
-      "isPartOf": { "@id": "https://nodusresearch.com/#website" },
-      "breadcrumb": { "@id": "https://nodusresearch.com/zotero-plugin/#breadcrumb" },
-      "mainEntity": { "@id": "https://nodusresearch.com/zotero-plugin/#software" }
+      "name": "Nodus for Zotero | Free AI plugin for Zotero with cited answers",
+      "description": "Nodus for Zotero is a free, open-source Zotero plugin. Chat with your PDFs and get cited answers, see which references you own, listen offline and translate.",
+      "isPartOf": {
+        "@id": "https://nodusresearch.com/#website"
+      },
+      "breadcrumb": {
+        "@id": "https://nodusresearch.com/zotero-plugin/#breadcrumb"
+      },
+      "mainEntity": {
+        "@id": "https://nodusresearch.com/zotero-plugin/#software"
+      },
+      "primaryImageOfPage": "https://nodusresearch.com/assets/social/zotero-plugin-og.jpg"
     },
     {
       "@type": "SoftwareApplication",
       "@id": "https://nodusresearch.com/zotero-plugin/#software",
-      "name": "Nodus Zotero Plugin",
+      "name": "Nodus for Zotero",
+      "alternateName": [
+        "Nodus Zotero plugin",
+        "Nodus plugin for Zotero"
+      ],
       "applicationCategory": "EducationalApplication",
-      "applicationSubCategory": "Zotero research assistant",
+      "applicationSubCategory": "Zotero plugin",
       "operatingSystem": "macOS, Windows, Linux",
       "softwareRequirements": "Zotero 9, 10 or 11",
-      "description": "An open-source, local-first Zotero plugin for hybrid semantic search, cited answers, document vision and evidence audits across research attachments.",
-      "isPartOf": { "@id": "https://nodusresearch.com/#software" },
+      "description": "A free, open-source Zotero plugin: chat with cited answers, Smart Citations, offline read-aloud voices, PDF and EPUB translation, Research Canvas, reading notes and an annotation center.",
+      "featureList": [
+        "Chat with citations to the exact passage",
+        "Evidence check for every answer",
+        "Smart Citations in the PDF and EPUB reader",
+        "Offline read-aloud voices with a pronunciation dictionary",
+        "Podcasts from Zotero items",
+        "PDF and EPUB translation that keeps the layout",
+        "Research Canvas",
+        "Reading Notes and Annotation Center",
+        "Reading Manager",
+        "Notepad",
+        "Local models with Ollama or LM Studio",
+        "Backup and restore"
+      ],
+      "screenshot": [
+        "https://nodusresearch.com/assets/family/zotero/chat.webp",
+        "https://nodusresearch.com/assets/family/zotero/citations.webp",
+        "https://nodusresearch.com/assets/family/zotero/listen.webp",
+        "https://nodusresearch.com/assets/family/zotero/annotation-center.webp",
+        "https://nodusresearch.com/assets/family/zotero/canvas.webp",
+        "https://nodusresearch.com/assets/family/zotero/translation.webp"
+      ],
+      "image": "https://nodusresearch.com/assets/social/zotero-plugin-og.jpg",
       "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
       "license": "https://spdx.org/licenses/AGPL-3.0-only.html",
       "downloadUrl": "https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi",
+      "installUrl": "https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi",
       "codeRepository": "https://github.com/jorgepb96/nodus-for-zotero",
-      "author": { "@id": "https://nodusresearch.com/#creator" }
+      "inLanguage": [
+        "en",
+        "es"
+      ],
+      "isPartOf": {
+        "@id": "https://nodusresearch.com/#software"
+      },
+      "author": {
+        "@id": "https://nodusresearch.com/#creator"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://nodusresearch.com/zotero-plugin/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Nodus for Zotero free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It's free and open source under the AGPL-3.0-only licence, with no account and no subscription. AI features use your own API key, which you pay to your provider, or a model on your computer, which costs nothing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which versions of Zotero does it work with?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zotero 9, 10 and 11, on macOS, Windows and Linux. Install the .xpi from Tools > Plugins, and updates arrive through Zotero like any other plugin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use it without an API key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Run a model on your own computer with Ollama or LM Studio and pick it in the plugin. Smart Citations, Reading Notes, the Annotation Center, the reading tools and the offline voices don't need a model at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it send my PDFs anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only when you ask for something, and only to the AI provider you chose. With a local model nothing leaves your computer. The index, notes and canvases stay in your Zotero profile, and there's no Nodus server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AI providers does it support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, DeepSeek, Cerebras and others with your own key, plus Ollama and LM Studio on your computer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need Nodus Research?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The plugin works on its own. If you also use Nodus Research on the same computer, it can link to it and share its models, voices and library."
+          }
+        }
+      ]
     }
   ]
 }
 </script>
+<script>
+  /* Arm the opening sequence before the first paint. Anything that goes wrong
+     here simply leaves the page in its ordinary, fully visible state. */
+  try {
+    /* Only on a pointer that hovers: on a phone the title sequence would hold the
+       page back on the smallest screen and the slowest connection. */
+    if (matchMedia('(min-width: 701px) and (hover: hover) and (pointer: fine)').matches
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var root = document.documentElement;
+      root.classList.add('intro-armed');
+      /* home.js finishes the sequence in about five seconds. This watchdog lives
+         in the script that armed the page, so a failure to load or run that file
+         can never leave a visitor staring at a blank screen. */
+      setTimeout(function () {
+        root.classList.remove('intro-armed', 'intro-run');
+        root.classList.add('intro-done');
+      }, 6000);
+    }
+  } catch (error) {}
+</script>
 </head>
-<body data-quiet>
+<body data-formation="on" data-glyph="z">
 
 <a class="skip-link" href="#main">Skip to content</a>
 <canvas id="organism" aria-hidden="true"></canvas>
+<div id="scroll-progress" aria-hidden="true"></div>
 
 <div data-nodus-site-header data-base="../" data-page="zotero"></div>
 <script defer src="../site-header.js?v=20261117a"></script>
 
 <main id="main">
 
-<header class="page-hero guide-hero" data-accent="#f87171" data-second="#a78bfa" data-energy="0.32">
-  <div class="wrap">
-    <div class="scrim" style="max-width:850px">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="../">Nodus Research</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href="../zotero/">Zotero integration</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">Plugin</span>
-      </nav>
-      <span class="kicker">Zotero research assistant</span>
-      <h1 class="display" data-split>Nodus Zotero Plugin</h1>
-      <p class="lead">The Nodus Zotero plugin adds semantic search, cited answers and evidence review directly to Zotero. It indexes research attachments inside your Zotero profile, can use local models, and remains useful with or without the Nodus desktop application.</p>
-      <div class="guide-actions">
-        <a class="btn primary" href="https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi" target="_blank" rel="noopener">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
-          Download the XPI
-        </a>
-        <a class="btn" href="https://github.com/jorgepb96/nodus-for-zotero" target="_blank" rel="noopener">View plugin source</a>
-      </div>
-      <nav class="guide-jump" aria-label="On this page">
-        <a href="#inside-zotero"><em>01</em> Inside Zotero</a>
-        <a href="#privacy"><em>02</em> Local-first privacy</a>
-        <a href="#install"><em>03</em> Installation</a>
-        <a href="#workflows"><em>04</em> Workflows</a>
-        <a href="#desktop"><em>05</em> Nodus desktop</a>
-      </nav>
+<!-- ============================================================ hero -->
+<header class="hero" data-accent="#c084fc" data-second="#7c3aed" data-energy="0.42">
+  <div class="hero-inner scrim">
+    <img class="app-mark" src="../assets/family/icons/zotero.webp?v=20261206b" width="84" height="84" alt=""/>
+    <h1 class="hero-name">Nodus for Zotero</h1>
+    <p class="hero-title" aria-label="Ask your library. Hear every paper.">
+      <span class="line"><i><span class="verb">Ask</span> your library</i></span>
+      <span class="line"><i><span class="verb">Hear</span> every paper</i></span>
+    </p>
+    <p class="sub">Nodus for Zotero is a free, open-source plugin that turns Zotero into a full research desk. Answers that cite the exact page, Smart Citations, offline voices, translation and a research canvas, inside the app you already use.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi" data-magnet="0.16">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+        Download for Zotero</a>
+      <a class="btn" href="https://github.com/jorgepb96/nodus-for-zotero" target="_blank" rel="noopener" data-magnet="0.12">
+        <svg class="ic" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        Source code</a>
     </div>
+    <p class="app-platforms">Zotero 9 · 10 · 11 · macOS · Windows · Linux · Free and open source</p>
+    <p class="meta">No account and no Nodus server. Use your own API key, or run a model on your computer with Ollama or LM Studio and nothing leaves it.</p>
+    <p class="hero-links">Part of the <a href="../">Nodus family</a> · <a href="https://github.com/jorgepb96/nodus-for-zotero" target="_blank" rel="noopener">GitHub</a> · <a href="#install">How to install</a></p>
   </div>
+  <div class="scroll-cue" aria-hidden="true"><span class="rail"></span>Scroll</div>
 </header>
 
-<section id="inside-zotero" class="section-line" data-accent="#a78bfa" data-second="#f87171" data-energy="0.28">
-  <div class="wrap">
-    <div class="section-head scrim reveal">
-      <span class="kicker">01 · Inside Zotero</span>
-      <h2 class="title" data-split>A research layer over the library you already use.</h2>
-      <p class="lead">The plugin works where reading and reference management already happen. It indexes PDF, EPUB and HTML attachments, then adds a sidebar for exact and semantic retrieval across the indexed library.</p>
+<section class="scene" id="workflows" data-accent="#c084fc" data-second="#7c3aed" data-energy="0.34">
+  <div class="wrap scene-inner">
+    <div class="scene-copy scrim reveal">
+      <div class="scene-index">
+        <b>01</b>
+      </div>
+      <h2>Ask your library, get the <span class="glow">page</span></h2>
+      <p class="lead">Ask about the open PDF, the items you selected, a collection or the whole library. Every claim in the answer points at the passage it came from. Click it and the reader jumps there.</p>
+      <div class="caps">
+        <div class="cap"><em>01</em><p><b>Cited answers.</b> Each citation opens the page and highlights the passage behind it.</p></div>
+        <div class="cap"><em>02</em><p><b>An evidence check under every answer.</b> A small ring shows how well the claims are backed, and opens the list of claims and passages.</p></div>
+        <div class="cap"><em>03</em><p><b>Answer modes and your own templates:</b> research assistant, critical reviewer and more. Send the whole document or only the sections you pick.</p></div>
+        <div class="cap"><em>04</em><p><b>Semantic search across languages,</b> with the index kept in your Zotero profile. Visual OCR reads scans, figures and tables when you need it.</p></div>
+      </div>
     </div>
-    <div class="guide-body prose reveal" style="margin-top:26px">
-      <p>A cited answer includes the passage it relies on and the page when the source provides one. That makes the result a route back into the document rather than an unsupported summary. Hybrid retrieval combines keywords with semantic similarity and can find related passages across languages even when authors use different terms.</p>
-      <p>The plugin is distinct from the broader <a href="../zotero/">Nodus–Zotero integration</a>. That broader workflow mirrors a Zotero library into the Nodus desktop workspace for ideas, relations, knowledge graphs, research gaps and writing. The plugin focuses on searching and checking the material from inside Zotero.</p>
-    </div>
-  </div>
-</section>
-
-<section id="privacy" class="section-line" data-accent="#34d399" data-second="#22d3ee" data-energy="0.3">
-  <div class="wrap">
-    <div class="section-head scrim reveal">
-      <span class="kicker">02 · Local-first privacy</span>
-      <h2 class="title" data-split>The index belongs to your Zotero profile.</h2>
-      <p class="lead">Attachment text, chunks and the search index are stored locally with the plugin. There is no Nodus account and the plugin does not upload a library to Nodus Research.</p>
-    </div>
-    <div class="guide-grid reveal">
-      <article class="card lit guide-card">
-        <h3>Local retrieval</h3>
-        <p>Keyword search and the stored index run against your own Zotero profile. A managed local embedding model can build the semantic index on the same computer.</p>
-      </article>
-      <article class="card lit guide-card">
-        <h3>Models you choose</h3>
-        <p>Local Ollama or LM Studio endpoints can keep model-assisted work on your hardware. If you configure a cloud provider, only the requested material is sent under that provider's terms.</p>
-      </article>
-      <article class="card lit guide-card">
-        <h3>Open source</h3>
-        <p>The plugin has its own repository, <a href="https://github.com/jorgepb96/nodus-for-zotero" target="_blank" rel="noopener">nodus-for-zotero</a>, under AGPL-3.0-only. Its source, issues and releases live there.</p>
-      </article>
-    </div>
-    <div class="guide-note reveal">
-      <p>For confidential or restricted material, use local models and review the repository's <a href="https://github.com/jorgepb96/nodus/blob/main/PRIVACY.md" target="_blank" rel="noopener">privacy documentation</a> before enabling an external provider.</p>
+    <div class="scene-visual reveal" style="--delay:120ms">
+      <div class="frame" data-shots>
+        <div class="frame-bar"><i></i><i></i><i></i><span>Zotero · Nodus for Zotero</span><button class="frame-zoom" type="button" data-shot-zoom aria-label="Expand the screenshot" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M15 21h6v-6M9 21H3v-6"/></svg></button></div>
+        <div class="frame-body">
+          <div class="shots" role="group" aria-roledescription="carousel" aria-label="Nodus for Zotero · Ask your library, get the page in 2 screenshots">
+            <figure class="shot is-active">
+              <img src="../assets/family/zotero/chat.webp?v=20261206b" width="1280" height="800" decoding="async"
+                   alt="The Zotero reader with highlights next to a Nodus for Zotero Chat answer that cites page 1 of the article"/>
+              <figcaption><span class="shot-text">An answer from a local model, citing page 1</span><span class="shot-step">01 / 02</span></figcaption>
+            </figure>
+            <figure class="shot" aria-hidden="true">
+              <img src="../assets/family/zotero/evidence.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The citation audit of a Nodus for Zotero answer: each claim with the passage of the article that backs it"/>
+              <figcaption><span class="shot-text">The evidence check: every claim and its passage</span><span class="shot-step">02 / 02</span></figcaption>
+            </figure>
+            <button class="shot-arrow prev" type="button" data-shots-prev hidden aria-label="Show the previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="shot-arrow next" type="button" data-shots-next hidden aria-label="Show the next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+<section class="scene" data-flip data-accent="#34d399" data-second="#22d3ee" data-energy="0.34">
+  <div class="wrap scene-inner">
+    <div class="scene-copy scrim reveal">
+      <div class="scene-index">
+        <b>02</b>
+      </div>
+      <h2>See which works you already <span class="glow">own</span></h2>
+      <p class="lead">Smart Citations reads the references of the PDF or EPUB you're reading and marks every one. Green means it's in your library with its file. Orange, it's there without one. Red, you don't have it yet.</p>
+      <div class="caps">
+        <div class="cap"><em>01</em><p><b>Hover a citation</b> for a card with the work, its PDF and quick actions: open it, find it in the library, copy the reference.</p></div>
+        <div class="cap"><em>02</em><p><b>Author-year, numbered, footnotes and endnotes,</b> in PDFs and EPUBs, in English, Spanish and more.</p></div>
+        <div class="cap"><em>03</em><p><b>It runs on your computer.</b> No model, no key and no network for the matching.</p></div>
+        <div class="cap"><em>04</em><p><b>Add any reference to a Research Canvas</b> or correct a match by hand when the guess is wrong.</p></div>
+      </div>
+    </div>
+    <div class="scene-visual reveal" style="--delay:120ms">
+      <div class="frame" data-shots>
+        <div class="frame-bar"><i></i><i></i><i></i><span>Zotero · Nodus for Zotero</span><button class="frame-zoom" type="button" data-shot-zoom aria-label="Expand the screenshot" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M15 21h6v-6M9 21H3v-6"/></svg></button></div>
+        <div class="frame-body">
+          <div class="shots" role="group" aria-roledescription="carousel" aria-label="Nodus for Zotero · See which works you already own">
+            <figure class="shot is-active">
+              <img src="../assets/family/zotero/citations.webp?v=20261206b" width="1280" height="800" decoding="async"
+                   alt="A Smart Citations card over a bibliography in Zotero: the cited book is in the library with its PDF"/>
+              <figcaption><span class="shot-text">A citation that's in your library, with its PDF</span><span class="shot-step">01 / 01</span></figcaption>
+            </figure>
+            <button class="shot-arrow prev" type="button" data-shots-prev hidden aria-label="Show the previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="shot-arrow next" type="button" data-shots-next hidden aria-label="Show the next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="scene" data-accent="#c084fc" data-second="#7c3aed" data-energy="0.34">
+  <div class="wrap scene-inner">
+    <div class="scene-copy scrim reveal">
+      <div class="scene-index">
+        <b>03</b>
+      </div>
+      <h2>Listen to your papers, <span class="glow">offline</span></h2>
+      <p class="lead">Papers, EPUB books, web snapshots and chat answers, read aloud with the sentence highlighted as it goes. The voices run on your computer, so there are no usage limits and nothing is sent anywhere.</p>
+      <div class="caps">
+        <div class="cap"><em>01</em><p><b>Kokoro, Phonon and Pocket TTS,</b> downloaded once by the plugin. No account and no per-minute bill.</p></div>
+        <div class="cap"><em>02</em><p><b>Highlight while you listen</b> in your own colours, and pick up where you left off.</p></div>
+        <div class="cap"><em>03</em><p><b>A pronunciation dictionary</b> teaches the voice how to say a name or a term, for one document or the whole library.</p></div>
+        <div class="cap"><em>04</em><p><b>Podcasts:</b> turn an item into a conversation, a debate, a lesson or a narrated essay for one or two presenters.</p></div>
+      </div>
+    </div>
+    <div class="scene-visual reveal" style="--delay:120ms">
+      <div class="frame" data-shots>
+        <div class="frame-bar"><i></i><i></i><i></i><span>Zotero · Nodus for Zotero</span><button class="frame-zoom" type="button" data-shot-zoom aria-label="Expand the screenshot" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M15 21h6v-6M9 21H3v-6"/></svg></button></div>
+        <div class="frame-body">
+          <div class="shots" role="group" aria-roledescription="carousel" aria-label="Nodus for Zotero · Listen to your papers, offline in 2 screenshots">
+            <figure class="shot is-active">
+              <img src="../assets/family/zotero/listen.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The Listen tab of Nodus for Zotero with playback controls, highlight colours and the speed slider"/>
+              <figcaption><span class="shot-text">The player, highlight colours and speed</span><span class="shot-step">01 / 02</span></figcaption>
+            </figure>
+            <figure class="shot" aria-hidden="true">
+              <img src="../assets/family/zotero/dictionary.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The pronunciation dictionary of Nodus for Zotero with entries for one document and for the whole library"/>
+              <figcaption><span class="shot-text">The pronunciation dictionary</span><span class="shot-step">02 / 02</span></figcaption>
+            </figure>
+            <button class="shot-arrow prev" type="button" data-shots-prev hidden aria-label="Show the previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="shot-arrow next" type="button" data-shots-next hidden aria-label="Show the next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="scene" data-flip data-accent="#fbbf24" data-second="#f87171" data-energy="0.34">
+  <div class="wrap scene-inner">
+    <div class="scene-copy scrim reveal">
+      <div class="scene-index">
+        <b>04</b>
+      </div>
+      <h2>Read, annotate, <span class="glow">find it again</span></h2>
+      <p class="lead">Your highlights and comments become something you can work with. Search them, filter them by colour, group them and export them, for one document or for the whole library.</p>
+      <div class="caps">
+        <div class="cap"><em>01</em><p><b>Reading Notes</b> shows the annotations of the open document as cards with their comments and tags.</p></div>
+        <div class="cap"><em>02</em><p><b>The Annotation Center</b> gathers every annotation of the library, a collection or a selection, with filters, colour meanings and a printable report.</p></div>
+        <div class="cap"><em>03</em><p><b>Auto-highlight:</b> pick the document, a page or some sections, and a model highlights what matters in your colours. Undo included.</p></div>
+        <div class="cap"><em>04</em><p><b>Smart Outline</b> builds a navigable index of the PDF from its own headings, or with AI when it has none.</p></div>
+      </div>
+    </div>
+    <div class="scene-visual reveal" style="--delay:120ms">
+      <div class="frame" data-shots>
+        <div class="frame-bar"><i></i><i></i><i></i><span>Zotero · Nodus for Zotero</span><button class="frame-zoom" type="button" data-shot-zoom aria-label="Expand the screenshot" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M15 21h6v-6M9 21H3v-6"/></svg></button></div>
+        <div class="frame-body">
+          <div class="shots" role="group" aria-roledescription="carousel" aria-label="Nodus for Zotero · Read, annotate, find it again in 3 screenshots">
+            <figure class="shot is-active">
+              <img src="../assets/family/zotero/notes.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="Reading Notes in Nodus for Zotero: the document's highlights as cards with their comments"/>
+              <figcaption><span class="shot-text">Reading Notes for the open document</span><span class="shot-step">01 / 03</span></figcaption>
+            </figure>
+            <figure class="shot" aria-hidden="true">
+              <img src="../assets/family/zotero/annotation-center.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The Annotation Center of Nodus for Zotero listing highlights from the library with filters"/>
+              <figcaption><span class="shot-text">Every annotation in one place</span><span class="shot-step">02 / 03</span></figcaption>
+            </figure>
+            <figure class="shot" aria-hidden="true">
+              <img src="../assets/family/zotero/outline.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="A thematic outline of the article in Nodus for Zotero, generated by a local model"/>
+              <figcaption><span class="shot-text">A Smart Outline generated by a local model</span><span class="shot-step">03 / 03</span></figcaption>
+            </figure>
+            <button class="shot-arrow prev" type="button" data-shots-prev hidden aria-label="Show the previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="shot-arrow next" type="button" data-shots-next hidden aria-label="Show the next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="scene" data-accent="#818cf8" data-second="#c084fc" data-energy="0.34">
+  <div class="wrap scene-inner">
+    <div class="scene-copy scrim reveal">
+      <div class="scene-index">
+        <b>05</b>
+      </div>
+      <h2>Think on a <span class="glow">canvas</span></h2>
+      <p class="lead">Lay out references, annotations, notes, images and links on an infinite board in its own window, connect them with labelled relations, and keep track of what you've read.</p>
+      <div class="caps">
+        <div class="cap"><em>01</em><p><b>Research Canvas:</b> connect cards with labelled relations and export to PNG, SVG, PDF or JSON Canvas.</p></div>
+        <div class="cap"><em>02</em><p><b>Reading Manager:</b> reading status and queues as native Zotero columns, plus bookmarks in the reader.</p></div>
+        <div class="cap"><em>03</em><p><b>Notepad:</b> edit Zotero notes and your own documents in Editor, Markdown or Reading view.</p></div>
+        <div class="cap"><em>04</em><p><b>Concepts and Study:</b> a personal dictionary of ideas with flashcards, and multiple-choice questions on what you read.</p></div>
+      </div>
+    </div>
+    <div class="scene-visual reveal" style="--delay:120ms">
+      <div class="frame" data-shots>
+        <div class="frame-bar"><i></i><i></i><i></i><span>Zotero · Nodus for Zotero</span><button class="frame-zoom" type="button" data-shot-zoom aria-label="Expand the screenshot" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M15 21h6v-6M9 21H3v-6"/></svg></button></div>
+        <div class="frame-body">
+          <div class="shots" role="group" aria-roledescription="carousel" aria-label="Nodus for Zotero · Think on a canvas in 3 screenshots">
+            <figure class="shot is-active">
+              <img src="../assets/family/zotero/canvas.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="A Research Canvas in Nodus for Zotero with references, highlights and a question connected on a concept map"/>
+              <figcaption><span class="shot-text">A concept map built from the library</span><span class="shot-step">01 / 03</span></figcaption>
+            </figure>
+            <figure class="shot" aria-hidden="true">
+              <img src="../assets/family/zotero/readings.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The Reading tab of Nodus for Zotero with reading statistics and the queue of a collection"/>
+              <figcaption><span class="shot-text">Reading statistics and the queue</span><span class="shot-step">02 / 03</span></figcaption>
+            </figure>
+            <figure class="shot" aria-hidden="true">
+              <img src="../assets/family/zotero/notepad.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="A Zotero note open in the Nodus for Zotero Notepad, with headings, a quote and a list"/>
+              <figcaption><span class="shot-text">A note in the Notepad editor</span><span class="shot-step">03 / 03</span></figcaption>
+            </figure>
+            <button class="shot-arrow prev" type="button" data-shots-prev hidden aria-label="Show the previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="shot-arrow next" type="button" data-shots-next hidden aria-label="Show the next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="scene" data-flip data-accent="#22d3ee" data-second="#818cf8" data-energy="0.34">
+  <div class="wrap scene-inner">
+    <div class="scene-copy scrim reveal">
+      <div class="scene-index">
+        <b>06</b>
+      </div>
+      <h2>Translate a whole PDF, layout <span class="glow">intact</span></h2>
+      <p class="lead">The Translation Center translates a PDF or an EPUB, or only some pages or chapters, and keeps the layout. Read the translation alone, side by side with the original, or with pages interleaved.</p>
+      <div class="caps">
+        <div class="cap"><em>01</em><p><b>Three outputs:</b> translated, bilingual side by side, or interleaved pages.</p></div>
+        <div class="cap"><em>02</em><p><b>Any model you use,</b> local or in the cloud. With a local model the text never leaves your computer, and it costs nothing.</p></div>
+        <div class="cap"><em>03</em><p><b>A queue that keeps going</b> while you work, with an estimate of tokens and cost before you start.</p></div>
+        <div class="cap"><em>04</em><p><b>The original stays untouched.</b> The translation is attached to the same Zotero item.</p></div>
+      </div>
+    </div>
+    <div class="scene-visual reveal" style="--delay:120ms">
+      <div class="frame" data-shots>
+        <div class="frame-bar"><i></i><i></i><i></i><span>Zotero · Nodus for Zotero</span><button class="frame-zoom" type="button" data-shot-zoom aria-label="Expand the screenshot" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6M15 3h6v6M15 21h6v-6M9 21H3v-6"/></svg></button></div>
+        <div class="frame-body">
+          <div class="shots" role="group" aria-roledescription="carousel" aria-label="Nodus for Zotero · Translate a whole PDF, layout intact">
+            <figure class="shot is-active">
+              <img src="../assets/family/zotero/translation.webp?v=20261206b" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The Translation Center of Nodus for Zotero set to translate an English paper into Spanish with a local model, bilingual output"/>
+              <figcaption><span class="shot-text">English to Spanish with a local model, bilingual</span><span class="shot-step">01 / 01</span></figcaption>
+            </figure>
+            <button class="shot-arrow prev" type="button" data-shots-prev hidden aria-label="Show the previous screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="shot-arrow next" type="button" data-shots-next hidden aria-label="Show the next screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+    <p class="shot-credit">Screenshots from Zotero 10 with the plugin, on a made-up article and made-up references. The answer, the evidence check and the outline come from Qwen3 4B running in LM Studio on the same computer. More in the <a href="https://github.com/jorgepb96/nodus-for-zotero#screenshots" target="_blank" rel="noopener">README</a>.</p>
+</div>
 
+<!-- ============================================================ install -->
 <section id="install" class="section-line" data-accent="#fbbf24" data-second="#f87171" data-energy="0.3">
   <div class="wrap">
     <div class="section-head scrim reveal">
-      <span class="kicker">03 · Installation</span>
-      <h2 class="title" data-split>Install the release file in Zotero.</h2>
-      <p class="lead">The plugin is distributed as <code>nodus-zotero.xpi</code> from its own releases, and the Nodus desktop app carries the latest one too.</p>
+      <span class="kicker">Install</span>
+      <h2 class="title" data-split>In Zotero in under a minute.</h2>
+      <p class="lead">One file, installed from Zotero's own Plugins window. Updates arrive through Zotero like any other plugin.</p>
     </div>
-    <div class="guide-steps reveal">
-      <div class="guide-step"><em>01</em><div><h3>Download the XPI</h3><p>Use the <a href="https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi" target="_blank" rel="noopener">direct latest-release download</a>, or choose the file from a specific tagged release when reproducibility matters.</p></div></div>
-      <div class="guide-step"><em>02</em><div><h3>Open Zotero Plugins</h3><p>In Zotero 9, 10 or 11, open <b>Tools → Plugins</b>, then choose <b>Install Add-on From File</b> from the gear menu.</p></div></div>
-      <div class="guide-step"><em>03</em><div><h3>Select and configure</h3><p>Select <code>nodus-zotero.xpi</code>, restart Zotero if requested, then choose a local model or a provider before building the semantic index.</p></div></div>
+    <div class="steps reveal">
+      <div class="step"><span class="n">01</span><div><h3>Download the plugin</h3><p>Get <a href="https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi">nodus-zotero.xpi</a> from the latest release. Every version, with its notes, is on the <a href="https://github.com/jorgepb96/nodus-for-zotero/releases" target="_blank" rel="noopener">releases page</a>.</p></div></div>
+      <div class="step"><span class="n">02</span><div><h3>Install it in Zotero</h3><p>In Zotero 9, 10 or 11, open <b>Tools › Plugins</b>, then choose <b>Install Plugin From File</b> in the gear menu and pick the file.</p></div></div>
+      <div class="step"><span class="n">03</span><div><h3>Choose a model, or don't</h3><p>Open the Nodus button in the reader. Add your own API key, or point it at Ollama or LM Studio on your computer. Smart Citations, notes and the reading tools work straight away.</p></div></div>
     </div>
   </div>
 </section>
 
-<section id="workflows" class="section-line" data-accent="#818cf8" data-second="#a78bfa" data-energy="0.32">
+<!-- ============================================================ standalone or linked -->
+<section class="section-line" data-accent="#a78bfa" data-second="#22d3ee" data-energy="0.28">
   <div class="wrap">
     <div class="section-head scrim reveal">
-      <span class="kicker">04 · Supported workflows</span>
-      <h2 class="title" data-split>Search, ask, inspect and return to the evidence.</h2>
-      <p class="lead">The plugin is designed for research questions that should end at a source passage, not at an untraceable answer.</p>
+      <span class="kicker">On its own, or with Nodus</span>
+      <h2 class="title" data-split>Works alone. Better together.</h2>
+      <p class="lead">The plugin needs nothing else installed. If you also use Nodus Research, it can borrow its models, voices and library.</p>
     </div>
-    <div class="guide-grid reveal">
-      <article class="card lit guide-card"><h3>Semantic library search</h3><p>Find related text across indexed PDF, EPUB and HTML attachments, including conceptually similar passages that do not repeat the query wording.</p></article>
-      <article class="card lit guide-card"><h3>Cited answers</h3><p>Ask across the indexed library and receive an answer grounded in exact passages. PDF citations open the supporting page; EPUB and HTML evidence is marked non-navigable when Zotero provides no stable chapter or anchor locator.</p></article>
-      <article class="card lit guide-card"><h3>Scans and visual pages</h3><p>With a vision-capable model, read scanned text and describe figures, tables or formulas that a plain text layer cannot expose.</p></article>
-      <article class="card lit guide-card"><h3>Evidence audit</h3><p>Compare claims with the indexed library and flag places where support looks thin. The audit is a prompt to inspect sources, not a truth score.</p></article>
+    <div class="paths">
+      <div class="card lit path-card reveal">
+        <span class="pic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <h3>Standalone</h3>
+        <p>Your own key for OpenAI, Anthropic, Google Gemini, OpenRouter and others, or a local model with Ollama or LM Studio. Voices download into your Zotero profile.</p>
+      </div>
+      <div class="card lit path-card reveal" style="--delay:70ms">
+        <span class="pic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="11" cy="18" r="2.4"/><path d="M8 7l7.6.6M7.2 8.2l3 7.4M16.6 9.2l-4.4 6.6"/></svg></span>
+        <h3>Linked with Nodus Research</h3>
+        <p>Use the models and voices already set up in <a href="../app/">the Nodus app</a>, open a document in Nodus, and refresh its copy of your library. See <a href="../zotero/">how Nodus and Zotero work together</a>.</p>
+      </div>
+      <div class="card lit path-card reveal" style="--delay:140ms">
+        <span class="pic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3>Private by design</h3>
+        <p>Your library stays in Zotero. Document text goes only to the provider you picked, when you ask. API keys live encrypted in Zotero's password manager. Read about <a href="../ai-research/">AI in research</a>.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="desktop" class="section-line" data-accent="#22d3ee" data-second="#34d399" data-energy="0.28">
+<!-- ============================================================ band -->
+<section class="band section-line" data-accent="#34d399" data-second="#22d3ee" data-energy="0.24">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker" style="justify-content:center">Free, and yours</span>
+      <h2 class="title" data-split>Free to use. Yours to keep.</h2>
+      <p class="lead">Nodus for Zotero is <a href="../open-source/">open source</a> under the AGPL-3.0-only licence. There's no account, no analytics and no Nodus server, and a backup of the plugin's data fits in one zip.</p>
+      <div class="pills">
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>Free and open source</span>
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>Zotero 9, 10 and 11</span>
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>Local models with Ollama or LM Studio</span>
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>Offline voices</span>
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>English and Spanish interface</span>
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></svg>Backup and restore</span>
+      </div>
+      <div class="ctas">
+      <a class="btn primary" href="https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/nodus-zotero.xpi" data-magnet="0.16">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+        Download for Zotero</a>
+      <a class="btn" href="https://github.com/jorgepb96/nodus-for-zotero" target="_blank" rel="noopener" data-magnet="0.12">
+        <svg class="ic" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        Source code</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ questions -->
+<section id="faq" class="section-line" data-accent="#22d3ee" data-second="#818cf8" data-energy="0.26">
   <div class="wrap">
     <div class="section-head scrim reveal">
-      <span class="kicker">05 · Relation to Nodus desktop</span>
-      <h2 class="title" data-split>Independent when you want it. Connected when you need more.</h2>
-      <p class="lead">The plugin does not require the Nodus desktop app. Its index and research sidebar work inside Zotero on their own.</p>
-    </div>
-    <div class="guide-body prose reveal" style="margin-top:26px">
-      <p>When Nodus desktop is installed, optional actions can check whether a clean reading copy exists, import or refresh the Zotero library in Nodus, and open the current document in the Nodus reader. The original Zotero item and attachment remain read-only.</p>
-      <p>Use the plugin for quick retrieval while collecting and reading. Use the <a href="../app/">Nodus desktop application</a> when the project needs a structured corpus, source-linked ideas, a knowledge graph, research gaps, debates, notes and cited writing. The <a href="../research/">academic research guide</a> explains that wider workflow.</p>
-    </div>
-    <div class="guide-note reveal">
-      <p>Collect and cite in Zotero, search and check inside the plugin, and move into Nodus for corpus-level analysis. Each part has a separate job, and none requires surrendering the local source library.</p>
+      <span class="kicker">Questions</span>
+      <h2 class="title" data-split>Before you install.</h2>
+      <p class="lead">The short answers. The <a href="https://github.com/jorgepb96/nodus-for-zotero#readme" target="_blank" rel="noopener">README</a> has the long ones, and <a href="../research/">Nodus for academic research</a> covers the wider workflow.</p>
+      <div class="family-faq">
+        <details>
+          <summary>Is Nodus for Zotero free?</summary>
+          <p>Yes. It's free and open source under the AGPL-3.0-only licence, with no account and no subscription. AI features use your own API key, which you pay to your provider, or a model on your computer, which costs nothing.</p>
+        </details>
+        <details>
+          <summary>Which versions of Zotero does it work with?</summary>
+          <p>Zotero 9, 10 and 11, on macOS, Windows and Linux. Install the .xpi from Tools › Plugins, and updates arrive through Zotero like any other plugin.</p>
+        </details>
+        <details>
+          <summary>Can I use it without an API key?</summary>
+          <p>Yes. Run a model on your own computer with Ollama or LM Studio and pick it in the plugin. Smart Citations, Reading Notes, the Annotation Center, the reading tools and the offline voices don't need a model at all.</p>
+        </details>
+        <details>
+          <summary>Does it send my PDFs anywhere?</summary>
+          <p>Only when you ask for something, and only to the AI provider you chose. With a local model nothing leaves your computer. The index, notes and canvases stay in your Zotero profile, and there's no Nodus server.</p>
+        </details>
+        <details>
+          <summary>Which AI providers does it support?</summary>
+          <p>OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, DeepSeek, Cerebras and others with your own key, plus Ollama and LM Studio on your computer.</p>
+        </details>
+        <details>
+          <summary>Do I need Nodus Research?</summary>
+          <p>No. The plugin works on its own. If you also use Nodus Research on the same computer, it can link to it and share its models, voices and library.</p>
+        </details>
+      </div>
     </div>
   </div>
 </section>
 
+<!-- ============================================================ family -->
+<section class="section-line" data-accent="#a78bfa" data-second="#818cf8" data-energy="0.26">
+  <div class="wrap">
+    <div class="section-head scrim reveal">
+      <span class="kicker">The Nodus family</span>
+      <h2 class="title" data-split>One family of tools for research.</h2>
+      <p class="lead">Nodus for Zotero is one of the free, open-source apps made by Nodus Research, an independent project. <a href="../about/">About the project</a>.</p>
+      <div class="family-links">
+        <a class="arrow-link" href="../nodus/">Nodus Research <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="arrow-link" href="../imago/">Nodus Imago <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="arrow-link" href="../link/">Nodus Link <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="arrow-link" href="../reader/">Nodus Reader <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="arrow-link" href="../presenter/">Nodus Presenter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="arrow-link" href="../drift/">Nodus Drift <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
-
 <footer class="site-foot">
   <div class="wrap">
-    <div class="foot-grid">
+    <div class="foot-grid wide">
       <div class="foot-brand">
         <a class="logo" href="../"><img src="../assets/nodus-logo.svg" alt=""/> Nodus Research</a>
         <p>A personal, independent open-source project. Nodus is its local-first desktop application.</p>
       </div>
       <div class="foot-col">
+        <h3>Family</h3>
+        <a href="../nodus/">Nodus Research</a>
+        <a href="../imago/">Nodus Imago</a>
+        <a href="../link/">Nodus Link</a>
+        <a href="../reader/">Nodus Reader</a>
+        <a href="../presenter/">Nodus Presenter</a>
+        <a href="../drift/">Nodus Drift</a>
+        <a href="./">Nodus for Zotero</a>
+      </div>
+      <div class="foot-col">
         <h3>Research</h3>
+        <a href="../research-atlas/">Research Atlas</a>
+        <a href="../app/">The Nodus App</a>
         <a href="../research/">Academic research</a>
         <a href="../zotero/">Nodus and Zotero</a>
-        <a href="./">Zotero plugin</a>
-        <a href="../ai-research/">AI for research</a>
         <a href="../open-source/">Open source</a>
       </div>
       <div class="foot-col">
@@ -230,6 +636,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         <a href="../wiki/">Wiki</a>
         <a href="../blog/">Blog</a>
         <a href="../faq/">FAQ</a>
+        <a href="../demo/">Live demos</a>
       </div>
       <div class="foot-col">
         <h3>Project</h3>
@@ -237,21 +644,21 @@ SPDX-License-Identifier: AGPL-3.0-only
         <a href="../cite/">Cite Nodus</a>
         <a href="../legal/">Legal notice</a>
         <a href="../contribute/">Contribute</a>
-        <a href="https://github.com/jorgepb96/nodus" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/jorgepb96/nodus/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/jorgepb96" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
     <div class="foot-base">
       <span>© 2026 Jorge Pérez Burgueño and Nodus contributors.</span>
       <a href="../privacy/">Website privacy</a>
       <a href="../cookies/">Cookies</a>
-      <a href="https://github.com/jorgepb96/nodus/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0-only</a>
     </div>
   </div>
 </footer>
 
-<script src="../assets/js/organism.js?v=20261117a"></script>
-<script src="../assets/js/site.js?v=20260815"></script>
+<script src="../assets/js/organism.js?v=20261206a"></script>
+<script src="../assets/js/site.js?v=20261117a"></script>
+<script src="../assets/js/home.js?v=20260928i"></script>
+<script src="../assets/js/vault-shots.js?v=20260928r"></script>
 <script src="../assets/js/back-to-top.js?v=20260817b"></script>
 </body>
 </html>

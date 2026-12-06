@@ -207,3 +207,23 @@ nodus.css and home.css, and builds only on what they define.
 .intro-run .hero .app-mark { animation: intro-mark 1.1s var(--ease) both; }
 .intro-run .hero .launchers { animation: intro-rise 0.9s var(--ease) 1.36s both; }
 .intro-run .hero .app-platforms { animation: intro-rise 0.9s var(--ease) 1.44s both; }
+
+/* ============================================================ questions */
+/* Nodus for Zotero answers the questions people search before installing a
+   plugin. The same open/close rows as the app page, without loading app.css. */
+.family-faq { max-width: 860px; margin: 40px auto 0; border-top: 1px solid var(--membrane); text-align: left; }
+.family-faq details { border-bottom: 1px solid var(--membrane); }
+.family-faq summary {
+  position: relative; padding: 21px 42px 21px 0; color: var(--ink);
+  cursor: pointer; list-style: none; font-size: 16px; font-weight: 650;
+}
+.family-faq summary::-webkit-details-marker { display: none; }
+.family-faq summary::after {
+  content: '+'; position: absolute; top: 18px; right: 8px;
+  color: var(--accent); font-family: var(--mono); font-size: 20px; font-weight: 400;
+}
+.family-faq details[open] summary::after { content: '\2212'; }
+.family-faq p {
+  max-width: 720px; margin: -4px 0 21px; color: var(--ink-2);
+  font-size: 14.5px; line-height: 1.65;
+}

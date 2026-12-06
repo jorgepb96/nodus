@@ -34,6 +34,7 @@ Hosts opt in with a placeholder element:
         <a href="${base}reader/">Nodus Reader</a>
         <a href="${base}presenter/">Nodus Presenter</a>
         <a href="${base}drift/">Nodus Drift</a>
+        <a href="${base}zotero-plugin/">Nodus for Zotero</a>
       </div>
       <div class="foot-col">
         <h3>Research</h3>

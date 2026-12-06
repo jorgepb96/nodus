@@ -124,7 +124,8 @@ test('high-value pages use the 1200x630 social preview instead of a favicon', ()
     'app/index.html',
     'research/index.html',
     'zotero/index.html',
-    'zotero-plugin/index.html',
+    // zotero-plugin/ is an app page now: it carries its own 1200x630 card, checked in
+    // test-site-family.mjs like the other apps of the family.
     'ai-research/index.html',
     'open-source/index.html',
     'cite/index.html',

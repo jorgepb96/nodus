@@ -38,18 +38,10 @@
     {
       "paths": [
         "build/icon.*",
-        "site/assets/**",
-        "zotero-plugin/icons/**"
+        "site/assets/**"
       ],
       "classification": "artwork-or-binary-asset",
       "license": "See repository history and THIRD_PARTY_NOTICES.md; trademark rights are not granted by AGPL"
-    },
-    {
-      "paths": [
-        "zotero-plugin/content/icons.js"
-      ],
-      "classification": "third-party-derived-icon-paths",
-      "license": "MIT portions preserved in the file notice; Nodus glue remains AGPL-3.0-only"
     },
     {
       "paths": [

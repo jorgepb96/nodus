@@ -1,9 +1,0 @@
-# BabelDOC for the Translation Center of Nodus for Zotero. Regenerate with ./lock.sh.
-babeldoc==0.8.1
-# macOS wheels, checked against PyPI (2026-12): opencv 5.1 needs macOS 15, so macOS keeps
-# 5.0 on Apple silicon (macOS 13+) and 4.12 on Intel (macOS 13+); onnxruntime stopped
-# shipping Intel-Mac wheels after 1.23.2, and cryptography after 48.0.1.
-opencv-python-headless==5.0.0.93 ; sys_platform == 'darwin' and platform_machine == 'arm64'
-opencv-python-headless==4.12.0.88 ; sys_platform == 'darwin' and platform_machine == 'x86_64'
-onnxruntime==1.23.2 ; sys_platform == 'darwin' and platform_machine == 'x86_64'
-cryptography==48.0.1 ; sys_platform == 'darwin' and platform_machine == 'x86_64'

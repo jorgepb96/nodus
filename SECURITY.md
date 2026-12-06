@@ -41,9 +41,11 @@ disclosure.
 
 ## Scope
 
-Security reports may cover the Nodus desktop app, Nodus Server, the Zotero
-plugin, local IPC or MCP boundaries, update and packaging flows, data storage,
-backup and synchronization, or bundled document-processing tools.
+Security reports may cover the Nodus desktop app, Nodus Server, the bridge that
+Nodus for Zotero talks to, local IPC or MCP boundaries, update and packaging
+flows, data storage, backup and synchronization, or bundled document-processing
+tools. Vulnerabilities in the plugin itself are reported to
+[jorgepb96/nodus-for-zotero](https://github.com/jorgepb96/nodus-for-zotero/security/advisories/new).
 
 General bugs, feature requests, and vault proposals belong in the repository's
 public issue templates. Product feedback belongs in the permanent

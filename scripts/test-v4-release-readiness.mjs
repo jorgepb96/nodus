@@ -7,7 +7,6 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { pluginVersionAllowed } from './zotero-plugin-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => readFile(path.join(root, relative), 'utf8');
@@ -16,12 +15,10 @@ const pkg = JSON.parse(await read('package.json'));
 const serverPkg = JSON.parse(await read('server/package.json'));
 
 try {
-  const [main, recovery, backup, readerPlugin, pluginManifest, serverVersion, sourceOffer, citation, guide, acceptance] = await Promise.all([
+  const [main, recovery, backup, serverVersion, sourceOffer, citation, guide, acceptance] = await Promise.all([
     read('electron/main.ts'),
     read('electron/recovery/preV4Recovery.ts'),
     read('electron/export/exportImport.ts'),
-    read('zotero-plugin/content/sidebar.js'),
-    read('zotero-plugin/manifest.json').then(JSON.parse),
     read('server/lib/version.mjs'),
     read('SOURCE_CODE.md'),
     read('CITATION.cff'),
@@ -41,10 +38,7 @@ try {
   assert.match(backup, /const supportedVersions = \[1, 2, 3, 4, 5, 6\]/, 'Nodus 4 still opens released 3.x backup formats');
   assert.match(backup, /if \(!descriptor\) return null/, 'a 3.x backup without a Global Library preserves the current local one');
 
-  assert.ok(pluginVersionAllowed(pluginManifest.version, serverPkg.version, root), 'the plugin ships at the Nodus version or a documented plugin-only X.Y.Z.N');
-  assert.match(readerPlugin, /X-Nodus-Zotero-Protocol": "4"/);
-  assert.match(readerPlugin, /capabilities\.globalLibrary/, 'plugin v4 omits v4-only Library controls with desktop v3');
-  assert.match(readerPlugin, /\/api\/z\/chat/, 'ordinary plugin chat remains available across protocol versions');
+  // Nodus for Zotero's side of protocol 4 is tested in jorgepb96/nodus-for-zotero.
 
   const compatibilityBundle = path.join(scratch, 'compatibility.mjs');
   execFileSync(path.join(root, 'node_modules/esbuild/bin/esbuild'), [

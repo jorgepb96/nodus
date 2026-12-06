@@ -227,7 +227,9 @@ audio.
 
 ## Poster prompt patterns (Nodus for Zotero) — CC BY 4.0 and MIT
 
-The Posters feature of Nodus for Zotero (`zotero-plugin/content/posters.js`)
+The Posters feature of Nodus for Zotero (`zotero-plugin/content/posters.js` in
+[jorgepb96/nodus-for-zotero](https://github.com/jorgepb96/nodus-for-zotero), shipped
+in the XPI that Nodus installers carry)
 writes its prompts with patterns adapted from three openly licensed prompt
 libraries. No prompt is copied whole; the wording, structure and combinations
 are Nodus's own, changed from the originals. The authors do not endorse Nodus.
@@ -352,12 +354,12 @@ The Translation Center of Nodus for Zotero installs BabelDOC 0.8.1 by funstory.a
 the plugin. The plugin downloads the same pinned python-build-standalone CPython as
 the managed runtimes above, then installs the unmodified `babeldoc` wheel and its
 dependencies from PyPI, each pinned by SHA-256 in
-`runtime/babeldoc/requirements-babeldoc.lock` (among them PyMuPDF, AGPL-3.0;
+`runtime/babeldoc/requirements-babeldoc.lock` of jorgepb96/nodus-for-zotero (among them PyMuPDF, AGPL-3.0;
 OpenCV, Apache-2.0; and onnxruntime, MIT). BabelDOC then fetches its layout model
 and fonts from its official GitHub and Hugging Face repositories, each checked
 against the SHA3-256 pinned in the wheel. The license texts travel inside the
-installed distributions. Nodus drives BabelDOC from `runtime/babeldoc/nodus_babeldoc.py`
-(AGPL-3.0-only), which adjusts its behaviour at run time without changing its files.
+installed distributions. The plugin drives BabelDOC from `runtime/babeldoc/nodus_babeldoc.py`
+in the same repository (AGPL-3.0-only), which adjusts its behaviour at run time without changing its files.
 
 - Source: https://github.com/funstory-ai/BabelDOC and https://pypi.org/project/babeldoc/0.8.1/
 

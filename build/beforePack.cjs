@@ -19,11 +19,13 @@ exports.default = async function beforePack(context) {
   });
   console.log('[beforePack] Generated and verified third-party legal bundle');
 
-  execFileSync(process.execPath, [path.join(root, 'scripts', 'build-zotero-xpi.mjs')], {
+  // Nodus for Zotero is released from jorgepb96/nodus-for-zotero: the app ships the XPI of its
+  // Latest release, checked against that release's updates.json.
+  execFileSync(process.execPath, [path.join(root, 'scripts', 'fetch-zotero-xpi.mjs')], {
     cwd: root,
     stdio: 'inherit',
   });
-  console.log('[beforePack] Built the canonical Zotero XPI');
+  console.log('[beforePack] Fetched the Nodus for Zotero XPI');
 
   execFileSync(process.execPath, [path.join(root, 'scripts', 'build-browser-extension.mjs')], {
     cwd: root,

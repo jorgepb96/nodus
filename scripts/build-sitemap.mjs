@@ -22,7 +22,7 @@ export const STATIC_PAGES = [
   { file: 'apps/index.html', url: '/apps/', sources: ['site/apps/index.html'] },
   { file: 'research/index.html', url: '/research/', sources: ['site/research/index.html'] },
   { file: 'zotero/index.html', url: '/zotero/', sources: ['site/zotero/index.html'] },
-  { file: 'zotero-plugin/index.html', url: '/zotero-plugin/', sources: ['site/zotero-plugin/index.html', 'zotero-plugin/manifest.json'] },
+  { file: 'zotero-plugin/index.html', url: '/zotero-plugin/', sources: ['site/zotero-plugin/index.html'] },
   { file: 'ai-research/index.html', url: '/ai-research/', sources: ['site/ai-research/index.html'] },
   { file: 'open-source/index.html', url: '/open-source/', sources: ['site/open-source/index.html', 'LICENSE', 'PRIVACY.md'] },
   { file: 'cite/index.html', url: '/cite/', sources: ['site/cite/index.html', 'package.json', 'CITATION.cff', 'scripts/build-site-metadata.mjs'] },

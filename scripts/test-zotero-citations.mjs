@@ -252,6 +252,120 @@ test('matching: the right edition, duplicates as one, never a bare surname and y
   assert.equal(M.searchIndex(index, 'signals sea lindqvist')[0].id, 10);
 });
 
+// Synthetic pages built line by line, the way the reader hands them over: one char per
+// glyph with its rect, size and font name, spaces as `spaceAfter`, line and paragraph ends
+// as flags. `runs` lets a line mix fonts ([text, font, size] triples).
+function synthPage(pageIndex, lines, { width = 600, height = 800 } = {}) {
+  const chars = [];
+  for (const line of lines) {
+    const runs = line.runs || [[line.text, line.font || 'ABCDEF+Lumen-Regular', line.size || 10]];
+    let x = line.x ?? 60;
+    const last = [];
+    for (const [text, font, size] of runs) {
+      for (const c of text) {
+        if (c === ' ') { if (chars.length) chars[chars.length - 1].spaceAfter = true; x += size * 0.3; continue; }
+        const w = size * 0.5;
+        chars.push({ c, rect: [x, line.y, x + w, line.y + size], fontSize: size, fontName: font, spaceAfter: false, lineBreakAfter: false, paragraphBreakAfter: false });
+        last.push(chars.length - 1);
+        x += w;
+      }
+    }
+    const end = chars[last[last.length - 1]];
+    end.spaceAfter = false;
+    end.lineBreakAfter = true;
+    if (line.para) end.paragraphBreakAfter = true;
+  }
+  return { pageIndex, viewBox: [0, 0, width, height], chars };
+}
+const bodyText = (n, y) => Array.from({ length: n }, (_, i) => ({ text: 'The keepers wrote down each lamp change and each storm in their logbooks, line ' + (i + 1) + '.', y: y - i * 14 }));
+
+test('text: small capitals take their case from the glyph size', () => {
+  const sc = 'ABCDEF+Lumen-SC700';
+  const page = synthPage(0, [{ runs: [['Marta ', 'ABCDEF+Lumen-Regular', 8.5], ['h', sc, 8.5], ['AlvorsEn', sc, 5.9], [' y Thomas ', 'ABCDEF+Lumen-Regular', 8.5], ['d', sc, 8.5], ['UvAll', sc, 5.9], [': Keepers of the light.', 'ABCDEF+Lumen-Regular', 8.5]], y: 100 }]);
+  const [line] = T.pageLines(page);
+  assert.equal(line.text, 'Marta Halvorsen y Thomas Duvall: Keepers of the light.');
+  // A small-caps font whose letters all share one size is left as it comes.
+  const flat = synthPage(0, [{ runs: [['Marta ', 'ABCDEF+Lumen-Regular', 9], ['Halvorsen', sc, 9]], y: 100 }]);
+  assert.equal(T.pageLines(flat)[0].text, 'Marta Halvorsen');
+  const ref = T.parseReference(line.text);
+  assert.deepEqual(ref.authors.filter((a) => a === 'halvorsen' || a === 'duvall'), ['halvorsen', 'duvall']);
+});
+
+test('text: headings, years and names that used to mislead the parser', () => {
+  const lay = (text, size, body = 11) => T.sectionHeading({ text, fontSize: size, bold: true }, body);
+  assert.equal(lay('References', 11), 'bib');
+  assert.equal(lay('REFERENCES', 9), 'bib', 'capitals may be set small');
+  assert.equal(lay('sources', 9), null, 'a lowercase label in a figure is not a heading');
+  assert.equal(lay('Sources', 9), null, 'nor a label set smaller than the text');
+  // The year after a quoted title wins over a span of years inside it; a year may end the text.
+  assert.equal(T.parseReference('Marta Lorente Vidal: «Faros y señales (1880-1910)», Coastal History Review, 38 (2016), pp. 4-9.').year, 2016);
+  assert.equal(T.parseReference('Thomas Halvorsen: «Lamps of the north», en Ingrid Halvorsen (ed.): Keepers, Oslo, Fjordline, 2018.').year, 2018);
+  // Two given names, co-authors after a full stop, the editors' role, and "—" for the same author.
+  const two = T.parseReference('LORENTE VIDAL, Marta Elena. Señales de la costa norte. Madrid: Ediciones del Faro, 1994.');
+  assert.deepEqual([two.authors.slice(0, 2), two.title], [['lorente', 'vidal'], 'Señales de la costa norte']);
+  const eds = T.parseReference('HALVORSEN, Thomas. & DUVALL, Marta. (eds.). Keepers of the light. Oslo: Fjordline, 2012.');
+  assert.ok(eds.authors.includes('duvall'));
+  assert.equal(eds.title, 'Keepers of the light');
+  const coauthor = T.parseReference('GUERRA SALAZAR, Íñigo, y LEÓN DUVALL, Marta. Faros del sur. Cádiz: Puerto, 2013.');
+  assert.ok(coauthor.authors.includes('leon') && coauthor.authors.includes('guerra'));
+  assert.equal(coauthor.title, 'Faros del sur');
+  const dash = T.parseReference('—Faros del norte. Oslo: Fjordline, 2014.');
+  assert.deepEqual([dash.authors, dash.title], [[], 'Faros del norte']);
+});
+
+test('document: a hanging-indent bibliography with DOIs, running heads and back matter', () => {
+  const I = 'ABCDEF+Lumen-Italic';
+  const head = (pageIndex) => ({ text: pageIndex % 2 ? 'Coastal History Review, 7(1) ' + (70 + pageIndex) : (70 + pageIndex) + ' Halvorsen & Duvall – Keepers of the light', y: 760, size: 12 });
+  const entry = (y, first, ...rest) => [{ text: first, x: 40, y }, ...rest.map((t, i) => ({ text: t, x: 68, y: y - 14 * (i + 1) }))];
+  const pages = [
+    synthPage(0, [head(0), ...bodyText(30, 730), { text: 'Halvorsen (2004) and Duvall (2007) describe the lamps.', y: 300 }]),
+    synthPage(1, [head(1), ...bodyText(30, 730), { text: 'Moreno (2012) agrees with Lorente Vidal (1994).', y: 300 }]),
+    synthPage(2, [head(2), ...bodyText(30, 730)]),
+    synthPage(3, [head(3), ...bodyText(30, 730)]),
+    synthPage(4, [head(4), ...bodyText(12, 730),
+      { text: 'References', x: 200, y: 540, size: 11, font: 'ABCDEF+Lumen-Bold', para: true },
+      ...entry(520, 'Duvall, M. (2007). The rotating lens and the coastal economy. Journal of', 'Maritime Engineering, 14(4), 201-219. doi:', '10.5555/jme.2007.0142'),
+      ...entry(470, 'Halvorsen, T. (2004). Keepers of the light: A social history. Oslo: Fjordline', 'Books.'),
+      { runs: [['LORENTE VIDAL, Marta Elena (1994). Señales de la costa. En HALVORSEN, Thomas. & ', 'ABCDEF+Lumen-Regular', 10]], x: 40, y: 430 },
+      { runs: [['DUVALL, Marta. (eds.). ', 'ABCDEF+Lumen-Regular', 10], ['Keepers of the light', I, 10], ['. Oslo: Fjordline, pp. 10-30.', 'ABCDEF+Lumen-Regular', 10]], x: 68, y: 416 },
+      { text: '—Faros del norte. Oslo: Fjordline, 1996.', x: 64, y: 402 },
+    ]),
+    synthPage(5, [head(5),
+      ...entry(730, 'Moreno, S. (2012). A survey of coastal lighting. Bergen: Fjordline Books.'),
+      ...entry(700, 'Novak, A. (2016). Benchmarking wireless sensor networks. Berlin: Springer.', 'https://doi.org/10.5555/bws.2016.7'),
+      { text: 'Marta Duvall, Lecturer, Department of Maritime History, Harbour University.', x: 40, y: 640, para: true },
+      { text: 'Contact address: Harbour University, Quay Street 1, Oslo.', x: 40, y: 626, para: true },
+    ]),
+  ];
+  const r = D.analyzeDocument(pages);
+  const bib = r.refs.filter((x) => x.origin === 'bib');
+  assert.deepEqual(bib.map((x) => x.parsed.authors[0]), ['duvall', 'halvorsen', 'lorente', 'lorente', 'moreno', 'novak'],
+    'six entries: a DOI line is not entry "10", a running head is not an entry, back matter is dropped');
+  assert.ok(bib.every((x) => !/Coastal History Review, 7|Halvorsen & Duvall –/.test(x.text)), 'running heads stay out of the entries');
+  const chapter = bib[2];
+  assert.equal(chapter.parsed.title, 'Señales de la costa', 'the chapter, not the book in italics');
+  assert.ok(!chapter.parsed.authors.includes('halvorsen'), 'the editors are not its authors');
+  assert.equal(bib[3].parsed.title, 'Faros del norte');
+  const cites = r.marks.filter((m) => m.kind === 'cite');
+  assert.equal(cites.length, 4);
+  assert.ok(cites.every((m) => m.refs.length === 1));
+});
+
+test('document: a footnote line that opens with a number goes on the note before', () => {
+  const N = 'ABCDEF+Lumen-Regular';
+  const page = synthPage(0, [
+    ...bodyText(40, 760).map((l, i) => (i === 5 ? { runs: [[l.text, N, 10], ['22', N, 6]], y: l.y } : i === 9 ? { runs: [[l.text, N, 10], ['23', N, 6]], y: l.y } : l)),
+    { text: '22 Marta Lorente Vidal: «Faros y señales (1880-1910)», Coastal History Review,', y: 120, size: 8 },
+    { text: '38 (2016), pp. 389-414.', y: 110, size: 8 },
+    { text: '23 Ibid., p. 4.', y: 100, size: 8 },
+  ]);
+  const r = D.analyzeDocument([page]);
+  assert.equal(r.stats.notes, 2, 'notes 22 and 23, no note 38');
+  const ref = r.refs.find((x) => x.origin === 'note');
+  assert.equal(ref.parsed.year, 2016);
+  assert.equal(r.marks.filter((m) => m.kind === 'ibid').length, 1);
+});
+
 test('drawing: rects in percent of the page at every rotation', () => {
   const vb = [0, 0, 600, 800];
   const rect = [60, 700, 180, 720]; // near the top-left of an upright page
@@ -274,6 +388,8 @@ test('strings: English and Spanish say the same things', () => {
 });
 
 test('wiring: reader, Settings, Backup and the XPI', () => {
+  // The document's own DOI or ISBN is not drawn as a citation of itself.
+  assert.match(read('zotero-plugin/content/citations-service.sys.mjs'), /\(mark\.kind === "doi" \|\| mark\.kind === "isbn"\) && items\.every\(\(it\) => it\.record && it\.record\.id === selfID\)\) continue;/);
   const boot = read('zotero-plugin/bootstrap.js');
   assert.match(boot, /importNodusModule\("citations-service\.sys\.mjs"\)/);
   assert.match(boot, /importNodusModule\("citations-reader\.sys\.mjs"\)/);

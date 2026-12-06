@@ -6,7 +6,8 @@
  *  - paragraphs are the text of each block element (p, li, headings…), in order;
  *  - sentences come from NodusPaperReader.splitSentences, mapped back to DOM
  *    ranges (start/end text node and offset);
- *  - notes, page breaks and asides are skipped; reading stops at a references or
+ *  - notes, page breaks and asides are skipped, also notes left inline without
+ *    markup by converted books (inlineNotes); reading stops at a references or
  *    bibliography heading.
  * In the reader it highlights the sentence and its paragraph (CSS Custom
  * Highlights when the engine has them, otherwise a fixed overlay), keeps the
@@ -34,8 +35,9 @@
   // The element's own name: EPUB sections are XHTML, where tagName can carry a prefix
   // or keep its case; localName is the plain element name.
   const nameOf = (e) => String((e && (e.localName || e.tagName)) || "").replace(/^.*:/, "").toUpperCase();
-  function isSkipped(el, extra) {
+  function isSkipped(el, extra, notes) {
     for (let e = el; e && e.nodeType === 1; e = e.parentNode) {
+      if (notes && notes.elements.has(e)) return true;
       if (extra && e.matches) { try { if (e.matches(extra)) return true; } catch (x) {} }
       if (SKIP_TAGS.has(nameOf(e))) return true;
       const type = (e.getAttribute && (e.getAttribute("epub:type") || e.getAttributeNS && e.getAttributeNS("http://www.idpf.org/2007/ops", "type"))) || "";
@@ -47,6 +49,189 @@
     }
     return false;
   }
+  // ───────────── notes without markup
+  // Converted books (Calibre and the like) often keep the printed page's notes
+  // inline, between the paragraphs, with no epub:type or class saying so:
+  //   <p><span class="c8"><span class="c9"><sup>66</sup> Tras la toma…<br/><sup>67</sup> …</span></span></p>
+  // A note starts with its marker (a superscript number or symbol, or a short link
+  // back to its call) before any other text of its block, and has text after it.
+  // The wrappers of those starts give the notes' styling away: when most elements
+  // with a class are note starts, the rest of them are the continuations of notes
+  // cut by a page break of the printed edition, and they are skipped too.
+  const NOTE_MARK = /^\s*[([]?\s*(\d{1,4}|[*\u2020\u2021\u00a7\u00b6]{1,3}|[ivxlc]{1,6})(?![\p{L}])\s*[)\].]?/iu;
+  const NOTE_CLASS = /(^|[\s_-])(foot-?notes?|end-?notes?|notas?|notas?-?(al-?)?pie|notapie|fn|ftn|rearnotes?)($|[\s_-]|\d)/i;
+  const NOTE_ID = /^(fn|ftn|footnote|endnote|nota|note)[-_.]?\d+$/i;
+  const textOf = (n) => String((n && n.textContent) || "");
+  const letters = (t) => String(t).replace(/[^\p{L}\p{N}]/gu, "").length;
+  function isNoteMarker(el) {
+    const tag = nameOf(el);
+    const text = textOf(el).trim();
+    if (!text) return false;
+    // "11.- …" is a numbered list item, not a note.
+    if (tag === "SUP") return NOTE_MARK.test(text) && !/^\s*\d+\s*[.)]\s*[-\u2013\u2014]/.test(text);
+    // <a href="#ref3">3</a>. text — a short link back to the call.
+    const href = (el.getAttribute && el.getAttribute("href")) || "";
+    return tag === "A" && /#/.test(href) && text.length <= 5 && NOTE_MARK.test(text) && !text.replace(NOTE_MARK, "").trim();
+  }
+  // Whether nothing but whitespace comes before `node` inside `container`.
+  function startsWith(container, node) {
+    const doc = container.ownerDocument;
+    const walker = doc.createTreeWalker(container, 4 /* SHOW_TEXT */);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (node === t || node.contains(t)) return true;
+      if ((t.nodeValue || "").replace(/[\s\u200b\u00a0]/g, "")) return false;
+    }
+    return false;
+  }
+  const signature = (e) => {
+    const cls = String((e.getAttribute && e.getAttribute("class")) || "").trim().split(/\s+/).filter(Boolean).sort().join(".");
+    return cls ? nameOf(e) + "." + cls : "";
+  };
+  const isWrapper = (e) => !e || e.nodeType !== 1 || WRAPPER_TAGS.has(nameOf(e)) || (e.classList && e.classList.contains("section-container"));
+  const isBlockish = (e) => !!e && e.nodeType === 1 && (BLOCK_TAGS.has(nameOf(e)) || CONTAINER_TAGS.has(nameOf(e)));
+  // The nearest block-like ancestor of `node` inside `top` (or `top` itself).
+  function blockIn(top, node) {
+    for (let e = node.nodeType === 1 ? node : node.parentNode; e && e !== top; e = e.parentNode) if (isBlockish(e)) return e;
+    return top;
+  }
+  // Whether `marker` opens a line of `top`: nothing but whitespace between it and
+  // a <br> ("br") or the end of an earlier block ("block"). Null when text precedes it.
+  function lineOpening(top, marker) {
+    const doc = top.ownerDocument;
+    const walker = doc.createTreeWalker(top, 1 | 4);
+    let seen = false, how = "start", last = null;
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const blk = blockIn(top, n);
+      if (last && blk !== last) { seen = false; how = "block"; }
+      if (n === marker) return seen ? null : how;
+      if (n.nodeType === 1) { if (nameOf(n) === "BR") { seen = false; how = "br"; } continue; }
+      last = blk;
+      if (!isSkipped(n.parentNode) && (n.nodeValue || "").replace(/[\s\u200b\u00a0]/g, "")) seen = true;
+    }
+    return null;
+  }
+  // Text nodes of `container` from `start` (included) to its end.
+  function nodesFrom(container, start) {
+    const out = [];
+    const walker = container.ownerDocument.createTreeWalker(container, 4);
+    let on = false;
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!on && (start === t || start.contains(t) || (start.compareDocumentPosition(t) & 4))) on = true;
+      if (on) out.push(t);
+    }
+    return out;
+  }
+  // Whether `el` starts a line: nothing but whitespace between it and the start
+  // of its block, a <br> or an earlier block.
+  function opensLine(el) {
+    for (let e = el; e && !isWrapper(e); e = e.parentNode) {
+      for (let prev = e.previousSibling; prev; prev = prev.previousSibling) {
+        if (prev.nodeType === 3) { if ((prev.nodeValue || "").replace(/[\s\u200b\u00a0]/g, "")) return false; continue; }
+        if (prev.nodeType !== 1) continue;
+        if (nameOf(prev) === "BR" || isBlockish(prev)) return true;
+        if (textOf(prev).replace(/[\s\u200b\u00a0]/g, "")) return false;
+      }
+      if (isBlockish(e.parentNode)) return true;
+    }
+    return true;
+  }
+  function inlineNotes(root) {
+    const notes = { elements: new Set(), nodes: new Set() };
+    if (!root || !root.querySelectorAll) return notes;
+    const starts = new Map(); // signature → note starts wearing it
+    const learn = (marker, top) => {
+      for (let e = marker.parentNode; e && e.nodeType === 1; e = e.parentNode) {
+        const sig = signature(e);
+        if (sig) starts.set(sig, (starts.get(sig) || 0) + 1);
+        if (e === top) break;
+      }
+    };
+    const markLetters = (marker) => letters((textOf(marker).match(NOTE_MARK) || [""])[0]);
+    const isEdge = (e) => !e || e === root || isWrapper(e);
+    for (const marker of root.querySelectorAll("sup, a[href*='#']")) {
+      if (!isNoteMarker(marker)) continue;
+      // In a paragraph: a note when the marker opens it, or opens a line after a
+      // <br> (the next note of a block of notes, whose first line may be the end
+      // of a note cut by a page break of the printed edition).
+      let para = null;
+      for (let e = marker.parentNode; !isEdge(e); e = e.parentNode) { if (BLOCK_TAGS.has(nameOf(e))) { para = e; break; } if (isBlockish(e)) break; }
+      if (para) {
+        const how = startsWith(para, marker) ? "start" : lineOpening(para, marker);
+        if (how !== "start" && how !== "br") continue;
+        if (letters(textOf(para)) - markLetters(marker) < 4) continue;
+        notes.elements.add(para);
+        if (how === "start") learn(marker, para);
+        continue;
+      }
+      // Loose in a container (converted books wrap notes and text alike in divs):
+      // only the inline run the marker opens, up to the next block, is the note.
+      let run = marker;
+      while (run.parentNode && !isEdge(run.parentNode) && !isBlockish(run.parentNode)) run = run.parentNode;
+      const how = startsWith(run, marker) ? "start" : lineOpening(run, marker);
+      if (how !== "start" && how !== "br") continue;
+      if (how === "start") {
+        let prev = run.previousSibling;
+        while (prev && (prev.nodeType === 8 || (prev.nodeType === 3 && !(prev.nodeValue || "").trim()))) prev = prev.previousSibling;
+        if (prev && !(prev.nodeType === 1 && (isBlockish(prev) || nameOf(prev) === "BR"))) continue;
+      }
+      const texts = nodesFrom(run, marker);
+      for (let sib = run.nextSibling; sib && !(sib.nodeType === 1 && isBlockish(sib)); sib = sib.nextSibling) {
+        if (sib.nodeType === 3) texts.push(sib);
+        else if (sib.nodeType === 1) texts.push(...nodesFrom(sib, sib));
+      }
+      if (letters(texts.map((t) => t.nodeValue || "").join("")) - markLetters(marker) < 4) continue;
+      for (const t of texts) notes.nodes.add(t);
+      if (how === "start" && run !== marker) learn(marker, run);
+    }
+    // Explicit names that say "note" (class or id), without epub:type.
+    for (const el of root.querySelectorAll("[class], [id]")) {
+      const cls = (el.getAttribute("class") || ""), id = (el.getAttribute("id") || "");
+      if ((cls && NOTE_CLASS.test(cls)) || (id && NOTE_ID.test(id) && !INLINE_TAGS.has(nameOf(el)))) {
+        if (letters(textOf(el)) >= 4) notes.elements.add(el);
+      }
+    }
+    if (!starts.size) return notes;
+    // Styling learned from the starts: most elements wearing it open a note.
+    const totals = new Map();
+    for (const el of root.querySelectorAll("[class]")) {
+      const sig = signature(el);
+      if (starts.has(sig) && letters(textOf(el))) totals.set(sig, (totals.get(sig) || 0) + 1);
+    }
+    const learned = new Set();
+    for (const [sig, n] of starts) {
+      const total = totals.get(sig) || n;
+      if (n >= 2 && n / total >= 0.6) learned.add(sig);
+    }
+    if (learned.size) {
+      // Only where a note could resume: at the start of a line (the same class in
+      // the middle of a sentence is the book's text: converters reuse classes), and
+      // after the page's text, not after its notes (there the text resumes).
+      const inNote = (node) => {
+        if (notes.nodes.has(node)) return true;
+        for (let e = node.parentNode; e && e !== root; e = e.parentNode) if (notes.elements.has(e)) return true;
+        return false;
+      };
+      const afterNotes = (el) => {
+        for (let e = el; e && e !== root && !isWrapper(e); e = e.parentNode) {
+          for (let prev = e.previousSibling; prev; prev = prev.previousSibling) {
+            if (prev.nodeType === 3 && (prev.nodeValue || "").replace(/[\s\u200b\u00a0]/g, "")) return inNote(prev);
+            if (prev.nodeType !== 1 || !textOf(prev).replace(/[\s\u200b\u00a0]/g, "")) continue;
+            const walker = prev.ownerDocument.createTreeWalker(prev, 4);
+            let last = null;
+            for (let t = walker.nextNode(); t; t = walker.nextNode()) if ((t.nodeValue || "").replace(/[\s\u200b\u00a0]/g, "")) last = t;
+            return !!last && (notes.elements.has(prev) || inNote(last));
+          }
+        }
+        return false;
+      };
+      for (const el of root.querySelectorAll("[class]")) {
+        if (CONTAINER_TAGS.has(nameOf(el)) || !learned.has(signature(el)) || !opensLine(el) || afterNotes(el)) continue;
+        notes.elements.add(el);
+      }
+    }
+    return notes;
+  }
+
   // The block a text node belongs to: the nearest paragraph-like element, else its
   // nearest container (a div of loose text is one paragraph).
   // On screen, the browser knows what is a block: a heading styled as a <span> or a
@@ -81,8 +266,9 @@
 
   // Paragraphs of one root: [{ block, text, map }] where map[i] = [textNode, offset]
   // for each character of text (spaces collapsed, text trimmed).
-  function rootParagraphs(root, extraSkip, includesNode) {
+  function rootParagraphs(root, extraSkip, includesNode, skipNotes) {
     const doc = root.ownerDocument;
+    const notes = skipNotes ? inlineNotes(root) : null;
     const out = [];
     const walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */);
     let cur = null;
@@ -96,7 +282,7 @@
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const value = n.nodeValue || "";
       if (!value.trim() && (!cur || /\s$/.test(cur.text) || !cur.text)) continue;
-      if ((includesNode && !includesNode(n)) || isSkipped(n.parentNode, extraSkip)) continue;
+      if ((includesNode && !includesNode(n)) || (notes && notes.nodes.has(n)) || isSkipped(n.parentNode, extraSkip, notes)) continue;
       const block = blockOf(n);
       if (!cur || cur.block !== block) { flush(); cur = { block, text: "", map: [] }; }
       for (let i = 0; i < value.length; i++) {
@@ -126,7 +312,7 @@
     const paragraphs = [], sentences = [];
     outer:
     for (let r = 0; r < roots.length; r++) {
-      for (const p of rootParagraphs(roots[r], extraSkip)) {
+      for (const p of rootParagraphs(roots[r], extraSkip, null, !(opts && opts.keepNotes))) {
         const tag = nameOf(p.block);
         if (/^H[1-6]$/.test(tag) && isRefs(p.text)) break outer;
         const index = paragraphs.length;
@@ -491,7 +677,7 @@
   window.NodusDomReader = {
     setAccent,
     // pure (tested)
-    buildDomPlan, rootParagraphs, findPassage, speakerSpot,
+    buildDomPlan, rootParagraphs, inlineNotes, findPassage, speakerSpot,
     // reader
     domView, firstVisibleParagraph, highlight, reveal, drawParagraphButtons, watchLayout, clear, mark, showRange, highlightEpubPassages,
   };

@@ -7,7 +7,7 @@
 // the result is cached per file and the library state is applied on top of it later.
 
 import {
-  ENGINE_VERSION, layoutPage, joinLines, spansOf, sectionHeading, splitEntries, noteStart,
+  ENGINE_VERSION, layoutPage, markRunningLines, joinLines, spansOf, sectionHeading, splitEntries, noteStart,
   parseReference, referenceStrength, findCitations, findIdentifiers, classifyNote, noteSegments,
   citedPages, shortForm, isSuperscript, titleTokens, normWords, yearOf,
 } from "./citations-text.sys.mjs";
@@ -74,6 +74,7 @@ export function analyzeDocument(pages, { detect = {} } = {}) {
     return { version: ENGINE_VERSION, analyzable: false, refs: [], marks: [], stats };
   }
   const layouts = list.map(layoutPage);
+  markRunningLines(layouts);
 
   // 1. Body lines, sections and page notes, in reading order.
   const body = [];
@@ -85,7 +86,13 @@ export function analyzeDocument(pages, { detect = {} } = {}) {
     for (const line of lay.lines) {
       if (lay.furniture.has(line)) continue;
       if (lay.noteLines.has(line)) {
-        const start = noteStart(line);
+        let start = noteStart(line);
+        // On the same page notes go up one by one: "38 (2016), pp. 389-414" under note 22 is
+        // that note going on, not note 38.
+        const inStep = start && lastNote && start.n > lastNote.n && start.n <= lastNote.n + 3;
+        if (start && lastNote && lastNote.pageIndex === lay.pageIndex && !inStep) start = null;
+        // A year opening a line ("1944. …") is a note only when the numbering has got there.
+        if (start && start.n >= 1500 && !inStep) start = null;
         if (start) {
           lastNote = { n: start.n, pageIndex: lay.pageIndex, lines: [line], skip: start.length, kind: "footnote" };
           footnotes.push(lastNote);
@@ -124,8 +131,18 @@ export function analyzeDocument(pages, { detect = {} } = {}) {
   const endnoteSections = [];
   sections.forEach((sec, si) => {
     if (sec.kind === "bib" && want.bibliography) {
-      for (const entry of splitEntries(sec.lines)) {
-        const parsed = parseReference(entry.text, entry.stream, entry.offset + (entry.stream.text.length - entry.stream.text.trimStart().length));
+      const entries = splitEntries(sec.lines).map((entry) => ({ entry, parsed: parseReference(entry.text, entry.stream, entry.offset + (entry.stream.text.length - entry.stream.text.trimStart().length)) }));
+      // What runs on after the last real reference is back matter (author notes, statements).
+      while (entries.length > 1 && referenceStrength(entries[entries.length - 1].parsed) === "weak") entries.pop();
+      let prevAuthors = null;
+      for (const { entry, parsed } of entries) {
+        // "——." or "—Title": the authors of the entry before.
+        if (/^[—―–_-]/.test(entry.text) && prevAuthors && prevAuthors.authors.length) {
+          parsed.authors = [...prevAuthors.authors];
+          parsed.authorText = prevAuthors.authorText;
+          parsed.etAl = prevAuthors.etAl;
+        }
+        if (parsed.authors.length) prevAuthors = parsed;
         const spans = spansOf(entry.stream, entry.offset, entry.stream.text.length);
         const ref = addRef("bib", parsed, spans, { index: entry.index || null, section: si, at: sec.at });
         bibRefs.push(ref);

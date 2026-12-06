@@ -744,8 +744,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* Settings: default speed slider. */
 .nd-set-label--split { display: flex; align-items: baseline; justify-content: space-between; }
 .nd-rate-out { font-variant-numeric: tabular-nums; color: var(--nd-accent-text); font-weight: 700; }
-.nd-range { width: 100%; accent-color: var(--nd-accent); margin: 2px 0 0; }
+/* Drawn by us, not the platform: the native range painted a white box behind the
+   track that did not follow the card in light or dark mode. */
+.nd-range { -moz-appearance: none; appearance: none; display: block; width: 100%; height: 18px; margin: 2px 0 0; padding: 0; border: 0; background: transparent; box-shadow: none; accent-color: var(--nd-accent); cursor: pointer; }
+.nd-range::-moz-range-track { height: 3px; border: 0; border-radius: 999px; background: var(--nd-border); }
 .nd-range::-moz-range-progress { height: 3px; border-radius: 999px; background: var(--nd-accent); }
+.nd-range::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border: 2px solid var(--nd-accent); border-radius: 50%; background: var(--nd-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.nd-range:focus-visible { outline: none; }
+.nd-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--nd-accent-soft), 0 1px 3px rgba(0, 0, 0, .25); }
 
 /* Listen tab: the listen balloon's controls, in the sidebar's own look. */
 .nd-listen-panel { gap: 12px; padding: 12px; }
@@ -2110,3 +2116,33 @@ input.nd-cn-input { min-height: 34px; resize: none; }
 .nd-hl-section .nd-pick-list { max-height: 200px; }
 .nd-hl-section .nd-hl-sec-list { max-height: 220px; overflow-y: auto; }
 .nd-hl-count { padding: 2px 2px 0; font-size: 10.5px; color: var(--nd-muted); }
+
+/* Pronunciation dictionary: the entry editor and the manager (Listen tab). */
+.nd-dict-box { max-width: 400px; }
+.nd-dict-field { gap: 5px; }
+.nd-dict-field > label:first-child, .nd-dict-label { font-weight: 600; font-size: 12px; }
+.nd-dict-say { display: flex; align-items: stretch; gap: 6px; }
+.nd-dict-say .nd-modal-input { flex: 1 1 auto; min-width: 0; }
+.nd-dict-say .nd-dict-try { flex: 0 0 auto; width: 36px; height: auto; min-height: 34px; border-radius: 8px; color: var(--nd-accent-text); }
+.nd-dict-lang { position: relative; }
+.nd-dict-lang .nd-pick-btn { width: 100%; min-height: 34px; }
+.nd-dict-scope { gap: 4px; }
+.nd-dict-error { margin: 0; font-size: 11.5px; color: #b91c1c; }
+.nd-dict-tools { display: flex; flex-direction: column; gap: 8px; }
+.nd-dict-search { padding: 0; }
+.nd-dict-seg .nd-seg-btn:disabled { opacity: .45; cursor: default; }
+.nd-dict-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+.nd-dict-empty { padding: 14px 8px; font-size: 12px; line-height: 1.45; color: var(--nd-muted); text-align: center; }
+.nd-dict-row { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 10px; border: 1px solid var(--nd-border); border-radius: 9px; background: var(--nd-card); }
+.nd-dict-row-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nd-dict-row-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12.5px; }
+.nd-dict-term { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nd-dict-arrow { flex: 0 0 auto; color: var(--nd-muted); }
+.nd-dict-sayword { color: var(--nd-accent-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.nd-dict-meta { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.nd-dict-tag { max-width: 100%; padding: 1px 7px; border: 1px solid var(--nd-border); border-radius: 999px; background: var(--nd-bg); color: var(--nd-muted); font-size: 10.5px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-dict-tag--doc { border-color: var(--nd-accent-line); color: var(--nd-accent-text); }
+.nd-dict-acts { flex: 0 0 auto; display: flex; gap: 4px; }
+.nd-dict-act { width: 28px; height: 28px; border-radius: 7px; }
+.nd-dict-act:hover { color: var(--nd-accent-text); }
+.nd-dict-add { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }

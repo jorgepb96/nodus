@@ -105,6 +105,19 @@ const I18N = {
     "readingTags.title": "Tags when marked as read", "readingTags.hint": "These tags are added automatically to every item you mark as read.", "readingTags.add": "Add tags", "readingTags.search": "Search tags", "readingTags.loading": "Loading tags…", "readingTags.none": "No tags in this library yet.", "readingTags.remove": "Remove {tag}",
     "lp.reading": "In the reader", "lp.waiting": "Waiting for a PDF…", "lp.noDoc": "Open a PDF in Zotero's reader to listen to it.", "lp.setup": "How to set it up",
     "lp.optionsDesc": "Changing the voice continues from the current paragraph.",
+    "dict.title": "Pronunciation dictionary", "dict.desc": "Words and phrases the voice reads the way you write them, for this document or the whole library.",
+    "dict.manage": "Manage dictionary", "dict.countOne": "1 entry", "dict.count": "{n} entries",
+    "dict.intro": "The voice says each word or phrase the way you write it in Pronunciation. Document entries apply only to that document; library entries apply to all of them.",
+    "dict.add": "Add entry", "dict.search": "Search the dictionary…", "dict.filterAll": "All", "dict.filterDoc": "This document", "dict.filterLibrary": "Library",
+    "dict.empty": "No entries yet. Select a word in the reader and press the dictionary button, or add one here.", "dict.noMatch": "Nothing matches.",
+    "dict.edit": "Edit", "dict.delete": "Delete", "dict.listen": "Listen", "dict.confirmDelete": "Delete “{term}” from the dictionary?",
+    "dict.addTitle": "Add to the dictionary", "dict.editTitle": "Edit entry", "dict.addIntro": "Write the word as it should sound: the voice will read it that way.",
+    "dict.term": "Word or phrase", "dict.termPlaceholder": "As it appears in the text", "dict.say": "Pronunciation", "dict.sayPlaceholder": "As it should sound",
+    "dict.lang": "Language", "dict.langAny": "Any language", "dict.langDetected": "Detected", "dict.langSearch": "Search language…",
+    "dict.scope": "Save for", "dict.scopeItem": "This document", "dict.scopeItemNone": "Open or select a document to save it only for that one.",
+    "dict.scopeLibrary": "The whole library", "dict.scopeLibraryDesc": "Every document in your library.",
+    "dict.save": "Save", "dict.saved": "Saved in the dictionary.", "dict.deleted": "Removed from the dictionary.", "dict.needBoth": "Write the word and how it should sound.",
+    "dict.try": "Listen to the pronunciation", "dict.tagDoc": "Document", "dict.tagLibrary": "Library",
     "composer.send": "Send", "composer.placeholder": "Ask about this document…",
     "chat.new": "New conversation", "chat.history": "Item conversations",
     "about.open": "About Nodus for Zotero", "about.close": "Close", "about.tagline": "A research assistant inside Zotero's reader and library: chat with your sources, cite exact pages, highlight and listen.",
@@ -452,6 +465,19 @@ const I18N = {
     "readingTags.title": "Etiquetas al marcar como leído", "readingTags.hint": "Estas etiquetas se añaden automáticamente a cada elemento que marques como leído.", "readingTags.add": "Añadir etiquetas", "readingTags.search": "Buscar etiquetas", "readingTags.loading": "Cargando etiquetas…", "readingTags.none": "Aún no hay etiquetas en esta biblioteca.", "readingTags.remove": "Quitar {tag}",
     "lp.reading": "En el lector", "lp.waiting": "Esperando un PDF…", "lp.noDoc": "Abre un PDF en el lector de Zotero para escucharlo.", "lp.setup": "Cómo configurarlo",
     "lp.optionsDesc": "Si cambias la voz, la lectura continúa desde el párrafo actual.",
+    "dict.title": "Diccionario de pronunciación", "dict.desc": "Palabras y frases que la voz lee como tú las escribes, para este documento o para toda la biblioteca.",
+    "dict.manage": "Gestionar diccionario", "dict.countOne": "1 entrada", "dict.count": "{n} entradas",
+    "dict.intro": "La voz dice cada palabra o frase tal como la escribas en Pronunciación. Las entradas de un documento solo valen para él; las de la biblioteca, para todos.",
+    "dict.add": "Añadir entrada", "dict.search": "Buscar en el diccionario…", "dict.filterAll": "Todas", "dict.filterDoc": "Este documento", "dict.filterLibrary": "Biblioteca",
+    "dict.empty": "Aún no hay entradas. Selecciona una palabra en el lector y pulsa el botón del diccionario, o añádela aquí.", "dict.noMatch": "Nada coincide.",
+    "dict.edit": "Editar", "dict.delete": "Eliminar", "dict.listen": "Escuchar", "dict.confirmDelete": "¿Eliminar «{term}» del diccionario?",
+    "dict.addTitle": "Añadir al diccionario", "dict.editTitle": "Editar entrada", "dict.addIntro": "Escribe la palabra como debe sonar: la voz la leerá así.",
+    "dict.term": "Palabra o frase", "dict.termPlaceholder": "Tal como aparece en el texto", "dict.say": "Pronunciación", "dict.sayPlaceholder": "Como debe sonar",
+    "dict.lang": "Idioma", "dict.langAny": "Cualquier idioma", "dict.langDetected": "Detectado", "dict.langSearch": "Buscar idioma…",
+    "dict.scope": "Guardar para", "dict.scopeItem": "Este documento", "dict.scopeItemNone": "Abre o selecciona un documento para guardarla solo para él.",
+    "dict.scopeLibrary": "Toda la biblioteca", "dict.scopeLibraryDesc": "Todos los documentos de tu biblioteca.",
+    "dict.save": "Guardar", "dict.saved": "Guardado en el diccionario.", "dict.deleted": "Eliminado del diccionario.", "dict.needBoth": "Escribe la palabra y cómo debe sonar.",
+    "dict.try": "Escuchar la pronunciación", "dict.tagDoc": "Documento", "dict.tagLibrary": "Biblioteca",
     "composer.send": "Enviar", "composer.placeholder": "Pregunta sobre este documento…",
     "chat.new": "Nueva conversación", "chat.history": "Conversaciones del ítem",
     "about.open": "Acerca de Nodus for Zotero", "about.close": "Cerrar", "about.tagline": "Un asistente de investigación dentro del lector y la biblioteca de Zotero: conversa con tus fuentes, cita páginas exactas, subraya y escucha.",
@@ -5166,11 +5192,278 @@ function effectiveVoice() {
   const language = prefs.language && (prefs.language === "auto" || cat.languages.some((l) => l.code === prefs.language)) ? prefs.language : "auto";
   return { modelId: model.id, voiceId: voice ? voice.id : "", language, rate: prefs.rate || 1, engine: model.engine };
 }
-function voiceRequest(text, kind) {
+function voiceRequest(text, kind, rules) {
   const v = effectiveVoice();
+  // The pronunciation dictionary first (it matches the words as printed), then
   // speechText: century numerals said as numbers, plain OCR slips read right.
-  const spoken = NPR && NPR.speechText ? NPR.speechText(String(text || "")) : String(text || "");
+  const said = rules && rules.length && NVoice && NVoice.applyPronunciations ? NVoice.applyPronunciations(String(text || ""), rules) : String(text || "");
+  const spoken = NPR && NPR.speechText ? NPR.speechText(said) : said;
   return { text: spoken, kind: kind || "markdown", modelId: v.modelId, voiceId: v.voiceId, language: v.language };
+}
+// ── Pronunciation dictionary: words and phrases the voice says the way the user
+// wrote them, for one document or the whole library (NodusVoice holds the rules).
+// The document is the parent item of the attachment being read.
+function pronunciationTarget(attachmentID) {
+  let item = null;
+  try {
+    if (attachmentID) { const att = Zotero.Items.get(attachmentID); item = att && att.parentItem ? att.parentItem : att; }
+    else { const cur = getCurrentItem(); item = cur && cur.item; }
+  } catch (e) {}
+  if (!item || !item.key) return null;
+  let title = "", language = "";
+  try { title = item.getDisplayTitle ? item.getDisplayTitle() : item.getField("title"); } catch (e) {}
+  try { language = item.getField ? item.getField("language") : ""; } catch (e) {}
+  return { itemRef: Number(item.libraryID) + "/" + item.key, title: String(title || item.key), language: String(language || "") };
+}
+// The document's language: the voice's when one is chosen, else the item's
+// Language field, else a guess from its text; "" applies entries of any language.
+function pronunciationLanguage(target, sample) {
+  if (!NVoice || !NVoice.langCode) return "";
+  const v = effectiveVoice();
+  return (v.language && v.language !== "auto" ? NVoice.langCode(v.language) : "")
+    || NVoice.langCode(target && target.language) || NVoice.guessLang(sample || "") || "";
+}
+function pronunciationRulesFor({ attachmentID = null, sample = "" } = {}) {
+  if (!NVoice || !NVoice.pronunciationRules || !NS.getPronunciations) return [];
+  const list = NS.getPronunciations();
+  if (!list.length) return [];
+  const target = pronunciationTarget(attachmentID);
+  return NVoice.pronunciationRules(list, { itemRef: target ? target.itemRef : "", lang: pronunciationLanguage(target, sample) });
+}
+function savePronunciations(list) {
+  NS.setPronunciations(NVoice.normalizePronunciations(list));
+  renderPronunciationCount();
+  // A reading in progress picks the change up from its paragraph.
+  restartPaperHere();
+}
+function renderPronunciationCount() {
+  const out = $("#nd-lp-dict-count"); if (!out || !NS.getPronunciations) return;
+  const n = NS.getPronunciations().length;
+  out.textContent = n ? (n === 1 ? t("dict.countOne") : tf("dict.count", { n })) : "";
+}
+// Languages offered for an entry: any, the common ones, and the voices' own.
+const PRONUNCIATION_LANGS = ["es", "en", "fr", "de", "it", "pt", "ca", "gl", "eu", "nl", "la", "ru", "pl", "el", "sv", "tr", "ro", "ar", "zh", "ja", "ko"];
+function pronunciationLanguageItems(detected) {
+  let names = null;
+  try { names = new Intl.DisplayNames([state.lang === "es" ? "es" : "en"], { type: "language" }); } catch (e) {}
+  const codes = PRONUNCIATION_LANGS.slice();
+  const cat = state.voiceCatalog;
+  for (const l of (cat && cat.languages) || []) { const c = NVoice.langCode(l && (l.code || l)); if (c && !codes.includes(c)) codes.push(c); }
+  if (detected && !codes.includes(detected)) codes.unshift(detected);
+  const label = (c) => { let n = ""; try { n = names ? names.of(c) : ""; } catch (e) {} n = n && n !== c ? n : c.toUpperCase(); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const items = codes.map((c) => ({ value: c, label: label(c), sub: c === detected ? t("dict.langDetected") : "", keywords: c }));
+  items.sort((a, b) => (b.value === detected) - (a.value === detected) || a.label.localeCompare(b.label));
+  return [{ value: "", label: t("dict.langAny") }].concat(items);
+}
+function pronunciationLanguageLabel(code) {
+  if (!code) return t("dict.langAny");
+  const hit = pronunciationLanguageItems("").find((i) => i.value === code);
+  return hit ? hit.label : code.toUpperCase();
+}
+// A modal head like the plugin's other dialogs: badge, title, intro, close.
+function dictionaryModalHead(titleText, introText, onClose, id) {
+  const head = el("div", "nd-setup-head");
+  const badge = el("span", "nd-setup-badge"); badge.innerHTML = ico("dictionary", 18); head.appendChild(badge);
+  const heading = el("div", "nd-setup-heading");
+  const title = el("div", "nd-modal-title", titleText); title.id = id; heading.appendChild(title);
+  if (introText) heading.appendChild(el("div", "nd-setup-intro", introText));
+  head.appendChild(heading);
+  const x = el("button", "nd-iconbtn nd-setup-x"); x.type = "button"; x.innerHTML = ico("x", 14); x.title = t("about.close"); x.setAttribute("aria-label", t("about.close")); x.onclick = onClose;
+  head.appendChild(x);
+  return head;
+}
+// Add or edit one entry. Resolves with the saved entry, or null when cancelled.
+function openPronunciationEditor({ term = "", entry = null, attachmentID = null } = {}) {
+  if (!NVoice || !NVoice.upsertPronunciation) return Promise.resolve(null);
+  const prior = $("#nd-dict-editor"); if (prior) prior.remove();
+  const target = entry ? (entry.scope === "item" ? { itemRef: entry.itemRef, title: entry.itemTitle || entry.itemRef } : pronunciationTarget(attachmentID)) : pronunciationTarget(attachmentID);
+  const start = entry || { term: String(term || "").replace(/\s+/g, " ").trim().slice(0, 200), say: "", lang: "", scope: target ? "item" : "library" };
+  // The language: the entry's, else the document's, else a guess from the selection.
+  const detected = entry ? entry.lang : (NVoice.langCode(target && target.language) || NVoice.guessLang(paperSessionText(attachmentID)) || NVoice.guessLang(start.term) || NVoice.langCode(effectiveVoice().language) || "");
+  let lang = entry ? entry.lang : detected;
+  let scope = start.scope === "item" && target ? "item" : "library";
+  return new Promise((resolve) => {
+    const previous = document.activeElement;
+    const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-dict-editor";
+    modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-dict-editor-title");
+    const box = el("div", "nd-modal-box nd-setup-box nd-dict-box");
+    const done = (value) => { modal.remove(); try { if (previous && previous.focus) previous.focus(); } catch (e) {} resolve(value); };
+    box.appendChild(dictionaryModalHead(t(entry ? "dict.editTitle" : "dict.addTitle"), t("dict.addIntro"), () => done(null), "nd-dict-editor-title"));
+    const field = (labelKey, control, id) => {
+      const wrap = el("div", "nd-field nd-dict-field");
+      const label = el("label", null, t(labelKey)); if (id) label.setAttribute("for", id);
+      wrap.appendChild(label); wrap.appendChild(control); return wrap;
+    };
+    const termInput = el("input", "nd-modal-input"); termInput.type = "text"; termInput.id = "nd-dict-term"; termInput.value = start.term; termInput.placeholder = t("dict.termPlaceholder"); termInput.maxLength = 200;
+    box.appendChild(field("dict.term", termInput, "nd-dict-term"));
+    const sayRow = el("div", "nd-dict-say");
+    const sayInput = el("input", "nd-modal-input"); sayInput.type = "text"; sayInput.id = "nd-dict-say"; sayInput.value = start.say; sayInput.placeholder = t("dict.sayPlaceholder"); sayInput.maxLength = 400;
+    const tryBtn = el("button", "nd-iconbtn nd-dict-try"); tryBtn.type = "button"; tryBtn.innerHTML = ico("volume", 15); tryBtn.title = t("dict.try"); tryBtn.setAttribute("aria-label", t("dict.try"));
+    tryBtn.onclick = () => { const v = sayInput.value.trim(); if (v) toggleListen("dict-sample", v, "plain").catch(() => {}); };
+    sayRow.appendChild(sayInput); sayRow.appendChild(tryBtn);
+    box.appendChild(field("dict.say", sayRow, "nd-dict-say"));
+    const langHost = el("div", "nd-dict-lang");
+    const renderLang = () => makePicker(langHost, { items: pronunciationLanguageItems(detected), value: lang, onChange: (v) => { lang = v; renderLang(); }, placeholder: t("dict.langSearch"), ariaLabel: t("dict.lang"), icon: "languages" });
+    renderLang();
+    box.appendChild(field("dict.lang", langHost));
+    // Scope: one document (the default when there is one) or the whole library.
+    const scopeWrap = el("div", "nd-field nd-dict-field");
+    const scopeLabel = el("div", "nd-dict-label", t("dict.scope")); scopeLabel.id = "nd-dict-scope-label"; scopeWrap.appendChild(scopeLabel);
+    const group = el("div", "nd-hl-options nd-dict-scope"); group.setAttribute("role", "radiogroup"); group.setAttribute("aria-labelledby", "nd-dict-scope-label");
+    const options = [
+      { id: "item", icon: "book", title: t("dict.scopeItem"), desc: target ? target.title : t("dict.scopeItemNone"), enabled: !!target },
+      { id: "library", icon: "library", title: t("dict.scopeLibrary"), desc: t("dict.scopeLibraryDesc"), enabled: true },
+    ];
+    const buttons = [];
+    const paint = () => {
+      for (const b of buttons) {
+        const on = b.dataset.choice === scope;
+        b.classList.toggle("nd-src-item--sel", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        b.querySelector(".nd-src-item-check").innerHTML = on ? ico("check", 14) : "";
+      }
+    };
+    for (const o of options) {
+      const b = el("button", "nd-src-item nd-hl-opt"); b.type = "button"; b.dataset.choice = o.id;
+      b.setAttribute("role", "radio"); b.disabled = !o.enabled;
+      const i = el("span", "nd-src-item-ico"); i.innerHTML = ico(o.icon, 16); b.appendChild(i);
+      const txt = el("span", "nd-src-item-txt");
+      txt.appendChild(el("span", "nd-src-item-title", o.title));
+      txt.appendChild(el("span", "nd-src-item-desc", o.desc));
+      b.appendChild(txt);
+      b.appendChild(el("span", "nd-src-item-check"));
+      b.addEventListener("click", () => { if (!o.enabled) return; scope = o.id; paint(); });
+      b.addEventListener("keydown", (event) => {
+        if (!/^Arrow(Up|Down|Left|Right)$/.test(event.key)) return;
+        event.preventDefault();
+        const live = buttons.filter((x) => !x.disabled);
+        const at = live.indexOf(b);
+        const next = live[(at + (/Down|Right/.test(event.key) ? 1 : live.length - 1)) % live.length];
+        if (next) { scope = next.dataset.choice; paint(); next.focus(); }
+      });
+      buttons.push(b); group.appendChild(b);
+    }
+    paint();
+    scopeWrap.appendChild(group);
+    box.appendChild(scopeWrap);
+    const error = el("p", "nd-dict-error"); error.hidden = true; error.setAttribute("role", "alert");
+    box.appendChild(error);
+    const actions = el("div", "nd-modal-actions");
+    const cancel = el("button", "nd-btn-ghost", t("modal.cancel")); cancel.type = "button"; cancel.onclick = () => done(null);
+    const save = el("button", "nd-btn-primary", t("dict.save")); save.type = "button";
+    const submit = () => {
+      const termValue = termInput.value.trim(), sayValue = sayInput.value.trim();
+      if (!termValue || !sayValue) { error.textContent = t("dict.needBoth"); error.hidden = false; (termValue ? sayInput : termInput).focus(); return; }
+      const saved = {
+        id: entry ? entry.id : "", term: termValue, say: sayValue, lang, scope,
+        itemRef: scope === "item" && target ? target.itemRef : "", itemTitle: scope === "item" && target ? target.title : "",
+      };
+      const list = NVoice.upsertPronunciation(NS.getPronunciations(), saved);
+      savePronunciations(list);
+      showToast(t("dict.saved"));
+      done(list[0] || saved);
+    };
+    save.onclick = submit;
+    for (const input of [termInput, sayInput]) input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+    actions.appendChild(cancel); actions.appendChild(save); box.appendChild(actions);
+    modal.appendChild(box);
+    modal.addEventListener("click", (e) => { if (e.target === modal) done(null); });
+    modal.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.querySelector(".nd-pick-menu:not([hidden])")) { e.preventDefault(); e.stopPropagation(); done(null); } });
+    $("#nodus-app").appendChild(modal);
+    setTimeout(() => (start.term ? sayInput : termInput).focus(), 20);
+  });
+}
+// The text of the document being read aloud, to guess its language.
+function paperSessionText(attachmentID) {
+  try {
+    const session = paperSession;
+    if (!session || !session.plan || (attachmentID && session.reader && session.reader.itemID !== attachmentID)) return "";
+    return session.plan.sentences.slice(0, 40).map((x) => x.text).join(" ");
+  } catch (e) { return ""; }
+}
+// The manager: every entry, searchable, filtered by this document or the library.
+function openPronunciationManager() {
+  if (!NVoice || !NVoice.normalizePronunciations) return;
+  const prior = $("#nd-dict-manager"); if (prior) prior.remove();
+  const previous = document.activeElement;
+  const target = pronunciationTarget(null);
+  let filter = "all", query = "";
+  const modal = el("div", "nd-modal nd-setup"); modal.id = "nd-dict-manager";
+  modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "nd-dict-manager-title");
+  const box = el("div", "nd-modal-box nd-setup-box nd-dict-box nd-dict-manager");
+  const close = () => { modal.remove(); try { if (previous && previous.focus) previous.focus(); } catch (e) {} };
+  box.appendChild(dictionaryModalHead(t("dict.title"), t("dict.intro"), close, "nd-dict-manager-title"));
+  const tools = el("div", "nd-dict-tools");
+  const search = el("div", "nd-sec-search nd-dict-search");
+  const searchInput = el("input"); searchInput.type = "search"; searchInput.placeholder = t("dict.search"); searchInput.setAttribute("aria-label", t("dict.search"));
+  search.appendChild(searchInput); tools.appendChild(search);
+  const seg = el("div", "nd-seg nd-dict-seg"); seg.setAttribute("role", "tablist");
+  const segButtons = [];
+  for (const [id, key] of [["all", "dict.filterAll"], ["item", "dict.filterDoc"], ["library", "dict.filterLibrary"]]) {
+    const b = el("button", "nd-seg-btn", t(key)); b.type = "button"; b.dataset.filter = id; b.setAttribute("role", "tab");
+    if (id === "item" && !target) b.disabled = true;
+    b.onclick = () => { filter = id; render(); };
+    segButtons.push(b); seg.appendChild(b);
+  }
+  tools.appendChild(seg);
+  box.appendChild(tools);
+  const list = el("div", "nd-dict-list"); list.setAttribute("role", "list");
+  box.appendChild(list);
+  const fold = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const render = () => {
+    for (const b of segButtons) { const on = b.dataset.filter === filter; b.classList.toggle("nd-seg-btn--active", on); b.setAttribute("aria-selected", on ? "true" : "false"); }
+    list.innerHTML = "";
+    const all = NVoice.normalizePronunciations(NS.getPronunciations());
+    const q = fold(query).trim();
+    const shown = all.filter((e) => (filter === "all" || (filter === "library" ? e.scope === "library" : e.scope === "item" && target && e.itemRef === target.itemRef))
+      && (!q || fold(e.term + " " + e.say + " " + e.itemTitle).includes(q)))
+      .sort((a, b) => a.term.localeCompare(b.term, undefined, { sensitivity: "base" }));
+    if (!shown.length) { list.appendChild(el("div", "nd-dict-empty", all.length ? t("dict.noMatch") : t("dict.empty"))); return; }
+    for (const e of shown) {
+      const row = el("div", "nd-dict-row"); row.setAttribute("role", "listitem");
+      const txt = el("div", "nd-dict-row-txt");
+      const line = el("div", "nd-dict-row-line");
+      line.appendChild(el("span", "nd-dict-term", e.term));
+      const arrow = el("span", "nd-dict-arrow", "→"); arrow.setAttribute("aria-hidden", "true"); line.appendChild(arrow);
+      line.appendChild(el("span", "nd-dict-sayword", e.say));
+      txt.appendChild(line);
+      const meta = el("div", "nd-dict-meta");
+      meta.appendChild(el("span", "nd-dict-tag", pronunciationLanguageLabel(e.lang)));
+      const scopeTag = el("span", "nd-dict-tag" + (e.scope === "item" ? " nd-dict-tag--doc" : ""), e.scope === "item" ? t("dict.tagDoc") + " · " + (e.itemTitle || e.itemRef) : t("dict.tagLibrary"));
+      if (e.scope === "item") scopeTag.title = e.itemTitle || e.itemRef;
+      meta.appendChild(scopeTag);
+      txt.appendChild(meta);
+      row.appendChild(txt);
+      const acts = el("div", "nd-dict-acts");
+      const mk = (icon, label, fn) => { const b = el("button", "nd-iconbtn nd-dict-act"); b.type = "button"; b.innerHTML = ico(icon, 14); b.title = label; b.setAttribute("aria-label", label + ": " + e.term); b.onclick = fn; return b; };
+      acts.appendChild(mk("volume", t("dict.listen"), () => toggleListen("dict-sample", e.say, "plain").catch(() => {})));
+      acts.appendChild(mk("pencil", t("dict.edit"), async () => { modal.hidden = true; await openPronunciationEditor({ entry: e }); modal.hidden = false; render(); }));
+      acts.appendChild(mk("trash", t("dict.delete"), async () => {
+        modal.hidden = true;
+        const ok = await showConfirm(tf("dict.confirmDelete", { term: e.term }), t("dict.delete"), { danger: true });
+        modal.hidden = false;
+        if (!ok) return;
+        savePronunciations(NS.getPronunciations().filter((x) => x && x.id !== e.id));
+        showToast(t("dict.deleted"));
+        render();
+      }));
+      row.appendChild(acts);
+      list.appendChild(row);
+    }
+  };
+  searchInput.addEventListener("input", () => { query = searchInput.value; render(); });
+  const foot = el("div", "nd-modal-actions");
+  const add = el("button", "nd-btn-ghost nd-dict-add"); add.type = "button"; add.innerHTML = ico("plus", 14); add.appendChild(document.createTextNode(" " + t("dict.add")));
+  add.onclick = async () => { modal.hidden = true; await openPronunciationEditor({}); modal.hidden = false; render(); };
+  const ok = el("button", "nd-btn-primary", t("about.close")); ok.type = "button"; ok.onclick = close;
+  foot.appendChild(add); foot.appendChild(ok); box.appendChild(foot);
+  modal.appendChild(box);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+  $("#nodus-app").appendChild(modal);
+  render();
+  setTimeout(() => searchInput.focus(), 20);
 }
 // Start (or stop) reading something. key identifies the source (an answer, the sample).
 async function toggleListen(key, text, kind) {
@@ -5180,7 +5473,7 @@ async function toggleListen(key, text, kind) {
   let blocker = voiceBlocker();
   if (!blocker) { await loadVoiceCatalog(false); blocker = voiceBlocker(); }
   if (blocker) { updateListenButtons(); showVoiceSetup(blocker); return; }
-  voicePlayer.playItems(key, [{ request: voiceRequest(text, kind) }], {
+  voicePlayer.playItems(key, [{ request: voiceRequest(text, kind, pronunciationRulesFor({ sample: text })) }], {
     rate: effectiveVoice().rate, prefetch: 0,
     media: { title: t(key === "voice-sample" ? "voice.test" : String(key).startsWith("quiz:") ? "qz.listenMedia" : "voice.chatAnswer") },
     onEnd: (reason, error) => { if (reason === "error") showToast(tf("voice.failed", { error: friendlyErr(error || "") })); },
@@ -5212,7 +5505,8 @@ function startAnswerReading(session, first) {
   answerReading = session;
   const token = ++session.token;
   const plan = session.plan;
-  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
+  const rules = pronunciationRulesFor({ sample: plan.sentences.slice(first, first + 40).map((x) => x.text).join(" ") });
+  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain", rules), sentence: first + i }));
   showMiniPlayer();
   voicePlayer.playItems(session.key, items, {
     rate: effectiveVoice().rate, prefetch: 3,
@@ -5546,7 +5840,8 @@ async function togglePaperReading(fromParagraph, fromSentence, reader = activeRe
   const first = fromSentence != null ? Math.max(0, Math.min(plan.sentences.length - 1, fromSentence)) : resume != null ? resume : para.firstSentence;
   const token = ++session.token;
   clearListenBookmarkFor(reader);
-  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain"), sentence: first + i }));
+  const rules = pronunciationRulesFor({ attachmentID: reader && reader.itemID, sample: plan.sentences.slice(first, first + 40).map((x) => x.text).join(" ") });
+  const items = plan.sentences.slice(first).map((s, i) => ({ request: voiceRequest(s.text, "plain", rules), sentence: first + i }));
   NPR.setToolbarState(reader, true, t("voice.stopPaper"));
   // Only the speakers: called on every layout change (resize, scroll, page turn)
   // and by the slower reading timer, without repainting the sentence highlight.
@@ -5860,8 +6155,10 @@ const READER_PANEL_CSS = `
 .nd-rp-label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:600}
 .nd-rp-rate{font-variant-numeric:tabular-nums;color:var(--a-text);font-weight:700}
 .nd-rp-sub{font-weight:400;color:var(--muted);font-size:10.5px}
-.nd-rp-range{width:100%;accent-color:var(--a) !important;margin:2px 0 0}
+.nd-rp-range{-moz-appearance:none;appearance:none;display:block;width:100%;height:18px;margin:2px 0 0;padding:0;border:0;background:transparent;box-shadow:none;accent-color:var(--a) !important;cursor:pointer}
+.nd-rp-range::-moz-range-track{height:3px;border:0;border-radius:999px;background:var(--border)}
 .nd-rp-range::-moz-range-progress{height:3px;border-radius:999px;background:var(--a)}
+.nd-rp-range::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:2px solid var(--a);border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .nd-rp button svg{pointer-events:none}
 .nd-rp .nd-mpick-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12px;box-sizing:border-box}
 .nd-rp .nd-mpick-item:hover{background:var(--a-soft)}
@@ -6229,6 +6526,8 @@ function wireListenTab() {
   on("#nd-lp-stop", () => stopPaperReading(activeReader()));
   on("#nd-lp-mark", () => markCurrentSentence());
   on("#nd-lp-locate", () => goToReadingPoint());
+  on("#nd-lp-dict", () => openPronunciationManager());
+  renderPronunciationCount();
   on("#nd-lp-setup", () => showVoiceSetup(voiceBlocker() || "voice.needsNodus"));
   const range = $("#nd-lp-rate");
   if (range) range.addEventListener("input", () => setReaderSpeed(range.value));
@@ -6493,8 +6792,14 @@ const bootReady = new Promise((resolve) => { bootReadyResolve = resolve; });
 function markBootReady() { if (bootReadyResolve) { bootReadyResolve(); bootReadyResolve = null; } }
 async function receiveReaderSelection(payload) {
   if (!payload || typeof payload.text !== "string" || payload.text.length > 20000) return false;
-  if (payload.action && payload.action !== "explain") return false;
+  if (payload.action && payload.action !== "explain" && payload.action !== "dictionary") return false;
   await bootReady;
+  // "Add to the dictionary" opens its dialog over whatever tab is showing; the
+  // chat's quoted selection stays as it was.
+  if (payload.action === "dictionary") {
+    await openPronunciationEditor({ term: payload.text, attachmentID: payload.attachmentID || null });
+    return true;
+  }
   // Show the chat at once; the source refresh below can take a moment.
   switchTab("chat");
   // Line the source up with the reader before quoting. send() refreshes it again;

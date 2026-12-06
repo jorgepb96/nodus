@@ -1709,7 +1709,7 @@ test('security: Zotero-required update feed is HTTPS while background updates st
   const html = readSource('zotero-plugin/content/sidebar.html');
   assert.equal(
     manifest.applications.zotero.update_url,
-    'https://github.com/jorgepb96/nodus/releases/latest/download/updates.json',
+    'https://github.com/jorgepb96/nodus-for-zotero/releases/latest/download/updates.json',
     'Zotero 9 and 10 reject extensions without applications.zotero.update_url',
   );
   assert.equal(manifest.applications.zotero.strict_min_version, '9.0');
@@ -1993,8 +1993,9 @@ test('reader selection popup keeps icon actions inside Zotero popup bounds', () 
   const popup = src.slice(src.indexOf('function registerSelectionPopup()'));
 
   assert.match(popup, /wrap\.style\.cssText = "[^"]*width:238px[^"]*max-width:100%[^"]*min-width:0[^"]*overflow:hidden/, 'the whole Nodus block respects a narrower host popup');
-  assert.match(popup, /row\.style\.cssText = "[^"]*flex-wrap:wrap[^"]*max-width:100%[^"]*overflow:hidden/, 'the action row wraps and clips to the host popup');
-  assert.match(popup, /b\.style\.cssText = "[^"]*flex:1 1 44px[^"]*min-width:0[^"]*max-width:100%[^"]*overflow:hidden/, 'actions can shrink without intrinsic-width overflow');
+  assert.match(popup, /row\.style\.cssText = "display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)[^"]*max-width:100%[^"]*overflow:hidden/, 'equal columns: every action the same size, also on the second row, clipped to the host popup');
+  assert.match(popup, /b\.style\.cssText = "width:100%;min-width:0[^"]*max-width:100%[^"]*height:32px[^"]*overflow:hidden/, 'actions fill their cell and can shrink without intrinsic-width overflow');
+  assert.doesNotMatch(popup, /flex:1 1 44px/, 'no growing flex item: the last button on a row was stretched wider than the rest');
   assert.match(popup, /b\.setAttribute\("aria-label", label\)/, 'icon-only actions retain an accessible name');
   assert.match(popup, /b\.title = label/, 'icon-only actions explain themselves on hover');
   assert.match(popup, /b\.innerHTML = iconSvg;/, 'actions render only their icon');
@@ -3041,7 +3042,7 @@ test('paper reader: the voice says Spanish centuries as numbers and reads past p
   for (const keep of ['un siglo largo', 'el siglo 11 de la era', 'siglo civil', 'los tiempos modernos- podían coexistir', 'NaCl y Cl en 33 cl de agua', 'el 3,5 por ciento']) assert.equal(say(keep), keep);
   assert.equal(say('construido por cl vecino en l859 para su hija lnés'), 'construido por el vecino en 1859 para su hija Inés');
   assert.equal(say('los vecinos,se vieron'), 'los vecinos, se vieron');
-  assert.match(readSource('zotero-plugin/content/sidebar.js'), /NPR\.speechText\(String\(text \|\| ""\)\)/, 'every spoken request goes through speechText');
+  assert.match(readSource('zotero-plugin/content/sidebar.js'), /NVoice\.applyPronunciations\(String\(text \|\| ""\), rules\) : String\(text \|\| ""\);\n {2}const spoken = NPR && NPR\.speechText \? NPR\.speechText\(said\) : said;/, 'every spoken request goes through the dictionary, then speechText');
 });
 
 test('paper reader: toolbar button, sidebar session and margin speakers are wired', () => {
@@ -3057,7 +3058,7 @@ test('paper reader: toolbar button, sidebar session and margin speakers are wire
   assert.match(js, /e\.data\.type === "nodus-read-paper" && \(e\.source === window\.parent \|\| e\.source == null\)\) \{ openReaderPanelSafely\(\); return; \}/, 'the old message path still opens the listen balloon');
   assert.match(js, /NPR\.drawParagraphButtons\(session\.doc, session\.pages, plan, t\("voice\.readFromHere"\), \(pi\) => togglePaperReading\(pi, null, reader\)/, 'a margin speaker continues from its paragraph');
   assert.match(js, /prefetch: 3/, 'three sentences generated ahead');
-  assert.match(js, /request: voiceRequest\(s\.text, "plain"\)/);
+  assert.match(js, /request: voiceRequest\(s\.text, "plain", rules\)/);
   assert.match(html, /<script src="chrome:\/\/nodus\/content\/paper-reader\.js"><\/script>/);
 });
 
@@ -6337,7 +6338,7 @@ test('reading notes: the fourth popup button creates one native annotation with 
   doc.body.append(container);
   listener({ doc, reader, params: { annotation: draft }, append: (node) => container.append(node) });
   const buttons = [...container.querySelectorAll('button')];
-  assert.deepEqual(buttons.map((button) => button.title), ['Cite', 'Explain', 'Translate', 'Comment', 'Add to Notepad'], 'the Nodus balloon has a fourth action, and Add to Notepad');
+  assert.deepEqual(buttons.map((button) => button.title), ['Cite', 'Explain', 'Translate', 'Comment', 'Add to Notepad', 'Add to the pronunciation dictionary'], 'the Nodus balloon has a fourth action, Add to Notepad and the dictionary');
   // Add to Notepad hands the passage, its page and position to the service, which asks where it goes.
   const added = [];
   sandbox.Nodus.notepad = { add: (payloads, options) => { added.push({ payloads, options }); return Promise.resolve(null); } };
@@ -6649,4 +6650,143 @@ test('auto-highlight: a modal chooses the whole document, one section or the cur
     'hl.optPageNone', 'hl.failed', 'hl.analyzingSection', 'hl.analyzingPage', 'hl.noPageText', 'hl.pickSections', 'hl.sectionsChosen', 'hl.analyzingSections']) {
     assert.ok(i18n.en[key] && i18n.es[key], key + ' in both languages');
   }
+});
+
+// ─────────────────────────────────────────── read aloud: notes left inline by converted books
+function domReaderWindow(html) {
+  const dom = new JSDOM('<!doctype html><html><body>' + html + '</body></html>', { runScripts: 'outside-only' });
+  dom.window.eval(readSource('zotero-plugin/content/paper-reader.js'));
+  dom.window.eval(readSource('zotero-plugin/content/dom-reader.js'));
+  return dom.window;
+}
+function domPlanText(win, opts) {
+  const R = win.NodusDomReader, P = win.NodusPaperReader;
+  return R.buildDomPlan([win.document.body], Object.assign({}, P, { isReferencesHeading: () => false }), opts).paragraphs.map((p) => p.text);
+}
+test('read aloud: EPUB notes without markup (Calibre style) are skipped, the text around them is read', () => {
+  const note = (n, text) => '<sup class="c10">' + n + '</sup> ' + text;
+  const win = domReaderWindow([
+    '<p class="c6">The harbour opened in the spring of that year after a long winter of works on the quays,<sup class="c7">1</sup> and the first ships arrived soon after.<sup class="c7">2</sup></p>',
+    // A block of notes in a paragraph, notes separated by <br>.
+    '<p class="c6"><span class="c8"><span class="c9">' + note(1, 'A note about the quays and the people who built them.') + '<br/>' + note(2, 'Another note, with a source and its page, p. 12.') + '</span></span></p>',
+    '<p class="c6">The town grew around the new docks during the following decade.<sup class="c7">3</sup></p>',
+    // Notes loose between paragraphs.
+    '<span class="c8"><span class="c9">' + note(3, 'A loose note between two paragraphs of the text.') + '</span></span>',
+    '<p class="c6">Merchants moved their stores closer to the water.</p>',
+    // The end of a note cut by a page break: same styling, no marker.
+    '<p class="c6"><span class="c8"><span class="c9">continued from the previous page, the note ends here.</span></span></p>',
+    // The text resumes after the notes with the notes\' class (converters reuse it).
+    '<p class="c6"><span class="c8">' + note(4, 'A note before the text goes on.') + '</span></p>',
+    '<span class="c9">and the market square was paved in stone that same summer.</span>',
+    // A wrapper that holds text and notes alike.
+    '<div class="c9"><p class="c6">The bridge was finished two years later.</p>' + note(5, 'A note loose after a paragraph, inside the wrapper.') + '</div>',
+    // A plain paragraph that is the rest of a note, then the next notes.
+    '<p class="c6">rest of a note in a plain paragraph.<br/>' + note(6, 'The sixth note.') + '</p>',
+    // Not notes: a numbered list in a superscript, a paragraph that starts with a call only.
+    '<p class="c6">Numbers start the lines of this list:</p>',
+    '<p class="c6"><sup class="c7">*</sup></p>',
+    '<aside epub:type="footnote"><p>An EPUB 3 footnote.</p></aside>',
+  ].join('\n'));
+  const text = domPlanText(win).join('\n');
+  for (const read of ['The harbour opened in the spring', 'and the first ships arrived soon after.', 'The town grew around the new docks', 'Merchants moved their stores', 'and the market square was paved in stone', 'The bridge was finished two years later.', 'Numbers start the lines of this list:']) assert.ok(text.includes(read), 'reads: ' + read);
+  for (const skip of ['A note about the quays', 'Another note', 'A loose note', 'continued from the previous page', 'A note before the text', 'A note loose after a paragraph', 'rest of a note', 'The sixth note', 'An EPUB 3 footnote']) assert.ok(!text.includes(skip), 'skips: ' + skip);
+  // keepNotes reads everything (citations still find passages inside notes).
+  const all = domPlanText(win, { keepNotes: true }).join('\n');
+  for (const kept of ['A note about the quays', 'A loose note', 'continued from the previous page']) assert.ok(all.includes(kept), kept);
+  // The pure part, exposed for the reader.
+  const found = win.NodusDomReader.inlineNotes(win.document.body);
+  assert.ok(found.elements.size > 0 && found.nodes.size > 0);
+});
+test('read aloud: a call in a sentence, a list numbered in superscript and a styled sentence are not notes', () => {
+  const win = domReaderWindow([
+    '<p>First sentence of a paragraph with a call<sup>12</sup> in the middle of it.</p>',
+    '<p>List:</p><sup class="c7">11.- The eleventh rule of the list.</sup><p>Next paragraph of the text.</p>',
+    '<p>Plain text<span class="hl">with a styled run</span> in it.</p>',
+  ].join(''));
+  const text = domPlanText(win).join('\n');
+  assert.ok(text.includes('First sentence of a paragraph with a call in the middle of it.'), 'the call is dropped, the sentence kept');
+  assert.ok(text.includes('Next paragraph of the text.'));
+  assert.ok(text.includes('with a styled run'));
+  const R = win.NodusDomReader;
+  assert.equal(R.inlineNotes(win.document.body).elements.size, 0, 'nothing here is a note');
+});
+
+// ─────────────────────────────────────────── pronunciation dictionary
+test('pronunciation dictionary: entries by document or library, by language, whole words only', () => {
+  const { NodusVoice: V } = loadModule('voice.js');
+  let list = V.upsertPronunciation([], { term: 'Nginx', say: 'engine x', lang: 'en', scope: 'library' }, 1);
+  list = V.upsertPronunciation(list, { term: 'Qatar', say: 'Catar', lang: 'es', scope: 'library' }, 2);
+  list = V.upsertPronunciation(list, { term: 'Qatar', say: 'Kátar', lang: 'es', scope: 'item', itemRef: '1/ABCD1234', itemTitle: 'A paper' }, 3);
+  list = V.upsertPronunciation(list, { term: 'GIF', say: 'jif', lang: '', scope: 'library' }, 4);
+  assert.equal(list.length, 4);
+  // Saving the same word, language and scope again changes it instead of duplicating it.
+  list = V.upsertPronunciation(list, { term: 'nginx', say: 'engine-ex', lang: 'en', scope: 'library' }, 5);
+  assert.equal(list.length, 4);
+  assert.equal(list[0].say, 'engine-ex');
+  // An item entry without its document is a library entry.
+  assert.equal(V.normalizePronunciations([{ term: 'a', say: 'b', scope: 'item' }])[0].scope, 'library');
+  assert.equal(V.normalizePronunciations([{ term: ' ', say: 'x' }, { term: 'x', say: '' }, null]).length, 0, 'empty entries are dropped');
+  // The document's entry wins over the library's; other documents get the library's.
+  const here = V.pronunciationRules(list, { itemRef: '1/ABCD1234', lang: 'es-ES' });
+  assert.equal(V.applyPronunciations('Qatar y QATAR, no Qatarí.', here), 'Kátar y Kátar, no Qatarí.', 'any case, whole words');
+  const elsewhere = V.pronunciationRules(list, { itemRef: '1/OTHER', lang: 'Spanish' });
+  assert.equal(V.applyPronunciations('Qatar', elsewhere), 'Catar');
+  // Language: entries of another language do not apply; "any language" always does; unknown applies all.
+  assert.equal(V.applyPronunciations('Nginx and GIF', V.pronunciationRules(list, { lang: 'es' })), 'Nginx and jif');
+  assert.equal(V.applyPronunciations('Nginx and GIF', V.pronunciationRules(list, { lang: 'en' })), 'engine-ex and jif');
+  assert.equal(V.applyPronunciations('Nginx and GIF', V.pronunciationRules(list, {})), 'engine-ex and jif');
+  // Phrases match any spacing; longest first; a pronunciation is never rewritten.
+  assert.equal(V.applyPronunciations('New  York and York', [{ term: 'York', say: 'Iork' }, { term: 'New York', say: 'Niu Iork' }]), 'Niu Iork and Iork');
+  assert.equal(V.applyPronunciations('ab', [{ term: 'ab', say: 'cd' }, { term: 'cd', say: 'zz' }]), 'cd');
+  assert.equal(V.applyPronunciations('Ñandú, ñandúes', [{ term: 'ñandú', say: 'X' }]), 'X, ñandúes', 'letters beyond ASCII bound words');
+  assert.equal(V.applyPronunciations('C++ (a.k.a.)', [{ term: 'C++', say: 'C plus plus' }, { term: 'a.k.a.', say: 'also known as' }]), 'C plus plus (also known as)', 'regex characters are literal');
+  // Language codes from Zotero's Language field, voices and names.
+  for (const [value, code] of [['es-ES', 'es'], ['Spanish', 'es'], ['español', 'es'], ['spa', 'es'], ['English (US)', 'en'], ['fr_FR', 'fr'], ['', '']]) assert.equal(V.langCode(value), code, value);
+  assert.equal(V.guessLang('La ciudad creció alrededor del puerto durante los años siguientes y los comerciantes se acercaron al agua.'), 'es');
+  assert.equal(V.guessLang('The town grew around the new docks during the following decade and the merchants moved closer to the water.'), 'en');
+  assert.equal(V.guessLang('Hola mundo'), '', 'too short to tell');
+});
+test('pronunciation dictionary: saved with the settings, applied to every spoken request, managed from Listen and the reader balloon', () => {
+  const store = readSource('zotero-plugin/content/store.js');
+  assert.match(store, /function getPronunciations\(\) \{ const v = PJSON\("pronunciations", \[\]\);/, 'a nodus.* preference: the backup carries it');
+  assert.match(store, /getPronunciations, setPronunciations,/);
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  const html = readSource('zotero-plugin/content/sidebar.html');
+  // Listen tab: count and button in the options card.
+  assert.match(html, /<output id="nd-lp-dict-count" class="nd-rate-out"><\/output>/);
+  assert.match(html, /<button id="nd-lp-dict" class="nd-lp-markbtn" type="button"><span class="nd-lp-markbtn-ico" data-ico="dictionary"/);
+  assert.match(js, /on\("#nd-lp-dict", \(\) => openPronunciationManager\(\)\);/);
+  assert.match(readSource('zotero-plugin/content/icons.js'), /\n {4}dictionary: '/);
+  // Every way of reading aloud passes the rules; the paper reading uses the item it reads.
+  assert.match(js, /voiceRequest\(text, kind, pronunciationRulesFor\(\{ sample: text \}\)\)/);
+  assert.match(js, /pronunciationRulesFor\(\{ attachmentID: reader && reader\.itemID, sample:/);
+  assert.equal((js.match(/voiceRequest\(s\.text, "plain", rules\)/g) || []).length, 2, 'answers and papers');
+  // The document is the attachment's parent item; its scope is "<libraryID>/<key>".
+  assert.match(js, /itemRef: Number\(item\.libraryID\) \+ "\/" \+ item\.key/);
+  // Editor: word, pronunciation with a listen button, language picker (styled), scope as radio options.
+  assert.match(js, /makePicker\(langHost, \{ items: pronunciationLanguageItems\(detected\)/);
+  assert.match(js, /\{ id: "item", icon: "book", title: t\("dict\.scopeItem"\), desc: target \? target\.title : t\("dict\.scopeItemNone"\), enabled: !!target \}/);
+  assert.match(js, /let scope = start\.scope === "item" && target \? "item" : "library";/, 'the document by default, the library when there is none');
+  assert.match(js, /const list = NVoice\.upsertPronunciation\(NS\.getPronunciations\(\), saved\);\n {6}savePronunciations\(list\);/);
+  assert.match(js, /function savePronunciations\(list\) \{[\s\S]{0,200}restartPaperHere\(\);/, 'a reading in progress picks the change up');
+  // The reader balloon's button opens the editor in the sidebar, without touching the chat's selection.
+  assert.match(js, /if \(payload\.action === "dictionary"\) \{\n {4}await openPronunciationEditor\(\{ term: payload\.text, attachmentID: payload\.attachmentID \|\| null \}\);\n {4}return true;/);
+  const boot = readSource('zotero-plugin/bootstrap.js');
+  assert.match(boot, /sendSelectionToSidebar\(win, \{ type: "nodus-selection", text: String\(text \|\| ""\), action: "dictionary", attachmentID: reader && reader\.itemID \? reader\.itemID : null \}\);/);
+  assert.match(boot, /addDictionary: "Add to the pronunciation dictionary"/);
+  assert.match(boot, /addDictionary: "Añadir al diccionario de pronunciación"/);
+  // Strings in both languages.
+  for (const key of ['dict.title', 'dict.desc', 'dict.manage', 'dict.count', 'dict.countOne', 'dict.intro', 'dict.add', 'dict.search', 'dict.filterAll', 'dict.filterDoc', 'dict.filterLibrary', 'dict.empty', 'dict.noMatch', 'dict.edit', 'dict.delete', 'dict.listen', 'dict.confirmDelete', 'dict.addTitle', 'dict.editTitle', 'dict.addIntro', 'dict.term', 'dict.termPlaceholder', 'dict.say', 'dict.sayPlaceholder', 'dict.lang', 'dict.langAny', 'dict.langDetected', 'dict.langSearch', 'dict.scope', 'dict.scopeItem', 'dict.scopeItemNone', 'dict.scopeLibrary', 'dict.scopeLibraryDesc', 'dict.save', 'dict.saved', 'dict.deleted', 'dict.needBoth', 'dict.try', 'dict.tagDoc', 'dict.tagLibrary']) {
+    assert.equal((js.match(new RegExp(`"${key.replace(/\./g, '\\.')}":`, 'g')) || []).length, 2, key + ' in both languages');
+  }
+  for (const key of [...html.matchAll(/data-i18n="(dict\.[^"]+)"/g)].map((m) => m[1])) assert.ok(js.includes('"' + key + '":'), key);
+});
+test('speed sliders draw their own track: no platform box behind them in light or dark mode', () => {
+  const css = readSource('zotero-plugin/content/sidebar.css');
+  assert.match(css, /\.nd-range \{ -moz-appearance: none; appearance: none;[^}]*background: transparent;/);
+  assert.match(css, /\.nd-range::-moz-range-track \{[^}]*background: var\(--nd-border\);/);
+  assert.match(css, /\.nd-range::-moz-range-thumb \{[^}]*background: var\(--nd-bg\);/, 'the thumb follows the theme');
+  const js = readSource('zotero-plugin/content/sidebar.js');
+  assert.match(js, /\.nd-rp-range\{-moz-appearance:none;appearance:none;[^}]*background:transparent;/, 'the reader balloon slider too');
+  assert.match(js, /\.nd-rp-range::-moz-range-thumb\{[^}]*background:var\(--bg\)/);
 });

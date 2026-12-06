@@ -506,8 +506,117 @@
       && (!picked.length || picked.includes(v.language)));
   }
 
+  // ───────────────────────────── pronunciation dictionary ─────────────────────────────
+  // Words and phrases the voice should say differently: { id, term, say, lang, scope,
+  // itemRef, itemTitle, updated }. scope "item" applies to one document (itemRef is
+  // "<libraryID>/<key>" of its parent item), "library" to every document. lang is a
+  // base language code ("es") or "" for any language. Saved in the nodus.pronunciations
+  // preference, so the plugin's backup carries it with the other settings.
+  const PRONUNCIATION_MAX = 5000;
+  const LANG_ALIASES = {
+    es: ["es", "spa", "spanish", "espanol", "castellano", "castilian"], en: ["en", "eng", "english", "ingles"],
+    fr: ["fr", "fre", "fra", "french", "frances", "francais"], de: ["de", "ger", "deu", "german", "aleman", "deutsch"],
+    it: ["it", "ita", "italian", "italiano"], pt: ["pt", "por", "portuguese", "portugues"], ca: ["ca", "cat", "catalan", "catala"],
+    gl: ["gl", "glg", "galician", "gallego", "galego"], eu: ["eu", "baq", "eus", "basque", "euskera", "euskara", "vasco"],
+    nl: ["nl", "dut", "nld", "dutch", "neerlandes", "nederlands"], la: ["la", "lat", "latin"], ru: ["ru", "rus", "russian", "ruso"],
+    pl: ["pl", "pol", "polish", "polaco"], zh: ["zh", "chi", "zho", "chinese", "chino"], ja: ["ja", "jpn", "japanese", "japones"],
+    ko: ["ko", "kor", "korean", "coreano"], ar: ["ar", "ara", "arabic", "arabe"], el: ["el", "gre", "ell", "greek", "griego"],
+    sv: ["sv", "swe", "swedish", "sueco"], tr: ["tr", "tur", "turkish", "turco"], ro: ["ro", "rum", "ron", "romanian", "rumano"],
+  };
+  const foldName = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // "es-ES", "Spanish", "español", "spa" → "es"; "" when it cannot tell.
+  function langCode(value) {
+    const raw = foldName(value);
+    if (!raw) return "";
+    const base = raw.split(/[-_\s(,;/]/)[0];
+    for (const [code, names] of Object.entries(LANG_ALIASES)) if (names.includes(raw) || names.includes(base)) return code;
+    return /^[a-z]{2,3}$/.test(base) ? base : "";
+  }
+  // A language guess from running text (a paragraph or more): the share of each
+  // language's most frequent words. "" for short or unclear text.
+  const STOPWORDS = {
+    es: "de la que el en y a los se del las un por con no una su para es al lo como más pero sus le ya o fue este ha sí porque esta son entre cuando muy sin sobre también",
+    en: "the of and to in a is that for it as was with be by on not he this are or his from at which but have an they you were her had",
+    fr: "de la le et les des en un du une que est pour qui dans par plus pas au sur ne se ce il sont avec ou mais nous",
+    de: "der die und in den von zu das mit sich des auf für ist im dem nicht ein eine als auch es an werden aus er hat dass",
+    it: "di e il la che in un per è del non una della con le si da sono al dei alla gli più come ma anche nel",
+    pt: "de a o que e do da em um para é com não uma os no se na por mais as dos como mas foi ao ele das",
+    ca: "de la i el que a les en els un per del una amb és no al es com dels més però hi ha seu aquest",
+  };
+  const STOPSETS = Object.fromEntries(Object.entries(STOPWORDS).map(([k, v]) => [k, new Set(v.split(" "))]));
+  function guessLang(text) {
+    const words = String(text || "").toLowerCase().match(/\p{L}+/gu) || [];
+    if (words.length < 8) return "";
+    const scores = Object.entries(STOPSETS).map(([code, set]) => [code, words.reduce((n, w) => n + (set.has(w) ? 1 : 0), 0) / words.length]);
+    scores.sort((a, b) => b[1] - a[1]);
+    const [best, second] = scores;
+    return best[1] >= 0.12 && best[1] >= second[1] * 1.3 ? best[0] : "";
+  }
+  const termKey = (term) => String(term || "").normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  // A clean, bounded list (what is saved and what the reader uses).
+  function normalizePronunciations(list) {
+    const out = [];
+    for (const e of Array.isArray(list) ? list : []) {
+      if (!e || typeof e !== "object") continue;
+      const term = String(e.term || "").replace(/\s+/g, " ").trim().slice(0, 200);
+      const say = String(e.say || "").replace(/\s+/g, " ").trim().slice(0, 400);
+      if (!term || !say) continue;
+      const scope = e.scope === "item" && e.itemRef ? "item" : "library";
+      out.push({
+        id: String(e.id || "") || ("p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+        term, say, lang: langCode(e.lang), scope,
+        itemRef: scope === "item" ? String(e.itemRef) : "", itemTitle: scope === "item" ? String(e.itemTitle || "").slice(0, 300) : "",
+        updated: Number(e.updated) || 0,
+      });
+      if (out.length >= PRONUNCIATION_MAX) break;
+    }
+    return out;
+  }
+  // Adds or replaces an entry. The same word, language and scope (and document) is
+  // one entry: saving it again changes its pronunciation instead of duplicating it.
+  function upsertPronunciation(list, entry, now) {
+    const [clean] = normalizePronunciations([Object.assign({}, entry, { updated: now || Date.now() })]);
+    if (!clean) return normalizePronunciations(list);
+    const same = (e) => termKey(e.term) === termKey(clean.term) && e.lang === clean.lang && e.scope === clean.scope && e.itemRef === clean.itemRef;
+    const rest = normalizePronunciations(list).filter((e) => e.id !== clean.id && !same(e));
+    return [clean].concat(rest).slice(0, PRONUNCIATION_MAX);
+  }
+  // The entries that apply to a text: this document's, then the library's (a word
+  // defined for the document wins), in its language or for any language. When the
+  // language is unknown every entry applies.
+  function pronunciationRules(list, { itemRef = "", lang = "" } = {}) {
+    const code = langCode(lang);
+    const fits = (e) => !e.lang || !code || e.lang === code;
+    const rules = new Map();
+    const entries = normalizePronunciations(list);
+    for (const e of entries) if (e.scope === "item" && itemRef && e.itemRef === itemRef && fits(e) && !rules.has(termKey(e.term))) rules.set(termKey(e.term), e);
+    for (const e of entries) if (e.scope === "library" && fits(e) && !rules.has(termKey(e.term))) rules.set(termKey(e.term), e);
+    // Specific language before "any language" for the same word.
+    for (const e of entries) {
+      const k = termKey(e.term), had = rules.get(k);
+      if (had && !had.lang && e.lang && fits(e) && e.scope === had.scope && (e.scope === "library" || e.itemRef === itemRef)) rules.set(k, e);
+    }
+    return Array.from(rules.values()).map((e) => ({ term: e.term, say: e.say }));
+  }
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Whole words or phrases only, any case, longest first, in one pass (a
+  // pronunciation is never rewritten by another entry). Spaces in a phrase match
+  // any run of whitespace.
+  function applyPronunciations(text, rules) {
+    const source = String(text == null ? "" : text);
+    if (!source || !Array.isArray(rules) || !rules.length) return source;
+    const map = new Map();
+    for (const r of rules) { const k = termKey(r.term); if (k && r.say && !map.has(k)) map.set(k, String(r.say)); }
+    if (!map.size) return source;
+    const terms = Array.from(map.keys()).sort((a, b) => b.length - a.length).map((k) => escapeRe(k).replace(/ /g, "\\s+"));
+    let re;
+    try { re = new RegExp("(?<![\\p{L}\\p{N}])(?:" + terms.join("|") + ")(?![\\p{L}\\p{N}])", "giu"); } catch (e) { return source; }
+    return source.normalize("NFC").replace(re, (m) => { const say = map.get(termKey(m)); return say == null ? m : say; });
+  }
+
   window.NodusVoice = {
     voicesFor, voiceLanguagesFor,
+    PRONUNCIATION_MAX, langCode, guessLang, normalizePronunciations, upsertPronunciation, pronunciationRules, applyPronunciations,
     CACHE_MAX_AGE_MS, CACHE_MAX_BYTES,
     ndjsonSplit, base64ToBytes, cacheKeySource, hashKey, planPrune, playedFraction,
     cacheDir, cacheGet, cachePut, cacheStats, cachePrune, cachePurge,

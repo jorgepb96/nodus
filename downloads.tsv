@@ -1,5 +1,5 @@
 # Nodus release asset downloads, one row per uploaded file.
-# taken	2026-12-06T23:09:30.417Z
+# taken	2026-12-07T10:05:47.204Z
 tag	published	asset	downloads
 zotero-v5.21.0.17	2026-12-06T01:47:51Z	nodus-zotero.xpi	14
 zotero-v5.21.0.17	2026-12-06T01:47:51Z	updates.json	3
@@ -44,7 +44,7 @@ v5.21.0	2026-12-03T22:55:28Z	Nodus-Support-mac-x64.zip	2
 v5.21.0	2026-12-03T22:55:28Z	Nodus-Support-win-x64-portable.exe	4
 v5.21.0	2026-12-03T22:55:28Z	Nodus-Support-win-x64.exe	4
 v5.21.0	2026-12-03T22:55:28Z	Nodus-Support-x86-64.AppImage	1
-v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-amd64.deb	6
+v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-amd64.deb	7
 v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-x86_64.AppImage	8
 v5.21.0	2026-12-03T22:55:28Z	Nodus-linux-x86_64.rpm	2
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-arm64.dmg	5
@@ -55,19 +55,19 @@ v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.dmg	3
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.dmg.blockmap	1
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.zip	3
 v5.21.0	2026-12-03T22:55:28Z	Nodus-mac-x64.zip.blockmap	2
-v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe	27
-v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe.blockmap	10
+v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe	29
+v5.21.0	2026-12-03T22:55:28Z	Nodus-win-x64.exe.blockmap	11
 v5.21.0	2026-12-03T22:55:28Z	Nodus-x86_64.AppImage	2
 v5.21.0	2026-12-03T22:55:28Z	Nodus-x86_64.AppImage.zsync	8
-v5.21.0	2026-12-03T22:55:28Z	latest-linux.yml	22
-v5.21.0	2026-12-03T22:55:28Z	latest-mac.yml	51
-v5.21.0	2026-12-03T22:55:28Z	latest.yml	30
+v5.21.0	2026-12-03T22:55:28Z	latest-linux.yml	28
+v5.21.0	2026-12-03T22:55:28Z	latest-mac.yml	61
+v5.21.0	2026-12-03T22:55:28Z	latest.yml	35
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-darwin-arm64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-darwin-x64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-linux-x64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-support-app-win32-x64.json	1
 v5.21.0	2026-12-03T22:55:28Z	nodus-zotero.xpi	6
-v5.21.0	2026-12-03T22:55:28Z	updates.json	52
+v5.21.0	2026-12-03T22:55:28Z	updates.json	83
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	nodus-zotero.xpi	10
 zotero-v5.20.1.8	2026-12-03T21:02:19Z	updates.json	3
 zotero-v5.20.1.7	2026-12-03T19:57:29Z	nodus-zotero.xpi	5
@@ -244,7 +244,7 @@ v5.19.0	2026-11-18T14:09:34Z	Nodus-mac-x64.dmg.blockmap	4
 v5.19.0	2026-11-18T14:09:34Z	Nodus-mac-x64.zip	3
 v5.19.0	2026-11-18T14:09:34Z	Nodus-mac-x64.zip.blockmap	3
 v5.19.0	2026-11-18T14:09:34Z	Nodus-win-x64.exe	30
-v5.19.0	2026-11-18T14:09:34Z	Nodus-win-x64.exe.blockmap	16
+v5.19.0	2026-11-18T14:09:34Z	Nodus-win-x64.exe.blockmap	17
 v5.19.0	2026-11-18T14:09:34Z	Nodus-x86_64.AppImage	15
 v5.19.0	2026-11-18T14:09:34Z	Nodus-x86_64.AppImage.zsync	22
 v5.19.0	2026-11-18T14:09:34Z	latest-linux.yml	47
@@ -265,7 +265,7 @@ v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-mac-arm64.zip	3
 v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-mac-x64.dmg	4
 v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-mac-x64.zip	3
 v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-win-x64-portable.exe	3
-v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-win-x64.exe	5
+v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-win-x64.exe	6
 v5.18.1	2026-11-15T12:19:45Z	Nodus-Support-x86-64.AppImage	4
 v5.18.1	2026-11-15T12:19:45Z	Nodus-linux-amd64.deb	3
 v5.18.1	2026-11-15T12:19:45Z	Nodus-linux-x86_64.AppImage	12
@@ -273,7 +273,7 @@ v5.18.1	2026-11-15T12:19:45Z	Nodus-linux-x86_64.rpm	4
 v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-arm64.dmg	6
 v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-arm64.dmg.blockmap	3
 v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-arm64.zip	6
-v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-arm64.zip.blockmap	6
+v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-arm64.zip.blockmap	7
 v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-x64.dmg	3
 v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-x64.dmg.blockmap	3
 v5.18.1	2026-11-15T12:19:45Z	Nodus-mac-x64.zip	4
@@ -300,7 +300,7 @@ v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-mac-arm64.zip	3
 v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-mac-x64.dmg	4
 v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-mac-x64.zip	3
 v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-win-x64-portable.exe	4
-v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-win-x64.exe	3
+v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-win-x64.exe	4
 v5.18.0	2026-11-14T12:53:44Z	Nodus-Support-x86-64.AppImage	3
 v5.18.0	2026-11-14T12:53:44Z	Nodus-linux-amd64.deb	8
 v5.18.0	2026-11-14T12:53:44Z	Nodus-linux-x86_64.AppImage	8
@@ -308,7 +308,7 @@ v5.18.0	2026-11-14T12:53:44Z	Nodus-linux-x86_64.rpm	5
 v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-arm64.dmg	4
 v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-arm64.dmg.blockmap	3
 v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-arm64.zip	8
-v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-arm64.zip.blockmap	6
+v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-arm64.zip.blockmap	7
 v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-x64.dmg	4
 v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-x64.dmg.blockmap	3
 v5.18.0	2026-11-14T12:53:44Z	Nodus-mac-x64.zip	3
@@ -326,7 +326,7 @@ v5.18.0	2026-11-14T12:53:44Z	nodus-support-app-linux-x64.json	3
 v5.18.0	2026-11-14T12:53:44Z	nodus-support-app-win32-x64.json	3
 v5.18.0	2026-11-14T12:53:44Z	nodus-zotero.xpi	20
 v5.18.0	2026-11-14T12:53:44Z	updates.json	47
-v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-Runtime-linux-x64.zip	3
+v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-Runtime-linux-x64.zip	4
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-Runtime-win32-x64.zip	1
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-linux-amd64.deb	3
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-linux-x86-64.rpm	2
@@ -335,7 +335,7 @@ v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-mac-arm64.zip	2
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-mac-x64.dmg	1
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-mac-x64.zip	2
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-win-x64-portable.exe	3
-v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-win-x64.exe	1
+v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-win-x64.exe	2
 v5.17.1	2026-11-09T09:43:55Z	Nodus-Support-x86-64.AppImage	2
 v5.17.1	2026-11-09T09:43:55Z	Nodus-linux-amd64.deb	2
 v5.17.1	2026-11-09T09:43:55Z	Nodus-linux-x86_64.AppImage	19
@@ -359,7 +359,7 @@ v5.17.1	2026-11-09T09:43:55Z	nodus-support-app-darwin-arm64.json	1
 v5.17.1	2026-11-09T09:43:55Z	nodus-support-app-darwin-x64.json	1
 v5.17.1	2026-11-09T09:43:55Z	nodus-support-app-linux-x64.json	1
 v5.17.1	2026-11-09T09:43:55Z	nodus-support-app-win32-x64.json	1
-v5.17.1	2026-11-09T09:43:55Z	nodus-zotero.xpi	46
+v5.17.1	2026-11-09T09:43:55Z	nodus-zotero.xpi	47
 v5.17.1	2026-11-09T09:43:55Z	updates.json	307
 v5.17.0	2026-11-09T04:32:08Z	Nodus-Support-Runtime-linux-x64.zip	1
 v5.17.0	2026-11-09T04:32:08Z	Nodus-Support-Runtime-win32-x64.zip	1
@@ -804,11 +804,11 @@ v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-x64.zip	1
 v5.9.0	2026-10-12T22:01:44Z	Nodus-mac-x64.zip.blockmap	2
 v5.9.0	2026-10-12T22:01:44Z	Nodus-win-x64.exe	6
 v5.9.0	2026-10-12T22:01:44Z	Nodus-win-x64.exe.blockmap	5
-v5.9.0	2026-10-12T22:01:44Z	Nodus-x86_64.AppImage	0
-v5.9.0	2026-10-12T22:01:44Z	Nodus-x86_64.AppImage.zsync	2
-v5.9.0	2026-10-12T22:01:44Z	latest-linux.yml	2
-v5.9.0	2026-10-12T22:01:44Z	latest-mac.yml	7
-v5.9.0	2026-10-12T22:01:44Z	latest.yml	6
+v5.9.0	2026-10-12T22:01:44Z	Nodus-x86_64.AppImage	10
+v5.9.0	2026-10-12T22:01:44Z	Nodus-x86_64.AppImage.zsync	3
+v5.9.0	2026-10-12T22:01:44Z	latest-linux.yml	3
+v5.9.0	2026-10-12T22:01:44Z	latest-mac.yml	8
+v5.9.0	2026-10-12T22:01:44Z	latest.yml	7
 v5.9.0	2026-10-12T22:01:44Z	nodus-zotero.xpi	5
 v5.9.0	2026-10-12T22:01:44Z	updates.json	10
 v5.8.1	2026-10-09T19:41:06Z	Nodus-linux-amd64.deb	3
@@ -1131,7 +1131,7 @@ v5.2.2	2026-09-09T08:42:55Z	latest.yml	30
 v5.2.2	2026-09-09T08:42:55Z	nodus-zotero.xpi	16
 v5.2.2	2026-09-09T08:42:55Z	updates.json	28
 v5.2.1	2026-09-06T12:21:17Z	Nodus-linux-amd64.deb	6
-v5.2.1	2026-09-06T12:21:17Z	Nodus-linux-x86_64.AppImage	6
+v5.2.1	2026-09-06T12:21:17Z	Nodus-linux-x86_64.AppImage	16
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.dmg	34
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.dmg.blockmap	5
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-arm64.zip	18
@@ -1142,9 +1142,9 @@ v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.zip	4
 v5.2.1	2026-09-06T12:21:17Z	Nodus-mac-x64.zip.blockmap	5
 v5.2.1	2026-09-06T12:21:17Z	Nodus-win-x64.exe	29
 v5.2.1	2026-09-06T12:21:17Z	Nodus-win-x64.exe.blockmap	23
-v5.2.1	2026-09-06T12:21:17Z	latest-linux.yml	11
-v5.2.1	2026-09-06T12:21:17Z	latest-mac.yml	284
-v5.2.1	2026-09-06T12:21:17Z	latest.yml	80
+v5.2.1	2026-09-06T12:21:17Z	latest-linux.yml	12
+v5.2.1	2026-09-06T12:21:17Z	latest-mac.yml	285
+v5.2.1	2026-09-06T12:21:17Z	latest.yml	81
 v5.2.1	2026-09-06T12:21:17Z	nodus-zotero.xpi	32
 v5.2.1	2026-09-06T12:21:17Z	updates.json	118
 v5.2.0	2026-09-06T10:32:18Z	Nodus-linux-amd64.deb	1

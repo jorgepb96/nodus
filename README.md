@@ -138,10 +138,6 @@ Semantic search works across languages and combines with keyword search. The ind
 
 ![Zotero plugin with a sample PDF, source selection and evidence preparation controls](docs/screenshots/readme-zotero-plugin-demo.png)
 
-Open **Nodus Annotation Center** from the Zotero toolbar, the Tools menu, or the context menu for a reference or collection. Search native annotations in the current selection, collection, or library, combine filters, assign meanings to annotation colours, and open the exact location in the Zotero reader. Choose all annotations, filtered results, or the selection to preview a printable PDF grouped by reference.
-
-![Zotero Annotation Center showing a synthetic library in dark mode](docs/screenshots/zotero-annotation-center.png)
-
 ## Meet Nodi
 
 Nodi is the friendly guide that lives inside Nodus Research. It helps new users understand a vault, points out useful next steps and keeps notifications easy to follow without taking over the workspace.

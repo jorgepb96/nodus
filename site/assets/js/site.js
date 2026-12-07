@@ -210,7 +210,11 @@ page is still a complete, readable document.
     window.closeDl = () => dialogs.forEach((entry) => entry.close());
 
     for (const trigger of document.querySelectorAll('[data-download]')) {
-      trigger.addEventListener('click', (event) => { event.preventDefault(); find(trigger.dataset.download).open(); });
+      trigger.addEventListener('click', (event) => {
+        if (trigger.matches('a[href]') && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+        event.preventDefault();
+        find(trigger.dataset.download).open();
+      });
     }
 
     document.addEventListener('keydown', (event) => {

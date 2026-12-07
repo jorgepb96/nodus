@@ -19,6 +19,17 @@ The interface supports independent light/dark modes, built-in colour themes,
 and user-created themes. See the
 [appearance and themes reference](docs/appearance.md).
 
+## Cite Nodus Research
+
+GitHub’s **Cite this repository** menu shows APA and BibTeX from [`CITATION.cff`](CITATION.cff). If you used version 5.21.0, you can copy the citation below. See the [citation guide](https://nodusresearch.com/cite/) for more details.
+
+```text
+Pérez Burgueño, J., & Nodus contributors. (2026). Nodus (Version 5.21.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24802431
+```
+
+All versions on Zenodo
+<a href="https://doi.org/10.5281/zenodo.21515531"><img src="https://zenodo.org/badge/DOI/10.5281%2Fzenodo.21515531.svg" alt="Project DOI 10.5281/zenodo.21515531"></a>
+
 ## Install Nodus Research
 
 Download the installer for your computer and open it. There is no server to configure and no account is required to begin.
@@ -127,10 +138,6 @@ Semantic search works across languages and combines with keyword search. The ind
 
 ![Zotero plugin with a sample PDF, source selection and evidence preparation controls](docs/screenshots/readme-zotero-plugin-demo.png)
 
-Open **Nodus Annotation Center** from the Zotero toolbar, the Tools menu, or the context menu for a reference or collection. Search native annotations in the current selection, collection, or library, combine filters, assign meanings to annotation colours, and open the exact location in the Zotero reader. Choose all annotations, filtered results, or the selection to preview a printable PDF grouped by reference.
-
-![Zotero Annotation Center showing a synthetic library in dark mode](docs/screenshots/zotero-annotation-center.png)
-
 ## Meet Nodi
 
 Nodi is the friendly guide that lives inside Nodus Research. It helps new users understand a vault, points out useful next steps and keeps notifications easy to follow without taking over the workspace.
@@ -162,10 +169,6 @@ The citation manager uses real CSL styles, including custom `.csl` files copied
 from Zotero, and formats them locally after installation. A document can then be linked into any compatible vault
 for search and analysis without duplicating the global copy. See the
 [architecture, recovery and privacy guide](docs/global-library.md).
-
-## Cite Nodus Research
-
-If Nodus Research contributes substantially to research that leads to a publication, please cite the version you used and credit **Jorge Pérez Burgueño and Nodus Contributors** as the authors. The repository provides machine-readable citation metadata in [`CITATION.cff`](CITATION.cff), which GitHub can render in APA and BibTeX formats. Use the [conceptual Zenodo DOI (10.5281/zenodo.21515531)](https://doi.org/10.5281/zenodo.21515531) for the project across all releases, or the [Nodus Research 4.2.2 DOI (10.5281/zenodo.22041926)](https://doi.org/10.5281/zenodo.22041926) for the current archived version. Ready-to-use formats are available at [nodusresearch.com/cite/](https://nodusresearch.com/cite/).
 
 ## Explore before importing anything
 

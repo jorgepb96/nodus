@@ -1,0 +1,46 @@
+{
+  "title": "Nodus",
+  "description": "<p><strong>Nodus</strong> is a free, open-source, local-first desktop application developed by the Nodus Research project to support academic research, teaching, study and the organisation of structured knowledge. Available for macOS, Windows and Linux, it provides specialised workspaces for managing research corpora, connecting sources and evidence, organising notes and ideas, exploring datasets and preparing educational materials.</p>\n<p>Its academic research tools integrate with Zotero and support document exploration, semantic search, knowledge graphs, thematic and conceptual analysis, argument mapping, literature synthesis and academic writing with traceable references. Additional workspaces support teaching, independent study, relational databases and genealogical research. The application brings together complementary stages of scholarly work within a single environment, while preserving the connection between interpretations and their documentary sources.</p>\n<p>Nodus follows a local-first approach: research workspaces and search indexes are stored on the user's computer. Optional artificial intelligence features support compatible local models and external providers, allowing researchers to choose how their materials are processed. These tools are designed to assist, rather than replace, scholarly reading, critical interpretation and verification of evidence.</p>\n<p>The project aims to make digital research tools more accessible, adaptable and transparent across disciplines, including the humanities and social sciences. Nodus Research is an independent open-source initiative. Its source code is distributed under the GNU Affero General Public License v3.0.</p>\n<p><strong>Project website:</strong> <a href=\"https://nodusresearch.com/\">nodusresearch.com</a><br><strong>Source code and documentation:</strong> <a href=\"https://github.com/jorgepb96/nodus\">GitHub repository</a><br><strong>Citation guidance:</strong> <a href=\"https://nodusresearch.com/cite/\">How to cite Nodus</a></p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "AGPL-3.0-only",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Pérez Burgueño, Jorge",
+      "orcid": "0000-0002-1150-1930"
+    },
+    {
+      "name": "Nodus contributors"
+    }
+  ],
+  "keywords": [
+    "Nodus Research",
+    "Research software",
+    "Academic research",
+    "Digital humanities",
+    "Open science",
+    "Open-source software",
+    "Local-first software",
+    "Zotero",
+    "Knowledge graphs",
+    "Research data management",
+    "Literature review",
+    "Evidence synthesis",
+    "Artificial intelligence",
+    "Academic writing",
+    "Higher education"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://nodusresearch.com/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://nodusresearch.com/cite/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

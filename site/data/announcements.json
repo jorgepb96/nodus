@@ -2,6 +2,74 @@
   "version": 1,
   "notices": [
     {
+      "id": "2026-12-08-nodus-for-zotero",
+      "date": "2026-12-08",
+      "severity": "info",
+      "url": "https://github.com/jorgepb96/nodus-for-zotero",
+      "copy": {
+        "es": {
+          "title": "Descubre el nuevo Nodus for Zotero",
+          "body": "Un plugin de Zotero renovado y lleno de funciones nuevas: chatea con tus documentos, escucha tus artículos, organiza tu cola de lectura, escribe notas, crea infografías, pódcasts y cuestionarios de estudio, aplica OCR y traduce tus artículos conservando su maquetación original. Todo sin salir de Zotero. Gratis y de código abierto.",
+          "linkLabel": "Descubrir Nodus for Zotero"
+        },
+        "en": {
+          "title": "Discover the new Nodus for Zotero",
+          "body": "A revamped Zotero plugin packed with new features: chat with your documents, listen to your papers, organize your reading queue, write notes, create infographics, podcasts and study quizzes, perform OCR, and translate your papers while preserving their original layout. All without leaving Zotero. Free and open source.",
+          "linkLabel": "Explore Nodus for Zotero"
+        },
+        "fr": {
+          "title": "Découvrez le nouveau Nodus for Zotero",
+          "body": "Un plugin Zotero entièrement repensé et riche en nouvelles fonctionnalités : discutez avec vos documents, écoutez vos articles, organisez votre file de lecture, rédigez des notes, créez des infographies, des podcasts et des quiz d’étude, effectuez l’OCR et traduisez vos articles en conservant leur mise en page d’origine. Le tout sans quitter Zotero. Gratuit et open source.",
+          "linkLabel": "Découvrir Nodus for Zotero"
+        },
+        "de": {
+          "title": "Entdecke das neue Nodus for Zotero",
+          "body": "Ein überarbeitetes Zotero-Plugin voller neuer Funktionen: chatte mit deinen Dokumenten, höre deine Aufsätze, organisiere deine Leseliste, schreibe Notizen, erstelle Infografiken, Podcasts und Lernquiz, führe OCR durch und übersetze deine Aufsätze, ohne ihr ursprüngliches Layout zu verändern. Alles, ohne Zotero zu verlassen. Kostenlos und Open Source.",
+          "linkLabel": "Nodus for Zotero entdecken"
+        },
+        "pt": {
+          "title": "Descobre o novo Nodus for Zotero",
+          "body": "Um plugin do Zotero renovado e cheio de novas funcionalidades: conversa com os teus documentos, ouve os teus artigos, organiza a tua fila de leitura, escreve notas, cria infográficos, podcasts e questionários de estudo, aplica OCR e traduz os teus artigos mantendo a maquetagem original. Tudo sem sair do Zotero. Gratuito e de código aberto.",
+          "linkLabel": "Descobrir o Nodus for Zotero"
+        },
+        "pt-BR": {
+          "title": "Conheça o novo Nodus for Zotero",
+          "body": "Um plugin do Zotero reformulado e repleto de novos recursos: converse com seus documentos, ouça seus artigos, organize sua fila de leitura, escreva notas, crie infográficos, podcasts e quizzes de estudo, aplique OCR e traduza seus artigos preservando o layout original. Tudo sem sair do Zotero. Gratuito e de código aberto.",
+          "linkLabel": "Conhecer o Nodus for Zotero"
+        },
+        "it": {
+          "title": "Scopri il nuovo Nodus for Zotero",
+          "body": "Un plugin per Zotero rinnovato e ricco di nuove funzioni: chatta con i tuoi documenti, ascolta i tuoi articoli, organizza la tua coda di lettura, scrivi note, crea infografiche, podcast e quiz di studio, esegui l’OCR e traduci i tuoi articoli mantenendo il layout originale. Tutto senza uscire da Zotero. Gratuito e open source.",
+          "linkLabel": "Scopri Nodus for Zotero"
+        },
+        "tr": {
+          "title": "Yeni Nodus for Zotero’yu keşfet",
+          "body": "Yeni özelliklerle dolu, baştan aşağı yenilenmiş bir Zotero eklentisi: belgelerinle sohbet et, makalelerini dinle, okuma sıranı düzenle, notlar yaz, infografikler, podcast’ler ve çalışma quizleri oluştur, OCR uygula ve makalelerini özgün düzenini koruyarak çevir. Hepsi Zotero’dan çıkmadan. Ücretsiz ve açık kaynak.",
+          "linkLabel": "Nodus for Zotero’yu keşfet"
+        },
+        "zh-CN": {
+          "title": "探索全新的 Nodus for Zotero",
+          "body": "焕然一新的 Zotero 插件，功能全面升级：与文档对话、聆听论文、整理阅读队列、撰写笔记，制作信息图、播客和学习测验，执行 OCR，并在翻译论文时保留原始版式。一切都在 Zotero 中完成。免费且开源。",
+          "linkLabel": "了解 Nodus for Zotero"
+        },
+        "zh-TW": {
+          "title": "探索全新的 Nodus for Zotero",
+          "body": "煥然一新的 Zotero 外掛，功能全面升級：與文件對話、聆聽論文、整理閱讀佇列、撰寫筆記，製作資訊圖表、播客與學習測驗，執行 OCR，並在翻譯論文時保留原始版式。一切都在 Zotero 中完成。免費且開源。",
+          "linkLabel": "瞭解 Nodus for Zotero"
+        },
+        "ja": {
+          "title": "新しい Nodus for Zotero が登場",
+          "body": "新機能を満載した Zotero プラグインが生まれ変わりました。文書とチャットし、論文を聴き、読書キューを整理し、ノートを書き、インフォグラフィック、ポッドキャスト、学習クイズを作成し、OCR を実行し、論文を元のレイアウトを保ったまま翻訳できます。すべて Zotero を離れることなく。無料でオープンソースです。",
+          "linkLabel": "Nodus for Zotero を見る"
+        },
+        "ko": {
+          "title": "새로운 Nodus for Zotero를 만나보세요",
+          "body": "새 기능이 가득한 Zotero 플러그인이 새로워졌습니다. 문서와 대화하고, 논문을 듣고, 읽기 대기열을 정리하고, 노트를 작성하고, 인포그래픽, 팟캐스트, 학습 퀴즈를 만들고, OCR을 실행하고, 논문을 원본 레이아웃을 유지한 채 번역할 수 있습니다. 모두 Zotero를 떠나지 않고서도 가능합니다. 무료이며 오픈 소스입니다.",
+          "linkLabel": "Nodus for Zotero 살펴보기"
+        }
+      }
+    },
+    {
       "id": "2026-10-29-nodus-reader-ios",
       "date": "2026-10-29",
       "severity": "info",

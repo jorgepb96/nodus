@@ -3,6 +3,15 @@ import type { AppSettings, Person, Relationship } from '@shared/types';
 import { computeTreeLayout, type TreeLayoutResult } from '@shared/treeLayout';
 import { buildTreeFamilies, treeDescendantLineIds, treeFamilyConnectorRole, treeFamilyLaneY } from '@shared/treeFamilies';
 import { branchColorForTheme, deriveTreeKinship, mixBranchColors, treeKinshipLabel } from '@shared/treeKinship';
+import {
+  computeTreeVisibility,
+  EMPTY_TREE_FOCUS_VIEW,
+  hideTreeBranch,
+  showTreeBranch,
+  treeBranchSize,
+  type TreeFocusView,
+  type TreeScope,
+} from '@shared/treeVisibility';
 import { matchesTreeSearch } from '@shared/treeSearch';
 import { parseHistoricalDate } from '@shared/genealogyDates';
 import { parentAgeWarning } from '@shared/kinshipRelations';
@@ -10,7 +19,7 @@ import { mirrorDefaultPortrait } from '@shared/treePortraits';
 import { effectiveFrame, TREE_FRAMES } from '@shared/treeFrames';
 import { Icon } from '../components/ui';
 import { PersonPortrait } from '../components/PersonPortrait';
-import { TreeFrame, TreeFrameDefs } from '../components/TreeFrame';
+import { TreeBranchToggle, TreeFrame, TreeFrameDefs } from '../components/TreeFrame';
 import { PersonDossierModal } from '../components/PersonDossierModal';
 import { KinshipEditor } from '../components/KinshipEditor';
 import { useIsLightTheme } from '../hooks';
@@ -67,6 +76,11 @@ export function TreeView({
   const maternalColor = settings?.treeMaternalColor ?? '#dc2626';
   const paternalBranchVisible = settings?.treePaternalBranchVisible ?? true;
   const maternalBranchVisible = settings?.treeMaternalBranchVisible ?? true;
+  const scope = settings?.treeScope ?? 'all';
+  // Mirrored locally so two quick clicks build on each other instead of on the
+  // settings of two round trips ago.
+  const [focusViews, setFocusViews] = useState<Record<string, TreeFocusView>>(settings?.treeFocusViews ?? {});
+  useEffect(() => setFocusViews(settings?.treeFocusViews ?? {}), [settings?.treeFocusViews]);
 
   const reload = useCallback(async () => {
     const [ps, rs] = await Promise.all([window.nodus.listPersons(), window.nodus.allRelationships()]);
@@ -112,12 +126,23 @@ export function TreeView({
   const branchByPerson = useMemo(() => Object.fromEntries(
     [...kinship].map(([personId, context]) => [personId, context.branch])
   ), [kinship]);
-  const visiblePersonIds = useMemo(() => new Set(treePersons.flatMap((person) => {
+  const branchPersonIds = useMemo(() => new Set(treePersons.flatMap((person) => {
     const branch = kinship.get(person.id)?.branch ?? 'neutral';
     if (branch === 'paternal' && !paternalBranchVisible) return [];
     if (branch === 'maternal' && !maternalBranchVisible) return [];
     return [person.id];
   })), [kinship, maternalBranchVisible, paternalBranchVisible, treePersons]);
+  const focusView = focusViews[focusId] ?? EMPTY_TREE_FOCUS_VIEW;
+  const visibilityInput = useMemo(
+    () => ({ focusId, parentEdges, spouseEdges, siblingEdges, scope, view: focusView, permitted: branchPersonIds }),
+    [branchPersonIds, focusId, focusView, parentEdges, scope, siblingEdges, spouseEdges]
+  );
+  const visibility = useMemo(() => computeTreeVisibility(visibilityInput), [visibilityInput]);
+  const visiblePersonIds = visibility.visible;
+  const selectedBranchSize = useMemo(
+    () => (selected ? treeBranchSize(visibilityInput, selected) : 0),
+    [selected, visibilityInput]
+  );
   const visibleTreePersons = useMemo(
     () => treePersons.filter((person) => visiblePersonIds.has(person.id)),
     [treePersons, visiblePersonIds]
@@ -192,9 +217,32 @@ export function TreeView({
     void window.nodus.updateSettings({ treeFocusPersonId: nextFocusId }).then(() => onSettingsChange?.());
   };
 
+  const changeScope = (nextScope: TreeScope) => {
+    pendingCenterIdRef.current = focusId;
+    void window.nodus.updateSettings({ treeScope: nextScope }).then(() => onSettingsChange?.());
+  };
+  /** Opens or closes a branch for the current focus, keeping that person in sight. */
+  const changeBranch = (personId: string, change: typeof hideTreeBranch) => {
+    const next = { ...focusViews, [focusId]: change(focusView, personId) };
+    pendingCenterIdRef.current = personId;
+    setFocusViews(next);
+    void window.nodus.updateSettings({ treeFocusViews: next }).then(() => onSettingsChange?.());
+  };
+  const showEveryone = () => {
+    const { [focusId]: _cleared, ...otherViews } = focusViews;
+    pendingCenterIdRef.current = focusId;
+    setFocusViews(otherViews);
+    void window.nodus.updateSettings({
+      treeScope: 'all',
+      treeFocusViews: otherViews,
+      treePaternalBranchVisible: true,
+      treeMaternalBranchVisible: true,
+    }).then(() => onSettingsChange?.());
+  };
+
   useEffect(() => {
     const personId = pendingCenterIdRef.current;
-    if (!personId || personId !== focusId) return;
+    if (!personId || !pos.has(personId)) return;
     const frame = window.requestAnimationFrame(() => {
       const viewport = treeViewportRef.current;
       const node = treeNodeRefs.current.get(personId);
@@ -209,7 +257,7 @@ export function TreeView({
       pendingCenterIdRef.current = null;
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [focusId, layout, zoom]);
+  }, [focusId, layout, pos, zoom]);
 
   const startPan = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !treeViewportRef.current) return;
@@ -280,6 +328,18 @@ export function TreeView({
               {p.displayName}
             </option>
           ))}
+        </select>
+        <select
+          data-testid="tree-scope"
+          className="input h-9 w-auto text-sm"
+          value={scope}
+          onChange={(event) => changeScope(event.target.value as TreeScope)}
+          aria-label={t('Personas que muestra el árbol')}
+          title={t('«Solo su familia» deja a sus antepasados, a todos los descendientes de estos y a sus parejas. «Solo línea directa» deja antepasados, descendientes y parejas.')}
+        >
+          <option value="all">{t('Todo el árbol')}</option>
+          <option value="family">{t('Solo su familia')}</option>
+          <option value="direct">{t('Solo línea directa')}</option>
         </select>
         <div className="relative min-w-[12rem] max-w-[18rem] flex-1" title={t('Buscar personas en el árbol')}>
           <Icon name="search" size={14} className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-neutral-500" />
@@ -372,6 +432,14 @@ export function TreeView({
           <span><i className="tree-line-sample tree-line-sample-parent" />{t('Progenitores e hijos')}</span>
           <span><i className="tree-line-sample tree-line-sample-spouse" />{t('Cónyuges/pareja')}</span>
           <span><i className="tree-line-sample tree-line-sample-sibling" />{t('Hermanos sin progenitores conocidos')}</span>
+          {visibility.hiddenCount > 0 && (
+            <span className="ml-auto" data-testid="tree-hidden-count">
+              {t('Personas ocultas: {n}').replace('{n}', String(visibility.hiddenCount))}
+              <button type="button" className="text-indigo-400 hover:underline" data-testid="tree-show-everyone" onClick={showEveryone}>
+                {t('Mostrar a todos')}
+              </button>
+            </span>
+          )}
         </div>
       </div>
 
@@ -608,6 +676,18 @@ export function TreeView({
                 >
                   {dates(p)}
                 </text>
+                {(visibility.hiddenBehind.has(n.personId) || visibility.closable.has(n.personId)) && (
+                  <TreeBranchToggle
+                    personId={n.personId}
+                    right={frameX + FRAME_W}
+                    y={y}
+                    hiddenCount={visibility.hiddenBehind.get(n.personId) ?? null}
+                    label={visibility.hiddenBehind.has(n.personId)
+                      ? t('Mostrar familiares ocultos: {n}').replace('{n}', String(visibility.hiddenBehind.get(n.personId)))
+                      : t('Ocultar su rama')}
+                    onToggle={() => changeBranch(n.personId, visibility.hiddenBehind.has(n.personId) ? showTreeBranch : hideTreeBranch)}
+                  />
+                )}
               </g>
             );
           })}
@@ -620,10 +700,11 @@ export function TreeView({
           persons={persons}
           vaultFrame={vaultFrame}
           onClose={() => setSelected(null)}
-          onFocus={() => {
-            setFocusId(selected);
-            setSelected(null);
-          }}
+          onFocus={() => changeFocus(selected)}
+          hiddenRelatives={visibility.hiddenBehind.get(selected) ?? 0}
+          branchSize={selectedBranchSize}
+          onShowBranch={() => changeBranch(selected, showTreeBranch)}
+          onHideBranch={() => changeBranch(selected, hideTreeBranch)}
           onApplyFrameToAll={async (frame) => {
             await window.nodus.updateSettings({ treeFrame: frame });
             await onSettingsChange?.();
@@ -647,6 +728,10 @@ function NodePanel({
   vaultFrame,
   onClose,
   onFocus,
+  hiddenRelatives,
+  branchSize,
+  onShowBranch,
+  onHideBranch,
   onApplyFrameToAll,
   onOpenDossier,
   onChanged,
@@ -656,6 +741,10 @@ function NodePanel({
   vaultFrame: string;
   onClose: () => void;
   onFocus: () => void;
+  hiddenRelatives: number;
+  branchSize: number;
+  onShowBranch: () => void;
+  onHideBranch: () => void;
   onApplyFrameToAll: (frame: string) => Promise<void>;
   onOpenDossier: () => void;
   onChanged: () => Promise<void>;
@@ -683,12 +772,29 @@ function NodePanel({
         </button>
       </div>
 
-      <button className="btn btn-primary mb-2 w-full gap-1.5 text-sm" onClick={onOpenDossier}>
-        <Icon name="user" size={14} /> {t('Ver ficha completa')}
-      </button>
-      <button className="btn btn-ghost mb-4 w-full gap-1.5 border border-neutral-700 text-sm" onClick={onFocus}>
-        <Icon name="target" size={14} /> {t('Centrar el árbol aquí')}
-      </button>
+      <div className="mb-4 space-y-2">
+        <button className="btn btn-primary w-full gap-1.5 text-sm" onClick={onOpenDossier}>
+          <Icon name="user" size={14} /> {t('Ver ficha completa')}
+        </button>
+        <button className="btn btn-ghost w-full gap-1.5 border border-neutral-700 text-sm" onClick={onFocus}>
+          <Icon name="target" size={14} /> {t('Centrar el árbol aquí')}
+        </button>
+        {hiddenRelatives > 0 && (
+          <button className="btn btn-ghost w-full gap-1.5 border border-neutral-700 text-sm" data-testid="tree-show-branch" onClick={onShowBranch}>
+            <Icon name="eye" size={14} /> {t('Mostrar familiares ocultos: {n}').replace('{n}', String(hiddenRelatives))}
+          </button>
+        )}
+        {branchSize > 0 && (
+          <button
+            className="btn btn-ghost w-full gap-1.5 border border-neutral-700 text-sm"
+            data-testid="tree-hide-branch"
+            title={t('Oculta a quienes solo se unen al árbol a través de esta persona. No borra nada.')}
+            onClick={onHideBranch}
+          >
+            <Icon name="eyeOff" size={14} /> {t('Ocultar su rama')} ({branchSize})
+          </button>
+        )}
+      </div>
 
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Marco')}</h3>
       <div className="mb-2 grid grid-cols-2 gap-2">

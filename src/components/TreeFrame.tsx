@@ -86,3 +86,57 @@ export function TreeFrame({
     </g>
   );
 }
+
+/**
+ * The pill on a portrait whose relatives are not all drawn: "+12" opens that branch,
+ * "−" closes one the user opened. It sits on the node but never triggers the node's
+ * own click (dossier) or double click (recentre).
+ */
+export function TreeBranchToggle({
+  personId,
+  right,
+  y,
+  hiddenCount,
+  label,
+  onToggle,
+}: {
+  personId: string;
+  /** Right edge and top of the portrait it overlaps. */
+  right: number;
+  y: number;
+  /** People behind the branch; null when it is open and the pill closes it. */
+  hiddenCount: number | null;
+  label: string;
+  onToggle: () => void;
+}) {
+  const text = hiddenCount === null ? '−' : `+${hiddenCount}`;
+  const width = Math.max(24, text.length * 8 + 12);
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      aria-expanded={hiddenCount === null}
+      className="tree-branch-toggle"
+      data-testid={`tree-branch-toggle-${personId}`}
+      style={{ cursor: 'pointer' }}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      onDoubleClick={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        onToggle();
+      }}
+    >
+      <title>{label}</title>
+      <rect x={right - width + 10} y={y - 10} width={width} height={22} rx={11} />
+      <text x={right - width / 2 + 10} y={y + 5} textAnchor="middle" fontSize={12} fontWeight={700}>
+        {text}
+      </text>
+    </g>
+  );
+}

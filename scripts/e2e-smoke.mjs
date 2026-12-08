@@ -4592,6 +4592,21 @@ try {
   await page.getByTestId('tree-focus-person').selectOption('demo-p7');
   await page.waitForFunction(() => document.querySelector('[data-tree-line-role="focus_descendants"]')?.getAttribute('stroke') === '#ca8a04');
   assert.equal(await page.locator('[data-tree-line-role="focus_descendants"]').count(), 2, 'the complete gold descendant line follows the newly focused co-parent');
+  // Centred on a great-grandfather, the family his son married into can step aside.
+  await page.getByTestId('tree-focus-person').selectOption('demo-p1');
+  await page.locator('[data-tree-person-id="demo-p3"]').first().waitFor({ timeout: 30_000 });
+  await page.getByTestId('tree-scope').selectOption('family');
+  await page.locator('[data-tree-person-id="demo-p3"]').first().waitFor({ state: 'detached', timeout: 30_000 });
+  assert.equal(await page.locator('[data-tree-person-id="demo-p7"]').count(), 1, 'the daughter-in-law stays in the tree without her parents');
+  await page.getByTestId('tree-branch-toggle-demo-p7').click();
+  await page.locator('[data-tree-person-id="demo-p3"]').first().waitFor({ timeout: 30_000 });
+  await page.getByTestId('tree-branch-toggle-demo-p7').click();
+  await page.locator('[data-tree-person-id="demo-p3"]').first().waitFor({ state: 'detached', timeout: 30_000 });
+  assert.equal(await page.getByTestId('tree-person-sidebar').count(), 0, 'the branch pill does not open the person sidebar');
+  await page.getByTestId('tree-show-everyone').click();
+  await page.locator('[data-tree-person-id="demo-p3"]').first().waitFor({ timeout: 30_000 });
+  assert.equal(await page.evaluate(async () => (await window.nodus.getSettings()).treeScope), 'all');
+  console.log('[e2e] genealogy tree scope and branch pills hide and restore the family someone married into');
   console.log('[e2e] genealogy person click sidebar + double-click focus + branch colours rendered and recalculated');
   if (process.env.NODUS_E2E_TREE_ONLY === '1') {
     assert.deepEqual(pageErrors, [], `renderer errors: ${pageErrors.map((error) => error.message).join(' | ')}`);

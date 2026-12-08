@@ -12,6 +12,14 @@ import { parseHistoricalDate } from "@shared/genealogyDates";
 import { computeTreeLayout } from "@shared/treeLayout";
 import { buildTreeFamilies, treeFamilyLaneY } from "@shared/treeFamilies";
 import { branchColorForTheme, deriveTreeKinship } from "@shared/treeKinship";
+import {
+  computeTreeVisibility,
+  EMPTY_TREE_FOCUS_VIEW,
+  hideTreeBranch,
+  showTreeBranch,
+  type TreeFocusView,
+  type TreeScope,
+} from "@shared/treeVisibility";
 import type { View } from "../../navigation";
 import { Icon } from "../../components/ui";
 import { SearchableMultiSelect } from "../../components/PersonMultiSelect";
@@ -22,7 +30,11 @@ import {
 import { useIsLightTheme } from "../../hooks";
 import { api } from "../api";
 import { MarkdownReader } from "../readers";
-import { TreeFrame, TreeFrameDefs } from "../../components/TreeFrame";
+import {
+  TreeBranchToggle,
+  TreeFrame,
+  TreeFrameDefs,
+} from "../../components/TreeFrame";
 import type { JsonRecord, PageResponse } from "../types";
 import { getActiveLang, t, tx } from "../i18nShim";
 import { localizeContinuityText } from "@shared/uiLanguage";
@@ -1717,6 +1729,10 @@ function PublishedTreeCatalog({
   const [maternalColor, setMaternalColor] = useState("#dc2626");
   const [paternalVisible, setPaternalVisible] = useState(true);
   const [maternalVisible, setMaternalVisible] = useState(true);
+  const [scope, setScope] = useState<TreeScope>("all");
+  const [focusViews, setFocusViews] = useState<Record<string, TreeFocusView>>(
+    {},
+  );
   const viewportRef = useRef<HTMLDivElement>(null);
   const panRef = useRef<{
     x: number;
@@ -1780,7 +1796,7 @@ function PublishedTreeCatalog({
       }),
     [focus, parentEdges, siblingEdges, spouseEdges, treePersons],
   );
-  const visiblePersonIds = useMemo(
+  const branchPersonIds = useMemo(
     () =>
       new Set(
         treePersons.flatMap((person) => {
@@ -1792,6 +1808,29 @@ function PublishedTreeCatalog({
       ),
     [kinship, maternalVisible, paternalVisible, treePersons],
   );
+  const focusView = focusViews[focus] ?? EMPTY_TREE_FOCUS_VIEW;
+  const visibility = useMemo(
+    () =>
+      computeTreeVisibility({
+        focusId: focus,
+        parentEdges,
+        spouseEdges,
+        siblingEdges,
+        scope,
+        view: focusView,
+        permitted: branchPersonIds,
+      }),
+    [
+      branchPersonIds,
+      focus,
+      focusView,
+      parentEdges,
+      scope,
+      siblingEdges,
+      spouseEdges,
+    ],
+  );
+  const visiblePersonIds = visibility.visible;
   const visibleTreePersons = useMemo(
     () => treePersons.filter((person) => visiblePersonIds.has(person.id)),
     [treePersons, visiblePersonIds],
@@ -1870,8 +1909,7 @@ function PublishedTreeCatalog({
   const frameH = 116;
   const width = Math.max(760, layout.width + pad * 2);
   const height = Math.max(260, layout.height + pad * 2);
-  const setFocusAndCenter = (id: string) => {
-    setFocus(id);
+  const centerOn = (id: string) => {
     window.setTimeout(() => {
       const viewport = viewportRef.current;
       const node = viewport?.querySelector<SVGGElement>(
@@ -1886,6 +1924,24 @@ function PublishedTreeCatalog({
         behavior: "smooth",
       });
     }, 0);
+  };
+  const setFocusAndCenter = (id: string) => {
+    setFocus(id);
+    centerOn(id);
+  };
+  const changeBranch = (id: string, change: typeof hideTreeBranch) => {
+    setFocusViews((current) => ({
+      ...current,
+      [focus]: change(current[focus] ?? EMPTY_TREE_FOCUS_VIEW, id),
+    }));
+    centerOn(id);
+  };
+  const showEveryone = () => {
+    setScope("all");
+    setPaternalVisible(true);
+    setMaternalVisible(true);
+    setFocusViews(({ [focus]: _cleared, ...others }) => others);
+    centerOn(focus);
   };
   const startPan = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !viewportRef.current) return;
@@ -1979,6 +2035,42 @@ function PublishedTreeCatalog({
               })}
             </select>
           </label>
+          <select
+            data-testid="tree-scope"
+            className="input h-9 w-auto text-xs"
+            value={scope}
+            onChange={(event) => {
+              setScope(event.target.value as TreeScope);
+              centerOn(focus);
+            }}
+            aria-label={t("Personas que muestra el árbol")}
+            title={t(
+              "«Solo su familia» deja a sus antepasados, a todos los descendientes de estos y a sus parejas. «Solo línea directa» deja antepasados, descendientes y parejas.",
+            )}
+          >
+            <option value="all">{t("Todo el árbol")}</option>
+            <option value="family">{t("Solo su familia")}</option>
+            <option value="direct">{t("Solo línea directa")}</option>
+          </select>
+          {visibility.hiddenCount > 0 && (
+            <span
+              className="flex items-center gap-1.5"
+              data-testid="tree-hidden-count"
+            >
+              {t("Personas ocultas: {n}").replace(
+                "{n}",
+                String(visibility.hiddenCount),
+              )}
+              <button
+                type="button"
+                className="text-indigo-600 hover:underline dark:text-indigo-400"
+                data-testid="tree-show-everyone"
+                onClick={showEveryone}
+              >
+                {t("Mostrar a todos")}
+              </button>
+            </span>
+          )}
           <div className="relative min-w-44 flex-1">
             <Icon
               name="search"
@@ -2191,6 +2283,9 @@ function PublishedTreeCatalog({
                 const person = byId.get(node.personId);
                 if (!person) return null;
                 const match = isMatch(node.personId);
+                const hiddenRelatives = visibility.hiddenBehind.get(
+                  node.personId,
+                );
                 const x = node.x + pad;
                 const y = node.y + pad;
                 return (
@@ -2251,6 +2346,29 @@ function PublishedTreeCatalog({
                         {t("Abrir ficha")}
                       </button>
                     </foreignObject>
+                    {(hiddenRelatives ||
+                      visibility.closable.has(node.personId)) && (
+                      <TreeBranchToggle
+                        personId={node.personId}
+                        right={x + (nodeW + frameW) / 2}
+                        y={y}
+                        hiddenCount={hiddenRelatives ?? null}
+                        label={
+                          hiddenRelatives
+                            ? t("Mostrar familiares ocultos: {n}").replace(
+                                "{n}",
+                                String(hiddenRelatives),
+                              )
+                            : t("Ocultar su rama")
+                        }
+                        onToggle={() =>
+                          changeBranch(
+                            node.personId,
+                            hiddenRelatives ? showTreeBranch : hideTreeBranch,
+                          )
+                        }
+                      />
+                    )}
                   </g>
                 );
               })}

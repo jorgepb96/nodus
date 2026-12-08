@@ -5475,6 +5475,13 @@ html.theme-active .whats-new-scope-tooltip { border-color: var(--wn-border); col
 .tree-line-sample-parent { border-image: linear-gradient(90deg, #2563eb, #dc2626) 1; }
 .tree-line-sample-spouse { border-top-color: #8a5a2b; border-top-style: dotted; }
 .tree-line-sample-sibling { border-top-color: #94a3b8; border-top-style: dashed; }
+.tree-branch-toggle rect { fill: #4f46e5; stroke: #09090b; stroke-width: 2; transition: fill 150ms ease; }
+.tree-branch-toggle text { fill: #fff; pointer-events: none; }
+.tree-branch-toggle:hover rect { fill: #6366f1; }
+.tree-branch-toggle:focus { outline: none; }
+.tree-branch-toggle:focus-visible rect { stroke: #d4a017; }
+.light .tree-branch-toggle rect { stroke: #fafafa; }
+.light .tree-branch-toggle:focus-visible rect { stroke: #a16207; }
 .light .tree-branch-colors { border-left-color: #d4d4d8; }
 .light .tree-branch-color-control { border-color: #d4d4d8; color: #52525b; background: rgb(255 255 255 / .8); }
 .light .tree-branch-color-control:hover { border-color: #a1a1aa; color: #18181b; }

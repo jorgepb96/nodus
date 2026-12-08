@@ -2484,6 +2484,10 @@ export interface AppSettings {
   /** Whether each focus-relative ancestor branch is visible in the genealogy tree. */
   treePaternalBranchVisible: boolean;
   treeMaternalBranchVisible: boolean;
+  /** How far from the focus person the genealogy tree reaches. */
+  treeScope: import('./treeVisibility').TreeScope;
+  /** Branches opened or closed by hand, remembered separately for each focus person. */
+  treeFocusViews: Record<string, import('./treeVisibility').TreeFocusView>;
   // ── Recovery and automatic encrypted backups ──────────────────────────────
   /** Version of the global recovery-folder onboarding contract completed here. */
   recoverySetupVersion: number;

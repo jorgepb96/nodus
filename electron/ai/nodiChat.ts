@@ -8,7 +8,7 @@ import { completeTextStream, resolveModelRef } from './aiClient';
 import { getSettings } from '../db/settingsRepo';
 import { getActiveVault } from '../vaults/vaultRegistry';
 import { buildNodiResearchContext, sanitizeResearchCitations } from './researchAssistant';
-import { buildGenealogyContext } from './genealogyChatContext';
+import { buildGenealogyContext, GENEALOGY_CONTEXT_RULES } from './genealogyChatContext';
 import {
   buildPrimarySourcesChatContext,
   validatePrimarySourceAnswerCitations,
@@ -75,7 +75,14 @@ const MAX_VIEW_CHARS = 12_000;
 // turning every ordinary screen snapshot into an oversized prompt.
 const MAX_DOCUMENT_VIEW_CHARS = 120_000;
 const MAX_SECTION_CHARS = 30_000;
+// A family tree is answered from as a whole: in an ordinary section a tree of a hundred people was
+// a dozen records. Local models keep the ordinary section, which is what their window holds.
+const MAX_GENEALOGY_CHARS = 140_000;
+const MIN_GENEALOGY_CHARS = 6_000;
+const MAX_ALL_VAULTS_CHARS = 16_000;
 const MAX_TOTAL_CONTEXT_CHARS = 150_000;
+// So the product documentation and the current view do not push people out of the tree.
+const MAX_GENEALOGY_TOTAL_CHARS = 190_000;
 const MAX_HISTORY_MESSAGES = 12;
 let latestViewContext: NodiViewContext | null = null;
 let pendingQuoteSelection: NodiQuoteSelection | null = null;
@@ -188,18 +195,25 @@ function buildSystemPrompt(request: NodiChatRequest, sources: string[]): string 
     pack.untrustedContextRule,
     pack.markdownRule,
     `${pack.metadataLabels.activeVault}: "${active.name}" (${pack.vaultTypeLabels[active.type] ?? VAULT_TYPE_LABEL[active.type] ?? active.type}). ${pack.metadataLabels.interfaceLanguage}: ${settings.uiLanguage}. ${pack.metadataLabels.ownModel}: ${model.provider}/${model.model}.`,
-    active.type === 'genealogy' ? pack.genealogyRule : '',
+    active.type === 'genealogy' ? `${pack.genealogyRule}\n${GENEALOGY_CONTEXT_RULES}` : '',
     `${pack.metadataLabels.selectedContexts}: ${selected}. ${pack.metadataLabels.availableSources}: ${sources.join(', ') || pack.selectedNone}.`,
     citeCorpus ? ['', ...pack.corpusCitationRules].join('\n') : '',
     pack.responseLanguage(lang),
   ].join('\n');
 }
 
-async function buildActiveVaultContext(question: string, channel: 'localAi' | 'externalAi' = 'localAi'): Promise<unknown> {
+async function buildActiveVaultContext(
+  question: string,
+  channel: 'localAi' | 'externalAi' = 'localAi',
+  { earlierQuestions = [], maxChars = MAX_SECTION_CHARS }: { earlierQuestions?: readonly string[]; maxChars?: number } = {},
+): Promise<unknown> {
   const active = getActiveVault();
   const pack = getPromptPack();
   if (active.type === 'genealogy') {
-    return { vault: active.name, type: active.type, records: await buildGenealogyContext(question) };
+    // Serialized here, unindented and sized to the section: a later clip would cut the JSON
+    // mid-record and lose whatever came last, whether or not the question was about it.
+    const records = await buildGenealogyContext(question, undefined, { earlierQuestions, maxChars: maxChars - 1_500 });
+    return JSON.stringify({ vault: active.name, type: active.type, records });
   }
   if (active.type === 'primary_sources') {
     return {
@@ -293,6 +307,8 @@ async function buildContext(
   const selected = new Set<NodiContextKind>(request.contexts);
   const pack = getPromptPack();
   const sections: Array<{ name: string; content: string }> = [];
+  const wholeTree = channel === 'externalAi' && (selected.has('vault') || selected.has('all_vaults')) && getActiveVault().type === 'genealogy';
+  const maxTotal = wholeTree ? MAX_GENEALOGY_TOTAL_CHARS : MAX_TOTAL_CONTEXT_CHARS;
   const add = (name: string, value: unknown, limit = MAX_SECTION_CHARS) => {
     const raw = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
     sections.push({ name, content: clip(raw, limit) });
@@ -324,17 +340,22 @@ async function buildContext(
   }
   if (selected.has('vault') || selected.has('all_vaults')) {
     try {
-      add(pack.contextLabels.activeVaultRelevant, await buildActiveVaultContext(question, channel));
+      // Never more than what the sections before it left, or the JSON would be cut mid-record.
+      const left = maxTotal - sections.reduce((sum, section) => sum + section.content.length, 0)
+        - (selected.has('all_vaults') ? MAX_ALL_VAULTS_CHARS : 0);
+      const maxChars = wholeTree ? Math.max(MIN_GENEALOGY_CHARS, Math.min(MAX_GENEALOGY_CHARS, left)) : MAX_SECTION_CHARS;
+      const users = request.messages.filter((message) => message.role === 'user' && message.content.trim()).map((message) => message.content);
+      add(pack.contextLabels.activeVaultRelevant, await buildActiveVaultContext(question, channel, { earlierQuestions: users.slice(0, -1), maxChars }), maxChars);
     } catch (error) {
       add(pack.contextLabels.activeVaultStatus, { unavailable: true, reason: error instanceof Error ? error.message : String(error) }, 2_000);
     }
   }
-  if (selected.has('all_vaults')) add(pack.contextLabels.allVaultsInventory, buildNodiAllVaultsContext(question), 16_000);
+  if (selected.has('all_vaults')) add(pack.contextLabels.allVaultsInventory, buildNodiAllVaultsContext(question), MAX_ALL_VAULTS_CHARS);
 
   let used = 0;
   const fitted: typeof sections = [];
   for (const section of sections) {
-    const remaining = MAX_TOTAL_CONTEXT_CHARS - used;
+    const remaining = maxTotal - used;
     if (remaining <= 300) break;
     const content = clip(section.content, remaining);
     fitted.push({ ...section, content });

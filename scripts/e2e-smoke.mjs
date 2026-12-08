@@ -4592,6 +4592,15 @@ try {
   await page.getByTestId('tree-focus-person').selectOption('demo-p7');
   await page.waitForFunction(() => document.querySelector('[data-tree-line-role="focus_descendants"]')?.getAttribute('stroke') === '#ca8a04');
   assert.equal(await page.locator('[data-tree-line-role="focus_descendants"]').count(), 2, 'the complete gold descendant line follows the newly focused co-parent');
+  // A trackpad pinch reaches the page as a wheel with Ctrl; ⌘ or Ctrl + wheel zooms as well.
+  await page.getByTestId('tree-pan-viewport').hover();
+  for (const key of ['Control', 'Meta']) {
+    const before = Number.parseInt(await page.getByTestId('tree-zoom').innerText(), 10);
+    await page.keyboard.down(key);
+    await page.mouse.wheel(0, -20);
+    await page.keyboard.up(key);
+    await waitForCondition(`${key} + rueda amplía el árbol`, async () => Number.parseInt(await page.getByTestId('tree-zoom').innerText(), 10) > before);
+  }
   // Centred on a great-grandfather, the family his son married into can step aside.
   await page.getByTestId('tree-focus-person').selectOption('demo-p1');
   await page.locator('[data-tree-person-id="demo-p3"]').first().waitFor({ timeout: 30_000 });

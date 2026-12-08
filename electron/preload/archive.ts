@@ -16,6 +16,8 @@ export const archiveApi: ArchiveApi = {
   listArchiveItems: (opts) => ipcRenderer.invoke('archive:listItems', opts),
   getArchiveItem: (id) => ipcRenderer.invoke('archive:getItem', id),
   getArchiveItemBlob: (id) => ipcRenderer.invoke('archive:getItemBlob', id),
+  openArchiveItemFile: (id) => ipcRenderer.invoke('archive:openItemFile', id).then(() => undefined),
+  saveArchiveItemFile: (id) => ipcRenderer.invoke('archive:saveItemFile', id),
   createArchiveItem: (input) => ipcRenderer.invoke('archive:createItem', input),
   updateArchiveItem: (id, patch) => ipcRenderer.invoke('archive:updateItem', id, patch),
   deleteArchiveItem: (id) => ipcRenderer.invoke('archive:deleteItem', id).then(() => undefined),

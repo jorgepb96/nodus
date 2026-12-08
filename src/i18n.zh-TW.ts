@@ -20,6 +20,7 @@ import { STUDY_SOURCE_TRANSLATIONS } from './i18n.studySources';
 import { COMPLETE_GUIDE_TRANSLATIONS } from './i18n.completeGuide';
 import { STUDY_FOCUS_TRANSLATIONS } from './i18n.studyFocus';
 import { STUDY_NOTE_LINKS_TRANSLATIONS } from './i18n.studyNoteLinks';
+import { PERSON_DOCUMENTS_TRANSLATIONS } from './i18n.personDocuments';
 import { BOOKMARK_SORT_TRANSLATIONS } from './i18n.bookmarkSort';
 import { CONCILIUM_TRANSLATIONS } from './i18n.concilium';
 import { DRIFT_TRANSLATIONS } from './i18n.drift';
@@ -195,6 +196,7 @@ export const ZH_TW: Record<string, string> = {
   ...COMPLETE_GUIDE_TRANSLATIONS["zh-TW"],
   ...STUDY_FOCUS_TRANSLATIONS["zh-TW"],
   ...STUDY_NOTE_LINKS_TRANSLATIONS["zh-TW"],
+  ...PERSON_DOCUMENTS_TRANSLATIONS["zh-TW"],
   ...BOOKMARK_SORT_TRANSLATIONS["zh-TW"],
   ...SCRIPTOR_AI_TRANSLATIONS["zh-TW"],
   ...STUDY_IMPROVE_TRANSLATIONS['zh-TW'],

@@ -207,3 +207,25 @@ export function useDismissableLayer<T extends HTMLElement>({
 
   return rootRef;
 }
+
+/**
+ * Close a modal on Escape only while it is the one on top. Modals open over modals here (a
+ * document over a person's record, a confirmation over both), and a plain window listener in
+ * each of them closed the whole pile at once. Nested modals are portaled to the end of <body>,
+ * so the last dialog in the document is the topmost one. A menu open inside the dialog marks
+ * itself with `data-escape-layer` and takes the key first; the capture phase reads that before
+ * the menu's own listener has closed it.
+ */
+export function useTopmostEscape(dialogRef: RefObject<HTMLElement>, onClose: () => void): void {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || document.querySelector('[data-escape-layer]')) return;
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] === dialogRef.current) closeRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [dialogRef]);
+}

@@ -159,9 +159,9 @@ try {
   assert.ok(ctx.personas.some((person) => person.parentesco_tag === 'father' || person.parentesco_tag === 'mother'), 'parents receive focus-relative tags');
   assert.ok(tomas.padres.length >= 2, 'kinship resolved (parents present)');
   assert.ok(tomas.relevante_para_la_consulta, 'a person named in the question is flagged relevant');
-  assert.ok(ctx.eventos.length > 0, 'life events assembled');
+  assert.ok(tomas.eventos.length > 0, 'life events assembled');
   assert.ok(ctx.documentos.length > 0, 'documents assembled');
-  assert.ok(ctx.evidencia.some((e) => e.persona.includes('Tomás')), 'cited evidence for the mentioned person');
+  assert.ok(tomas.evidencia.some((e) => e.cita), 'cited evidence for the mentioned person');
   assert.equal(ctx.parentescos_sugeridos.length, 3, 'open kinship suggestions surfaced as hypotheses');
 
   // ── Genealogy Deep Research: retrieve sources by embedding + write with full text ──

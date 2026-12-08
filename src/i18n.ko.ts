@@ -20,6 +20,7 @@ import { STUDY_SOURCE_TRANSLATIONS } from './i18n.studySources';
 import { COMPLETE_GUIDE_TRANSLATIONS } from './i18n.completeGuide';
 import { STUDY_FOCUS_TRANSLATIONS } from './i18n.studyFocus';
 import { STUDY_NOTE_LINKS_TRANSLATIONS } from './i18n.studyNoteLinks';
+import { PERSON_DOCUMENTS_TRANSLATIONS } from './i18n.personDocuments';
 import { BOOKMARK_SORT_TRANSLATIONS } from './i18n.bookmarkSort';
 import { CONCILIUM_TRANSLATIONS } from './i18n.concilium';
 import { DRIFT_TRANSLATIONS } from './i18n.drift';
@@ -153,6 +154,7 @@ export const KO: Record<string, string> = {
   ...COMPLETE_GUIDE_TRANSLATIONS["ko"],
   ...STUDY_FOCUS_TRANSLATIONS["ko"],
   ...STUDY_NOTE_LINKS_TRANSLATIONS["ko"],
+  ...PERSON_DOCUMENTS_TRANSLATIONS["ko"],
   ...BOOKMARK_SORT_TRANSLATIONS["ko"],
   ...SCRIPTOR_AI_TRANSLATIONS["ko"],
   ...STUDY_IMPROVE_TRANSLATIONS.ko,

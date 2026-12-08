@@ -72,7 +72,7 @@ import { activeManualIdeaIds } from '../db/manualIdeaVisibility';
 import { getIdeaEdges } from '../db/ideasRepo';
 import { getSettings } from '../db/settingsRepo';
 import { getActiveVault } from '../vaults/vaultRegistry';
-import { buildGenealogyContext } from './genealogyChatContext';
+import { buildGenealogyContext, GENEALOGY_CONTEXT_CHARS, GENEALOGY_CONTEXT_RULES } from './genealogyChatContext';
 import { buildAuthorGraph, buildIdeaGraph, buildReadingPath, getContradictions } from '../graph/graphService';
 import { getItem, LOCAL_USER_ID } from '../zotero/zoteroClient';
 import { resolveWorkText } from '../extraction/textExtractor';
@@ -918,8 +918,12 @@ async function buildResearchChatPrompt(request: ResearchChatRequest, skills = en
   }
 
   if (genealogy) {
-    const context = await buildGenealogyContext(question, promptLanguage);
-    const user = JSON.stringify({ contexto_familiar: context, conversacion: messages, council_assessments: assessments, application_output_contract: council?.member ? undefined : chatSkillsOutputContract(skills) }, null, 2);
+    const context = await buildGenealogyContext(question, promptLanguage, {
+      earlierQuestions: messages.slice(0, -1).filter((message) => message.role === 'user').map((message) => message.content),
+      maxChars: Math.min(GENEALOGY_CONTEXT_CHARS, contextBudget),
+    });
+    // Not indented: the budget above counts the characters the model receives.
+    const user = JSON.stringify({ contexto_familiar: context, conversacion: messages, council_assessments: assessments, application_output_contract: council?.member ? undefined : chatSkillsOutputContract(skills) });
     const stats: ResearchContextStats = {
       sections: prompt.context.genealogySections,
       works: 0,
@@ -927,7 +931,7 @@ async function buildResearchChatPrompt(request: ResearchChatRequest, skills = en
       summaries: 0,
       passages: 0,
       contextChars: JSON.stringify(context).length,
-      truncated: false,
+      truncated: context.resumen.personas_incluidas < context.resumen.personas,
     };
     return { system, user, stats, generationOptions, local, citationRequired: false };
   }
@@ -1264,7 +1268,7 @@ function buildChatSystemPrompt(compact: boolean, language: PromptLanguage = getS
 /** System prompt for the genealogy-mode assistant: an evidence-first family historian. */
 function buildGenealogyChatSystemPrompt(compact: boolean, language: PromptLanguage = getSettings().promptLanguage ?? 'es'): string {
   const prompt = researchAssistantPromptPack(language);
-  return compact ? prompt.genealogy.compact : prompt.genealogy.full;
+  return `${compact ? prompt.genealogy.compact : prompt.genealogy.full}\n\n${GENEALOGY_CONTEXT_RULES}`;
 }
 
 /**

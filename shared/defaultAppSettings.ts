@@ -243,6 +243,8 @@ export const DEFAULT_APP_SETTINGS: Omit<AppSettings, 'providerKeys' | 'lockedPro
   treeMaternalColor: '#dc2626',
   treePaternalBranchVisible: true,
   treeMaternalBranchVisible: true,
+  treeScope: 'all',
+  treeFocusViews: {},
   recoverySetupVersion: 0,
   backupVaultIds: [],
   backupIncludePreferences: true,

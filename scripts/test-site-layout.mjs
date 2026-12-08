@@ -110,7 +110,8 @@ test('the dedicated Pages worker owns the website and its scheduled cache refres
   assert.ok(push, 'a merge into main that changes the site deploys it without a manual run');
   for (const file of ['site/**', 'scripts/build-blog-pages.mjs', 'scripts/build-blog-feed.mjs',
     'scripts/build-site-metadata.mjs', 'scripts/build-sitemap.mjs', 'scripts/build-pages-artifact.mjs',
-    'scripts/github-release-downloads.mjs', 'scripts/lib/site-metadata.mjs', 'package.json', 'CITATION.cff']) {
+    'scripts/download-badges.mjs', 'scripts/github-release-downloads.mjs', 'scripts/lib/site-metadata.mjs',
+    'package.json', 'CITATION.cff']) {
     assert.ok(push[1].includes(`- '${file}'`), `${file} feeds the deployed site, so changing it must redeploy`);
   }
   assert.doesNotMatch(pagesWorkflow, /git push|git commit/, 'generated data must not bypass the CLA gate on main');

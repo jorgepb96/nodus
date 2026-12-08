@@ -19,6 +19,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { badgeFiles } from './download-badges.mjs';
 import { INSTALLER_KEYS } from './github-release-downloads.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,11 +118,12 @@ test('the download links the public actually clicks resolve to these names', () 
   }
 });
 
-test('every README download counter reads a count the deploy publishes', () => {
-  // A counter is an <img> whose src is a shields.io lookup into
-  // site/data/github-release-downloads.json, which scripts/github-release-downloads.mjs
-  // writes at deploy time. Rename a key there and the badges silently read
-  // "no result" instead of failing, so the two sides are checked against each other.
+test('every README download counter reads a badge the deploy publishes', () => {
+  // A counter is an <img> whose src is a generated SVG under
+  // https://nodusresearch.com/data/badges/. The Website deploy writes them next
+  // to site/data/github-release-downloads.json through
+  // scripts/github-release-downloads.mjs. Rename or drop one and the README
+  // points at a missing file, so the two sides are checked against each other.
   const base = 'https://github.com/jorgepb96/nodus/releases/latest/download/';
   const readme = read('README.md');
   const rows = readme.split('\n').filter((line) => line.includes(base));
@@ -132,29 +134,32 @@ test('every README download counter reads a count the deploy publishes', () => {
   assert.ok(zoteroRows[0].includes(zoteroDownload), 'the Zotero row links the Latest Nodus for Zotero release');
 
   const ROW_KEYS = [
-    { name: 'Nodus-mac-arm64.dmg', key: 'macosArm64' },
-    { name: 'Nodus-mac-x64.dmg', key: 'macosIntel' },
-    { name: 'Nodus-win-x64.exe', key: 'windows' },
-    { name: 'Nodus-linux-amd64.deb', key: 'linuxDeb' },
-    { name: 'Nodus-linux-x86_64.rpm', key: 'linuxRpm' },
-    { name: 'Nodus-linux-x86_64.AppImage', key: 'linuxAppImage' },
+    { name: 'Nodus-mac-arm64.dmg', key: 'macosArm64', slug: 'macos-arm64' },
+    { name: 'Nodus-mac-x64.dmg', key: 'macosIntel', slug: 'macos-intel' },
+    { name: 'Nodus-win-x64.exe', key: 'windows', slug: 'windows' },
+    { name: 'Nodus-linux-amd64.deb', key: 'linuxDeb', slug: 'linux-deb' },
+    { name: 'Nodus-linux-x86_64.rpm', key: 'linuxRpm', slug: 'linux-rpm' },
+    { name: 'Nodus-linux-x86_64.AppImage', key: 'linuxAppImage', slug: 'linux-appimage' },
   ];
   assert.deepEqual([...INSTALLER_KEYS].sort(), ROW_KEYS.map((row) => row.key).sort(),
     'every count the deploy publishes belongs to a row of the download table');
 
-  const queries = (line) => [...line.matchAll(/query=%24\.([A-Za-z0-9.]+)/g)].map((match) => match[1]);
+  const badges = (line) => [...line.matchAll(/nodusresearch\.com\/data\/badges\/([a-z0-9-]+\.svg)/g)]
+    .map((match) => match[1]);
   const header = readme.split('\n').find((line) => line.startsWith('| | Platform |'));
   assert.equal(header, '| | Platform | Latest installer | Total downloads | Latest version downloads |',
     'the table names its two counter columns');
+  const top = readme.split('\n').find((line) => line.includes('alt="Total Nodus Research downloads, app and Zotero plugin"'));
+  assert.deepEqual(badges(top), ['downloads.svg'], 'the header badge counts every download');
 
   // Every row reads its all-time count first and the latest release's second.
-  const counted = ROW_KEYS.map(({ name, key }) => ({ name, key: `installers.${key}` }));
-  assert.deepEqual(queries(zoteroRows[0]), ['zotero', 'latest.zotero'], 'the Zotero row counts $.zotero and $.latest.zotero');
-  for (const { name, key } of counted) {
+  assert.deepEqual(badges(zoteroRows[0]), ['zotero.svg', 'zotero-latest.svg'],
+    'the Zotero row counts the plugin');
+  for (const { name, slug } of ROW_KEYS) {
     const row = rows.filter((line) => line.includes(`${base}${name}`));
     assert.equal(row.length, 1, `README.md offers ${name} in exactly one row`);
-    assert.deepEqual(queries(row[0]), [key, `latest.${key}`],
-      `the ${name} row counts $.${key} and $.latest.${key}`);
+    assert.deepEqual(badges(row[0]), [`${slug}.svg`, `${slug}-latest.svg`],
+      `the ${name} row reads the ${slug} badges`);
   }
 
   // Two totals close the table: installers alone first, then with the Zotero plugin.
@@ -162,20 +167,22 @@ test('every README download counter reads a count the deploy publishes', () => {
   assert.deepEqual(totals.map((line) => line.split('|')[2].trim()),
     ['**Total without the Zotero plugin**', '**Total with the Zotero plugin**'],
     'the table ends with the total without the Zotero plugin, then the total with it');
-  assert.deepEqual(queries(totals[0]), ['total', 'latest.total'],
+  assert.deepEqual(badges(totals[0]), ['total.svg', 'total-latest.svg'],
     'the first Total row sums the installers only');
-  assert.deepEqual(queries(totals[1]), ['overall', 'latest.overall'],
+  assert.deepEqual(badges(totals[1]), ['overall.svg', 'overall-latest.svg'],
     'the second Total row adds the Zotero plugin');
 });
 
-test('the counters the README reads exist in what the generator writes', async () => {
+test('the badges the README reads exist in what the deploy writes', async () => {
   const { sumReleaseDownloads } = await import('./github-release-downloads.mjs');
   const stats = sumReleaseDownloads([{ tag_name: 'v1.0.0', published_at: '2026-01-01T00:00:00Z', assets: [] }]);
   const readme = read('README.md');
-  const keys = [...readme.matchAll(/github-release-downloads\.json&amp;query=%24\.([A-Za-z0-9.]+)/g)].map((m) => m[1]);
-  assert.ok(keys.length >= 17, 'header badge plus two counters per row');
-  for (const key of keys) {
-    const value = key.split('.').reduce((node, part) => node?.[part], stats);
-    assert.equal(typeof value, 'number', `$.${key} is a count the deploy publishes`);
-  }
+  const referenced = [...new Set(
+    [...readme.matchAll(/nodusresearch\.com\/data\/badges\/([a-z0-9-]+\.svg)/g)].map((match) => match[1]),
+  )];
+  const generated = badgeFiles(stats);
+  assert.equal(referenced.length, generated.size, 'header badge plus two counters per row and total');
+  for (const name of referenced) assert.ok(generated.has(`badges/${name}`), `the deploy writes ${name}`);
+  assert.deepEqual(referenced.sort(), [...generated.keys()].map((key) => key.replace('badges/', '')).sort(),
+    'every generated badge is used by the README');
 });

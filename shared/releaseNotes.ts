@@ -27,6 +27,7 @@ import { RELEASE_5_19_1_HIGHLIGHTS } from './releaseNotes5191';
 import { RELEASE_5_20_0_HIGHLIGHTS } from './releaseNotes5200';
 import { RELEASE_5_20_1_HIGHLIGHTS } from './releaseNotes5201';
 import { RELEASE_5_21_0_HIGHLIGHTS } from './releaseNotes5210';
+import { RELEASE_5_22_0_HIGHLIGHTS } from './releaseNotes5220';
 import { RELEASE_5_18_1_HIGHLIGHTS } from './releaseNotes5181';
 import { RELEASE_5_18_0_HIGHLIGHTS } from './releaseNotes5180';
 import { RELEASE_5_17_1_HIGHLIGHTS } from './releaseNotes5171';
@@ -3137,6 +3138,7 @@ const RELEASE_5_2_2_HIGHLIGHTS: RawReleaseHighlight[] = [
 ];
 
 const RAW_RELEASE_NOTES: RawReleaseNote[] = [
+  { version: '5.22.0', date: '2026-12-08', highlights: RELEASE_5_22_0_HIGHLIGHTS },
   { version: '5.21.0', date: '2026-12-04', highlights: RELEASE_5_21_0_HIGHLIGHTS },
   { version: '5.20.1', date: '2026-12-03', highlights: RELEASE_5_20_1_HIGHLIGHTS },
   { version: '5.20.0', date: '2026-12-01', highlights: RELEASE_5_20_0_HIGHLIGHTS },

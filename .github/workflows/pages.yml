@@ -2,8 +2,8 @@ name: Website
 
 # Automatic validation is selected by CI. A merge into main that changes what the
 # site serves (pages, announcements, generated metadata) deploys on its own; one
-# daily deploy keeps the release download counters that the README and the site
-# read current, and manual runs stay available.
+# daily deploy keeps the release download counters and badges that the README and
+# the site read current, and manual runs stay available.
 on:
   push:
     branches: [main]
@@ -14,6 +14,7 @@ on:
       - 'scripts/build-site-metadata.mjs'
       - 'scripts/build-sitemap.mjs'
       - 'scripts/build-pages-artifact.mjs'
+      - 'scripts/download-badges.mjs'
       - 'scripts/github-release-downloads.mjs'
       - 'scripts/lib/site-metadata.mjs'
       # Site metadata reads the version and the citation from these two.

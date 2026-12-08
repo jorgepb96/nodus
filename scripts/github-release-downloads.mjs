@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeBadges } from './download-badges.mjs';
 
 const REPOSITORY = 'jorgepb96/nodus';
 // Nodus for Zotero is released from its own repository since 5.21.0.17. Its
@@ -294,10 +295,12 @@ export async function refreshReleaseDownloadStats({
     const temporaryPath = `${outputPath}.tmp`;
     await writeFile(temporaryPath, `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
     await rename(temporaryPath, outputPath);
+    await writeBadges(path.dirname(outputPath), stats);
     return { stats, updated: true, stale: false };
   } catch (error) {
     const stats = await readLastValidStats(outputPath);
     if (!stats) throw error;
+    await writeBadges(path.dirname(outputPath), stats);
     return { stats, updated: false, stale: true, error };
   }
 }

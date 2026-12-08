@@ -82,6 +82,9 @@ output/
 pages-artifact/
 artifacts/
 
+# Generated at deploy time by scripts/github-release-downloads.mjs.
+site/data/badges/
+
 # Locally generated legal texts (rebuilt from node_modules on every build).
 legal/generated/*
 # ...except the pinned upstream license texts, which are vendored so packaging

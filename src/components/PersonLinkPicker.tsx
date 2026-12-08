@@ -65,7 +65,7 @@ export function PersonLinkPicker({
         {item.linkedPersons.map((p) => (
           <span key={p.personId} className="flex items-center gap-1 rounded-full bg-indigo-950/40 px-2 py-0.5 text-[11px] text-indigo-200">
             {p.displayName}
-            <button onClick={() => void unlink(p.personId)} className="text-indigo-400/70 hover:text-indigo-200" title={t('Desvincular')}>
+            <button onClick={() => void unlink(p.personId)} className="opacity-70 hover:opacity-100" title={t('Desvincular')}>
               <Icon name="x" size={10} />
             </button>
           </span>
@@ -78,7 +78,7 @@ export function PersonLinkPicker({
         </button>
       </div>
       {open && (
-        <div className="mt-1.5 w-52 rounded-md border border-neutral-800 bg-neutral-950 p-1.5 shadow-xl">
+        <div data-escape-layer className="mt-1.5 w-52 rounded-md border border-neutral-800 bg-neutral-950 p-1.5 shadow-xl">
           <input
             className="input h-7 w-full text-xs"
             placeholder={t('Buscar miembro…')}

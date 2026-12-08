@@ -61,12 +61,16 @@ test('icon-only add buttons keep their label in the tooltip and for screen reade
   }
 });
 
-test('portrait actions keep side padding and grow for translated labels', () => {
-  assert.match(dossier, /relative w-44 shrink-0/);
-  assert.match(dossier, /h-auto min-h-9[\s\S]{0,300}Regenerar con IA/);
-  assert.match(dossier, /h-auto min-h-9[\s\S]{0,300}Ajustar encuadre/);
-  assert.match(dossier, /px-3 py-2[\s\S]{0,260}Cambiar/);
-  assert.match(dossier, /px-3 py-2[\s\S]{0,260}Quitar/);
+test('the portrait keeps its actions in one menu, and the record its actions in one header row', () => {
+  assert.match(dossier, /data-testid="person-portrait-menu"/);
+  for (const label of ['Cambiar foto', 'Ajustar encuadre', 'Regenerar con IA', 'Quitar foto']) assert.match(dossier, new RegExp(`t\\('${label}'\\)`));
+  assert.match(dossier, /role="menuitem"\s+className=\{`flex min-h-9 w-full/);
+  for (const [name, size] of [['RECORD_BUTTON_CLASS', 'h-9'], ['RECORD_ICON_BUTTON_CLASS', 'h-9 w-9']]) {
+    assert.match(layout, new RegExp(`${name} =\\s*'btn btn-ghost ${size} shrink-0`));
+    assert.match(dossier, new RegExp(name));
+  }
+  // Escape closes an open menu, not the record around it.
+  assert.match(dossier, /role="menu" data-escape-layer/);
 });
 
 test('name variants, life events and places are created through accessible modals', () => {

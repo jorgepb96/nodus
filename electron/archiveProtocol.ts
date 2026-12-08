@@ -3,6 +3,7 @@ import {
   getArchiveFileBlobSlice,
   getArchiveFilePayloadInfo,
 } from './db/archiveFilesRepo';
+import { getItemBlobSlice, getItemPayloadInfo } from './db/archiveRepo';
 
 export const NODUS_ARCHIVE_SCHEME = 'nodus-archive';
 
@@ -50,18 +51,41 @@ export function parseArchiveByteRange(value: string | null, size: number): ByteR
   return { start, end: Math.min(requestedEnd, size - 1) };
 }
 
-function fileIdFromRequest(request: Request): string | null {
-  try {
-    const url = new URL(request.url);
-    if (url.hostname !== 'file') return null;
-    const id = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
-    return id && id.length <= 512 ? id : null;
-  } catch {
-    return null;
-  }
+interface ArchivePayload {
+  fileName: string | null;
+  mimeType: string;
+  byteSize: number;
+  contentHash: string | null;
+  read(start: number, endExclusive: number): Buffer | null;
 }
 
-function responseHeaders(info: NonNullable<ReturnType<typeof getArchiveFilePayloadInfo>>): Headers {
+/**
+ * `nodus-archive://file/<id>` is a preserved file of the primary-sources archive;
+ * `nodus-archive://item/<id>` is the attachment stored on the archive item itself, which is
+ * where the genealogy archive keeps its documents.
+ */
+function payloadFromRequest(request: Request): ArchivePayload | null | 'invalid' {
+  let host: string;
+  let id: string;
+  try {
+    const url = new URL(request.url);
+    host = url.hostname;
+    const path = url.pathname.replace(/^\/+/, '');
+    // An item URL may end in its file name, only for display.
+    id = decodeURIComponent(host === 'item' ? path.split('/')[0] : path);
+  } catch {
+    return 'invalid';
+  }
+  if ((host !== 'file' && host !== 'item') || !id || id.length > 512) return 'invalid';
+  if (host === 'item') {
+    const info = getItemPayloadInfo(id);
+    return info && { ...info, read: (start, end) => getItemBlobSlice(id, start, end) };
+  }
+  const info = getArchiveFilePayloadInfo(id);
+  return info?.hasContent ? { ...info, read: (start, end) => getArchiveFileBlobSlice(id, start, end) } : null;
+}
+
+function responseHeaders(info: ArchivePayload): Headers {
   const headers = new Headers({
     'Accept-Ranges': 'bytes',
     'Content-Type': info.mimeType,
@@ -89,10 +113,9 @@ function responseHeaders(info: NonNullable<ReturnType<typeof getArchiveFilePaylo
 export function registerArchiveProtocol(): void {
   protocol.handle(NODUS_ARCHIVE_SCHEME, (request) => {
     try {
-      const fileId = fileIdFromRequest(request);
-      if (!fileId) return new Response(null, { status: 400 });
-      const info = getArchiveFilePayloadInfo(fileId);
-      if (!info || !info.hasContent) return new Response(null, { status: 404 });
+      const info = payloadFromRequest(request);
+      if (info === 'invalid') return new Response(null, { status: 400 });
+      if (!info) return new Response(null, { status: 404 });
       const headers = responseHeaders(info);
       const parsed = parseArchiveByteRange(request.headers.get('range'), info.byteSize);
       if (parsed === 'invalid') {
@@ -106,7 +129,7 @@ export function registerArchiveProtocol(): void {
       }
       const start = parsed?.start ?? 0;
       const end = parsed?.end ?? Math.max(0, info.byteSize - 1);
-      const payload = getArchiveFileBlobSlice(fileId, start, end + 1);
+      const payload = info.read(start, end + 1);
       if (!payload) return new Response(null, { status: 404 });
       headers.set('Content-Length', String(payload.byteLength));
       if (parsed) headers.set('Content-Range', `bytes ${start}-${end}/${info.byteSize}`);

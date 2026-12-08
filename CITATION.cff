@@ -12,8 +12,8 @@ authors:
     orcid: "https://orcid.org/0000-0002-1150-1930"
   - name: "Nodus contributors"
 type: software
-version: "5.21.0"
-date-released: "2026-12-04"
+version: "5.22.0"
+date-released: "2026-12-08"
 license: "AGPL-3.0-only"
 repository-code: "https://github.com/jorgepb96/nodus"
 url: "https://nodusresearch.com/"

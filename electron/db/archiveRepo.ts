@@ -7,6 +7,7 @@ import { getDb } from './database';
 import { v4 as uuid } from 'uuid';
 import { currentEmbeddingConfig, encodeEmbedding } from './ideasRepo';
 import { scanSimilar } from './vectorScan';
+import { archiveMimeForPath } from './archiveFilesRepo';
 import { sanitizeDocMetadata, extractItemYear } from '@shared/archiveDocTypes';
 import { archiveEmbeddingText } from '@shared/archiveDiscovery';
 import { applyArchiveFilters, sortArchiveItems } from '@shared/archiveFilters';
@@ -345,6 +346,18 @@ export function createItem(input: ArchiveItemInput): ArchiveItem {
   return getItem(id)!;
 }
 
+/** Documents that contain a word anywhere, most recent first: ids only, for a bounded caller. */
+export function findItemIdsByText(word: string, limit: number): string[] {
+  const like = `%${word.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  return (getDb()
+    .prepare(
+      `SELECT item_id FROM archive_items
+        WHERE title LIKE @like ESCAPE '\\' OR description LIKE @like ESCAPE '\\' OR source LIKE @like ESCAPE '\\' OR extracted_text LIKE @like ESCAPE '\\'
+        ORDER BY updated_at DESC LIMIT @limit`
+    )
+    .all({ like, limit }) as { item_id: string }[]).map((row) => row.item_id);
+}
+
 export function getItem(itemId: string): ArchiveItem | null {
   const row = getDb().prepare(`${ITEM_META_SELECT} WHERE item_id = ?`).get(itemId) as ItemMetaRow | undefined;
   return row ? rowToItem(row) : null;
@@ -356,6 +369,35 @@ export function getItemBlob(itemId: string): Buffer | null {
     | { blob: Buffer | null }
     | undefined;
   return row?.blob ?? null;
+}
+
+export interface ArchiveItemPayloadInfo {
+  fileName: string | null;
+  mimeType: string;
+  byteSize: number;
+  contentHash: string | null;
+}
+
+/** What the range-aware protocol needs to serve an item's attachment, without its bytes. */
+export function getItemPayloadInfo(itemId: string): ArchiveItemPayloadInfo | null {
+  const row = getDb().prepare(
+    `SELECT file_name, mime_type, content_hash, length(blob) AS byte_size
+     FROM archive_items WHERE item_id = ? AND blob IS NOT NULL`
+  ).get(itemId) as { file_name: string | null; mime_type: string | null; content_hash: string | null; byte_size: number } | undefined;
+  return row ? {
+    fileName: row.file_name,
+    mimeType: row.mime_type || archiveMimeForPath(row.file_name ?? ''),
+    byteSize: row.byte_size,
+    contentHash: row.content_hash,
+  } : null;
+}
+
+/** Read only the requested slice of an item's attachment. */
+export function getItemBlobSlice(itemId: string, start: number, endExclusive: number): Buffer | null {
+  const row = getDb().prepare(
+    'SELECT substr(blob, ?, ?) AS slice FROM archive_items WHERE item_id = ? AND blob IS NOT NULL'
+  ).get(start + 1, Math.max(0, endExclusive - start), itemId) as { slice: Buffer } | undefined;
+  return row?.slice ?? null;
 }
 
 /**

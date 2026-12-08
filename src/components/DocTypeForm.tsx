@@ -80,7 +80,7 @@ export function DocTypePicker({
 
   const trigger = fill
     ? `flex h-full w-full items-center gap-1 px-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/40 ${value ? '' : 'text-neutral-500'}`
-    : className ?? `input flex h-9 w-full items-center gap-1 text-sm ${value ? '' : 'text-neutral-500'}`;
+    : className ?? `input flex h-9 w-full items-center gap-1 text-left text-sm ${value ? '' : 'text-neutral-500'}`;
 
   return (
     <>
@@ -96,6 +96,7 @@ export function DocTypePicker({
             <div className="fixed inset-0 z-[200]" onClick={close} />
             <div
               className="card-modal fixed z-[201] p-2 text-sm shadow-2xl"
+              data-escape-layer
               data-testid="document-type-picker-popover"
               style={{ ...anchorStyle(coords), width: Math.max(coords.width, 300) }}
             >

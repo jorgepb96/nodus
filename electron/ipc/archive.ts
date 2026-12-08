@@ -2,7 +2,7 @@
 // The channel names are unchanged; scripts/test-ipc-contract.mjs is what proves it.
 import { dialogTitle } from '../dialogTitles';
 import type { IpcContext } from './context';
-import type { ArchiveItemInput, ArchiveEntryCreateInput, ArchiveListOptions, ZoteroArchiveEntryImportInput } from '@shared/types';
+import type { ArchiveItem, ArchiveItemInput, ArchiveEntryCreateInput, ArchiveListOptions, ZoteroArchiveEntryImportInput } from '@shared/types';
 import { createFolder, listFolders, renameFolder, deleteFolder, listItemFolders, setItemFolders, createItem, getItemBlob, listItems, updateItem, deleteItem, addTag, removeTag, listTags, archiveCounts, linkItemPerson, unlinkItemPerson, listItemsForPerson } from '../db/archiveRepo';
 import { ingestArchiveFile, replaceArchiveFile } from '../archive/archiveIngest';
 import { createArchiveEntries } from '../archive/archiveEntries';
@@ -10,11 +10,32 @@ import { scanArchiveTextRecords } from '../ai/recordsScan';
 import { analyzeImageBytes } from '../ai/imageAnalysis';
 import { isVisionMime } from '@shared/imageAnalysis';
 import { embedArchiveItem, embedArchiveBacklog, archiveIndexStatus, suggestPersonsForItem, suggestDocumentsForPerson } from '../archive/archiveDiscovery';
+import { app, dialog } from 'electron';
 import fs from 'node:fs';
+import path from 'node:path';
+import { openDocumentPath } from '../util/openDocument';
+import { tempFileFor } from '../util/tempFileName';
 import { showImportOpenDialog } from '../privacy';
 import { getSettings } from '../db/settingsRepo';
 import * as zotero from '../zotero/zoteroClient';
 import { getItem } from '../db/archiveRepo';
+
+/** The attachment's own name, safe to use as a file name on every platform. */
+function attachmentFileName(item: ArchiveItem): string {
+  const base = path.basename(item.fileName?.trim() || item.title.trim() || 'documento');
+  const safe = [...base]
+    .map((character) => (character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127 || '<>:"/\\|?*'.includes(character) ? '_' : character))
+    .join('')
+    .slice(-160);
+  return /^\.*$/.test(safe) ? 'documento' : safe;
+}
+
+function requireAttachment(itemId: string): { item: ArchiveItem; blob: Buffer } {
+  const item = getItem(itemId);
+  const blob = item ? getItemBlob(itemId) : null;
+  if (!item || !blob) throw new Error('El documento ya no existe.');
+  return { item, blob };
+}
 
 export function registerArchiveIpc({ h, getWindow }: IpcContext): void {
   // Archive → person link discovery (proposals only)
@@ -35,6 +56,26 @@ export function registerArchiveIpc({ h, getWindow }: IpcContext): void {
   h('archive:listItems', async (_e, opts?: ArchiveListOptions) => listItems(opts ?? {}));
   h('archive:getItem', async (_e, id: string) => getItem(id));
   h('archive:getItemBlob', async (_e, id: string) => getItemBlob(id));
+  // The attachment lives inside the vault, so its own application opens a temporary copy.
+  h('archive:openItemFile', async (_e, itemId: string) => {
+    const { item, blob } = requireAttachment(itemId);
+    const folder = tempFileFor(path.join(app.getPath('temp'), 'nodus-archive-documents'), '', item.itemId, '');
+    fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
+    const target = path.join(folder, attachmentFileName(item));
+    fs.writeFileSync(target, blob, { mode: 0o600 });
+    const error = await openDocumentPath(target);
+    if (error) throw new Error(error);
+  });
+  h('archive:saveItemFile', async (_e, itemId: string) => {
+    const { item, blob } = requireAttachment(itemId);
+    const picked = await dialog.showSaveDialog(getWindow() ?? undefined!, {
+      title: dialogTitle('downloadAttachment', getSettings().uiLanguage),
+      defaultPath: attachmentFileName(item),
+    });
+    if (picked.canceled || !picked.filePath) return null;
+    fs.writeFileSync(picked.filePath, blob);
+    return picked.filePath;
+  });
   h('archive:createItem', async (_e, input: ArchiveItemInput) => createItem(input));
   h('archive:updateItem', async (_e, id: string, patch: Partial<ArchiveItemInput>) => updateItem(id, patch));
   h('archive:deleteItem', async (_e, id: string) => {

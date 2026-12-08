@@ -18,13 +18,23 @@ import { dragPortraitFocus } from '@shared/portraitFraming';
 import { detectPersonConflicts } from '@shared/conflictDetection';
 import { Icon } from './ui';
 import { PersonPortrait } from './PersonPortrait';
-import { docTypeLabel } from './DocTypeForm';
+import { ArchiveItemDetail } from './ArchiveItemDetail';
+import { PersonDocumentsTable } from './PersonDocumentsSection';
 import { EVENT_TYPE_LABEL, FACT_LABEL } from './personLabels';
 import { MarkdownNotesEditor } from './MarkdownNotesEditor';
 import { RelationsSection } from './RelationsSection';
 import { PersonPlacesSection } from './PersonPlacesSection';
 import { KinshipEditor } from './KinshipEditor';
-import { PERSON_DOSSIER_ACTION_BUTTON_CLASS, PERSON_DOSSIER_ADD_BUTTON_CLASS, PERSON_DOSSIER_SECTION_CLASS } from './personDossierLayout';
+import {
+  PERSON_DOSSIER_ACTION_BUTTON_CLASS,
+  PERSON_DOSSIER_ADD_BUTTON_CLASS,
+  PERSON_DOSSIER_SECTION_CLASS,
+  RECORD_BUTTON_CLASS,
+  RECORD_DIVIDER_CLASS,
+  RECORD_HEADING_CLASS,
+  RECORD_ICON_BUTTON_CLASS,
+  RECORD_SMALL_ICON_BUTTON_CLASS,
+} from './personDossierLayout';
 import { confirm } from './feedback';
 import { useDismissableLayer } from '../hooks';
 import { t, tx } from '../i18n';
@@ -62,6 +72,8 @@ const EVENT_TYPE_OPTIONS: HistoricalEventType[] = [
   'other',
 ];
 
+type DossierTab = 'summary' | 'family' | 'life' | 'documents';
+
 /**
  * The full, ordered picture of a person: an on-demand AI biography, AI identity
  * suggestions, kinship, life events, linked documents, cited evidence and any
@@ -92,6 +104,8 @@ export function PersonDossier({
   const [bioBusy, setBioBusy] = useState(false);
   const [bioMsg, setBioMsg] = useState<string | null>(null);
   const [editingBasics, setEditingBasics] = useState(false);
+  const [tab, setTab] = useState<DossierTab>('summary');
+  const [openDocument, setOpenDocument] = useState<ArchiveItem | null>(null);
 
   const load = useCallback(async () => {
     void window.nodus.listEvents({ personId: person.personId }).then(setEvents);
@@ -147,321 +161,394 @@ export function PersonDossier({
     await onChanged();
   };
 
+  const tabs: Array<{ id: DossierTab; label: string; count?: number }> = [
+    { id: 'summary', label: t('Resumen') },
+    { id: 'documents', label: t('Documentos'), count: documents.length },
+    { id: 'family', label: t('Relaciones') },
+    { id: 'life', label: t('Eventos y lugares'), count: events.length },
+  ];
+
   const other = (m: MatchCandidatePair) => (m.aId === person.personId ? m.b : m.a);
 
   return (
-    <div className="space-y-5 p-6">
-      <div className="flex items-start gap-3">
-        <PortraitEditor person={person} onChanged={onChanged} />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold">{person.displayName}</h2>
-          <p className="text-sm text-neutral-400">
-            {t(SEX_LABEL[person.sex] ?? 'Sin determinar')}
-            {lifeSpan(person) ? ` · ${lifeSpan(person)}` : ''}
-          </p>
-          {person.nationalId && (
-            <p className="mt-0.5 text-xs text-neutral-500">{t('Identificador nacional')}: {person.nationalId}</p>
-          )}
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <header className="shrink-0 border-b border-neutral-200 px-6 pt-5 dark:border-neutral-800">
+        <div className="flex items-start gap-4">
+          <PortraitEditor person={person} onChanged={onChanged} />
+          <div className="min-w-0 flex-1 self-center">
+            <h2 className="text-xl font-semibold leading-7">{person.displayName}</h2>
+            <p className="mt-0.5 text-sm text-neutral-500">
+              {t(SEX_LABEL[person.sex] ?? 'Sin determinar')}
+              {lifeSpan(person) ? ` · ${lifeSpan(person)}` : ''}
+            </p>
+            {person.nationalId && (
+              <p className="mt-0.5 text-xs text-neutral-500">{t('Identificador nacional')}: {person.nationalId}</p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {extraActions}
+            <button className={RECORD_BUTTON_CLASS} aria-pressed={editingBasics} onClick={() => setEditingBasics((v) => !v)}>
+              <Icon name="edit" size={14} /> {t('Editar datos')}
+            </button>
+            <button
+              className={`${RECORD_ICON_BUTTON_CLASS} text-red-600 dark:text-red-300`}
+              title={t('Eliminar persona')}
+              aria-label={t('Eliminar persona')}
+              onClick={() => void remove()}
+            >
+              <Icon name="trash" size={15} />
+            </button>
+            {onClose && (
+              <>
+                <span className={RECORD_DIVIDER_CLASS} />
+                <button className={RECORD_ICON_BUTTON_CLASS} onClick={onClose} aria-label={t('Cerrar')} title={t('Cerrar')}>
+                  <Icon name="x" size={16} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
-        {extraActions}
-        <button
-          className={`btn h-8 w-8 p-0 ${editingBasics ? 'border border-indigo-600 bg-indigo-900/30 text-indigo-200' : 'btn-ghost text-neutral-300'}`}
-          title={t('Editar datos')}
-          onClick={() => setEditingBasics((v) => !v)}
-        >
-          <Icon name="edit" size={15} />
-        </button>
-        <button className="btn btn-ghost h-8 w-8 p-0 text-red-300 hover:text-red-200" title={t('Eliminar persona')} onClick={() => void remove()}>
-          <Icon name="trash" size={15} />
-        </button>
-        {onClose && (
-          <button className="btn btn-ghost h-8 w-8 shrink-0 p-0" onClick={onClose} aria-label={t('Cerrar')} title={t('Cerrar')}>
-            <Icon name="x" />
-          </button>
-        )}
-      </div>
+        <div className="-mb-px mt-4 flex gap-6 overflow-x-auto" role="tablist" aria-label={t('Secciones de la ficha')}>
+          {tabs.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === entry.id}
+              data-testid={`person-dossier-tab-${entry.id}`}
+              className={`flex h-10 shrink-0 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors ${
+                tab === entry.id
+                  ? 'border-indigo-500 text-neutral-900 dark:text-neutral-100'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+              }`}
+              onClick={() => setTab(entry.id)}
+            >
+              {entry.label}
+              {entry.count != null && entry.count > 0 && (
+                <span className="rounded-full bg-neutral-100 px-1.5 text-[11px] tabular-nums leading-5 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">{entry.count}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </header>
 
       {editingBasics && (
-        <PersonBasicsEditor
-          person={person}
-          onClose={() => setEditingBasics(false)}
-          onSaved={async () => {
-            setEditingBasics(false);
-            await onChanged();
-          }}
-        />
-      )}
-
-      {/* Biography — generated only on demand. */}
-      <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-biography">
-        <div className="mb-2 flex items-center gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Biografía')}</h3>
-          <button
-            className={`${PERSON_DOSSIER_ACTION_BUTTON_CLASS} ml-auto`}
-            disabled={bioBusy}
-            onClick={() => void generateBio()}
-          >
-            <Icon name="wand" size={13} /> {bioBusy ? t('Generando…') : person.biography ? t('Regenerar') : t('Generar biografía')}
-          </button>
+        <div className="shrink-0 px-6 pt-5">
+          <PersonBasicsEditor
+            person={person}
+            onClose={() => setEditingBasics(false)}
+            onSaved={async () => {
+              setEditingBasics(false);
+              await onChanged();
+            }}
+          />
         </div>
-        {person.biography ? (
-          <p className="whitespace-pre-wrap text-sm leading-6 text-neutral-200">{person.biography}</p>
-        ) : (
-          <p className="text-sm text-neutral-500">{t('Genera un resumen biográfico a partir de la evidencia disponible.')}</p>
-        )}
-        {bioMsg && <p className="mt-2 text-xs text-amber-300">{bioMsg}</p>}
-      </section>
-
-      {/* AI identity suggestions. */}
-      {suggestions.length > 0 && (
-        <section className="rounded-md border border-amber-900/50 bg-amber-950/10 p-3">
-          <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-300">
-            <Icon name="bulb" size={13} /> {t('Sugerencias de la IA')}
-          </h3>
-          <ul className="space-y-2">
-            {suggestions.map((m) => {
-              const o = other(m);
-              return (
-                <li key={`${m.aId}-${m.bId}`} className="rounded-md border border-neutral-800 p-2">
-                  <p className="text-sm text-neutral-200">
-                    {tx('¿Es la misma persona que {name}?', { name: o.displayName })}
-                    <span className="text-neutral-500"> · {m.reasons.map((r) => t(r)).join(', ')}</span>
-                  </p>
-                  <div className="mt-1.5 flex gap-2">
-                    <button
-                      className="btn btn-primary h-7 text-xs"
-                      onClick={async () => {
-                        await window.nodus.mergePersons(person.personId, o.personId);
-                        await onChanged();
-                        await load();
-                      }}
-                    >
-                      {t('Fusionar aquí')}
-                    </button>
-                    <button
-                      className="btn btn-ghost h-7 border border-neutral-700 text-xs"
-                      onClick={async () => {
-                        await window.nodus.dismissMatch(person.personId, o.personId);
-                        await load();
-                      }}
-                    >
-                      {t('No es la misma')}
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
       )}
 
-      {/* Evidence-driven kinship suggestions: the AI proposes, the user confirms. */}
-      {kinSuggestions.length > 0 && (
-        <section className="rounded-md border border-indigo-900/50 bg-indigo-950/10 p-3">
-          <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-300">
-            <Icon name="tree" size={13} /> {t('Parentescos sugeridos')}
-          </h3>
-          <p className="mb-2 text-[11px] text-neutral-500">
-            {t('Propuestas a partir de la evidencia. Nada se añade al árbol sin tu confirmación.')}
-          </p>
-          <ul className="space-y-2">
-            {kinSuggestions.map((s) => (
-              <li key={s.suggestionId} className="rounded-md border border-neutral-800 p-2">
-                <div className="flex items-start gap-2">
-                  <p className="flex-1 text-sm text-neutral-200">
-                    {s.type === 'spouse'
-                      ? tx('¿{a} y {b} eran cónyuges?', { a: s.fromName, b: s.toName })
-                      : tx('¿{parent} era progenitor(a) de {child}?', { parent: s.fromName, child: s.toName })}
-                  </p>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] uppercase ${STRENGTH_STYLE[s.strength] ?? STRENGTH_STYLE.baja}`}>
-                    {t(s.strength)}
-                  </span>
-                </div>
-                {s.evidence.some((ev) => ev.quote) && (
-                  <ul className="mt-1.5 space-y-1 border-l-2 border-neutral-800 pl-2">
-                    {s.evidence
-                      .filter((ev) => ev.quote)
-                      .slice(0, 3)
-                      .map((ev) => (
-                        <li key={ev.id} className="text-xs italic text-neutral-400">
-                          “{ev.quote}”
-                          <span className="not-italic text-neutral-600">
-                            {' '}
-                            · {ev.signal === 'explicit_claim' ? t('mención explícita') : t('registro')}
-                            {ev.location ? ` · ${ev.location}` : ''}
+      <div key={tab} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6" role="tabpanel">
+        {tab === 'summary' && (
+          <>
+            {/* AI identity suggestions. */}
+            {suggestions.length > 0 && (
+              <section className="rounded-md border border-amber-900/50 bg-amber-950/10 p-3">
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                  <Icon name="bulb" size={13} /> {t('Sugerencias de la IA')}
+                </h3>
+                <ul className="space-y-2">
+                  {suggestions.map((m) => {
+                    const o = other(m);
+                    return (
+                      <li key={`${m.aId}-${m.bId}`} className="rounded-md border border-neutral-800 p-2">
+                        <p className="text-sm text-neutral-200">
+                          {tx('¿Es la misma persona que {name}?', { name: o.displayName })}
+                          <span className="text-neutral-500"> · {m.reasons.map((r) => t(r)).join(', ')}</span>
+                        </p>
+                        <div className="mt-2.5 flex flex-row-reverse gap-2">
+                          <button
+                            className="btn btn-primary h-8 px-3 text-xs"
+                            onClick={async () => {
+                              await window.nodus.mergePersons(person.personId, o.personId);
+                              await onChanged();
+                              await load();
+                            }}
+                          >
+                            {t('Fusionar aquí')}
+                          </button>
+                          <button
+                            className="btn btn-ghost h-8 border border-neutral-700 px-3 text-xs"
+                            onClick={async () => {
+                              await window.nodus.dismissMatch(person.personId, o.personId);
+                              await load();
+                            }}
+                          >
+                            {t('No es la misma')}
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {/* Evidence-driven kinship suggestions: the AI proposes, the user confirms. */}
+            {kinSuggestions.length > 0 && (
+              <section className="rounded-md border border-indigo-900/50 bg-indigo-950/10 p-3">
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                  <Icon name="tree" size={13} /> {t('Parentescos sugeridos')}
+                </h3>
+                <p className="mb-2 text-[11px] text-neutral-500">
+                  {t('Propuestas a partir de la evidencia. Nada se añade al árbol sin tu confirmación.')}
+                </p>
+                <ul className="space-y-2">
+                  {kinSuggestions.map((s) => (
+                    <li key={s.suggestionId} className="rounded-md border border-neutral-800 p-2">
+                      <div className="flex items-start gap-2">
+                        <p className="flex-1 text-sm text-neutral-200">
+                          {s.type === 'spouse'
+                            ? tx('¿{a} y {b} eran cónyuges?', { a: s.fromName, b: s.toName })
+                            : tx('¿{parent} era progenitor(a) de {child}?', { parent: s.fromName, child: s.toName })}
+                        </p>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] uppercase ${STRENGTH_STYLE[s.strength] ?? STRENGTH_STYLE.baja}`}>
+                          {t(s.strength)}
+                        </span>
+                      </div>
+                      {s.evidence.some((ev) => ev.quote) && (
+                        <ul className="mt-1.5 space-y-1 border-l-2 border-neutral-800 pl-2">
+                          {s.evidence
+                            .filter((ev) => ev.quote)
+                            .slice(0, 3)
+                            .map((ev) => (
+                              <li key={ev.id} className="text-xs italic text-neutral-400">
+                                “{ev.quote}”
+                                <span className="not-italic text-neutral-600">
+                                  {' '}
+                                  · {ev.signal === 'explicit_claim' ? t('mención explícita') : t('registro')}
+                                  {ev.location ? ` · ${ev.location}` : ''}
+                                </span>
+                              </li>
+                            ))}
+                        </ul>
+                      )}
+                      <div className="mt-2.5 flex flex-row-reverse gap-2">
+                        <button
+                          className="btn btn-primary h-8 px-3 text-xs"
+                          onClick={async () => {
+                            await window.nodus.confirmKinSuggestion(s.suggestionId);
+                            await onChanged();
+                            await load();
+                          }}
+                        >
+                          {t('Confirmar parentesco')}
+                        </button>
+                        <button
+                          className="btn btn-ghost h-8 border border-neutral-700 px-3 text-xs text-neutral-400"
+                          onClick={async () => {
+                            await window.nodus.dismissKinSuggestion(s.suggestionId);
+                            await load();
+                          }}
+                        >
+                          {t('Descartar')}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {conflicts.length > 0 && (
+              <section className="rounded-md border border-amber-900/60 bg-amber-950/20 p-3">
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                  <Icon name="alert" size={14} /> {t('Hechos en conflicto')}
+                </h3>
+                <ul className="space-y-2">
+                  {conflicts.map((c) => (
+                    <li key={c.fact} className="text-sm">
+                      <span className="text-neutral-300">
+                        {tx('Fechas de {fact} discrepantes ({span} años):', { fact: t(FACT_LABEL[c.fact] ?? c.fact), span: String(c.spanYears) })}
+                      </span>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {c.values.map((v, i) => (
+                          <span key={i} className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
+                            {v.date} <span className="text-neutral-500">· {t(v.label)}</span>
                           </span>
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-kinship">
+              <h3 className={`mb-2 ${RECORD_HEADING_CLASS}`}>{t('Parentesco')}</h3>
+              {kin && (kin.parents.length || kin.spouses.length || kin.children.length || kin.siblings.length) > 0 ? (
+                <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                  <KinRow label={t('Padres')} people={kin.parents} onNavigate={onNavigate} />
+                  <KinRow label={t('Cónyuges')} people={kin.spouses} onNavigate={onNavigate} />
+                  <KinRow label={t('Hijos')} people={kin.children} onNavigate={onNavigate} />
+                  <KinRow label={t('Hermanos')} people={kin.siblings} onNavigate={onNavigate} />
+                </div>
+              ) : (
+                <p className="text-sm text-neutral-500">{t('Sin parentesco por ahora')}</p>
+              )}
+            </section>
+
+            {/* Biography — generated only on demand. */}
+            <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-biography">
+              <div className="mb-2 flex items-center gap-2">
+                <h3 className={RECORD_HEADING_CLASS}>{t('Biografía')}</h3>
+                <button
+                  className={`${PERSON_DOSSIER_ACTION_BUTTON_CLASS} ml-auto`}
+                  disabled={bioBusy}
+                  onClick={() => void generateBio()}
+                >
+                  <Icon name="wand" size={13} /> {bioBusy ? t('Generando…') : person.biography ? t('Regenerar') : t('Generar biografía')}
+                </button>
+              </div>
+              {person.biography ? (
+                <p className="whitespace-pre-wrap text-sm leading-6 text-neutral-200">{person.biography}</p>
+              ) : (
+                <p className="text-sm text-neutral-500">{t('Genera un resumen biográfico a partir de la evidencia disponible.')}</p>
+              )}
+              {bioMsg && <p className="mt-2 text-xs text-amber-300">{bioMsg}</p>}
+            </section>
+
+            <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-notes">
+              <h3 className={`mb-2 ${RECORD_HEADING_CLASS}`}>{t('Notas')}</h3>
+              <MarkdownNotesEditor
+                value={person.notes}
+                placeholder={t('Notas libres sobre esta persona, en Markdown…')}
+                onSave={async (next) => {
+                  await window.nodus.updatePerson(person.personId, { notes: next || null });
+                  await onChanged();
+                }}
+              />
+            </section>
+
+            <NameVariantsEditor person={person} onChanged={onChanged} />
+          </>
+        )}
+
+        {tab === 'family' && (
+          <>
+            <KinshipEditor
+              person={person}
+              persons={persons}
+              onChanged={async () => {
+                await load();
+                await onChanged();
+              }}
+            />
+
+            <RelationsSection personId={person.personId} onNavigate={onNavigate} />
+          </>
+        )}
+
+        {tab === 'life' && (
+          <>
+            <EventsEditor personId={person.personId} events={events} onChanged={load} />
+
+            <PersonPlacesSection personId={person.personId} />
+          </>
+        )}
+
+        {tab === 'documents' && (
+          <>
+            <section data-testid="person-dossier-documents">
+              <PersonDocumentsTable documents={documents} onOpen={setOpenDocument} />
+              {docSuggestions.filter((d) => !hiddenDocs.has(d.itemId)).length > 0 && (
+                <div className="mt-3">
+                  <h4 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-300">
+                    <Icon name="bulb" size={12} /> {t('Documentos que podrían tratar sobre esta persona')}
+                  </h4>
+                  <ul className="space-y-1.5">
+                    {docSuggestions
+                      .filter((d) => !hiddenDocs.has(d.itemId))
+                      .map((d) => (
+                        <li key={d.itemId} className="flex items-center gap-2 rounded-md border border-indigo-900/40 bg-indigo-950/10 px-3 py-2 text-sm">
+                          <span className="min-w-0 flex-1 truncate text-neutral-200" title={d.title}>{d.title}</span>
+                          <span className="shrink-0 text-[11px] text-neutral-500">
+                            {d.reason === 'semantic' ? tx('similitud {n}', { n: d.score.toFixed(2) }) : t('nombre citado')}
+                          </span>
+                          <button
+                            className={RECORD_SMALL_ICON_BUTTON_CLASS}
+                            aria-label={t('Ver documento')}
+                            title={t('Ver documento')}
+                            onClick={() => void window.nodus.getArchiveItem(d.itemId).then(setOpenDocument)}
+                          >
+                            <Icon name="eye" size={15} />
+                          </button>
+                          <button
+                            className="btn btn-primary h-8 shrink-0 px-3 text-xs"
+                            onClick={async () => {
+                              await window.nodus.linkArchivePerson(d.itemId, person.personId);
+                              await load();
+                            }}
+                          >
+                            {t('Vincular')}
+                          </button>
+                          <button
+                            className="btn btn-ghost h-8 shrink-0 border border-neutral-700 px-3 text-xs text-neutral-400"
+                            onClick={() => setHiddenDocs((prev) => new Set(prev).add(d.itemId))}
+                          >
+                            {t('Ocultar')}
+                          </button>
                         </li>
                       ))}
                   </ul>
-                )}
-                <div className="mt-1.5 flex gap-2">
-                  <button
-                    className="btn btn-primary h-7 text-xs"
-                    onClick={async () => {
-                      await window.nodus.confirmKinSuggestion(s.suggestionId);
-                      await onChanged();
-                      await load();
-                    }}
-                  >
-                    {t('Confirmar parentesco')}
-                  </button>
-                  <button
-                    className="btn btn-ghost h-7 border border-neutral-700 text-xs text-neutral-400"
-                    onClick={async () => {
-                      await window.nodus.dismissKinSuggestion(s.suggestionId);
-                      await load();
-                    }}
-                  >
-                    {t('Descartar')}
-                  </button>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+              )}
+            </section>
 
-      {conflicts.length > 0 && (
-        <section className="rounded-md border border-amber-900/60 bg-amber-950/20 p-3">
-          <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-300">
-            <Icon name="alert" size={14} /> {t('Hechos en conflicto')}
-          </h3>
-          <ul className="space-y-2">
-            {conflicts.map((c) => (
-              <li key={c.fact} className="text-sm">
-                <span className="text-neutral-300">
-                  {tx('Fechas de {fact} discrepantes ({span} años):', { fact: t(FACT_LABEL[c.fact] ?? c.fact), span: String(c.spanYears) })}
-                </span>
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  {c.values.map((v, i) => (
-                    <span key={i} className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
-                      {v.date} <span className="text-neutral-500">· {t(v.label)}</span>
-                    </span>
+            <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-evidence">
+              <h3 className={`mb-2 ${RECORD_HEADING_CLASS}`}>
+                {t('Evidencia')} <span className="text-neutral-600">({evidence.length})</span>
+              </h3>
+              {evidence.length === 0 ? (
+                <p className="text-sm text-neutral-500">{t('Sin evidencia adjunta.')}</p>
+              ) : (
+                <ul className="space-y-2">
+                  {evidence.map((ev) => (
+                    <li key={ev.id} className="rounded-md border border-neutral-800 bg-neutral-900/40 px-3 py-2">
+                      {ev.quote ? <p className="text-sm italic text-neutral-300">“{ev.quote}”</p> : null}
+                      <div className="mt-1 flex min-h-8 items-center gap-2">
+                        <p className="min-w-0 flex-1 text-xs text-neutral-500">
+                          {ev.sourceKind === 'archive' ? t('Archivo') : t('Fuente')}
+                          {ev.location ? ` · ${ev.location}` : ''}
+                        </p>
+                        {ev.sourceKind === 'archive' && ev.nodusId && (
+                          <button
+                            className={RECORD_SMALL_ICON_BUTTON_CLASS}
+                            aria-label={t('Ver documento')}
+                            title={t('Ver documento')}
+                            onClick={() => void window.nodus.getArchiveItem(ev.nodusId!).then(setOpenDocument)}
+                          >
+                            <Icon name="eye" size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </li>
                   ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-kinship">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Parentesco')}</h3>
-          {kin && (kin.parents.length || kin.spouses.length || kin.children.length || kin.siblings.length) > 0 ? (
-            <div className="space-y-1.5 text-sm">
-              <KinRow label={t('Padres')} people={kin.parents} onNavigate={onNavigate} />
-              <KinRow label={t('Cónyuges')} people={kin.spouses} onNavigate={onNavigate} />
-              <KinRow label={t('Hijos')} people={kin.children} onNavigate={onNavigate} />
-              <KinRow label={t('Hermanos')} people={kin.siblings} onNavigate={onNavigate} />
-            </div>
-          ) : (
-            <p className="text-sm text-neutral-500">{t('Sin parentesco por ahora')}</p>
-          )}
-      </section>
-
-      <KinshipEditor
-        person={person}
-        persons={persons}
-        onChanged={async () => {
-          await load();
-          await onChanged();
-        }}
-      />
-
-      <RelationsSection personId={person.personId} onNavigate={onNavigate} />
-
-      <NameVariantsEditor person={person} onChanged={onChanged} />
-
-      <EventsEditor personId={person.personId} events={events} onChanged={load} />
-
-      <PersonPlacesSection personId={person.personId} />
-
-      <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-documents">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-          {t('Documentos')} <span className="text-neutral-600">({documents.length})</span>
-        </h3>
-        {documents.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t('Ningún documento vinculado. Vincúlalos desde el Archivo o acepta una sugerencia.')}</p>
-        ) : (
-          <ul className="space-y-1.5">
-            {documents.map((d) => (
-              <li key={d.itemId} className="flex items-center gap-2 rounded-md border border-neutral-800 px-3 py-2 text-sm">
-                <Icon name="archive" size={14} className="shrink-0 text-neutral-500" />
-                <span className="truncate text-neutral-200">{d.title}</span>
-                {d.docType ? <span className="ml-auto shrink-0 text-xs text-neutral-500">{docTypeLabel(d.docType)}</span> : null}
-              </li>
-            ))}
-          </ul>
+                </ul>
+              )}
+            </section>
+          </>
         )}
-        {docSuggestions.filter((d) => !hiddenDocs.has(d.itemId)).length > 0 && (
-          <div className="mt-3">
-            <h4 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-300">
-              <Icon name="bulb" size={12} /> {t('Documentos que podrían tratar sobre esta persona')}
-            </h4>
-            <ul className="space-y-1.5">
-              {docSuggestions
-                .filter((d) => !hiddenDocs.has(d.itemId))
-                .map((d) => (
-                  <li key={d.itemId} className="flex items-center gap-2 rounded-md border border-indigo-900/40 bg-indigo-950/10 px-3 py-2 text-sm">
-                    <Icon name="archive" size={14} className="shrink-0 text-neutral-500" />
-                    <span className="truncate text-neutral-200">{d.title}</span>
-                    <span className="shrink-0 text-[11px] text-neutral-500">
-                      {d.reason === 'semantic' ? tx('similitud {n}', { n: d.score.toFixed(2) }) : t('nombre citado')}
-                    </span>
-                    <button
-                      className="btn btn-primary ml-auto h-7 shrink-0 px-2 text-xs"
-                      onClick={async () => {
-                        await window.nodus.linkArchivePerson(d.itemId, person.personId);
-                        await load();
-                      }}
-                    >
-                      {t('Vincular')}
-                    </button>
-                    <button
-                      className="btn btn-ghost h-7 shrink-0 border border-neutral-700 px-2 text-xs text-neutral-400"
-                      onClick={() => setHiddenDocs((prev) => new Set(prev).add(d.itemId))}
-                    >
-                      {t('Ocultar')}
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        )}
-      </section>
+      </div>
 
-      <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-evidence">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-          {t('Evidencia')} <span className="text-neutral-600">({evidence.length})</span>
-        </h3>
-        {evidence.length === 0 ? (
-          <p className="text-sm text-neutral-500">{t('Sin evidencia adjunta.')}</p>
-        ) : (
-          <ul className="space-y-2">
-            {evidence.map((ev) => (
-              <li key={ev.id} className="rounded-md border border-neutral-800 bg-neutral-900/40 px-3 py-2">
-                {ev.quote ? <p className="text-sm italic text-neutral-300">“{ev.quote}”</p> : null}
-                <p className="mt-1 text-xs text-neutral-500">
-                  {ev.sourceKind === 'archive' ? t('Archivo') : t('Fuente')}
-                  {ev.location ? ` · ${ev.location}` : ''}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-notes">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Notas')}</h3>
-        <MarkdownNotesEditor
-          value={person.notes}
-          placeholder={t('Notas libres sobre esta persona, en Markdown…')}
-          onSave={async (next) => {
-            await window.nodus.updatePerson(person.personId, { notes: next || null });
-            await onChanged();
-          }}
+      {openDocument && (
+        <ArchiveItemDetail
+          key={openDocument.itemId}
+          item={[...documents, openDocument].find((d) => d.itemId === openDocument.itemId)!}
+          isGenealogy
+          siblings={documents}
+          onNavigate={setOpenDocument}
+          onClose={() => setOpenDocument(null)}
+          onChanged={load}
         />
-      </section>
+      )}
     </div>
   );
 }
@@ -535,12 +622,12 @@ function PersonBasicsEditor({
         />
       </div>
       <p className="text-[11px] text-neutral-500">{t('Las fechas pueden ser inciertas: "c. 1850", "antes de 1880".')}</p>
-      <div className="flex gap-2">
-        <button className="btn btn-primary h-8 flex-1 text-xs" disabled={saving || !displayName.trim()} onClick={() => void save()}>
-          {saving ? t('Guardando…') : t('Guardar')}
-        </button>
-        <button className="btn btn-ghost h-8 border border-neutral-700 px-3 text-xs" onClick={onClose} disabled={saving}>
+      <div className="flex justify-end gap-2 pt-1">
+        <button className={RECORD_BUTTON_CLASS} onClick={onClose} disabled={saving}>
           {t('Cancelar')}
+        </button>
+        <button className="btn btn-primary h-9 px-3 text-xs" disabled={saving || !displayName.trim()} onClick={() => void save()}>
+          {saving ? t('Guardando…') : t('Guardar')}
         </button>
       </div>
     </div>
@@ -570,7 +657,7 @@ function NameVariantsEditor({ person, onChanged }: { person: Person; onChanged: 
   return (
     <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-name-variants">
       <div className="mb-2 flex items-center gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Variantes del nombre')}</h3>
+        <h3 className={RECORD_HEADING_CLASS}>{t('Variantes del nombre')}</h3>
         <button className={`${PERSON_DOSSIER_ADD_BUTTON_CLASS} ml-auto`} title={t('Añadir')} aria-label={t('Añadir variante')} onClick={() => { setValue(''); setModalOpen(true); }}>
           <Icon name="plus" size={14} />
         </button>
@@ -641,7 +728,7 @@ function EventsEditor({
   return (
     <section className={PERSON_DOSSIER_SECTION_CLASS} data-testid="person-dossier-life-events">
       <div className="mb-2 flex items-center gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+        <h3 className={RECORD_HEADING_CLASS}>
           {t('Eventos de su vida')} <span className="text-neutral-600">({events.length})</span>
         </h3>
         <button className={`${PERSON_DOSSIER_ADD_BUTTON_CLASS} ml-auto`} title={t('Añadir')} aria-label={t('Añadir evento')} onClick={() => setAdding(true)}>
@@ -669,7 +756,7 @@ function EventsEditor({
                 <span className="font-medium text-neutral-200">{t(eventTypeLabel(e.type, EVENT_TYPE_LABEL))}</span>
                 {e.date ? <span className="text-neutral-400">· {e.date}</span> : null}
                 {e.placeName ? <span className="text-neutral-500">· {e.placeName}</span> : null}
-                <div className="ml-auto flex shrink-0 gap-0.5">
+                <div className="ml-auto flex shrink-0 gap-1">
                   <button className="btn btn-ghost h-7 w-7 p-0 text-neutral-400 hover:text-neutral-200" title={t('Editar')} onClick={() => setEditingId(e.eventId)}>
                     <Icon name="edit" size={14} />
                   </button>
@@ -778,17 +865,19 @@ function EventForm({
 function KinRow({ label, people, onNavigate }: { label: string; people: Person[]; onNavigate?: (id: string) => void }) {
   if (people.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-baseline gap-1.5">
-      <span className="text-xs text-neutral-500">{label}:</span>
-      {people.map((p) => (
-        <button
-          key={p.personId}
-          onClick={() => onNavigate?.(p.personId)}
-          className={`rounded-full bg-neutral-800 px-2 py-0.5 text-xs text-neutral-200 ${onNavigate ? 'hover:bg-neutral-700' : 'cursor-default'}`}
-        >
-          {p.displayName}
-        </button>
-      ))}
+    <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-3 py-2 first:pt-0 last:pb-0">
+      <span className="text-xs text-neutral-500">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {people.map((p) => (
+          <button
+            key={p.personId}
+            onClick={() => onNavigate?.(p.personId)}
+            className={`rounded-full bg-neutral-200/70 px-2.5 py-1 text-left text-xs text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200 ${onNavigate ? 'hover:bg-neutral-300 dark:hover:bg-neutral-700' : 'cursor-default'}`}
+          >
+            {p.displayName}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -810,11 +899,12 @@ function PortraitEditor({ person, onChanged }: { person: Person; onChanged: () =
     height: number;
   } | null>(null);
   const [adjusting, setAdjusting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [showGenerate, setShowGenerate] = useState(false);
   const [description, setDescription] = useState('');
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
-  const SIZE = 96;
+  const SIZE = 80;
 
   useEffect(() => {
     const next = person.portrait ?? { focusX: 0.5, focusY: 0.5, scale: 1 };
@@ -903,8 +993,9 @@ function PortraitEditor({ person, onChanged }: { person: Person; onChanged: () =
   // Dismiss the zoom / AI-generate popovers on an outside click or Escape, and
   // when another dismissable layer opens — otherwise the little panel lingered.
   const editorRef = useDismissableLayer<HTMLDivElement>({
-    open: adjusting || showGenerate,
+    open: menuOpen || adjusting || showGenerate,
     onDismiss: () => {
+      setMenuOpen(false);
       setAdjusting(false);
       setShowGenerate(false);
     },
@@ -912,7 +1003,7 @@ function PortraitEditor({ person, onChanged }: { person: Person; onChanged: () =
   });
 
   return (
-    <div className="relative w-44 shrink-0" ref={editorRef}>
+    <div className="relative shrink-0" ref={editorRef}>
       <div
         className="flex justify-center"
         onPointerDown={onPointerDown}
@@ -931,47 +1022,51 @@ function PortraitEditor({ person, onChanged }: { person: Person; onChanged: () =
         />
       </div>
 
-      <div className="mt-2 space-y-1">
-        {!hasPortrait ? (
-          <>
-            <button className="btn btn-ghost h-auto min-h-9 w-full justify-center gap-1.5 border border-neutral-700 px-3 py-2 text-center text-xs leading-snug" onClick={() => void upload()}>
-              <Icon name="upload" size={12} /> {t('Subir foto')}
-            </button>
+      <button
+        type="button"
+        className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-full border border-neutral-300 bg-white text-neutral-600 shadow-sm hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100"
+        aria-label={t('Editar retrato')}
+        title={t('Editar retrato')}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        data-testid="person-portrait-menu"
+        onClick={() => {
+          setAdjusting(false);
+          setShowGenerate(false);
+          setMenuOpen((open) => !open);
+        }}
+      >
+        <Icon name="edit" size={13} />
+      </button>
+
+      {menuOpen && (
+        <div role="menu" data-escape-layer className="absolute left-0 top-full z-20 mt-2 w-52 rounded-lg border border-neutral-200 bg-white p-1 shadow-xl dark:border-neutral-800 dark:bg-neutral-950">
+          {([
+            hasPortrait
+              ? { icon: 'upload', label: t('Cambiar foto'), run: () => void upload() }
+              : { icon: 'upload', label: t('Subir foto'), run: () => void upload() },
+            ...(hasPortrait ? [{ icon: 'fit', label: t('Ajustar encuadre'), run: () => setAdjusting(true) }] : []),
+            { icon: 'wand', label: hasPortrait ? t('Regenerar con IA') : t('Generar con IA'), run: () => setShowGenerate(true) },
+            ...(hasPortrait ? [{ icon: 'trash', label: t('Quitar foto'), run: () => void remove(), danger: true }] : []),
+          ] as Array<{ icon: string; label: string; run: () => void; danger?: boolean }>).map((action) => (
             <button
-              className="btn btn-ghost h-auto min-h-9 w-full justify-center gap-1.5 border border-neutral-700 px-3 py-2 text-center text-xs leading-snug"
-              onClick={() => setShowGenerate((v) => !v)}
+              key={action.label}
+              type="button"
+              role="menuitem"
+              className={`flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800 ${action.danger ? 'text-red-600 dark:text-red-300' : 'text-neutral-700 dark:text-neutral-200'}`}
+              onClick={() => {
+                setMenuOpen(false);
+                action.run();
+              }}
             >
-              <Icon name="wand" size={12} /> {t('Generar con IA')}
+              <Icon name={action.icon} size={14} className="shrink-0" /> {action.label}
             </button>
-          </>
-        ) : (
-          <>
-            <button
-              className={`btn h-auto min-h-9 w-full justify-center gap-1.5 border px-3 py-2 text-center text-xs leading-snug ${adjusting ? 'border-indigo-600 bg-indigo-900/30 text-indigo-200' : 'btn-ghost border-neutral-700'}`}
-              onClick={() => setAdjusting((v) => !v)}
-            >
-              <Icon name="fit" size={12} /> {t('Ajustar encuadre')}
-            </button>
-            <button
-              className="btn btn-ghost h-auto min-h-9 w-full justify-center gap-1.5 border border-neutral-700 px-3 py-2 text-center text-xs leading-snug"
-              onClick={() => setShowGenerate((v) => !v)}
-            >
-              <Icon name="wand" size={12} /> {t('Regenerar con IA')}
-            </button>
-            <div className="flex gap-1">
-              <button className="btn btn-ghost h-auto min-h-9 flex-1 justify-center border border-neutral-700 px-3 py-2 text-center text-xs leading-snug" onClick={() => void upload()}>
-                {t('Cambiar')}
-              </button>
-              <button className="btn btn-ghost h-auto min-h-9 flex-1 justify-center border border-neutral-700 px-3 py-2 text-center text-xs leading-snug text-red-300" onClick={() => void remove()}>
-                {t('Quitar')}
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {hasPortrait && adjusting && (
-        <div className="absolute left-0 top-full z-20 mt-1 w-52 rounded-md border border-neutral-800 bg-neutral-950 p-2 text-xs shadow-xl">
+        <div data-escape-layer className="absolute left-0 top-full z-20 mt-2 w-60 rounded-md border border-neutral-800 bg-neutral-950 p-2 text-xs shadow-xl">
           <label className="mb-1 block text-neutral-500">{t('Zoom')}</label>
           <input
             type="range"
@@ -995,7 +1090,7 @@ function PortraitEditor({ person, onChanged }: { person: Person; onChanged: () =
       )}
 
       {showGenerate && (
-        <div className="absolute left-0 top-full z-20 mt-1 w-64 space-y-1.5 rounded-md border border-amber-900/50 bg-neutral-950 p-2 text-xs shadow-xl">
+        <div data-escape-layer className="absolute left-0 top-full z-20 mt-2 w-72 space-y-1.5 rounded-md border border-amber-900/50 bg-neutral-950 p-2 text-xs shadow-xl">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-300">{t('Retrato de referencia con IA')}</p>
           <p className="text-[10px] leading-4 text-amber-300/90">
             {t('No recomendado: un retrato generado por IA es una impresión artística, no una fotografía real. Úsalo solo como marcador visual excepcional cuando no conserves ninguna imagen.')}

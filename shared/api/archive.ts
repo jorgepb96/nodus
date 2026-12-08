@@ -28,6 +28,10 @@ export interface ArchiveApi {
   listArchiveItems(opts?: ArchiveListOptions): Promise<ArchiveItem[]>;
   getArchiveItem(id: string): Promise<ArchiveItem | null>;
   getArchiveItemBlob(id: string): Promise<Uint8Array | null>;
+  /** Open the attachment with its default application (a temporary copy; the vault keeps the original). */
+  openArchiveItemFile(id: string): Promise<void>;
+  /** Save a copy of the attachment where the user chooses; null when they cancel. */
+  saveArchiveItemFile(id: string): Promise<string | null>;
   createArchiveItem(input: ArchiveItemInput): Promise<ArchiveItem>;
   updateArchiveItem(id: string, patch: Partial<ArchiveItemInput>): Promise<ArchiveItem | null>;
   deleteArchiveItem(id: string): Promise<void>;

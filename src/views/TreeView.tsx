@@ -23,7 +23,8 @@ import { TreeBranchToggle, TreeFrame, TreeFrameDefs } from '../components/TreeFr
 import { PersonDossierModal } from '../components/PersonDossierModal';
 import { KinshipEditor } from '../components/KinshipEditor';
 import { useIsLightTheme } from '../hooks';
-import { getActiveLang, t } from '../i18n';
+import { useScrollZoom, ZOOM_KEY } from '../hooks/useScrollZoom';
+import { getActiveLang, t, tx } from '../i18n';
 
 const NODE_W = 128;
 const NODE_H = 176;
@@ -57,10 +58,10 @@ export function TreeView({
   const [focusId, setFocusId] = useState<string>('');
   const [selected, setSelected] = useState<string | null>(null);
   const [dossierId, setDossierId] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [isPanning, setIsPanning] = useState(false);
   const treeViewportRef = useRef<HTMLDivElement>(null);
+  const { zoom, zoomTo } = useScrollZoom(treeViewportRef, { min: 0.2, max: 3, mounted: persons.length > 0 });
   const treeNodeRefs = useRef(new Map<string, SVGGElement>());
   const pendingCenterIdRef = useRef<string | null>(null);
   const panRef = useRef<{ pointerId: number; x: number; y: number; scrollLeft: number; scrollTop: number; moved: boolean } | null>(null);
@@ -420,11 +421,17 @@ export function TreeView({
           </div>
         </div>
         <div className="ml-auto flex items-center gap-1">
-          <button className="btn btn-ghost px-2 py-1" onClick={() => setZoom((z) => Math.max(0.4, z - 0.15))}>
+          <button className="btn btn-ghost px-2 py-1" aria-label={t('Alejar')} title={t('Alejar')} onClick={() => zoomTo(zoom - 0.15)}>
             <Icon name="minus" />
           </button>
-          <span className="w-10 text-center text-xs text-neutral-500">{Math.round(zoom * 100)}%</span>
-          <button className="btn btn-ghost px-2 py-1" onClick={() => setZoom((z) => Math.min(2, z + 0.15))}>
+          <span
+            className="w-10 text-center text-xs text-neutral-500"
+            data-testid="tree-zoom"
+            title={tx('Pellizca en el trackpad o usa {key} + rueda para ampliar o alejar', { key: ZOOM_KEY })}
+          >
+            {Math.round(zoom * 100)}%
+          </span>
+          <button className="btn btn-ghost px-2 py-1" aria-label={t('Acercar')} title={t('Acercar')} onClick={() => zoomTo(zoom + 0.15)}>
             <Icon name="plus" />
           </button>
         </div>

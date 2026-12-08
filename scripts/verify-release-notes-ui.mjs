@@ -10,10 +10,10 @@ const { RELEASE_NOTES } = await import('data:text/javascript;base64,' + Buffer.f
 const current = RELEASE_NOTES[0];
 const pkg = JSON.parse(await fs.readFile('package.json', 'utf8'));
 assert.equal(current.version, pkg.version);
-// Independently authored order for v5.21.0: one highlight in each section.
-assert.equal(current.version, '5.21.0');
+// Independently authored order for v5.22.0: three new features, two enhancements and two fixes.
+assert.equal(current.version, '5.22.0');
 const expected = releaseNoteSections(current).flatMap(section => section.highlights);
-assert.deepEqual(expected.map(h => h.category), ['new', 'enhancement', 'fix']);
+assert.deepEqual(expected.map(h => h.category), ['new', 'new', 'new', 'enhancement', 'enhancement', 'fix', 'fix']);
 const output = `artifacts/release-${current.version}`;
 const baseUrl = process.env.NODUS_RELEASE_NOTES_URL ?? 'http://127.0.0.1:5198';
 // The modal caps its own height and scrolls its body, and the shell pins html/body/#root
@@ -39,7 +39,8 @@ try {
     assert.equal(await release.locator('svg, img').count(), expected.length, 'every entry has an icon');
     if (lang === 'es') await page.screenshot({ path: `${output}/modal-${theme}.png`, animations: 'disabled' });
     await page.getByTestId('whats-new-version-trigger').click();
-    assert.equal(await page.getByTestId('whats-new-version-5.20.1').count(), 1, `${theme}/${lang}: the release just superseded stays in the picker`);
+    assert.equal(await page.getByTestId('whats-new-version-5.21.0').count(), 1, `${theme}/${lang}: the release just superseded stays in the picker`);
+    assert.equal(await page.getByTestId('whats-new-version-5.20.1').count(), 1);
     assert.equal(await page.getByTestId('whats-new-version-5.20.0').count(), 1);
     assert.equal(await page.getByTestId('whats-new-version-5.19.0').count(), 1);
     assert.equal(await page.getByTestId('whats-new-version-5.17.1').count(), 1);

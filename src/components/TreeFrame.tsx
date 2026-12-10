@@ -47,6 +47,7 @@ export function TreeFrame({
   frame,
   sex,
   portrait,
+  title,
   onClick,
 }: {
   x: number;
@@ -56,6 +57,9 @@ export function TreeFrame({
   frame: string;
   sex: string;
   portrait: ReactNode;
+  /** Tooltip over the portrait. It sits on the HTML inside the foreignObject, where the
+   *  app's tooltip layer can draw it (the layer does not read SVG titles). */
+  title?: string;
   onClick?: () => void;
 }) {
   const female = sex === 'female';
@@ -75,7 +79,7 @@ export function TreeFrame({
       <rect x={ix - 2} y={iy - 2} width={iw + 4} height={ih + 4} rx={innerRx + 1} fill="#000000" fillOpacity={0.28} />
       {/* Portrait. */}
       <foreignObject x={ix} y={iy} width={iw} height={ih}>
-        <div style={{ width: '100%', height: '100%', borderRadius: innerRx, overflow: 'hidden' }}>{portrait}</div>
+        <div title={title} style={{ width: '100%', height: '100%', borderRadius: innerRx, overflow: 'hidden' }}>{portrait}</div>
       </foreignObject>
       {/* Bevels: outer highlight + inner shadow, plus the feminine keyline. */}
       <rect x={x + 1.5} y={y + 1.5} width={w - 3} height={h - 3} rx={rx} fill="none" stroke="#ffffff" strokeOpacity={0.18} strokeWidth={1} />

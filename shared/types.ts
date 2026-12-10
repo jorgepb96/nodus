@@ -2481,6 +2481,8 @@ export interface AppSettings {
   /** User-selected colours for the two primary ancestor branches. */
   treePaternalColor: string;
   treeMaternalColor: string;
+  /** "branches": one colour per side, the user's. "families": every ancestral family its own, assigned automatically. */
+  treeColorMode: import('./treeFamilyColors').TreeColorMode;
   /** Whether each focus-relative ancestor branch is visible in the genealogy tree. */
   treePaternalBranchVisible: boolean;
   treeMaternalBranchVisible: boolean;

@@ -241,6 +241,7 @@ export const DEFAULT_APP_SETTINGS: Omit<AppSettings, 'providerKeys' | 'lockedPro
   treeOrientation: 'ancestors_top',
   treePaternalColor: '#2563eb',
   treeMaternalColor: '#dc2626',
+  treeColorMode: 'branches',
   treePaternalBranchVisible: true,
   treeMaternalBranchVisible: true,
   treeScope: 'all',

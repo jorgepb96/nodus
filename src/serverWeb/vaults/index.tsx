@@ -9,6 +9,7 @@ import {
 import L from "leaflet";
 import type { WorldMap } from "@shared/types";
 import { parseHistoricalDate } from "@shared/genealogyDates";
+import { clipNameLine, splitPersonName } from "@shared/personNameLines";
 import { computeTreeLayout } from "@shared/treeLayout";
 import { buildTreeFamilies, treeFamilyLaneY } from "@shared/treeFamilies";
 import { branchColorForTheme, deriveTreeKinship } from "@shared/treeKinship";
@@ -1866,7 +1867,7 @@ function PublishedTreeCatalog({
         spouseEdges: visibleSpouseEdges,
         siblingEdges: visibleSiblingEdges,
         nodeWidth: 128,
-        nodeHeight: 176,
+        nodeHeight: 192,
         hGap: 52,
         vGap: 52,
         orientation,
@@ -1904,7 +1905,7 @@ function PublishedTreeCatalog({
       .includes(normalizedSearch);
   const pad = 40;
   const nodeW = 128;
-  const nodeH = 176;
+  const nodeH = 192;
   const frameW = 100;
   const frameH = 116;
   const width = Math.max(760, layout.width + pad * 2);
@@ -2300,7 +2301,6 @@ function PublishedTreeCatalog({
                     style={{ cursor: "pointer" }}
                     onDoubleClick={() => setFocusAndCenter(node.personId)}
                   >
-                    <title>{title(person)}</title>
                     <TreeFrame
                       x={x + (nodeW - frameW) / 2}
                       y={y}
@@ -2309,6 +2309,7 @@ function PublishedTreeCatalog({
                       frame="oak"
                       sex={value(person.sex, "unknown")}
                       portrait={portrait(person, node.coupleSide)}
+                      title={title(person)}
                     />
                     <text
                       x={x + nodeW / 2}
@@ -2319,13 +2320,25 @@ function PublishedTreeCatalog({
                       strokeOpacity=".35"
                       paintOrder="stroke"
                     >
-                      {title(person).length > 16
-                        ? `${title(person).slice(0, 15)}…`
-                        : title(person)}
+                      <tspan x={x + nodeW / 2}>
+                        {clipNameLine(splitPersonName(title(person)).given, 17)}
+                      </tspan>
+                      {splitPersonName(title(person)).surnames && (
+                        <tspan
+                          x={x + nodeW / 2}
+                          dy={15}
+                          className="text-[12px] font-medium"
+                        >
+                          {clipNameLine(
+                            splitPersonName(title(person)).surnames,
+                            19,
+                          )}
+                        </tspan>
+                      )}
                     </text>
                     <text
                       x={x + nodeW / 2}
-                      y={y + frameH + 38}
+                      y={y + frameH + 53}
                       textAnchor="middle"
                       className="fill-neutral-500 text-[10px]"
                     >
@@ -2333,7 +2346,7 @@ function PublishedTreeCatalog({
                     </text>
                     <foreignObject
                       x={x + 4}
-                      y={y + frameH + 45}
+                      y={y + frameH + 60}
                       width={nodeW - 8}
                       height={24}
                     >

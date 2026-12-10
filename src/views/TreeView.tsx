@@ -13,6 +13,8 @@ import {
   type TreeScope,
 } from '@shared/treeVisibility';
 import { matchesTreeSearch } from '@shared/treeSearch';
+import { clipNameLine, splitPersonName } from '@shared/personNameLines';
+import { assignTreeFamilyColors, treeFamilyColor, treeFamilyPalette, type TreeColorMode } from '@shared/treeFamilyColors';
 import { parseHistoricalDate } from '@shared/genealogyDates';
 import { parentAgeWarning } from '@shared/kinshipRelations';
 import { mirrorDefaultPortrait } from '@shared/treePortraits';
@@ -27,7 +29,8 @@ import { useScrollZoom, ZOOM_KEY } from '../hooks/useScrollZoom';
 import { getActiveLang, t, tx } from '../i18n';
 
 const NODE_W = 128;
-const NODE_H = 176;
+// Portrait, given names, surnames, kinship tag and dates.
+const NODE_H = 192;
 const FRAME_W = 100;
 const FRAME_H = 116;
 const PAD = 40;
@@ -59,7 +62,6 @@ export function TreeView({
   const [selected, setSelected] = useState<string | null>(null);
   const [dossierId, setDossierId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isPanning, setIsPanning] = useState(false);
   const treeViewportRef = useRef<HTMLDivElement>(null);
   const { zoom, zoomTo } = useScrollZoom(treeViewportRef, { min: 0.2, max: 3, mounted: persons.length > 0 });
   const treeNodeRefs = useRef(new Map<string, SVGGElement>());
@@ -81,12 +83,20 @@ export function TreeView({
   // Mirrored locally so two quick clicks build on each other instead of on the
   // settings of two round trips ago.
   const [focusViews, setFocusViews] = useState<Record<string, TreeFocusView>>(settings?.treeFocusViews ?? {});
-  useEffect(() => setFocusViews(settings?.treeFocusViews ?? {}), [settings?.treeFocusViews]);
+  // Every settings reload brings a new object even when nothing changed; adopting it would
+  // lay the whole tree out again, so only a real change gets through.
+  useEffect(() => {
+    const next = settings?.treeFocusViews ?? {};
+    setFocusViews((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+  }, [settings?.treeFocusViews]);
+  const colorMode: TreeColorMode = settings?.treeColorMode ?? 'branches';
 
   const reload = useCallback(async () => {
     const [ps, rs] = await Promise.all([window.nodus.listPersons(), window.nodus.allRelationships()]);
-    setPersons(ps);
-    setRels(rs);
+    // An MCP write elsewhere in the vault reloads here too; identical data keeps the old
+    // arrays so the tree is not laid out and drawn again for nothing.
+    setPersons((current) => (JSON.stringify(current) === JSON.stringify(ps) ? current : ps));
+    setRels((current) => (JSON.stringify(current) === JSON.stringify(rs) ? current : rs));
     setFocusId((cur) => {
       if (cur && ps.some((p) => p.personId === cur)) return cur;
       const saved = settings?.treeFocusPersonId;
@@ -205,6 +215,27 @@ export function TreeView({
     branchColorForTheme(paternalColor, 0, light),
     branchColorForTheme(maternalColor, 0, light)
   );
+  // "Colours by family": worked out from every recorded parent, not from what is drawn.
+  const familyColors = useMemo(() => (colorMode === 'families'
+    ? assignTreeFamilyColors({ focusId, parentEdges, sexById: new Map(persons.map((p) => [p.personId, p.sex])) })
+    : null), [colorMode, focusId, parentEdges, persons]);
+  const familyPalette = useMemo(() => {
+    let slots = 0;
+    for (const color of familyColors?.byChild.values() ?? []) slots = Math.max(slots, color.slot + 1);
+    return treeFamilyPalette(slots, [paternalColor, maternalColor]);
+  }, [familyColors, maternalColor, paternalColor]);
+  /** The colour of the family a person was born into, or null to keep the branch colours. */
+  const birthFamilyColor = (personId: string): string | null => {
+    const color = familyColors?.byChild.get(personId);
+    return color ? treeFamilyColor(color, familyPalette, light) : null;
+  };
+  /** Kinship tag colour: the focus's parents keep theirs, everyone else their family's. */
+  const personTagColor = (personId: string): string | null => {
+    if (!familyColors) return null;
+    const role = kinship.get(personId)?.role;
+    if (role === 'father' || role === 'mother' || role === 'parent' || personId === focusId) return null;
+    return birthFamilyColor(personId);
+  };
   const frameTop = (id: string) => ({ x: (pos.get(id)?.x ?? 0) + PAD + NODE_W / 2, y: (pos.get(id)?.y ?? 0) + PAD });
   const frameBottom = (id: string) => ({ x: (pos.get(id)?.x ?? 0) + PAD + NODE_W / 2, y: (pos.get(id)?.y ?? 0) + PAD + FRAME_H });
   const frameSide = (id: string, side: 'left' | 'right') => ({
@@ -260,8 +291,15 @@ export function TreeView({
     return () => window.cancelAnimationFrame(frame);
   }, [focusId, layout, pos, zoom]);
 
+  // Panning never touches React state: a re-render of a tree with hundreds of people froze
+  // the window for a tenth of a second when the button went down and again when it came up.
   const startPan = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !treeViewportRef.current) return;
+    // The user has taken the wheel: a recentre still waiting for its layout must not
+    // yank the view back later.
+    pendingCenterIdRef.current = null;
+    // A drag that starts on selected text would turn into a native drag of that text.
+    window.getSelection()?.removeAllRanges();
     panRef.current = {
       pointerId: event.pointerId,
       x: event.clientX,
@@ -271,7 +309,7 @@ export function TreeView({
       moved: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
-    setIsPanning(true);
+    event.currentTarget.classList.replace('cursor-grab', 'cursor-grabbing');
   };
 
   const movePan = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -293,7 +331,7 @@ export function TreeView({
     const moved = panRef.current.moved;
     panRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    setIsPanning(false);
+    event.currentTarget.classList.replace('cursor-grabbing', 'cursor-grab');
     if (!moved || event.type === 'pointercancel') suppressTreeClickRef.current = false;
     else window.setTimeout(() => { suppressTreeClickRef.current = false; }, 0);
   };
@@ -374,6 +412,17 @@ export function TreeView({
           <Icon name={orientation === 'ancestors_top' ? 'arrowUp' : 'arrowDown'} size={13} />
           {orientation === 'ancestors_top' ? t('Ascendientes arriba') : t('Ascendientes abajo')}
         </button>
+        <select
+          data-testid="tree-color-mode"
+          className="input h-9 w-auto text-sm"
+          value={colorMode}
+          onChange={(event) => void window.nodus.updateSettings({ treeColorMode: event.target.value as TreeColorMode }).then(() => onSettingsChange?.())}
+          aria-label={t('Colores de las líneas')}
+          title={t('«Por rama» usa los dos colores que elijas, paterno y materno. «Por familia» mantiene esos dos para tus padres y da a cada familia de antepasados un color propio, automático.')}
+        >
+          <option value="branches">{t('Colores por rama')}</option>
+          <option value="families">{t('Colores por familia')}</option>
+        </select>
         <div className="tree-branch-colors flex items-center gap-2" data-testid="tree-branch-color-controls">
           <div className={`tree-branch-color-control ${paternalBranchVisible ? '' : 'is-hidden'}`}>
             <input
@@ -452,7 +501,7 @@ export function TreeView({
 
       <div
         ref={treeViewportRef}
-        className={`min-h-0 flex-1 overflow-auto bg-neutral-950/40 p-4 ${isPanning ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className="min-h-0 flex-1 select-none overflow-auto bg-neutral-950/40 p-4 cursor-grab"
         data-testid="tree-pan-viewport"
         title={t('Arrastra para moverte por el árbol')}
         onPointerDown={startPan}
@@ -495,14 +544,17 @@ export function TreeView({
               ...childPoints.map((point) => `M ${point.x} ${laneY} V ${point.y}`),
             ].join(' ');
             const gradientId = `tree-family-${familyIndex}`;
-            const parentColors = orderedParents.map(branchColorFor);
-            const fallbackColor = branchColorFor(family.childIds[0]);
+            // Colours by family: the whole unit (parents' joins and the descent) takes the
+            // colour of the family its children were born into.
+            const ownFamilyColor = birthFamilyColor(family.childIds[0]);
+            const parentStrokeFor = (parentId: string) => ownFamilyColor ?? branchColorFor(parentId);
+            const parentColors = orderedParents.map(parentStrokeFor);
+            const fallbackColor = ownFamilyColor ?? branchColorFor(family.childIds[0]);
             const connectorRole = treeFamilyConnectorRole(family, focusDescendantLineIds, branchByPerson);
             const connectorColor = connectorRole === 'focus_descendants'
               ? GENEALOGY_GOLD
-              : connectorRole === 'parental_merge'
-                ? mergedParentColor
-                : null;
+              : ownFamilyColor
+                ?? (connectorRole === 'parental_merge' ? mergedParentColor : null);
             const connectorStroke = connectorColor ?? (parentColors.length > 1 ? `url(#${gradientId})` : parentColors[0] ?? fallbackColor);
             const junctionColor = connectorColor ?? parentColors[0] ?? fallbackColor;
             const hasAdoptive = family.parentIds.some((parentId) => family.childIds.some((childId) => adoptiveSet.has(`${parentId}->${childId}`)));
@@ -530,7 +582,7 @@ export function TreeView({
                   return (
                     <g key={parentId}>
                       <path d={d} fill="none" stroke={light ? '#ffffffcc' : '#09090bdd'} strokeWidth={5} strokeLinecap="round" />
-                      <path d={d} fill="none" stroke={branchColorFor(parentId)} strokeWidth={2.2} strokeDasharray={unionIsSpouse ? '3 4' : undefined} strokeLinecap="round" />
+                      <path d={d} fill="none" stroke={parentStrokeFor(parentId)} strokeWidth={2.2} strokeDasharray={unionIsSpouse ? '3 4' : undefined} strokeLinecap="round" />
                     </g>
                   );
                 })}
@@ -575,11 +627,11 @@ export function TreeView({
             const frame = effectiveFrame(p.frameStyle, vaultFrame);
             const mirror = mirrorDefaultPortrait(p.sex, n.coupleSide);
             const frameX = x + (NODE_W - FRAME_W) / 2;
-            const max = 16;
+            const { given, surnames } = splitPersonName(p.displayName);
             const relation = kinship.get(n.personId);
             const relationLabel = relation ? treeKinshipLabel(relation, getActiveLang()) : t('Sin parentesco registrado');
             const relationDisplayLabel = relationLabel.length > 21 ? `${relationLabel.slice(0, 20)}…` : relationLabel;
-            const relationColor = relation && relation.branch !== 'neutral' ? branchColorFor(n.personId) : dateFill;
+            const relationColor = personTagColor(n.personId) ?? (relation && relation.branch !== 'neutral' ? branchColorFor(n.personId) : dateFill);
             const relationTagWidth = Math.min(NODE_W - 8, Math.max(44, relationDisplayLabel.length * 5.8 + 14));
             const isSearchMatch = searchActive && searchMatches.has(n.personId);
             return (
@@ -596,7 +648,6 @@ export function TreeView({
                 onClick={() => setSelected(n.personId)}
                 onDoubleClick={() => changeFocus(n.personId)}
               >
-                <title>{p.displayName} · {relationLabel}</title>
                 {isSearchMatch && (
                   <rect
                     data-testid={`tree-search-match-${n.personId}`}
@@ -632,8 +683,10 @@ export function TreeView({
                   frame={frame}
                   sex={p.sex}
                   portrait={<PersonPortrait person={p} fill mirror={mirror} rounded="none" />}
+                  title={p.displayName}
                 />
                 <text
+                  data-testid={`tree-person-name-${n.personId}`}
                   x={x + NODE_W / 2}
                   y={y + FRAME_H + 18}
                   textAnchor="middle"
@@ -645,12 +698,17 @@ export function TreeView({
                   fontSize={13}
                   fontWeight={600}
                 >
-                  {p.displayName.length > max ? `${p.displayName.slice(0, max - 1)}…` : p.displayName}
+                  <tspan x={x + NODE_W / 2}>{clipNameLine(given, 17)}</tspan>
+                  {surnames && (
+                    <tspan x={x + NODE_W / 2} dy={15} fontSize={12} fontWeight={500}>
+                      {clipNameLine(surnames, 19)}
+                    </tspan>
+                  )}
                 </text>
                 <g data-testid={`tree-kinship-tag-${n.personId}`}>
                   <rect
                     x={x + (NODE_W - relationTagWidth) / 2 - 2}
-                    y={y + FRAME_H + 20}
+                    y={y + FRAME_H + 35}
                     width={relationTagWidth + 4}
                     height={20}
                     rx={10}
@@ -658,7 +716,7 @@ export function TreeView({
                   />
                   <rect
                     x={x + (NODE_W - relationTagWidth) / 2}
-                    y={y + FRAME_H + 22}
+                    y={y + FRAME_H + 37}
                     width={relationTagWidth}
                     height={16}
                     rx={8}
@@ -667,13 +725,13 @@ export function TreeView({
                     stroke={relationColor}
                     strokeOpacity={0.38}
                   />
-                  <text x={x + NODE_W / 2} y={y + FRAME_H + 34} textAnchor="middle" fill={relationColor} fontSize={10} fontWeight={700}>
+                  <text x={x + NODE_W / 2} y={y + FRAME_H + 49} textAnchor="middle" fill={relationColor} fontSize={10} fontWeight={700}>
                     {relationDisplayLabel}
                   </text>
                 </g>
                 <text
                   x={x + NODE_W / 2}
-                  y={y + FRAME_H + 50}
+                  y={y + FRAME_H + 65}
                   textAnchor="middle"
                   fill={dateFill}
                   stroke={light ? '#fafafa' : '#09090b'}
